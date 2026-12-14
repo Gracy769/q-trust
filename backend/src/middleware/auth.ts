@@ -1,5 +1,5 @@
 import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
-import { timingSafeEqual, createHash } from 'node:crypto';
+import { timingSafeEqual } from 'node:crypto';
 import { keyFingerprint, validateSession } from '../services/operator-sessions.js';
 import {
   operatorOnlyViolation,
@@ -126,15 +126,23 @@ function configuredApiKeys(): ConfiguredKey[] {
 }
 
 /**
- * Cheap, stable identifier for the presented credential, for rate-limit
- * bucketing only. Plain sha256 rather than keyFingerprint(): the latter is a
- * memory-hard KDF meant for stored identifiers, far too slow to run on every
- * request and on every unauthenticated guess.
+ * Stable pseudonym for the presented credential, for rate-limit bucketing
+ * only. No hashing: a configured key is mapped to its position in
+ * QTRUST_API_KEYS (found by constant-time comparison), so the bucket is a
+ * non-reversible handle that is stable across replicas and restarts and
+ * carries no key material. An unrecognised credential (a bad guess or an
+ * operator session token) shares one bucket and is rate-limited per IP like
+ * anonymous traffic. keyFingerprint() (scrypt) remains the identifier stored
+ * in sessions and audit records.
  */
 export function presentedKeyBucket(request: Pick<FastifyRequest, "headers">): string {
   const provided = request.headers['x-api-key'];
   if (typeof provided !== 'string' || !provided) return 'anon';
-  return `k${createHash('sha256').update(provided).digest('hex').slice(0, 12)}`;
+  const keys = configuredApiKeys();
+  for (let i = 0; i < keys.length; i++) {
+    if (safeEquals(provided, keys[i].key)) return `k${i}`;
+  }
+  return 'k?';
 }
 
 /**
