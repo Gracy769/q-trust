@@ -87,8 +87,8 @@ crypto-inspector scan-source . --sarif qtrust.sarif
 
 <div align="center">
 
-<!-- Packages are live on PyPI (v2.2.0, published 2026-09-20 via
-     publish-pypi.yml). -->
+<!-- Packages are live on PyPI (qtrust-inspector 2.2.1, qtrust-sdk 2.3.1,
+     published 2026-12-14 via publish-pypi.yml). -->
 <a href="https://pypi.org/project/qtrust-inspector/"><img src="https://img.shields.io/pypi/v/qtrust-inspector?style=flat-square&logo=pypi&logoColor=white&label=PyPI%20%7C%20qtrust-inspector" alt="PyPI qtrust-inspector"/></a>
 <a href="https://pypi.org/project/qtrust-sdk/"><img src="https://img.shields.io/pypi/v/qtrust-sdk?style=flat-square&logo=pypi&logoColor=white&label=PyPI%20%7C%20qtrust-sdk" alt="PyPI qtrust-sdk"/></a>
 <a href="https://huggingface.co/spaces/KRISHNAPURI/q-trust-scanner"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Try%20it-live%20demo-yellow?style=flat-square" alt="Live demo"/></a>
@@ -672,7 +672,7 @@ Exposed via REST (`/v1/gpu/*`) and surfaced in the dashboard's **Side Channel** 
 <a name="ecosystem"></a>
 ## 🧩 Ecosystem & Packages
 
-Q-Trust ships as an installable repo plus two published PyPI packages. Both are live — `qtrust-inspector` **2.2.0** and `qtrust-sdk` **2.3.0**, re-checked against the PyPI API on 2026-12-13 — so `pip install` is enough to use the scanner or the SDK. Clone the monorepo when you want to change Q-Trust itself; the backend and planner services run as containers, and the full protocol lives on the docs site. Take the piece you need:
+Q-Trust ships as an installable repo plus two published PyPI packages. Both are live — `qtrust-inspector` **2.2.1** and `qtrust-sdk` **2.3.1**, re-checked against the PyPI API on 2026-12-14 — so `pip install` is enough to use the scanner or the SDK. Clone the monorepo when you want to change Q-Trust itself; the backend and planner services run as containers, and the full protocol lives on the docs site. Take the piece you need:
 
 **🐍 `qtrust-sdk` — the Python client: on-chain CBOM registration, gasless attestations, risk & compliance engines, W3C VCs + DIDs**
 
@@ -714,8 +714,8 @@ crypto-inspector scan example.com --risk --compliance nist,cnsa
 
 | Package | What it does | PyPI | Docs |
 |---|---|---|---|
-| `qtrust-sdk` | Python client — CBOM registration, EIP-712 gasless signing, risk & compliance engines, W3C VCs + DIDs | [2.3.0](https://pypi.org/project/qtrust-sdk/) | [sdk/README.md](sdk/README.md) |
-| `qtrust-inspector` | `crypto-inspector` CLI — 10 scanner modules → risk report, CycloneDX 1.7 CBOM, SARIF 2.1 | [2.2.0](https://pypi.org/project/qtrust-inspector/) | [inspector/README.md](inspector/README.md) |
+| `qtrust-sdk` | Python client — CBOM registration, EIP-712 gasless signing, risk & compliance engines, W3C VCs + DIDs | [2.3.1](https://pypi.org/project/qtrust-sdk/) | [sdk/README.md](sdk/README.md) |
+| `qtrust-inspector` | `crypto-inspector` CLI — 10 scanner modules → risk report, CycloneDX 1.7 CBOM, SARIF 2.1 | [2.2.1](https://pypi.org/project/qtrust-inspector/) | [inspector/README.md](inspector/README.md) |
 | Docker images | Fastify API + relayer and GNN planner microservices — `ghcr.io/humoge7502/qtrust-backend` · `qtrust-planner` | GHCR — built by [publish-docker.yml](.github/workflows/publish-docker.yml) on `vX` tags | [docker-compose.yml](docker-compose.yml) |
 | Docs site | Whitepaper, ADRs, deployment guides, runbooks, performance methodology | — | [humoge7502.github.io/q-trust](https://humoge7502.github.io/q-trust) |
 

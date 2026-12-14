@@ -19,8 +19,8 @@
 | 13 compliance frameworks / 59 rules | **true** — counted per evaluator: 6·6·5·4·3·3·3·5·6·5·5·4·4 |
 | Offline demo: scan → attest → verify → tamper | **true** — `hackathon/demo/run_demo.py` passes in ~4 s with no network |
 | CycloneDX 1.7 CBOM | **true** — `specVersion: "1.7"` |
-| `qtrust-inspector` on PyPI | **true** — 2.2.0 live (the README said “pending” until this check) |
-| `qtrust-sdk` on PyPI | **true** — 2.3.0 live |
+| `qtrust-inspector` on PyPI | **true** — 2.2.1 live (the README said “pending” until this check) |
+| `qtrust-sdk` on PyPI | **true** — 2.3.1 live |
 | Live routes `/`, `/scanner`, `/v`, `/certify`, `/pricing`, `/research` | **200** |
 | `/ledger`, `/passport`, `/pqc-lab` | **404 on the live site** — merged to `main` (PR #175) but the site has not been rebuilt since. Call them “in this repository”, and redeploy before linking them. |
 
@@ -171,7 +171,7 @@ Not claims — links. Every one of these resolves today, and the two quantitativ
 | Live product | https://q-trust-nu.vercel.app | Loads the production build (18 routes). |
 | Eight registries on Base Sepolia | `0x9872…32BC` and seven others (listed in Q4) | Any BaseScan query on chain 84532 returns bytecode for all eight. |
 | Offline verification | `cd sdk && python -m qtrust.bundle ../bundle.json` | Verifies a signed bundle with no network, no account, no web3 dependency. Run it from `sdk/` — at the repo root the ML-factory `qtrust/` package shadows the SDK (fixed in the README and checked 2026-12-11). |
-| Published packages | `pip install qtrust-inspector` · `pip install qtrust-sdk` | Both resolve on PyPI (2.2.0 / 2.3.0); no clone needed to run the scanner. |
+| Published packages | `pip install qtrust-inspector` · `pip install qtrust-sdk` | Both resolve on PyPI (2.2.1 / 2.3.1); no clone needed to run the scanner. |
 | Discovery model | https://huggingface.co/KRISHNAPURI/q-trust-crypto-detector | v4, clean held-out **F1 0.9205** at **0 % train/eval path overlap**. |
 | Training corpus | https://huggingface.co/datasets/KRISHNAPURI/q-trust-datasets | Public, ~940 downloads. |
 | Browser scanner | https://huggingface.co/spaces/KRISHNAPURI/q-trust-scanner | Runs the quantised ONNX model client-side; nothing is uploaded. |

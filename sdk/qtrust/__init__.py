@@ -48,7 +48,7 @@ try:
     # source checkout that was never installed; a test keeps the two equal.
     __version__ = _distribution_version("qtrust-sdk")
 except PackageNotFoundError:
-    __version__ = "2.3.0"
+    __version__ = "2.3.1"
 __all__ = [
     "BundleVerification",
     "CBOM",
