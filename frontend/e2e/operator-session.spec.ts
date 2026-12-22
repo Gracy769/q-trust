@@ -105,7 +105,9 @@ async function routeBackend(
     await route.fulfill({
       status: fixture ? fixture.status : 404,
       contentType: "application/json",
-      body: JSON.stringify(fixture ? fixture.body : { detail: `no fixture for ${pathname}` }),
+      body: JSON.stringify(
+        fixture ? fixture.body : { detail: `no fixture for ${pathname}` },
+      ),
     });
   });
 }
@@ -123,14 +125,20 @@ async function saveKeyThroughPanel(page: Page, key: string): Promise<void> {
 /* -------------------------------------------------------------------------- */
 
 test.describe("operator session tokens", () => {
-  test("saving a key exchanges it once and stores a session, not a raw key", async ({ page }) => {
+  test("saving a key exchanges it once and stores a session, not a raw key", async ({
+    page,
+  }) => {
     const captured: CapturedRequest[] = [];
     await routeBackend(
       page,
       {
         "/api/v1/auth/session": {
           status: 200,
-          body: { sessionToken: SESSION_TOKEN, expiresAt: EXPIRES_AT, ttlSeconds: 900 },
+          body: {
+            sessionToken: SESSION_TOKEN,
+            expiresAt: EXPIRES_AT,
+            ttlSeconds: 900,
+          },
         },
       },
       captured,
@@ -156,13 +164,17 @@ test.describe("operator session tokens", () => {
 
     // Route interception: the exchange presented the raw key exactly once, on
     // the exchange endpoint only — never under the session header's name.
-    const exchange = captured.find((r) => r.pathname === "/api/v1/auth/session");
+    const exchange = captured.find(
+      (r) => r.pathname === "/api/v1/auth/session",
+    );
     expect(exchange).toBeDefined();
     expect(exchange?.headers["x-qtrust-api-key"]).toBe(RAW_KEY);
     expect(exchange?.headers["x-qtrust-session"]).toBeUndefined();
   });
 
-  test("operator scanner calls carry the session token and never the raw key", async ({ page }) => {
+  test("operator scanner calls carry the session token and never the raw key", async ({
+    page,
+  }) => {
     const captured: CapturedRequest[] = [];
     await seedOperatorSession(page);
     await routeBackend(
@@ -177,7 +189,11 @@ test.describe("operator session tokens", () => {
     await expect(page.getByRole("heading", { name: "Results" })).toBeVisible();
 
     // The seeded session is what the app read (anti-vacuity for the seed).
-    expect(await page.evaluate(() => window.sessionStorage.getItem("qtrust.operatorSession"))).not.toBeNull();
+    expect(
+      await page.evaluate(() =>
+        window.sessionStorage.getItem("qtrust.operatorSession"),
+      ),
+    ).not.toBeNull();
 
     // Header scoping (updated F1, 2026-12-12): /v1/scan/* is an OPERATOR
     // route, so the short-lived session token MUST ride on it — and the raw
@@ -189,7 +205,9 @@ test.describe("operator session tokens", () => {
     expect(scan?.headers["x-qtrust-api-key"]).toBeUndefined();
   });
 
-  test("a 403 operator_key_required clears the session and shows the retry prompt", async ({ page }) => {
+  test("a 403 operator_key_required clears the session and shows the retry prompt", async ({
+    page,
+  }) => {
     const captured: CapturedRequest[] = [];
     await seedOperatorSession(page);
     await routeBackend(
@@ -197,7 +215,10 @@ test.describe("operator session tokens", () => {
       {
         "/api/v1/scan/full": {
           status: 403,
-          body: { error: "operator access required", code: "operator_key_required" },
+          body: {
+            error: "operator access required",
+            code: "operator_key_required",
+          },
         },
       },
       captured,
@@ -208,14 +229,18 @@ test.describe("operator session tokens", () => {
     await page.getByRole("button", { name: "Run scan" }).click();
 
     // The inline retry prompt renders with its key field (no raw key stored).
-    const prompt = page.getByRole("alert").filter({ hasText: "Operator access required" });
+    const prompt = page
+      .getByRole("alert")
+      .filter({ hasText: "Operator access required" });
     await expect(prompt).toBeVisible();
     await expect(prompt.getByLabel("Q-Trust API key")).toBeVisible();
 
     // Stale-session self-heal: the 403 dropped the token from storage, so the
     // next attempt starts anonymous and a fresh exchange restores access.
     expect(
-      await page.evaluate(() => window.sessionStorage.getItem("qtrust.operatorSession")),
+      await page.evaluate(() =>
+        window.sessionStorage.getItem("qtrust.operatorSession"),
+      ),
     ).toBeNull();
   });
 });

@@ -12,6 +12,7 @@ Required invariants pinned here:
 - DetectionResult.ml_origin propagates the truth; explanation names it
 - pattern-only detection (static/AST) still works without a model
 """
+
 from qtrust_ai.discovery.code_detector import CryptoCodeDetector
 
 
@@ -35,7 +36,9 @@ def test_result_carries_ml_origin_and_explanation():
 def test_fallback_finding_never_stamped_ml():
     det = _detector()
     # static layer will fire here; ensure any ML-layer finding is honest.
-    res = det.predict("from cryptography.hazmat.primitives.asymmetric import rsa", language="python")
+    res = det.predict(
+        "from cryptography.hazmat.primitives.asymmetric import rsa", language="python"
+    )
     methods = {f.method for f in res.findings}
     assert "ml" not in methods
     assert methods <= {"static", "ast", "dataflow", "ml-fallback-hash", "ensemble"}
@@ -47,10 +50,14 @@ def test_hash_score_alone_never_decisive_flags():
     # hash score crosses 0.5 via bonuses; decisive branch must NOT fire.
     code = "# key cipher hash sign verify encrypt decrypt rsa aes hmac crypto cert\nx = 1\n"
     res = det.predict(code, language="python")
-    det_layers = {f.method for f in res.findings if f.method in ("static", "ast", "dataflow")}
+    det_layers = {
+        f.method for f in res.findings if f.method in ("static", "ast", "dataflow")
+    }
     if not det_layers:
         assert res.is_crypto is False or all(
-            f.method == "ml-fallback-hash" for f in res.findings if f.method.startswith("ml")
+            f.method == "ml-fallback-hash"
+            for f in res.findings
+            if f.method.startswith("ml")
         )
     # Belt-and-braces: no finding may claim to be real ML.
     assert all(f.method != "ml" for f in res.findings)

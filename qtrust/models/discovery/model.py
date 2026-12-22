@@ -8,6 +8,7 @@ LLM is explanation layer only, never truth layer (§38).
 
 Training: weak labels → training, human gold → validation (never mix).
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -34,7 +35,9 @@ class DiscoveryModel:
         self.threshold = threshold
         self._ml_model = None
 
-    def predict(self, code: str, language: str, evidence: Dict[str, Any] | None = None) -> DiscoveryPrediction:
+    def predict(
+        self, code: str, language: str, evidence: Dict[str, Any] | None = None
+    ) -> DiscoveryPrediction:
         # Evidence fusion §44: static 0.91, runtime 0.98, dependency 0.87 ...
         # Rule engine always above ML (§37)
         sig = extract_signals(Path(f"tmp.{language}"), code) if language else {}
@@ -49,7 +52,10 @@ class DiscoveryModel:
                 ml_conf = 0.6 if lexical_hit else 0.3
         # Evidence fusion: weighted, rules decisive
         confidence = 0.0
-        evid: Dict[str, Any] = {"lexical": sig.get("lexical", []), "ast": sig.get("ast", [])}
+        evid: Dict[str, Any] = {
+            "lexical": sig.get("lexical", []),
+            "ast": sig.get("ast", []),
+        }
         if lexical_hit:
             confidence = max(confidence, 0.85)
         if ast_hit:
@@ -72,24 +78,38 @@ class DiscoveryModel:
             else:
                 algo = "AES-256" if "cipher" in code.lower() else "SHA-256"
         expl = f"evidence={list(evid.keys())} conf={confidence:.2f} (rules > ML, §37)"
-        if evidence and evid.get("runtime") and evid.get("lexical") and evid["runtime"] != evid["lexical"]:
+        if (
+            evidence
+            and evid.get("runtime")
+            and evid.get("lexical")
+            and evid["runtime"] != evid["lexical"]
+        ):
             expl += " ⚠ Evidence conflict — runtime vs static"
         return DiscoveryPrediction(is_crypto, algo, confidence, evid, expl)
 
-    def train(self, gold_samples: List[Dict[str, Any]], weak_candidates: List[Dict[str, Any]] | None = None):
+    def train(
+        self,
+        gold_samples: List[Dict[str, Any]],
+        weak_candidates: List[Dict[str, Any]] | None = None,
+    ):
         """Train: weak → training, gold → validation (never mix, §26)."""
         # Deduplication + repo split (no repo leakage §29)
         split = repository_split(gold_samples, key="repo", seed=42)
         train, val = split["train"], split["val"]
         # Fit LightGBM/XGBoost baseline first (see strategy §11)
         # For now, store heuristic; real fine-tune would call CodeBERTa
-        return {"train": len(train), "val": len(val), "note": "weak→train, gold→val, repo-split"}
+        return {
+            "train": len(train),
+            "val": len(val),
+            "note": "weak→train, gold→val, repo-split",
+        }
 
     def evaluate(self, dataset: List[Dict[str, Any]]) -> Dict[str, Any]:
-
         y_true, y_pred = [], []
         for ex in dataset:
-            pred = self.predict(ex.get("code", ""), ex.get("language", "python"), ex.get("evidence"))
+            pred = self.predict(
+                ex.get("code", ""), ex.get("language", "python"), ex.get("evidence")
+            )
             y_true.append(1 if ex.get("is_crypto") else 0)
             y_pred.append(1 if pred.is_crypto else 0)
         tp = sum(1 for t, p in zip(y_true, y_pred) if t == 1 and p == 1)
@@ -99,12 +119,26 @@ class DiscoveryModel:
         rec = tp / (tp + fn) if tp + fn else 0
         f1 = 2 * prec * rec / (prec + rec) if prec + rec else 0
         # Critical recall §34-35, QTRUST-007: optimize for recall, not F1
-        crit_fn = sum(1 for t, p, ex in zip(y_true, y_pred, dataset) if t == 1 and p == 0 and ex.get("criticality") == "critical")
-        crit_total = sum(1 for t, ex in zip(y_true, dataset) if t == 1 and ex.get("criticality") == "critical")
+        crit_fn = sum(
+            1
+            for t, p, ex in zip(y_true, y_pred, dataset)
+            if t == 1 and p == 0 and ex.get("criticality") == "critical"
+        )
+        crit_total = sum(
+            1
+            for t, ex in zip(y_true, dataset)
+            if t == 1 and ex.get("criticality") == "critical"
+        )
         critical_recall = 1 - crit_fn / crit_total if crit_total else 1.0
         # Hard negatives (§20): "RSA" in doc vs RSA.generate()
-        hard_neg = [ex for ex in dataset if "RSA" in ex.get("code", "") and not ex.get("is_crypto")]
-        hard_fp = sum(1 for ex in hard_neg if self.predict(ex["code"], ex["language"]).is_crypto)
+        hard_neg = [
+            ex
+            for ex in dataset
+            if "RSA" in ex.get("code", "") and not ex.get("is_crypto")
+        ]
+        hard_fp = sum(
+            1 for ex in hard_neg if self.predict(ex["code"], ex["language"]).is_crypto
+        )
         # Calibrated confidence (§QTRUST-008) — would use Platt scaling in production
         return {
             "precision": prec,

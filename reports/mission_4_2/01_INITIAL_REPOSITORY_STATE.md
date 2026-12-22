@@ -1,16 +1,16 @@
 # Mission 4.2 — Initial Repository State (Phase Zero, verified 2026-12-13)
 
-| Item | Value |
-| --- | --- |
-| Canonical root | `/Users/abhijeetmiskin/AppData/Q trust/q-trust` (pwd-verified; cwd during session is `backend/` subdir — all ops use absolute paths) |
-| Previous branch | `fix/mission3-scientific-integrity` @ `5ab13ca` (tracks origin) |
-| Remote | `https://github.com/humoge7502/q-trust.git` (fetch+push) |
-| PR #188 | MERGED `afe5f2a564abcb4677b0621fc96819feb10175f0` (gh-verified) |
-| PR #187 | CLOSED unmerged (gh-verified); Mission 2 branch `0422cb4` untouched |
-| Open PRs | 0 |
-| Deployer key | UNSET (`QTRUST_DEPLOYER_PRIVATE_KEY`) — live txs remain owner-gated |
-| Docker daemon | UP (started in 4.1; compose v5.6.1) |
-| Tools | gh ✓ semgrep 1.187.0 ✓ trivy 0.76.2 ✓ forge via `~/.foundry/bin` PATH |
+| Item            | Value                                                                                                                                |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Canonical root  | `/Users/abhijeetmiskin/AppData/Q trust/q-trust` (pwd-verified; cwd during session is `backend/` subdir — all ops use absolute paths) |
+| Previous branch | `fix/mission3-scientific-integrity` @ `5ab13ca` (tracks origin)                                                                      |
+| Remote          | `https://github.com/humoge7502/q-trust.git` (fetch+push)                                                                             |
+| PR #188         | MERGED `afe5f2a564abcb4677b0621fc96819feb10175f0` (gh-verified)                                                                      |
+| PR #187         | CLOSED unmerged (gh-verified); Mission 2 branch `0422cb4` untouched                                                                  |
+| Open PRs        | 0                                                                                                                                    |
+| Deployer key    | UNSET (`QTRUST_DEPLOYER_PRIVATE_KEY`) — live txs remain owner-gated                                                                  |
+| Docker daemon   | UP (started in 4.1; compose v5.6.1)                                                                                                  |
+| Tools           | gh ✓ semgrep 1.187.0 ✓ trivy 0.76.2 ✓ forge via `~/.foundry/bin` PATH                                                                |
 
 ## Tree at mission start (41 entries → 40 after .gitignore fix)
 

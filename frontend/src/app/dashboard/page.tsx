@@ -17,8 +17,17 @@ import { useAccount } from "wagmi";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
 import { useUserRole } from "@/hooks/use-user-role";
 import { GateLoading, WalletGate, useMounted } from "@/components/wallet-gate";
-import { ShieldCheckIcon, XCircleIcon, ClockIcon, ArrowRightIcon } from "@/app/icons";
-import { fetchOrgMigrations, fetchOrgAssets, fetchAssetVerification } from "@/lib/api";
+import {
+  ShieldCheckIcon,
+  XCircleIcon,
+  ClockIcon,
+  ArrowRightIcon,
+} from "@/app/icons";
+import {
+  fetchOrgMigrations,
+  fetchOrgAssets,
+  fetchAssetVerification,
+} from "@/lib/api";
 import { OperatorAccessPanel } from "@/components/operator-access";
 import {
   Panel,
@@ -38,10 +47,20 @@ const PlanningPanel = dynamic(
   },
 );
 
-const SideChannelPanel = dynamic(() => import("@/components/side-channel-panel"), { ssr: false });
-const QuantumThreatPanel = dynamic(() => import("@/components/quantum-threat-panel"), { ssr: false });
-const AnomalyPanel = dynamic(() => import("@/components/anomaly-panel"), { ssr: false });
-const RLPlanViewer = dynamic(() => import("@/components/rl-plan-viewer"), { ssr: false });
+const SideChannelPanel = dynamic(
+  () => import("@/components/side-channel-panel"),
+  { ssr: false },
+);
+const QuantumThreatPanel = dynamic(
+  () => import("@/components/quantum-threat-panel"),
+  { ssr: false },
+);
+const AnomalyPanel = dynamic(() => import("@/components/anomaly-panel"), {
+  ssr: false,
+});
+const RLPlanViewer = dynamic(() => import("@/components/rl-plan-viewer"), {
+  ssr: false,
+});
 
 /** Placeholder matching the panel chrome, so the frame does not jump on load.
  *  Built from the shared `Skeleton` primitive rather than a hand-rolled pulse. */
@@ -55,7 +74,15 @@ function PanelSkeleton({ rows = 4 }: { rows?: number }) {
   );
 }
 
-function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
+function Stat({
+  label,
+  value,
+  sub,
+}: {
+  label: string;
+  value: string;
+  sub?: string;
+}) {
   return (
     <Panel>
       <PanelBody>
@@ -63,13 +90,21 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
         <p className="mt-2 font-display text-2xl font-semibold tabular-nums tracking-[-0.03em] text-foreground">
           {value}
         </p>
-        {sub ? <p className="mt-1 text-micro text-muted-foreground">{sub}</p> : null}
+        {sub ? (
+          <p className="mt-1 text-micro text-muted-foreground">{sub}</p>
+        ) : null}
       </PanelBody>
     </Panel>
   );
 }
 
-function AuditStatus({ code, exists }: { code: number | null; exists: boolean }) {
+function AuditStatus({
+  code,
+  exists,
+}: {
+  code: number | null;
+  exists: boolean;
+}) {
   if (!exists) {
     return (
       <StatusPill tone="neutral" icon={<ClockIcon className="h-3.5 w-3.5" />}>
@@ -79,7 +114,10 @@ function AuditStatus({ code, exists }: { code: number | null; exists: boolean })
   }
   if (code === 1) {
     return (
-      <StatusPill tone="success" icon={<ShieldCheckIcon className="h-3.5 w-3.5" />}>
+      <StatusPill
+        tone="success"
+        icon={<ShieldCheckIcon className="h-3.5 w-3.5" />}
+      >
         Passed
       </StatusPill>
     );
@@ -150,7 +188,8 @@ function DashboardInner() {
     return (
       <CenteredNote title="Welcome to Q-Trust">
         <p className="mt-3 text-sm leading-6 text-muted-foreground">
-          Your wallet is connected, but you haven&rsquo;t registered any assets yet.
+          Your wallet is connected, but you haven&rsquo;t registered any assets
+          yet.
         </p>
         <div className="mt-6 space-y-3">
           <Link
@@ -172,7 +211,11 @@ function DashboardInner() {
           </p>
         </div>
         <div className="mt-6 flex justify-center">
-          <ConnectButton accountStatus="address" chainStatus="icon" showBalance={false} />
+          <ConnectButton
+            accountStatus="address"
+            chainStatus="icon"
+            showBalance={false}
+          />
         </div>
       </CenteredNote>
     );
@@ -189,26 +232,44 @@ function DashboardInner() {
           <h1 className="font-display text-3xl font-semibold tracking-[-0.04em] text-foreground sm:text-4xl">
             Org dashboard
           </h1>
-          <p className="mt-2 break-all font-mono text-micro text-muted-foreground">{org}</p>
+          <p className="mt-2 break-all font-mono text-micro text-muted-foreground">
+            {org}
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           {/* Persistent wallet control: without it a connected visitor has no
               way to see the active account, switch wallets, or disconnect. */}
-          <ConnectButton accountStatus="address" chainStatus="icon" showBalance={false} />
-          <AuditStatus code={latest?.result_code ?? null} exists={latest?.exists ?? false} />
+          <ConnectButton
+            accountStatus="address"
+            chainStatus="icon"
+            showBalance={false}
+          />
+          <AuditStatus
+            code={latest?.result_code ?? null}
+            exists={latest?.exists ?? false}
+          />
         </div>
       </header>
 
       <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Stat label="Total migrations" value={String(p?.total_migrations ?? 0)} />
-        <Stat label="Verified" value={String(p?.verified_migrations ?? 0)} sub="on-chain verified" />
+        <Stat
+          label="Total migrations"
+          value={String(p?.total_migrations ?? 0)}
+        />
+        <Stat
+          label="Verified"
+          value={String(p?.verified_migrations ?? 0)}
+          sub="on-chain verified"
+        />
         <Stat label="Pending" value={String(p?.unverified_migrations ?? 0)} />
       </div>
 
       {latest?.exists ? (
         <p className="mt-4 text-micro text-muted-foreground">
-          Latest audit: <span className="font-medium text-foreground">{latest.result}</span> (code{" "}
-          {latest.result_code}) at {new Date(latest.timestamp * 1000).toLocaleString()}
+          Latest audit:{" "}
+          <span className="font-medium text-foreground">{latest.result}</span>{" "}
+          (code {latest.result_code}) at{" "}
+          {new Date(latest.timestamp * 1000).toLocaleString()}
         </p>
       ) : null}
 
@@ -253,8 +314,12 @@ function DashboardInner() {
                 className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-4"
               >
                 <div className="min-w-0">
-                  <div className="truncate font-mono text-micro text-foreground">{a.asset_id}</div>
-                  <div className="mt-1 truncate text-micro text-muted-foreground">{a.metadata_uri}</div>
+                  <div className="truncate font-mono text-micro text-foreground">
+                    {a.asset_id}
+                  </div>
+                  <div className="mt-1 truncate text-micro text-muted-foreground">
+                    {a.metadata_uri}
+                  </div>
                 </div>
                 <div className="flex shrink-0 items-center gap-3">
                   <StatusPill tone={a.active ? "success" : "neutral"}>
@@ -275,7 +340,9 @@ function DashboardInner() {
 
       {assets.length > 0 ? (
         <>
-          <SectionHeading className="mt-12">Sample verification flow</SectionHeading>
+          <SectionHeading className="mt-12">
+            Sample verification flow
+          </SectionHeading>
           <p className="mt-2 text-micro text-muted-foreground">
             Reads the on-chain record directly — no wallet, no account.
           </p>
@@ -287,11 +354,15 @@ function DashboardInner() {
         </>
       ) : null}
 
-      <SectionHeading className="mt-12">GPU-accelerated analysis</SectionHeading>
+      <SectionHeading className="mt-12">
+        GPU-accelerated analysis
+      </SectionHeading>
       <p className="mt-2 max-w-3xl text-micro leading-6 text-muted-foreground">
-        Side-channel verification of PQC binaries, Shor-based quantum threat estimates, VAE
-        anomaly scoring and the RL migration planner. Requires{" "}
-        <code className="rounded bg-neutral-surface px-1 py-0.5 font-mono">QTRUST_GPU_ENABLED=true</code>{" "}
+        Side-channel verification of PQC binaries, Shor-based quantum threat
+        estimates, VAE anomaly scoring and the RL migration planner. Requires{" "}
+        <code className="rounded bg-neutral-surface px-1 py-0.5 font-mono">
+          QTRUST_GPU_ENABLED=true
+        </code>{" "}
         on the API.
       </p>
       <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">

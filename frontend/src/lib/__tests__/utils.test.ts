@@ -13,7 +13,9 @@ import { cn } from "@/lib/utils";
  */
 describe("cn", () => {
   it("keeps custom font sizes alongside a text colour", () => {
-    expect(cn("text-micro", "text-muted-foreground")).toBe("text-micro text-muted-foreground");
+    expect(cn("text-micro", "text-muted-foreground")).toBe(
+      "text-micro text-muted-foreground",
+    );
     expect(cn("font-mono text-label text-muted-foreground")).toBe(
       "font-mono text-label text-muted-foreground",
     );

@@ -35,7 +35,10 @@ export function VerifyForm() {
         verify(typeof value === "string" ? value : "");
       }}
     >
-      <label htmlFor="asset-id" className="block text-sm font-medium text-foreground">
+      <label
+        htmlFor="asset-id"
+        className="block text-sm font-medium text-foreground"
+      >
         Asset ID
         <span className="ml-2 font-mono text-xs font-normal text-muted-foreground">
           0x + 64 hex
@@ -52,7 +55,9 @@ export function VerifyForm() {
           spellCheck={false}
           placeholder={EXAMPLE_ASSET_ID || undefined}
           aria-invalid={error ? true : undefined}
-          aria-describedby={error ? "asset-id-error asset-id-help" : "asset-id-help"}
+          aria-describedby={
+            error ? "asset-id-error asset-id-help" : "asset-id-help"
+          }
           onChange={clearError}
           className="min-w-0 flex-1 rounded-xl border border-border bg-white px-3 py-3 font-mono text-xs text-foreground placeholder:text-muted-foreground transition focus:border-qtrust-600 focus:outline-none focus:ring-2 focus:ring-qtrust-600/25 aria-[invalid=true]:border-risk-critical"
         />
@@ -65,7 +70,10 @@ export function VerifyForm() {
         </button>
       </div>
 
-      <p id="asset-id-help" className="mt-3 text-xs leading-6 text-muted-foreground">
+      <p
+        id="asset-id-help"
+        className="mt-3 text-xs leading-6 text-muted-foreground"
+      >
         Paste a full asset ID
         {EXAMPLE_ASSET_ID ? (
           <>
@@ -100,7 +108,10 @@ export function VerifyForm() {
       ) : null}
 
       <p className="mt-6 flex items-start gap-2 border-t border-border pt-5 text-xs leading-6 text-muted-foreground">
-        <ShieldCheckIcon className="mt-1 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
+        <ShieldCheckIcon
+          className="mt-1 h-4 w-4 shrink-0 text-success"
+          aria-hidden="true"
+        />
         <span>
           Verification reads the on-chain record directly: status, organization,
           CBOM hash and timestamp. Nothing about the underlying evidence leaves

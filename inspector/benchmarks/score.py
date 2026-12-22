@@ -136,6 +136,8 @@ if __name__ == "__main__":
     print(f"precision={report.precision:.3f} recall={report.recall:.3f} f1={report.f1:.3f}")
     for row in report.per_fixture:
         status = "OK" if not row["missed"] and not row["unexpected"] else "GAP"
-        print(f"  [{status}] {row['fixture']}: missed={row['missed']} unexpected={row['unexpected']}")
+        print(
+            f"  [{status}] {row['fixture']}: missed={row['missed']} unexpected={row['unexpected']}"
+        )
     ok = report.passed(thresholds["recall_min"], thresholds["precision_min"])
     sys.exit(0 if ok else 1)

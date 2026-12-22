@@ -24,14 +24,14 @@ Two modules were explicitly honesty-refactored (2026-10-23) and must not be
 described as "trained models" in external claims:
 
 - **`graph/temporal_gnn.py`** is a **transparent-heuristic scenario generator**,
-  *not* a trained forecaster. Its published trajectory (73→61→50→42 over
+  _not_ a trained forecaster. Its published trajectory (73→61→50→42 over
   30/90/180d) comes from an auditable risk-decay heuristic calibrated to the
   anchor. The optional torch TGCN path is experimental only and is **never**
   blended into the forecast (`torch_model_used_in_forecast` is always `False`).
 - **`migration/multi_objective_rl.py`** is a **genuine REINFORCE policy-gradient**
   agent (verified: trained mean reward 0.959 vs untrained 0.882). It is a small
   research agent, not a production scheduler — the production roadmap is produced
-  by `planner/`'s constrained optimizer, which the RL agent only *advises*.
+  by `planner/`'s constrained optimizer, which the RL agent only _advises_.
 
 **Metric disambiguation (important, revised 2026-10-26):** the legacy "F1 0.970"
 figure is a single-model training-time score whose split was not leakage-audited;
@@ -41,11 +41,11 @@ do not cite it as the current detector claim. The shipped clean claim is v4
 It is **not** the system-wide accuracy. The system's canonical benchmark metrics
 are different and must not be conflated:
 
-| Metric | Value | Scope |
-|--------|-------|-------|
-| Code-detector clean F1 (v4, repo-disjoint, de-duplicated) | **0.9205** (raw 0.9144; native 0.9235) | one model |
-| Legacy v1 benchmark F1 (`benchmark_comparison.json`) | 0.9395 (leaky split; historical record) | system benchmark |
-| Planner ranking Kendall τ_b | 0.975 (synthetic) / 0.7168–0.7263 (real LOO) | planner |
+| Metric                                                    | Value                                        | Scope            |
+| --------------------------------------------------------- | -------------------------------------------- | ---------------- |
+| Code-detector clean F1 (v4, repo-disjoint, de-duplicated) | **0.9205** (raw 0.9144; native 0.9235)       | one model        |
+| Legacy v1 benchmark F1 (`benchmark_comparison.json`)      | 0.9395 (leaky split; historical record)      | system benchmark |
+| Planner ranking Kendall τ_b                               | 0.975 (synthetic) / 0.7168–0.7263 (real LOO) | planner          |
 
 Always cite the correct scope. The metric-consistency CI gate
 (`scripts/verify_metric_consistency.py`) pins both the legacy v1 artifact value
@@ -58,13 +58,13 @@ Current GNN: `Graph → GNN → priority score` with synthetic-held-out τ 0.975
 
 ## The intelligence stack (32 points)
 
-| Phase | Models | File | Priority |
-|-------|--------|------|----------|
-| **1 Foundation** | Crypto Code Detector, Algorithm/Purpose Classifier, Dependency Graph + Blast Radius, Risk/HNDL + Quantum Exposure | `discovery/`, `graph/`, `risk/` | 🔥1-3 |
-| **2 Migration Intel** | PQC Recommender, Cost Predictor, Failure Predictor, Interoperability | `migration/` | 🔥4-6, ⭐10 |
-| **3 Planning** | Temporal GNN, Multi-objective RL, Constrained Optimizer (MILP/CP-SAT) | `graph/temporal_gnn.py`, `migration/constrained_optimizer.py`, `migration/multi_objective_rl.py` | 🔥7-9 |
-| **4 Enterprise** | Vendor Readiness + Supply Chain, Regression + Anomaly, Digital Twin | `vendor/`, `monitoring/`, `twin/` | 🔥8, ⭐11-13 |
-| **5 Interface** | Explainable Copilot, Policy Engine, Uncertainty, Benchmark + Adversarial | `copilot/explainer.py` + `copilot/evidence.py` + `copilot/llm.py`, `policy/parser.py` + `policy/engine.py`, `benchmark/dataset.py` + `benchmark/adversarial.py`, `metrics/suite.py` + `metrics/core.py` | ⭐14 |
+| Phase                 | Models                                                                                                            | File                                                                                                                                                                                                    | Priority     |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| **1 Foundation**      | Crypto Code Detector, Algorithm/Purpose Classifier, Dependency Graph + Blast Radius, Risk/HNDL + Quantum Exposure | `discovery/`, `graph/`, `risk/`                                                                                                                                                                         | 🔥1-3        |
+| **2 Migration Intel** | PQC Recommender, Cost Predictor, Failure Predictor, Interoperability                                              | `migration/`                                                                                                                                                                                            | 🔥4-6, ⭐10  |
+| **3 Planning**        | Temporal GNN, Multi-objective RL, Constrained Optimizer (MILP/CP-SAT)                                             | `graph/temporal_gnn.py`, `migration/constrained_optimizer.py`, `migration/multi_objective_rl.py`                                                                                                        | 🔥7-9        |
+| **4 Enterprise**      | Vendor Readiness + Supply Chain, Regression + Anomaly, Digital Twin                                               | `vendor/`, `monitoring/`, `twin/`                                                                                                                                                                       | 🔥8, ⭐11-13 |
+| **5 Interface**       | Explainable Copilot, Policy Engine, Uncertainty, Benchmark + Adversarial                                          | `copilot/explainer.py` + `copilot/evidence.py` + `copilot/llm.py`, `policy/parser.py` + `policy/engine.py`, `benchmark/dataset.py` + `benchmark/adversarial.py`, `metrics/suite.py` + `metrics/core.py` | ⭐14         |
 
 ## How it beats the heuristic
 
@@ -72,10 +72,10 @@ Current GNN: `Graph → GNN → priority score` with synthetic-held-out τ 0.975
 - **Graph**: `graph/blast_radius.py` computes `Blast Radius = direct + indirect + critical services + datasets` — CISO cares more than “RSA is broken”
 - **Risk**: `risk/quantum_exposure.py` = `vuln × sensitivity × lifetime × exposure × attractiveness × lead time` + calibration (temp scaling, conformal)
 - **Temporal**: `graph/temporal_gnn.py` answers `G(t1)→G(t4)` → `risk 73→42 in 180d`
-- **Migration**: `migration/cost_predictor.py` + `failure_predictor.py` + `interoperability.py` predict *what breaks* before production
+- **Migration**: `migration/cost_predictor.py` + `failure_predictor.py` + `interoperability.py` predict _what breaks_ before production
 - **Planning**: `migration/constrained_optimizer.py` enforces `payment API ≤5m downtime, Sat 02-04 only` so RL cannot hallucinate infeasible roadmaps; `multi_objective_rl.py` reward `w1·security + w2·compliance - w3·cost - w4·downtime - w5·failure - w6·perf` with customer weights
 - **Twin**: `twin/digital_twin.py` simulates 500 assets → cost/downtime/latency/compatibility before touching prod
-- **Copilot**: `copilot/explainer.py` sits *after* deterministic scanners+ML (`LLM explains, not decides`) → “Why is payment API critical? → 17 deps, CNSA violation, RSA-2048, 3 datasets”
+- **Copilot**: `copilot/explainer.py` sits _after_ deterministic scanners+ML (`LLM explains, not decides`) → “Why is payment API critical? → 17 deps, CNSA violation, RSA-2048, 3 datasets”
 - **Continuous**: `monitoring/regression.py` blocks CI/CD on `ML-KEM → RSA regression`
 
 ## NIST alignment
@@ -94,7 +94,7 @@ every model above, evaluates each, verifies the spec anchors (banking-api ≈ 84
 cost, 73→61→42 temporal, RSA-sig→ML-DSA, OpenSSL 3.x+ML-KEM-768 ≈ 99.1%
 interop, bank-vs-startup RL steering, …), and writes
 `qtrust_ai/artifacts/training_report.json`. ~2-3 min on CPU. These are
-*trainable stubs* — they fit weights on synthetic/anchor-calibrated data (with
+_trainable stubs_ — they fit weights on synthetic/anchor-calibrated data (with
 sklearn/torch layers when available) so the stack is portable; real accuracy
 requires the §28-29 benchmark discipline (org-level splits, adversarial
 holdout) and production training.
@@ -171,27 +171,27 @@ That requires discovery + graph + temporal + cost/failure/interop + constrained 
 
 ## Phase 5 modules (interface layer)
 
-- **Copilot** — `copilot/evidence.py` extracts *trusted structured evidence* from the
-deterministic stack (graph, blast radius, quantum exposure, recommender, cost,
-failure, interop, temporal GNN); `copilot/explainer.py` routes the 7 questions
-of §26 and builds human-readable answers; `copilot/llm.py` provides the
-optional LLM polish hook (`LLM explains, never decides`) — set
-`QTRUST_LLM_API_KEY` to enable, deterministic passthrough otherwise.
+- **Copilot** — `copilot/evidence.py` extracts _trusted structured evidence_ from the
+  deterministic stack (graph, blast radius, quantum exposure, recommender, cost,
+  failure, interop, temporal GNN); `copilot/explainer.py` routes the 7 questions
+  of §26 and builds human-readable answers; `copilot/llm.py` provides the
+  optional LLM polish hook (`LLM explains, never decides`) — set
+  `QTRUST_LLM_API_KEY` to enable, deterministic passthrough otherwise.
   `python -m qtrust_ai.copilot.explainer`
 - **Policy Engine** — `policy/parser.py` converts natural-language policy
-("Payment API cannot be down > 5 minutes", "Sat 02-04 only") into
-machine-checkable `PolicyConstraint`s; `policy/engine.py` maps them onto the
-constrained optimizer's `OptimizerConfig` and validates schedules.
+  ("Payment API cannot be down > 5 minutes", "Sat 02-04 only") into
+  machine-checkable `PolicyConstraint`s; `policy/engine.py` maps them onto the
+  constrained optimizer's `OptimizerConfig` and validates schedules.
   `python -m qtrust_ai.policy.engine`
 - **Benchmark** — `benchmark/dataset.py` generates the Q-Trust PQC-Migration
-Benchmark (target 10k orgs × 100k apps × 1M usages × 10M edges) with
-**org-level no-leakage splits** (train/val/test/enterprise-holdout/adversarial-holdout)
-and the full §28 attribute set; `benchmark/adversarial.py` generates the 11 §29
-hard cases. `python -m qtrust_ai.benchmark.dataset`
+  Benchmark (target 10k orgs × 100k apps × 1M usages × 10M edges) with
+  **org-level no-leakage splits** (train/val/test/enterprise-holdout/adversarial-holdout)
+  and the full §28 attribute set; `benchmark/adversarial.py` generates the 11 §29
+  hard cases. `python -m qtrust_ai.benchmark.dataset`
 - **Metrics** — `metrics/core.py` (pure-Python) + `metrics/suite.py` implement
-the §27 killer metric suite (discovery P/R/F1/FNR/coverage, risk AUROC/AUPRC/
-Brier/ECE, ranking τ/ρ/NDCG@K/P@K/R@K, migration MAE + failure AUROC, interop
-accuracy + latency error, planner risk/$ and risk/hour).
+  the §27 killer metric suite (discovery P/R/F1/FNR/coverage, risk AUROC/AUPRC/
+  Brier/ECE, ranking τ/ρ/NDCG@K/P@K/R@K, migration MAE + failure AUROC, interop
+  accuracy + latency error, planner risk/$ and risk/hour).
   `python -m qtrust_ai.metrics.suite`
 
 ## Usage

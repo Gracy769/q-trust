@@ -2,7 +2,7 @@
 
 **Event:** 24-hour onsite sprint, VIT Chennai, 9–10 January 2027.
 **Constraint that decides everything:** Round 2 must build what Round 1 proposed.
- So the three deliverables below are already named in the Round 1 submission.
+So the three deliverables below are already named in the Round 1 submission.
 If you win a slot and build something else, you are exposed.
 
 This document is also the answer to the question every judge asks:
@@ -75,7 +75,7 @@ and say so. A green demo beats a half-migrated wallet stack.
 labels. The project's own scorecard says so. Adaption provides 1,250 free
 fine-tuning credits — use them on the real gap, not a demo.
 
-**Build:** fine-tune a PQC *remediation* classifier (vulnerable crypto usage →
+**Build:** fine-tune a PQC _remediation_ classifier (vulnerable crypto usage →
 recommended replacement) and expose it behind the inspector's existing
 recommendation path. Keep the regex/baseline result as the comparison row.
 
@@ -107,15 +107,15 @@ them is stronger than half-fixing them at 4 a.m.
 
 ## Hour-by-hour
 
-| Hour | Work | Exit condition |
-|---|---|---|
-| 00–01 | Lock scope, create three branches, confirm partner signups | All three deliverables on the whiteboard |
-| 01–05 | A — trustless verifier | Backend stopped, verification passes |
-| 05–09 | B — wallet migration | Build green, audit green, or reverted with a stated reason |
-| 09–13 | C — Adaption fine-tune | Baseline vs fine-tuned table exists |
-| 13–16 | Optional ElevenLabs, or hardening if C ran long | One slide, one working path |
-| 16–20 | Full demo dry run 5×, screenshots, fixes | Zero failures in five consecutive runs |
-| 20–24 | Pitch rehearsal, Q&A drill, sleep if possible | Every member can answer "what did you build here?" |
+| Hour  | Work                                                       | Exit condition                                             |
+| ----- | ---------------------------------------------------------- | ---------------------------------------------------------- |
+| 00–01 | Lock scope, create three branches, confirm partner signups | All three deliverables on the whiteboard                   |
+| 01–05 | A — trustless verifier                                     | Backend stopped, verification passes                       |
+| 05–09 | B — wallet migration                                       | Build green, audit green, or reverted with a stated reason |
+| 09–13 | C — Adaption fine-tune                                     | Baseline vs fine-tuned table exists                        |
+| 13–16 | Optional ElevenLabs, or hardening if C ran long            | One slide, one working path                                |
+| 16–20 | Full demo dry run 5×, screenshots, fixes                   | Zero failures in five consecutive runs                     |
+| 20–24 | Pitch rehearsal, Q&A drill, sleep if possible              | Every member can answer "what did you build here?"         |
 
 ---
 

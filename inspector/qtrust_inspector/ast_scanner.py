@@ -7,6 +7,7 @@ structural regex pass runs over comment/string-masked source with
 statement-boundary guards. Every finding records the detector that produced
 it in ``metadata["detector"]`` so downstream consumers can weigh precision.
 """
+
 from __future__ import annotations
 
 import ast
@@ -225,7 +226,7 @@ def _dotted_chain(node: ast.expr, imports: _ImportMap) -> tuple[str, ...] | None
 def _endswith_suffix(chain: tuple[str, ...], suffix: tuple[str, ...]) -> bool:
     if len(suffix) > len(chain):
         return False
-    return tuple(chain[-len(suffix):]) == suffix
+    return tuple(chain[-len(suffix) :]) == suffix
 
 
 def _const_str(node: ast.expr | None) -> str | None:
@@ -1065,6 +1066,7 @@ def merge_findings_dedupe(
        Genuinely different algorithms (MD5 vs RSA, SHA-256 vs SHA3-256) are
        never collapsed.
     """
+
     def _norm_line(finding: AssetFinding) -> Any:
         metadata = finding.metadata or {}
         line: Any = metadata.get("line")

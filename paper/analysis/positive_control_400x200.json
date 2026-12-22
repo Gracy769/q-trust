@@ -3,9 +3,7 @@
   "n_train": 400,
   "n_test": 100,
   "epochs": 200,
-  "seeds": [
-    42
-  ],
+  "seeds": [42],
   "summary": {
     "gnn": {
       "mean": 0.8949979371095949,

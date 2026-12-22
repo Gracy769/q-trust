@@ -2,6 +2,7 @@
 Data lineage — every dataset/model/prediction is hash-anchored for reproducibility
 (qtrust strategy §49-50). Produces Merkle-rooted evidence for on-chain anchoring.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -59,4 +60,10 @@ def verify_lineage(path: Path, expected_hash: str) -> bool:
     return sha256_json(data) == expected_hash
 
 
-__all__ = ["DataLineage", "sha256_bytes", "sha256_json", "git_commit_hash", "write_lineage"]
+__all__ = [
+    "DataLineage",
+    "sha256_bytes",
+    "sha256_json",
+    "git_commit_hash",
+    "write_lineage",
+]

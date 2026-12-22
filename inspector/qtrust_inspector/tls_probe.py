@@ -7,6 +7,7 @@ Probes live TLS endpoints for:
 - Server cipher preference detection
 - TLS 1.2 downgrade vulnerability detection
 """
+
 from __future__ import annotations
 
 import socket
@@ -28,6 +29,7 @@ from .pcap_scanner import GROUP_NAMES as PCAP_GROUP_NAMES
 @dataclass
 class TLSProbeResult:
     """Result of a deep TLS probe."""
+
     host: str
     port: int
     tls_version: str = ""
@@ -114,7 +116,9 @@ def probe_tls_endpoint(
         ctx.verify_mode = ssl.CERT_NONE
         # Deliberate: this tool PROBES endpoints for weak cipher suites, so it
         # must offer the full cipher range to enumerate what a server accepts.
-        ctx.set_ciphers("ALL")  # nosemgrep: python.lang.security.audit.insecure-transport.ssl.no-set-ciphers.no-set-ciphers
+        ctx.set_ciphers(
+            "ALL"
+        )  # nosemgrep: python.lang.security.audit.insecure-transport.ssl.no-set-ciphers.no-set-ciphers
 
         with socket.create_connection((host, port), timeout=timeout) as sock:
             with ctx.wrap_socket(sock, server_hostname=host) as ssock:
@@ -176,7 +180,11 @@ def probe_tls_endpoint(
         pass
 
     if deep_probe or enumerate_sigalgs:
-        result["known_pqc_sigalgs"] = [name for name in TLS_SIGALG_CODEPOINTS.values() if "MLDSA" in name.lower() or name.startswith("slhdsa")]
+        result["known_pqc_sigalgs"] = [
+            name
+            for name in TLS_SIGALG_CODEPOINTS.values()
+            if "MLDSA" in name.lower() or name.startswith("slhdsa")
+        ]
         # pqc_signature_detected remains as set by the real handshake (or False
         # for classical hosts). Never set to True from static enumeration.
 

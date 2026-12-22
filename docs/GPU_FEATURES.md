@@ -30,6 +30,7 @@ epoch ~130 of 200). Under the corrected per-node-rank canonicalprotocol (`benchm
 of a sequence-correlation bug in `benchmark.score_order`, fixed in v2.1.
 
 **Usage:**
+
 ```bash
 cd planner
 python -m qtrust_planner.train_gpu --epochs 200 --n-graphs 100000
@@ -54,6 +55,7 @@ QSTriage is rule-based. Keyfactor is vendor-specific. Q-Trust is the first
 to verify PQC implementations for side-channel resistance.
 
 **Usage:**
+
 ```python
 from qtrust_inspector.side_channel import SideChannelAnalyzer
 
@@ -71,6 +73,7 @@ result = analyzer.analyze_simulated(leakage_prob=0.8)  # leaking
 ```
 
 **Verdicts:**
+
 - `SIDE_CHANNEL_VERIFIED` — calibrated leakage probability < 10%
 - `SIDE_CHANNEL_LOW_RISK` — 10–50%
 - `SIDE_CHANNEL_HIGH_RISK` — > 50%
@@ -101,6 +104,7 @@ the result honestly via `method="classical_fallback (quantum sim unavailable)"`.
 using GPU-accelerated quantum simulation."
 
 **Usage:**
+
 ```python
 from qtrust_planner.quantum_estimator import QuantumThreatEstimator
 
@@ -116,6 +120,7 @@ estimate = estimator.estimate_qubits_for_rsa(2048)
 ```
 
 **Installation:**
+
 ```bash
 pip install qiskit-aer-gpu
 ```
@@ -133,6 +138,7 @@ scoring on all discovered assets at once.
 Serial scanning takes hours; parallel scanning takes minutes.
 
 **Usage:**
+
 ```python
 from qtrust_inspector.parallel_scanner import ParallelScanner
 import asyncio
@@ -161,6 +167,7 @@ and creates a durable moat.
 
 **Usage:** (vectorized PPO — one batched GNN forward per step across all
 64 envs, with honest importance ratios recomputed under the updated policy)
+
 ```bash
 cd planner
 
@@ -187,6 +194,7 @@ anomalous changes that may indicate security incidents.
 additions, and sudden appearance of weak algorithms — automatically.
 
 **Usage:**
+
 ```python
 from qtrust_inspector.anomaly_detector import CBOMAnomalyDetector
 
@@ -219,6 +227,7 @@ POST /v1/gpu/rl/plan                    — RL-based migration plan
 ```
 
 Enable in backend:
+
 ```bash
 # In backend/.env
 QTRUST_GPU_ENABLED=true
@@ -231,14 +240,14 @@ QTRUST_SIDE_CHANNEL_ALLOWED_COMMANDS=[["/opt/pqc/ml_dsa_sign","input.hex"]]
 
 ## Hardware Requirements
 
-| Feature | Minimum GPU | Recommended | Memory |
-|---|---|---|---|
-| GNN training (100K graphs) | RTX 3090 | A100 40GB | 8GB |
-| Side-channel analysis | RTX 3090 | A100 40GB | 4GB |
-| Quantum simulation | A100 40GB | A100 80GB | 5GB (N=77) |
-| Parallel scanning | None (CPU OK) | A100 for batch scoring | 2GB |
-| RL agent training | RTX 3090 | A100 40GB | 4GB |
-| Anomaly detection | None (CPU OK) | A100 for fast training | 2GB |
+| Feature                    | Minimum GPU   | Recommended            | Memory     |
+| -------------------------- | ------------- | ---------------------- | ---------- |
+| GNN training (100K graphs) | RTX 3090      | A100 40GB              | 8GB        |
+| Side-channel analysis      | RTX 3090      | A100 40GB              | 4GB        |
+| Quantum simulation         | A100 40GB     | A100 80GB              | 5GB (N=77) |
+| Parallel scanning          | None (CPU OK) | A100 for batch scoring | 2GB        |
+| RL agent training          | RTX 3090      | A100 40GB              | 4GB        |
+| Anomaly detection          | None (CPU OK) | A100 for fast training | 2GB        |
 
 ---
 
@@ -280,12 +289,12 @@ pointing at `make -f Makefile.gpu side-channel-train`.
 
 ## Model checkpoints
 
-| Checkpoint | Produced by | Consumed by |
-|---|---|---|
-| `planner/model_gpu_v3.pt` | `make -f Makefile.gpu train-gnn[-quick]` | parallel scanner risk scoring, planner server |
-| `planner/rl_agent.pt` | `make -f Makefile.gpu train-rl[-quick]` | planner `/rl/plan` (`rl_policy`) |
+| Checkpoint                        | Produced by                               | Consumed by                                           |
+| --------------------------------- | ----------------------------------------- | ----------------------------------------------------- |
+| `planner/model_gpu_v3.pt`         | `make -f Makefile.gpu train-gnn[-quick]`  | parallel scanner risk scoring, planner server         |
+| `planner/rl_agent.pt`             | `make -f Makefile.gpu train-rl[-quick]`   | planner `/rl/plan` (`rl_policy`)                      |
 | `inspector/side_channel_model.pt` | `make -f Makefile.gpu side-channel-train` | bridge `side-channel` via `QTRUST_SIDE_CHANNEL_MODEL` |
-| `inspector/anomaly_model.pt` | `make -f Makefile.gpu anomaly-train` | bridge `anomaly` via `QTRUST_ANOMALY_MODEL` |
+| `inspector/anomaly_model.pt`      | `make -f Makefile.gpu anomaly-train`      | bridge `anomaly` via `QTRUST_ANOMALY_MODEL`           |
 
 Checkpoints are `.gitignore`d artifacts — train them on the target GPU host.
 The anomaly VAE checkpoint stores its calibrated decision threshold alongside

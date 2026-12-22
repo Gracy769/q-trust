@@ -31,9 +31,24 @@ ALGORITHM_PROPERTIES: dict[str, dict[str, Any]] = {
 }
 
 WEAK_ALGORITHMS = {
-    "MD5", "SHA1", "DES", "3DES", "RC4", "Blowfish", "IDEA",
-    "RSA", "ECDSA", "ECDH", "DSA", "Ed25519", "Ed448", "DH",
-    "HMAC-SHA1", "HMAC-SHA256", "HMAC-SHA384", "HMAC-SHA512",
+    "MD5",
+    "SHA1",
+    "DES",
+    "3DES",
+    "RC4",
+    "Blowfish",
+    "IDEA",
+    "RSA",
+    "ECDSA",
+    "ECDH",
+    "DSA",
+    "Ed25519",
+    "Ed448",
+    "DH",
+    "HMAC-SHA1",
+    "HMAC-SHA256",
+    "HMAC-SHA384",
+    "HMAC-SHA512",
 }
 
 
@@ -46,8 +61,7 @@ def _finding_to_component(
     props = ALGORITHM_PROPERTIES.get(alg, {"name": alg, "scheme": alg})
     alg_lower = alg.lower()
     quantum_safe = not any(
-        weak.lower() in alg_lower or alg_lower.startswith(weak.lower())
-        for weak in WEAK_ALGORITHMS
+        weak.lower() in alg_lower or alg_lower.startswith(weak.lower()) for weak in WEAK_ALGORITHMS
     )
 
     cdx_component: dict[str, Any] = {
@@ -70,9 +84,7 @@ def _finding_to_component(
     }
 
     if finding.fingerprint_sha256:
-        cdx_component["hashes"] = [
-            {"alg": "SHA-256", "content": finding.fingerprint_sha256}
-        ]
+        cdx_component["hashes"] = [{"alg": "SHA-256", "content": finding.fingerprint_sha256}]
 
     if finding.issuer:
         cdx_component["cryptoProperties"]["certificates"] = [
@@ -88,13 +100,9 @@ def _finding_to_component(
 
     if risk_scores and finding.host in risk_scores:
         score = risk_scores[finding.host]
-        cdx_component["properties"].append(
-            {"name": "qtrust:risk_score", "value": str(score)}
-        )
+        cdx_component["properties"].append({"name": "qtrust:risk_score", "value": str(score)})
 
-    cdx_component["properties"].append(
-        {"name": "qtrust:criticality", "value": finding.criticality}
-    )
+    cdx_component["properties"].append({"name": "qtrust:criticality", "value": finding.criticality})
 
     return cdx_component
 

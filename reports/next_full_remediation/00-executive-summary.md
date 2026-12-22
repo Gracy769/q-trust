@@ -11,17 +11,17 @@ modified; no deployed contract state was changed or claimed.
 
 ### What changed (Mission-2 commits on PR #185)
 
-| Commit | Change |
-|---|---|
+| Commit    | Change                                                                                               |
+| --------- | ---------------------------------------------------------------------------------------------------- |
 | `7bef81d` | Regenerated ABI bindings (governance `cancel`/`scheduleUpgrade`) — fixed PR #185's sole red CI check |
-| `fadada8` | Next.js 16.4.3 → 16.5.1 (7 moderate Nov-2026 advisories resolved; 0 remaining per npm bulk API) |
-| `d14664b` | `npm audit fix` — cross-spawn critical eliminated (frontend 12→3 vulns, 0 crit/high) |
-| `2752774` | Nonce CSP on dynamic routes via `src/proxy.ts` (TD-18 narrowed; static tier documented) |
-| `3ad0d79` | Contracts G-2/G-3/G-4 + SSRF G-5 (both twins) |
-| `29591ee` | SDK did:web percent-decoding + traversal rejection (G-7); passport key `0600` (G-6) |
-| `251c039` | Per-route rate limits on public-compute routes (G-8) |
-| `67295d2` | Step-8 Docker evidence (daemon down; static audit; CI gap) |
-| `5d183dd` | Honest 503 for unconfigured registries (G-9 backend + G-10 frontend) |
+| `fadada8` | Next.js 16.4.3 → 16.5.1 (7 moderate Nov-2026 advisories resolved; 0 remaining per npm bulk API)      |
+| `d14664b` | `npm audit fix` — cross-spawn critical eliminated (frontend 12→3 vulns, 0 crit/high)                 |
+| `2752774` | Nonce CSP on dynamic routes via `src/proxy.ts` (TD-18 narrowed; static tier documented)              |
+| `3ad0d79` | Contracts G-2/G-3/G-4 + SSRF G-5 (both twins)                                                        |
+| `29591ee` | SDK did:web percent-decoding + traversal rejection (G-7); passport key `0600` (G-6)                  |
+| `251c039` | Per-route rate limits on public-compute routes (G-8)                                                 |
+| `67295d2` | Step-8 Docker evidence (daemon down; static audit; CI gap)                                           |
+| `5d183dd` | Honest 503 for unconfigured registries (G-9 backend + G-10 frontend)                                 |
 
 Interleaved owner-side commits (`cd49b02`, `a05f517`, `5e46f54`, PR #186 merge `d63dafb`)
 were integrated by rebase; no force-pushes, no history edits.

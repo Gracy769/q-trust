@@ -12,6 +12,7 @@ machine-visible instead of silently trusted.
 Usage:
     python scripts/build_checkpoint_manifest.py
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -25,9 +26,19 @@ PLANNER = REPO_ROOT / "planner"
 MANIFEST_PATH = PLANNER / "checkpoint_manifest.json"
 
 LINEAGE_KEYS = (
-    "model_config", "seed", "data_hash", "epochs", "total_epochs",
-    "init_from", "norm", "n_graphs", "n_real_graphs", "learning_rate",
-    "val_split", "best_val_kendall", "lineage",
+    "model_config",
+    "seed",
+    "data_hash",
+    "epochs",
+    "total_epochs",
+    "init_from",
+    "norm",
+    "n_graphs",
+    "n_real_graphs",
+    "learning_rate",
+    "val_split",
+    "best_val_kendall",
+    "lineage",
 )
 
 
@@ -41,6 +52,7 @@ def sha256_file(path: Path, chunk: int = 1 << 20) -> str:
 
 def describe(path: Path) -> dict:
     import torch
+
     entry: dict = {
         "file": path.name,
         "bytes": path.stat().st_size,
@@ -51,19 +63,25 @@ def describe(path: Path) -> dict:
     except Exception as exc:
         entry["error"] = f"unreadable: {exc}"
         return entry
-    if not isinstance(payload, dict) or "state_dict" not in payload and \
-            "model_state_dict" not in payload:
+    if (
+        not isinstance(payload, dict)
+        or "state_dict" not in payload
+        and "model_state_dict" not in payload
+    ):
         entry["lineage_status"] = "missing"
-        entry["note"] = ("raw state dict without a metadata wrapper — "
-                         "cannot prove which script/config produced it")
+        entry["note"] = (
+            "raw state dict without a metadata wrapper — "
+            "cannot prove which script/config produced it"
+        )
         entry["n_tensors"] = len(payload) if isinstance(payload, dict) else 0
         return entry
     entry["lineage_status"] = "present"
     for k in LINEAGE_KEYS:
         if k in payload:
             v = payload[k]
-            entry[k] = v if not isinstance(v, dict) else json.loads(
-                json.dumps(v, default=str))
+            entry[k] = (
+                v if not isinstance(v, dict) else json.loads(json.dumps(v, default=str))
+            )
     return entry
 
 
@@ -74,8 +92,10 @@ def main() -> None:
         sys.exit(1)
     manifest = {
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "purpose": ("TD-02: machine-checkable lineage for shipped model "
-                    "checkpoints; flags any raw-state-dict artifact"),
+        "purpose": (
+            "TD-02: machine-checkable lineage for shipped model "
+            "checkpoints; flags any raw-state-dict artifact"
+        ),
         "checkpoints": [],
     }
     for p in ckpts:
@@ -86,14 +106,21 @@ def main() -> None:
         print(f"  {p.name:24s} {entry['bytes']:>12,} B  {flag}")
 
     MANIFEST_PATH.write_text(json.dumps(manifest, indent=2))
-    missing = [c["file"] for c in manifest["checkpoints"]
-               if c.get("lineage_status") != "present"]
-    print(f"\nWrote {MANIFEST_PATH} ({len(ckpts)} checkpoints, "
-          f"{len(missing)} without lineage)")
+    missing = [
+        c["file"]
+        for c in manifest["checkpoints"]
+        if c.get("lineage_status") != "present"
+    ]
+    print(
+        f"\nWrote {MANIFEST_PATH} ({len(ckpts)} checkpoints, "
+        f"{len(missing)} without lineage)"
+    )
     if missing:
         print("Lineage missing: " + ", ".join(missing))
-        print("Re-run the corresponding training script to regenerate with "
-              "full lineage before citing these checkpoints.")
+        print(
+            "Re-run the corresponding training script to regenerate with "
+            "full lineage before citing these checkpoints."
+        )
 
 
 if __name__ == "__main__":

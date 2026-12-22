@@ -67,7 +67,10 @@ export default function DemoPage() {
       <ScrollProgress />
       <main>
         {/* Hero */}
-        <section className="relative overflow-hidden border-b border-white/10" aria-labelledby="demo-heading">
+        <section
+          className="relative overflow-hidden border-b border-white/10"
+          aria-labelledby="demo-heading"
+        >
           <div
             className="hero-grid pointer-events-none absolute inset-0"
             aria-hidden="true"
@@ -80,7 +83,8 @@ export default function DemoPage() {
               id="demo-heading"
               className="mt-6 max-w-4xl text-display-md font-semibold text-night-ink"
             >
-              See Q-Trust run, <span className="text-quantum-soft">end to end.</span>
+              See Q-Trust run,{" "}
+              <span className="text-quantum-soft">end to end.</span>
             </h1>
             <p className="mt-7 max-w-2xl text-base leading-7 text-night-ink-soft sm:text-lg sm:leading-8">
               A three-minute narrated walkthrough of the full loop — discovery,
@@ -124,10 +128,16 @@ export default function DemoPage() {
         </section>
 
         {/* Feature tour — pinned horizontal on desktop, plain grid otherwise. */}
-        <HorizontalTour clips={TOUR} heading={<>One system for the whole migration.</>} />
+        <HorizontalTour
+          clips={TOUR}
+          heading={<>One system for the whole migration.</>}
+        />
 
         {/* CTA */}
-        <section className="bg-night text-night-ink" aria-labelledby="demo-cta-heading">
+        <section
+          className="bg-night text-night-ink"
+          aria-labelledby="demo-cta-heading"
+        >
           <div className="mx-auto max-w-[88rem] px-5 py-16 sm:px-8 lg:px-12">
             <Reveal>
               <div className="flex flex-col justify-between gap-8 border-t border-white/15 pt-8 lg:flex-row lg:items-end">
@@ -135,7 +145,10 @@ export default function DemoPage() {
                   id="demo-cta-heading"
                   className="max-w-3xl text-3xl font-semibold leading-[0.95] tracking-[-0.05em] sm:text-5xl"
                 >
-                  Watch it once. <span className="text-night-ink-soft">Then run it on your own estate.</span>
+                  Watch it once.{" "}
+                  <span className="text-night-ink-soft">
+                    Then run it on your own estate.
+                  </span>
                 </h2>
                 <div className="flex flex-wrap gap-3">
                   <MagneticButton>

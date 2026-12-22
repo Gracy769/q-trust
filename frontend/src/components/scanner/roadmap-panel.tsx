@@ -71,9 +71,15 @@ export function RoadmapPanel({ state }: { state: ScannerState }) {
           </p>
         ) : (
           <>
-            {roadmapError && <p className="text-xs text-danger">{roadmapError}</p>}
+            {roadmapError && (
+              <p className="text-xs text-danger">{roadmapError}</p>
+            )}
             {roadmapLoading && (
-              <div aria-busy="true" aria-label="Generating roadmap" className="mt-4 space-y-3">
+              <div
+                aria-busy="true"
+                aria-label="Generating roadmap"
+                className="mt-4 space-y-3"
+              >
                 <Skeleton className="h-5 w-44" />
                 <Skeleton className="h-16 w-full" />
                 <Skeleton className="h-16 w-full" />
@@ -96,7 +102,9 @@ export function RoadmapPanel({ state }: { state: ScannerState }) {
                     </p>
                     <p className="mt-2 font-mono text-3xl font-semibold leading-none text-foreground tabular-nums">
                       {roadmap.summary.totalDays}{" "}
-                      <span className="text-base font-normal text-muted-foreground">days</span>
+                      <span className="text-base font-normal text-muted-foreground">
+                        days
+                      </span>
                     </p>
                   </div>
                   <div className="bg-canvas p-5">
@@ -112,8 +120,13 @@ export function RoadmapPanel({ state }: { state: ScannerState }) {
                       Est. completion
                     </p>
                     <p className="mt-2 flex items-center gap-2 font-mono text-lg font-semibold text-foreground">
-                      <ClockIcon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-                      {new Date(roadmap.summary.completionDate).toLocaleDateString()}
+                      <ClockIcon
+                        className="h-4 w-4 text-muted-foreground"
+                        aria-hidden="true"
+                      />
+                      {new Date(
+                        roadmap.summary.completionDate,
+                      ).toLocaleDateString()}
                     </p>
                   </div>
                 </div>
@@ -132,13 +145,21 @@ export function RoadmapPanel({ state }: { state: ScannerState }) {
                       </div>
                       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
                         <div>
-                          <h3 className="text-sm font-semibold text-foreground">{phase.title}</h3>
-                          <StatusPill tone={severityTone(phase.priority)} className="mt-1.5">
+                          <h3 className="text-sm font-semibold text-foreground">
+                            {phase.title}
+                          </h3>
+                          <StatusPill
+                            tone={severityTone(phase.priority)}
+                            className="mt-1.5"
+                          >
                             {phase.priority}
                           </StatusPill>
                         </div>
                         <span className="inline-flex items-center gap-1 font-mono text-micro text-muted-foreground tabular-nums">
-                          <ClockIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                          <ClockIcon
+                            className="h-3.5 w-3.5"
+                            aria-hidden="true"
+                          />
                           {phase.estimatedDays}d
                         </span>
                       </div>

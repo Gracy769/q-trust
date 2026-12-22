@@ -47,7 +47,11 @@ describe("fetchWithRetry", () => {
       return calls.length === 1 ? html(530) : json(200, { plan: "ok" });
     }) as unknown as typeof fetch;
 
-    const res = await fetchWithRetry("https://planner.test/plan", { method: "POST" }, { baseDelayMs: 1 });
+    const res = await fetchWithRetry(
+      "https://planner.test/plan",
+      { method: "POST" },
+      { baseDelayMs: 1 },
+    );
 
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ plan: "ok" });
@@ -58,7 +62,11 @@ describe("fetchWithRetry", () => {
     const spy = vi.fn(async () => json(422, { error: "bad" }));
     globalThis.fetch = spy as unknown as typeof fetch;
 
-    const res = await fetchWithRetry("https://planner.test/plan", { method: "POST" }, { baseDelayMs: 1 });
+    const res = await fetchWithRetry(
+      "https://planner.test/plan",
+      { method: "POST" },
+      { baseDelayMs: 1 },
+    );
 
     expect(res.status).toBe(422);
     expect(spy).toHaveBeenCalledTimes(1);
@@ -68,7 +76,11 @@ describe("fetchWithRetry", () => {
     const spy = vi.fn(async () => json(429, { error: "slow down" }));
     globalThis.fetch = spy as unknown as typeof fetch;
 
-    const res = await fetchWithRetry("https://planner.test/plan", { method: "POST" }, { baseDelayMs: 1 });
+    const res = await fetchWithRetry(
+      "https://planner.test/plan",
+      { method: "POST" },
+      { baseDelayMs: 1 },
+    );
 
     expect(res.status).toBe(429);
     expect(spy).toHaveBeenCalledTimes(1);
@@ -99,7 +111,11 @@ describe("fetchWithRetry", () => {
     globalThis.fetch = spy as unknown as typeof fetch;
 
     await expect(
-      fetchWithRetry("https://planner.test/plan", { method: "POST" }, { attempts: 3, baseDelayMs: 1 }),
+      fetchWithRetry(
+        "https://planner.test/plan",
+        { method: "POST" },
+        { attempts: 3, baseDelayMs: 1 },
+      ),
     ).rejects.toThrow(/timeout/i);
     expect(spy).toHaveBeenCalledTimes(1);
   });
@@ -111,7 +127,11 @@ describe("fetchWithRetry", () => {
     globalThis.fetch = spy as unknown as typeof fetch;
 
     await expect(
-      fetchWithRetry("https://planner.test/plan", { method: "POST" }, { attempts: 2, baseDelayMs: 1 }),
+      fetchWithRetry(
+        "https://planner.test/plan",
+        { method: "POST" },
+        { attempts: 2, baseDelayMs: 1 },
+      ),
     ).rejects.toThrow(/fetch failed/);
     expect(spy).toHaveBeenCalledTimes(2);
   });

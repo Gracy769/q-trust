@@ -7,6 +7,7 @@ legitimately quote 0.9525 as the *corrected-from* value.
 Canonical corrected values (source of truth: paper/REANALYSIS.md):
   F1 0.9395, precision 0.9279, recall 0.9514.
 """
+
 import io
 import os
 import sys
@@ -48,7 +49,9 @@ HISTORICAL_NOTE = (
     "accordingly."
 )
 HISTORICAL_FILES = {
-    "CHANGELOG.md", "RELEASE_CHECKLIST.md", "RISK_REGISTER.md",
+    "CHANGELOG.md",
+    "RELEASE_CHECKLIST.md",
+    "RISK_REGISTER.md",
 }
 
 changed = []

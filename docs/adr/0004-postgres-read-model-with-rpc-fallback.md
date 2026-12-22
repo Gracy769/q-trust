@@ -27,11 +27,11 @@ pagination), not availability.
 
 Consequences:
 
-* Fast dashboards and pagination without indexing infrastructure beyond one
+- Fast dashboards and pagination without indexing infrastructure beyond one
   Postgres container.
-* Event-sourced rebuild: dropping all rows and replaying from genesis
+- Event-sourced rebuild: dropping all rows and replaying from genesis
   reproduces identical state (see backup-restore drill).
-* Reorg safety depends on confirmation depth vs Base's shallow reorgs;
+- Reorg safety depends on confirmation depth vs Base's shallow reorgs;
   defaults (12 blocks) chosen accordingly.
-* Dual read paths mean two code paths to test; fallback behavior is covered by
+- Dual read paths mean two code paths to test; fallback behavior is covered by
   service-level tests.

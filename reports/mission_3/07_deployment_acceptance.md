@@ -20,12 +20,12 @@ a release. Not a code defect found this phase.
 
 Unauthenticated external checks this session:
 
-| URL | Result |
-|---|---|
-| `https://q-trust.vercel.app/` | **503**, `x-vercel-error: DEPLOYMENT_PAUSED`, body "The deployment is currently unavailable" |
-| `https://q-trust.vercel.app/api/health` | 503 (same paused deployment) |
-| `https://q-trust.vercel.app/scanner` | 503 (same) |
-| Control `https://www.google.com` | 200 (egress healthy; 503 is deployment-specific, not interception) |
+| URL                                     | Result                                                                                       |
+| --------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `https://q-trust.vercel.app/`           | **503**, `x-vercel-error: DEPLOYMENT_PAUSED`, body "The deployment is currently unavailable" |
+| `https://q-trust.vercel.app/api/health` | 503 (same paused deployment)                                                                 |
+| `https://q-trust.vercel.app/scanner`    | 503 (same)                                                                                   |
+| Control `https://www.google.com`        | 200 (egress healthy; 503 is deployment-specific, not interception)                           |
 
 No token was requested or used (owner-only per mission rules). The
 pause state is an owner-side Vercel setting; unpausing/redeploying is
@@ -52,9 +52,9 @@ branch CI runs on push of this branch (owner reviews the PR).
 
 ## Verdicts
 
-| Surface | Verdict |
-|---|---|
-| Local Docker image build/smoke | BLOCKED (daemon down) |
-| Vercel live site/API | BLOCKED (DEPLOYMENT_PAUSED, owner action) |
-| CI publish-docker path | NOT VERIFIED (tag-gated; no run exercised) |
-| PR #187 CI | PARTIALLY VERIFIED (30✓/3 skip-env/0 fail at tally; 2 checks were in flight) |
+| Surface                        | Verdict                                                                      |
+| ------------------------------ | ---------------------------------------------------------------------------- |
+| Local Docker image build/smoke | BLOCKED (daemon down)                                                        |
+| Vercel live site/API           | BLOCKED (DEPLOYMENT_PAUSED, owner action)                                    |
+| CI publish-docker path         | NOT VERIFIED (tag-gated; no run exercised)                                   |
+| PR #187 CI                     | PARTIALLY VERIFIED (30✓/3 skip-env/0 fail at tally; 2 checks were in flight) |

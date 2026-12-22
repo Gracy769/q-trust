@@ -12,17 +12,29 @@ from qtrust_inspector.models import AssetFinding
 def _classical_estate() -> list[AssetFinding]:
     return [
         AssetFinding(
-            asset_type="tls_connection", host="legacy.example", port=443,
-            algorithm="RSA-2048", key_type="RSA", key_size=2048, criticality="critical",
+            asset_type="tls_connection",
+            host="legacy.example",
+            port=443,
+            algorithm="RSA-2048",
+            key_type="RSA",
+            key_size=2048,
+            criticality="critical",
             not_after="2028-01-01T00:00:00Z",
         ),
         AssetFinding(
-            asset_type="tls_cipher_suite", host="legacy.example", port=443,
-            algorithm="TLS 1.2", cipher="AES128-SHA", criticality="high",
+            asset_type="tls_cipher_suite",
+            host="legacy.example",
+            port=443,
+            algorithm="TLS 1.2",
+            cipher="AES128-SHA",
+            criticality="high",
         ),
         AssetFinding(
-            asset_type="file_key", host="/keys/old.pem", algorithm="3DES",
-            key_size=168, criticality="high",
+            asset_type="file_key",
+            host="/keys/old.pem",
+            algorithm="3DES",
+            key_size=168,
+            criticality="high",
         ),
     ]
 
@@ -30,9 +42,13 @@ def _classical_estate() -> list[AssetFinding]:
 def _pqc_estate() -> list[AssetFinding]:
     return [
         AssetFinding(
-            asset_type="tls_connection", host="pqc.example", port=443,
-            algorithm="ML-KEM-1024", criticality="high",
-            not_after="2030-01-01T00:00:00Z", issuer="Example CA",
+            asset_type="tls_connection",
+            host="pqc.example",
+            port=443,
+            algorithm="ML-KEM-1024",
+            criticality="high",
+            not_after="2030-01-01T00:00:00Z",
+            issuer="Example CA",
             metadata={
                 "algorithm_abstracted": True,
                 "config_driven": True,
@@ -43,16 +59,24 @@ def _pqc_estate() -> list[AssetFinding]:
             },
         ),
         AssetFinding(
-            asset_type="source_file", host="src/sign.py", algorithm="ML-DSA-87",
+            asset_type="source_file",
+            host="src/sign.py",
+            algorithm="ML-DSA-87",
             criticality="high",
             metadata={"provider": "liboqs", "config_driven": True, "rotation_days": 180},
         ),
         AssetFinding(
-            asset_type="tls_cipher_suite", host="pqc.example", port=443,
-            algorithm="AES-256-GCM", key_size=256, criticality="medium",
+            asset_type="tls_cipher_suite",
+            host="pqc.example",
+            port=443,
+            algorithm="AES-256-GCM",
+            key_size=256,
+            criticality="medium",
         ),
         AssetFinding(
-            asset_type="file_hash", host="manifest.json", algorithm="SHA-512",
+            asset_type="file_hash",
+            host="manifest.json",
+            algorithm="SHA-512",
             criticality="medium",
         ),
     ]
@@ -88,10 +112,16 @@ def test_agility_empty_estate_is_grade_e():
 
 
 def test_agility_metadata_improves_score():
-    bare = AssetFinding(asset_type="source_file", host="a.py", algorithm="AES-256-GCM", key_size=256)
+    bare = AssetFinding(
+        asset_type="source_file", host="a.py", algorithm="AES-256-GCM", key_size=256
+    )
     rich = AssetFinding(
-        asset_type="source_file", host="a.py", algorithm="AES-256-GCM", key_size=256,
-        not_after="2030-01-01", metadata={
+        asset_type="source_file",
+        host="a.py",
+        algorithm="AES-256-GCM",
+        key_size=256,
+        not_after="2030-01-01",
+        metadata={
             "algorithm_abstracted": True,
             "config_path": "settings.yaml",
             "rotation_days": 90,
@@ -133,7 +163,10 @@ def test_crqc_pqc_estate_has_lower_exposure_than_classical():
 
 def test_crqc_zero_value_has_zero_exposure():
     finding = AssetFinding(
-        asset_type="file_key", host="k.pem", algorithm="RSA-2048", key_size=2048,
+        asset_type="file_key",
+        host="k.pem",
+        algorithm="RSA-2048",
+        key_size=2048,
         metadata={"value_usd": 0},
     )
     report = assess([finding], trials=500, seed=5)
@@ -213,7 +246,10 @@ def test_dora_framework_scores_broken_primitive_non_compliant():
     broken = AssetFinding(asset_type="file_key", host="k", algorithm="RC4")
     result = engine.evaluate(broken, ComplianceFramework.DORA)
     assert result.non_compliant_count >= 1
-    assert any(r.rule_id == "DORA-ART9-3-CONTROLS" and r.status.value == "NON_COMPLIANT" for r in result.rules)
+    assert any(
+        r.rule_id == "DORA-ART9-3-CONTROLS" and r.status.value == "NON_COMPLIANT"
+        for r in result.rules
+    )
 
 
 def test_hipaa_framework_covers_at_rest_and_transit():

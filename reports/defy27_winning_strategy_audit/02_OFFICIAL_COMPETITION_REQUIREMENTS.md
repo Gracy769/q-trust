@@ -8,18 +8,18 @@ Text quotes are verbatim from those pages.
 
 ## Verified facts
 
-| # | Fact | Official evidence |
-|---|---|---|
-| F-1 | Event: DeFy'27, 24-hour Web3 & Blockchain Hackathon, VIT Chennai (M.G. Auditorium) | Devpost: "Event Date: 9–10 January 2027, Venue: M.G. Auditorium, VIT Chennai" |
-| F-2 | 4th edition, DAO Community + Business Innovation Club (BIC) | Devpost About |
-| F-3 | Format: online ideation round (Dec 2026) → top 30 teams to offline 24h build (9–10 Jan) → top 6 present to judges | Devpost |
-| F-4 | Team size **4–6 members** (REQUIRED) | Devpost "Team required: 4 to 6 members" |
-| F-5 | Eligibility: above legal age of majority; all countries excl. standard exceptions | Devpost |
-| F-6 | Registration via **Unstop** (`unstop.com/hackathons/defy27-...-1806122`) | Devpost "register through Unstop"; listing HTTP 200 |
-| F-7 | Round-1 submission = idea description + problem statement + proposed solution/approach | Devpost "What to Submit" |
-| F-8 | Prizes: ₹100,000 cash pool (2 winners, ₹50k cash component stated), + ElevenLabs (Overall ₹/$297pp Pro; Best ElevenLabs project $897pp Scale), + Adaption ($1,000 credits etc.) | Devpost prize blocks |
-| F-9 | Judging criteria (5, **no weights published**): Innovation & Originality; Technical Complexity (incl. "effective use of Web3 and blockchain technologies"); Feasibility; Real-World Impact; Scalability & Sustainability | Devpost Judging Criteria |
-| F-10 | Judges: "Will be revealed soon" (unnamed at fetch time) | Devpost |
+| #    | Fact                                                                                                                                                                                                                     | Official evidence                                                             |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| F-1  | Event: DeFy'27, 24-hour Web3 & Blockchain Hackathon, VIT Chennai (M.G. Auditorium)                                                                                                                                       | Devpost: "Event Date: 9–10 January 2027, Venue: M.G. Auditorium, VIT Chennai" |
+| F-2  | 4th edition, DAO Community + Business Innovation Club (BIC)                                                                                                                                                              | Devpost About                                                                 |
+| F-3  | Format: online ideation round (Dec 2026) → top 30 teams to offline 24h build (9–10 Jan) → top 6 present to judges                                                                                                        | Devpost                                                                       |
+| F-4  | Team size **4–6 members** (REQUIRED)                                                                                                                                                                                     | Devpost "Team required: 4 to 6 members"                                       |
+| F-5  | Eligibility: above legal age of majority; all countries excl. standard exceptions                                                                                                                                        | Devpost                                                                       |
+| F-6  | Registration via **Unstop** (`unstop.com/hackathons/defy27-...-1806122`)                                                                                                                                                 | Devpost "register through Unstop"; listing HTTP 200                           |
+| F-7  | Round-1 submission = idea description + problem statement + proposed solution/approach                                                                                                                                   | Devpost "What to Submit"                                                      |
+| F-8  | Prizes: ₹100,000 cash pool (2 winners, ₹50k cash component stated), + ElevenLabs (Overall ₹/$297pp Pro; Best ElevenLabs project $897pp Scale), + Adaption ($1,000 credits etc.)                                          | Devpost prize blocks                                                          |
+| F-9  | Judging criteria (5, **no weights published**): Innovation & Originality; Technical Complexity (incl. "effective use of Web3 and blockchain technologies"); Feasibility; Real-World Impact; Scalability & Sustainability | Devpost Judging Criteria                                                      |
+| F-10 | Judges: "Will be revealed soon" (unnamed at fetch time)                                                                                                                                                                  | Devpost                                                                       |
 
 ## NOT VERIFIED / absent from official pages fetched
 
@@ -35,7 +35,7 @@ Text quotes are verbatim from those pages.
 - Numeric judging weights: none published (brief's §12 weights are
   internal-only and are labeled as such).
 - Web3 mandate specifics: "effective use of Web3 and blockchain
-  technologies" is a *criteria* line, not a stated hard requirement
+  technologies" is a _criteria_ line, not a stated hard requirement
   or tech list. No required-chain/library found.
 - Sponsor build-with requirements: ElevenLabs/Adaption appear as
   **prize** sponsors; no mandatory-integration or bounty terms found.
@@ -53,10 +53,10 @@ Text quotes are verbatim from those pages.
 
 ## Requirements matrix (summary; full strategy in 13_)
 
-| Requirement | Status | Gap | Action | Priority |
-|---|---|---|---|---|
-| Register team 4–6 on Unstop | Unknown (owner) | team formation | OD-3 | P0 |
-| Round-1 idea submission (problem/solution/approach) | Not started in audit scope | text + differentiation | §13 draft | P0 |
-| Confirm deadline/track officially | NOT VERIFIED | organiser confirmation | OD-2 | P0 |
-| Web3 depth (judged) | partial (contracts exist; attestation story thin) | commit-bound passport demo | roadmap Stage B | P0 |
-| 24h buildable scope | needs scoping | cut list | §14 plan | P1 |
+| Requirement                                         | Status                                            | Gap                        | Action          | Priority |
+| --------------------------------------------------- | ------------------------------------------------- | -------------------------- | --------------- | -------- |
+| Register team 4–6 on Unstop                         | Unknown (owner)                                   | team formation             | OD-3            | P0       |
+| Round-1 idea submission (problem/solution/approach) | Not started in audit scope                        | text + differentiation     | §13 draft       | P0       |
+| Confirm deadline/track officially                   | NOT VERIFIED                                      | organiser confirmation     | OD-2            | P0       |
+| Web3 depth (judged)                                 | partial (contracts exist; attestation story thin) | commit-bound passport demo | roadmap Stage B | P0       |
+| 24h buildable scope                                 | needs scoping                                     | cut list                   | §14 plan        | P1       |

@@ -19,15 +19,15 @@ fail-closed verification (infrastructure failure is never a pass).
 
 ## What was delivered (code + tests, this session)
 
-| Phase | Deliverable |
-| --- | --- |
-| R-3 ML integrity | Hash-fallback can no longer decisive-flag or stamp `method="ml"` (`code_detector.py`); `ml_origin()` provenance; 7 new tests; canonical E-CANON metrics untouched |
-| R-4 Scanner hardening | Extraction charges **actual written bytes** during copy; lying-size archives rejected; partial files cleaned (`scan_core.py`); 8 new tests |
-| R-1 Commit-bound assessment | Fail-closed ref→SHA resolution (GitHub commits API, tarball fetched BY SHA); deterministic canonical manifest + content-derived `assessment_id`; `bindAssessmentManifest` + status lifecycle on `ComplianceAttestation` (append-only UUPS) |
-| R-2 EAS mirror + verifier | Bound-assessment EAS schema script; `eas-anchor.ts` (fail-closed, never fabricates UID/tx); `assessment-verifier.ts` 8-verdict taxonomy; standalone CLI exit codes 0/1/2/3 |
-| Phase 6 Lifecycle | Default certification policy now **requires revocation root** (max validity 90d); issuance refuses on missing OR unchecked revocation; `lifecycle_state` in bundle verification + UI copy (ACTIVE/EXPIRED/NOT_YET_VALID/INVALID/REVOKED_UNCHECKED) |
-| Phase 7 Multi-engine | SARIF normalizer preserving engine identity verbatim; pinned local semgrep rulepack; runner script; single-engine honestly labeled (trivy unavailable on this network, reported, not hidden) |
-| Phase 8/9 Demo/UX | `docker-compose.demo.yml` + `docs/DEMO_RUNBOOK.md` (wallet-free, secret-free demo); hero states "no wallet needed to verify"; STATUS.md supersession banner |
+| Phase                       | Deliverable                                                                                                                                                                                                                                        |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R-3 ML integrity            | Hash-fallback can no longer decisive-flag or stamp `method="ml"` (`code_detector.py`); `ml_origin()` provenance; 7 new tests; canonical E-CANON metrics untouched                                                                                  |
+| R-4 Scanner hardening       | Extraction charges **actual written bytes** during copy; lying-size archives rejected; partial files cleaned (`scan_core.py`); 8 new tests                                                                                                         |
+| R-1 Commit-bound assessment | Fail-closed ref→SHA resolution (GitHub commits API, tarball fetched BY SHA); deterministic canonical manifest + content-derived `assessment_id`; `bindAssessmentManifest` + status lifecycle on `ComplianceAttestation` (append-only UUPS)         |
+| R-2 EAS mirror + verifier   | Bound-assessment EAS schema script; `eas-anchor.ts` (fail-closed, never fabricates UID/tx); `assessment-verifier.ts` 8-verdict taxonomy; standalone CLI exit codes 0/1/2/3                                                                         |
+| Phase 6 Lifecycle           | Default certification policy now **requires revocation root** (max validity 90d); issuance refuses on missing OR unchecked revocation; `lifecycle_state` in bundle verification + UI copy (ACTIVE/EXPIRED/NOT_YET_VALID/INVALID/REVOKED_UNCHECKED) |
+| Phase 7 Multi-engine        | SARIF normalizer preserving engine identity verbatim; pinned local semgrep rulepack; runner script; single-engine honestly labeled (trivy unavailable on this network, reported, not hidden)                                                       |
+| Phase 8/9 Demo/UX           | `docker-compose.demo.yml` + `docs/DEMO_RUNBOOK.md` (wallet-free, secret-free demo); hero states "no wallet needed to verify"; STATUS.md supersession banner                                                                                        |
 
 ## Verification (all run this session — detail in §15)
 

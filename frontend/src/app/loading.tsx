@@ -33,7 +33,10 @@ export default function Loading() {
 
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {Array.from({ length: 4 }).map((_, index) => (
-              <div key={index} className="rounded-xl border border-border bg-canvas-raised p-5 shadow-sm">
+              <div
+                key={index}
+                className="rounded-xl border border-border bg-canvas-raised p-5 shadow-sm"
+              >
                 <Skeleton className="h-3 w-20" />
                 <Skeleton className="mt-4 h-7 w-24" />
                 <Skeleton className="mt-3 h-3 w-full bg-muted" />

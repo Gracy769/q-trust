@@ -21,6 +21,7 @@ Model (v1, deliberately simple and documented)
 The output is a distribution (P10/P50/P90), not a point estimate, so it can be
 used for budgeting and risk appetite without pretending precision.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -35,7 +36,20 @@ from .models import AssetFinding
 
 MODEL_VERSION = "crqc-mc/1.0"
 
-_PQC = ("ml_kem", "mlkem", "ml_dsa", "mldsa", "slh_dsa", "slhdsa", "falcon", "kyber", "dilithium", "frodo", "mceliece", "hqc")
+_PQC = (
+    "ml_kem",
+    "mlkem",
+    "ml_dsa",
+    "mldsa",
+    "slh_dsa",
+    "slhdsa",
+    "falcon",
+    "kyber",
+    "dilithium",
+    "frodo",
+    "mceliece",
+    "hqc",
+)
 _HYBRID = ("x25519mlkem", "x25519_mlkem", "hybrid", "xwing")
 _ASYM = ("rsa", "ecdsa", "dsa", "ecdh", "diffie", "dh_")
 _BROKEN = ("des", "3des", "rc4", "rc2", "md4", "md5", "sha1")
@@ -279,7 +293,10 @@ def assess(
     )
     payload = report.model_dump(mode="json")
     payload.pop("digest", None)
-    report.digest = "sha256:" + hashlib.sha256(
-        json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
-    ).hexdigest()
+    report.digest = (
+        "sha256:"
+        + hashlib.sha256(
+            json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()
+    )
     return report

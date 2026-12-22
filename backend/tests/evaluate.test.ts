@@ -12,11 +12,31 @@ describe("evaluate service", () => {
     const result = evaluate({
       ...baseRequest,
       evidence: [
-        { evidence_id: "e1", evidence_type: "scan", claims: { no_rsa_1024: true } },
-        { evidence_id: "e2", evidence_type: "scan", claims: { tls_min_key_bits: 2048 } },
-        { evidence_id: "e3", evidence_type: "plan", claims: { migration_plan_date: "2025-12-31" } },
-        { evidence_id: "e4", evidence_type: "scan", claims: { no_md5_sha1_signing: true } },
-        { evidence_id: "e5", evidence_type: "vendor", claims: { vendor_pqc_ready_count: 5 } },
+        {
+          evidence_id: "e1",
+          evidence_type: "scan",
+          claims: { no_rsa_1024: true },
+        },
+        {
+          evidence_id: "e2",
+          evidence_type: "scan",
+          claims: { tls_min_key_bits: 2048 },
+        },
+        {
+          evidence_id: "e3",
+          evidence_type: "plan",
+          claims: { migration_plan_date: "2025-12-31" },
+        },
+        {
+          evidence_id: "e4",
+          evidence_type: "scan",
+          claims: { no_md5_sha1_signing: true },
+        },
+        {
+          evidence_id: "e5",
+          evidence_type: "vendor",
+          claims: { vendor_pqc_ready_count: 5 },
+        },
       ],
     });
 
@@ -40,7 +60,11 @@ describe("evaluate service", () => {
     const result = evaluate({
       ...baseRequest,
       evidence: [
-        { evidence_id: "e1", evidence_type: "scan", claims: { no_rsa_1024: true } },
+        {
+          evidence_id: "e1",
+          evidence_type: "scan",
+          claims: { no_rsa_1024: true },
+        },
       ],
     });
 
@@ -59,11 +83,31 @@ describe("evaluate service", () => {
     const result = evaluate({
       ...baseRequest,
       evidence: [
-        { evidence_id: "e1", evidence_type: "scan", claims: { no_rsa_1024: true } },
-        { evidence_id: "e2", evidence_type: "scan", claims: { tls_min_key_bits: 2048 } },
-        { evidence_id: "e3", evidence_type: "plan", claims: { migration_plan_date: "2025-12-31" } },
-        { evidence_id: "e4", evidence_type: "scan", claims: { no_md5_sha1_signing: true } },
-        { evidence_id: "e5", evidence_type: "vendor", claims: { vendor_pqc_ready_count: 5 } },
+        {
+          evidence_id: "e1",
+          evidence_type: "scan",
+          claims: { no_rsa_1024: true },
+        },
+        {
+          evidence_id: "e2",
+          evidence_type: "scan",
+          claims: { tls_min_key_bits: 2048 },
+        },
+        {
+          evidence_id: "e3",
+          evidence_type: "plan",
+          claims: { migration_plan_date: "2025-12-31" },
+        },
+        {
+          evidence_id: "e4",
+          evidence_type: "scan",
+          claims: { no_md5_sha1_signing: true },
+        },
+        {
+          evidence_id: "e5",
+          evidence_type: "vendor",
+          claims: { vendor_pqc_ready_count: 5 },
+        },
       ],
     });
     expect(result.confidence).toBe(1.0);

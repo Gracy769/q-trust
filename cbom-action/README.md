@@ -18,7 +18,7 @@ jobs:
       - uses: humoge7502/q-trust/cbom-action@v2.2.2
         with:
           compliance: nist,cnsa
-          ci-gate: high        # fail the PR on high+ findings (omit to report only)
+          ci-gate: high # fail the PR on high+ findings (omit to report only)
       - uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: qtrust.sarif
@@ -27,15 +27,15 @@ jobs:
 
 ## Inputs
 
-| Input | Default | What |
-|---|---|---|
-| `path` | `.` | Source directory |
-| `language` | (all) | e.g. `python`, `javascript`, `go` |
-| `compliance` | `nist,cnsa` | fips, nis2, fisma, fedramp, cmmc also supported |
-| `sarif-file` | `qtrust.sarif` | Feed to `upload-sarif` for code-scanning UI |
-| `cbom-file` | `cbom.json` | CycloneDX 1.7 CBOM artifact |
-| `ci-gate` | (off) | `critical` / `high` / `medium` fail threshold |
-| `version` | `2.2.0` | Pinned `qtrust-inspector` from PyPI |
+| Input        | Default        | What                                            |
+| ------------ | -------------- | ----------------------------------------------- |
+| `path`       | `.`            | Source directory                                |
+| `language`   | (all)          | e.g. `python`, `javascript`, `go`               |
+| `compliance` | `nist,cnsa`    | fips, nis2, fisma, fedramp, cmmc also supported |
+| `sarif-file` | `qtrust.sarif` | Feed to `upload-sarif` for code-scanning UI     |
+| `cbom-file`  | `cbom.json`    | CycloneDX 1.7 CBOM artifact                     |
+| `ci-gate`    | (off)          | `critical` / `high` / `medium` fail threshold   |
+| `version`    | `2.2.0`        | Pinned `qtrust-inspector` from PyPI             |
 
 Powered by [`qtrust-inspector`](https://pypi.org/project/qtrust-inspector/)
 (F1 0.9205 clean discovery on corpus v4, 0 % train/eval path overlap; 0.9235

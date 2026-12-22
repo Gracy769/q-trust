@@ -77,6 +77,7 @@ The Scanner Layer discovers and classifies cryptographic assets across heterogen
 ### 3.2 Cryptographic Asset Discovery
 
 Each discovered asset is classified with:
+
 - Algorithm family (RSA, ECDSA, AES, SHA-256, etc.)
 - Key size or parameter set
 - Usage context (key exchange, signing, encryption, hashing)
@@ -102,12 +103,12 @@ Findings are also exported in SARIF 2.1 format for direct integration with GitHu
 
 Each cryptographic asset receives one of four quantum vulnerability statuses:
 
-| Status | Meaning |
-|--------|---------|
-| **BROKEN** | Algorithm is directly broken by Shor's/Grover's (RSA-2048, ECDSA-256, AES-128) |
-| **WEAKENED** | Algorithm's security margin is reduced below acceptable thresholds (SHA-1, 3DES) |
-| **SAFE** | Algorithm is quantum-resistant or has sufficient classical margin (AES-256, SHA-384) |
-| **PQC_READY** | Algorithm is a NIST-approved post-quantum algorithm (ML-KEM-768, ML-DSA-65) |
+| Status        | Meaning                                                                              |
+| ------------- | ------------------------------------------------------------------------------------ |
+| **BROKEN**    | Algorithm is directly broken by Shor's/Grover's (RSA-2048, ECDSA-256, AES-128)       |
+| **WEAKENED**  | Algorithm's security margin is reduced below acceptable thresholds (SHA-1, 3DES)     |
+| **SAFE**      | Algorithm is quantum-resistant or has sufficient classical margin (AES-256, SHA-384) |
+| **PQC_READY** | Algorithm is a NIST-approved post-quantum algorithm (ML-KEM-768, ML-DSA-65)          |
 
 ### 4.2 Compliance Checking
 
@@ -120,6 +121,7 @@ The engine checks each asset against multiple regulatory baselines:
 ### 4.3 HNDL Exposure Scoring
 
 Assets are evaluated for harvest-now-decrypt-later exposure based on:
+
 - Data sensitivity classification (public, internal, confidential, restricted)
 - Required confidentiality horizon (1 year, 5 years, 10 years, 20+ years)
 - Current algorithm quantum vulnerability
@@ -143,24 +145,31 @@ Scores above 70 trigger mandatory migration planning. Scores above 90 are flagge
 Q-Trust maps its risk assessments to the following compliance frameworks:
 
 ### 5.1 NIST SP 800-131A
+
 Transitions from "Approved" to "Disallowed" for specific algorithms on the NIST timeline. Q-Trust tracks both the 2030 and 2035 deadlines and generates migration plans accordingly.
 
 ### 5.2 NSA CNSA 2.0
+
 The Commercial National Security Algorithm Suite mandates ML-KEM-1024, ML-DSA-87, and SLH-DSA-192f for national security systems. Q-Trust validates compliance and flags non-conformant configurations.
 
 ### 5.3 FIPS 140-3
+
 Cryptographic modules must be validated under FIPS 140-3 (replacing 140-2). Q-Track checks for valid module certificates and flags modules validated under the legacy standard.
 
 ### 5.4 EU NIS2 Directive
+
 The Network and Information Security Directive requires risk management and incident reporting for essential and important entities. Q-Trust generates NIS2-compatible risk reports.
 
 ### 5.5 FISMA
+
 Federal Information Security Management Act compliance for U.S. federal agencies. Q-Trust maps findings to FISMA control families.
 
 ### 5.6 FedRAMP
+
 Federal Risk and Authorization Management Program for cloud service providers. Q-Trust generates FedRAMP-compatible security posture documentation.
 
 ### 5.7 CMMC
+
 Cybersecurity Maturity Model Certification for defense industrial base contractors. Q-Trust maps PQC migration status to CMMC maturity levels.
 
 ## 6. AI Migration Planner
@@ -168,10 +177,12 @@ Cybersecurity Maturity Model Certification for defense industrial base contracto
 ### 6.1 Graph Neural Network Architecture
 
 The migration planner models an organization's cryptographic infrastructure as a graph:
+
 - **Nodes**: Cryptographic assets, systems, services, certificates
 - **Edges**: Dependencies, trust relationships, data flows
 
 The GNN uses a two-stage architecture:
+
 1. **Graph Convolutional Network (GCN)**: Aggregates neighborhood features to learn node embeddings that capture structural importance
 2. **Graph Attention Network (GAT)**: Applies attention mechanisms to weight neighbor contributions, enabling the model to prioritize high-impact migration targets
 
@@ -182,6 +193,7 @@ The planner is trained using ListMLE ranking loss, which optimizes for the quali
 ### 6.3 Synthetic Data Generation
 
 Training data is generated through enterprise topology simulation:
+
 - Random graph generation with realistic organizational structures
 - Dependency injection with known criticality patterns
 - Deadline assignment based on NIST timeline and business requirements
@@ -190,6 +202,7 @@ Training data is generated through enterprise topology simulation:
 ### 6.4 Output
 
 For each migration target, the planner produces:
+
 - Priority rank (1 = highest)
 - Estimated migration effort (person-days)
 - Cost estimate (USD)
@@ -226,14 +239,14 @@ Q-Trust anchors migration records on Base, an Ethereum L2 network, for three rea
 
 ### 7.1 Smart Contracts
 
-| Contract | Purpose |
-|----------|---------|
-| **AssetRegistry** | Registers and tracks cryptographic assets with metadata, quantum status, and ownership |
-| **VendorRegistry** | Manages vendor profiles, migration capabilities, and compliance certifications |
-| **MigrationRegistry** | Records migration events (start, progress, completion) with timestamps and evidence references |
-| **AuditRegistry** | Stores audit records with verifier identity, finding summary, and attestation hash |
-| **EvidenceRegistry** | Anchors evidence root hashes for tamper-evident audit trails |
-| **ComplianceAttestation** | Issues and manages compliance attestations linked to specific assets and frameworks |
+| Contract                  | Purpose                                                                                        |
+| ------------------------- | ---------------------------------------------------------------------------------------------- |
+| **AssetRegistry**         | Registers and tracks cryptographic assets with metadata, quantum status, and ownership         |
+| **VendorRegistry**        | Manages vendor profiles, migration capabilities, and compliance certifications                 |
+| **MigrationRegistry**     | Records migration events (start, progress, completion) with timestamps and evidence references |
+| **AuditRegistry**         | Stores audit records with verifier identity, finding summary, and attestation hash             |
+| **EvidenceRegistry**      | Anchors evidence root hashes for tamper-evident audit trails                                   |
+| **ComplianceAttestation** | Issues and manages compliance attestations linked to specific assets and frameworks            |
 
 ### 7.2 EIP-712 Gasless Transactions
 
@@ -242,6 +255,7 @@ End users never interact with the blockchain directly. Instead, they sign EIP-71
 ### 7.3 UUPS Proxy Upgradeability
 
 All contracts use the Universal Upgradeable Proxy Standard (UUPS). This enables:
+
 - Logic contract upgrades without migrating storage
 - Governance-controlled upgrade authorization
 - Transparent upgrade history on-chain
@@ -269,6 +283,7 @@ This creates a tamper-evident sequence: modifying any record breaks the hash cha
 ### 8.2 CBOM Diff
 
 Between successive scans, Q-Trust computes a structural diff of the CycloneDX CBOM:
+
 - New components added
 - Removed components
 - Updated cryptographic properties (algorithm changes, key rotation)
@@ -283,6 +298,7 @@ The root hash of each evidence bundle is anchored on-chain via `EvidenceRegistry
 ### 8.4 Signed Audit Attestations
 
 Auditors sign attestations using Ed25519 keys. Each attestation includes:
+
 - Auditor DID (decentralized identifier)
 - Audit scope (asset set, compliance framework)
 - Finding summary (pass/fail/warning counts)
@@ -302,6 +318,7 @@ Q-Trust issues migration status and compliance attestations as W3C Verifiable Cr
 ### 9.2 Ed25519 Signatures
 
 All credentials are signed with Ed25519 keys, providing:
+
 - Fast verification (~10μs)
 - Small signature size (64 bytes)
 - Strong security margin (128-bit classical, ~128-bit quantum via Grover)
@@ -313,6 +330,7 @@ Issuer identities use the `did:web` method, enabling organizations to host their
 ### 9.4 Selective Disclosure
 
 Using SD-JWT-style selective disclosure, holders can:
+
 - Prove compliance without revealing specific algorithms
 - Prove migration completion without revealing internal infrastructure
 - Prove audit passage without revealing audit details
@@ -332,13 +350,13 @@ Revocation is implemented via compressed Merkle trees. The issuer publishes a Me
 
 ### 10.2 Threat Model
 
-| Adversary | Capability | Mitigation |
-|-----------|-----------|------------|
-| Quantum adversary | Breaks RSA, ECC | Q-Trust tracks quantum-vulnerable assets and enforces PQC migration |
-| Malicious scanner | Injects false CBOM data | CBOM integrity verification, multi-scan reconciliation, evidence chaining |
-| Compromised registry | Modifies on-chain records | UUPS upgrade governance, TimelockController delay, cross-contract integrity checks |
-| Data exfiltrator | Harvests encrypted data for future decryption | HNDL exposure scoring, deadline-aware migration planning |
-| Identity spoofing | Forges auditor credentials | Ed25519 signatures, DID:web identity verification, on-chain public key registration |
+| Adversary            | Capability                                    | Mitigation                                                                          |
+| -------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Quantum adversary    | Breaks RSA, ECC                               | Q-Trust tracks quantum-vulnerable assets and enforces PQC migration                 |
+| Malicious scanner    | Injects false CBOM data                       | CBOM integrity verification, multi-scan reconciliation, evidence chaining           |
+| Compromised registry | Modifies on-chain records                     | UUPS upgrade governance, TimelockController delay, cross-contract integrity checks  |
+| Data exfiltrator     | Harvests encrypted data for future decryption | HNDL exposure scoring, deadline-aware migration planning                            |
+| Identity spoofing    | Forges auditor credentials                    | Ed25519 signatures, DID:web identity verification, on-chain public key registration |
 
 ### 10.3 Mitigation Strategies
 
@@ -349,40 +367,44 @@ Revocation is implemented via compressed Merkle trees. The issuer publishes a Me
 
 ## 11. Comparison with Existing Approaches
 
-| Feature | Q-Trust | acdi | PQCAT | CipherFlag | PQAnalyzer | HarvestGuard |
-|---------|---------|------|-------|------------|------------|--------------|
-| Cross-organizational | ✅ | ❌ | ❌ | ❌ | ❌ | ✅ |
-| On-chain attestation | ✅ (Base L2) | ❌ | ❌ | ✅ (private) | ❌ | ✅ (Ethereum) |
-| AI-powered planning | ✅ (GCN+GAT) | ❌ | ❌ | ❌ | ❌ | ❌ |
-| CycloneDX CBOM | ✅ | ❌ | ✅ | ❌ | ✅ | ❌ |
-| SARIF integration | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Multi-framework compliance | ✅ (7) | ❌ | 1 | 2 | 1 | 3 |
-| Verifiable Credentials | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Gasless transactions | ✅ | N/A | N/A | N/A | N/A | ❌ |
-| Open source | ✅ | ✅ | ✅ | ❌ | ✅ | ❌ |
-| Evidence trail | ✅ | ❌ | ❌ | ❌ | ❌ | Partial |
+| Feature                    | Q-Trust      | acdi | PQCAT | CipherFlag   | PQAnalyzer | HarvestGuard  |
+| -------------------------- | ------------ | ---- | ----- | ------------ | ---------- | ------------- |
+| Cross-organizational       | ✅           | ❌   | ❌    | ❌           | ❌         | ✅            |
+| On-chain attestation       | ✅ (Base L2) | ❌   | ❌    | ✅ (private) | ❌         | ✅ (Ethereum) |
+| AI-powered planning        | ✅ (GCN+GAT) | ❌   | ❌    | ❌           | ❌         | ❌            |
+| CycloneDX CBOM             | ✅           | ❌   | ✅    | ❌           | ✅         | ❌            |
+| SARIF integration          | ✅           | ❌   | ❌    | ❌           | ❌         | ❌            |
+| Multi-framework compliance | ✅ (7)       | ❌   | 1     | 2            | 1          | 3             |
+| Verifiable Credentials     | ✅           | ❌   | ❌    | ❌           | ❌         | ❌            |
+| Gasless transactions       | ✅           | N/A  | N/A   | N/A          | N/A        | ❌            |
+| Open source                | ✅           | ✅   | ✅    | ❌           | ✅         | ❌            |
+| Evidence trail             | ✅           | ❌   | ❌    | ❌           | ❌         | Partial       |
 
 ## 12. Roadmap
 
 ### Phase 1: Core Scanner + On-Chain Attestation (COMPLETE)
+
 - Multi-target scanner with CycloneDX 1.7 output
 - SARIF 2.1 integration
 - Base L2 smart contracts (AssetRegistry, AuditRegistry, EvidenceRegistry)
 - EIP-712 gasless transactions
 
 ### Phase 2: Risk Scoring + Compliance (COMPLETE)
+
 - Quantum vulnerability classification engine
 - NIST SP 800-131A and CNSA 2.0 compliance checking
 - HNDL exposure scoring
 - Multi-framework compliance mapping (NIS2, FISMA, FedRAMP, CMMC)
 
 ### Phase 3: AI Planner + Evidence Trail (COMPLETE)
+
 - GCN + GAT migration priority planner
 - ListMLE training with synthetic enterprise data
 - Hash-chained evidence ledger
 - CBOM diff and change detection
 
 ### Phase 4: Enterprise Integration + W3C VCs (COMPLETE)
+
 - W3C Verifiable Credentials issuance and verification
 - DID:web issuer identity
 - Selective disclosure (SD-JWT)
@@ -390,6 +412,7 @@ Revocation is implemented via compressed Merkle trees. The issuer publishes a Me
 - Enterprise dashboard and reporting
 
 ### Phase 5: ZK Migration Proofs + Cross-Chain (FUTURE)
+
 - Zero-knowledge proofs of migration compliance (no data leakage)
 - Cross-chain attestation bridging (Base → Ethereum L1, Polygon)
 - Privacy-preserving aggregate compliance reporting

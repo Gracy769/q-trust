@@ -82,16 +82,7 @@
   "mode": "sigGen",
   "revision": "FIPS205",
   "isSample": true,
-  "deterministic": [
-    true,
-    false
-  ],
-  "signatureInterfaces": [
-    "external",
-    "internal"
-  ],
-  "preHash": [
-    "pure",
-    "preHash"
-  ]
+  "deterministic": [true, false],
+  "signatureInterfaces": ["external", "internal"],
+  "preHash": ["pure", "preHash"]
 }

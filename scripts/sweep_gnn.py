@@ -7,6 +7,7 @@ canonical checkpoint), LayerNorm, warmup-cosine, per-epoch best selection.
 Usage:
     python scripts/sweep_gnn.py            # launch all configs in background
 """
+
 from __future__ import annotations
 
 import subprocess
@@ -27,7 +28,9 @@ CONFIGS = [
 ]
 
 
-def launch(gpu: str, label: str, n_graphs: int, epochs: int, lr: float, wd: float, seed: int) -> None:
+def launch(
+    gpu: str, label: str, n_graphs: int, epochs: int, lr: float, wd: float, seed: int
+) -> None:
     # Use the argument-based wrapper (scripts/run_gnn_train.py) instead of an
     # inline `python -c` blob: the inline form broke on shell quoting and let
     # accidental re-launches pile up as duplicate generations writing the same
@@ -36,13 +39,16 @@ def launch(gpu: str, label: str, n_graphs: int, epochs: int, lr: float, wd: floa
     model_path = OUT / f"model_{label}.pt"
     log_path = OUT / f"train_{label}.log"
     cmd = [
-        "bash", "-c",
+        "bash",
+        "-c",
         f"cd {ROOT} && CUDA_VISIBLE_DEVICES={gpu} QTRUST_DISABLE_COMPILE=1 "
         f"python scripts/run_gnn_train.py {n_graphs} {epochs} {lr} {wd} {seed} {model_path}",
     ]
     with open(log_path, "w") as logf:
         proc = subprocess.Popen(cmd, stdout=logf, stderr=subprocess.STDOUT)
-    print(f"[launch] GPU{gpu} {label}: {n_graphs} graphs x {epochs} ep lr={lr} wd={wd} -> pid {proc.pid} log {log_path}")
+    print(
+        f"[launch] GPU{gpu} {label}: {n_graphs} graphs x {epochs} ep lr={lr} wd={wd} -> pid {proc.pid} log {log_path}"
+    )
 
 
 if __name__ == "__main__":

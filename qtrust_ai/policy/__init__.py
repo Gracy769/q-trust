@@ -106,15 +106,19 @@ if __name__ == "__main__":
     print(json.dumps(get_policy_info(), indent=2))
     if PolicyEngine is not None and PolicyParser is not None:
         engine = PolicyEngine(seed=42)  # type: ignore
-        cs = engine.parse("Payment API cannot be down more than 5 minutes. "
-                          "Critical systems: maximum 2 simultaneous migrations.")  # type: ignore
+        cs = engine.parse(
+            "Payment API cannot be down more than 5 minutes. "
+            "Critical systems: maximum 2 simultaneous migrations."
+        )  # type: ignore
         print(f"\nparsed {len(cs.constraints)} constraints:")
         for c in cs.constraints:
             print(f"  [{c.constraint_type:18s}] {c.description}")
         if engine.apply_to_optimizer is not None:
             try:
                 cfg = engine.apply_to_optimizer(cs)  # type: ignore
-                print(f"\noptimizer config: max_simultaneous={cfg.max_simultaneous}, payment≤{cfg.payment_api_max_downtime_minutes}m")
+                print(
+                    f"\noptimizer config: max_simultaneous={cfg.max_simultaneous}, payment≤{cfg.payment_api_max_downtime_minutes}m"
+                )
             except RuntimeError as e:
                 print(f"\noptimizer config unavailable: {e}")
     else:

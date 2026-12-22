@@ -15,7 +15,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/pricing" },
 };
 
-const SALES_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "security@qtrust.dev";
+const SALES_EMAIL =
+  process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "security@qtrust.dev";
 const mailto = (subject: string) =>
   `mailto:${SALES_EMAIL}?subject=${encodeURIComponent(subject)}`;
 
@@ -165,7 +166,13 @@ const FAQ = [
   },
 ];
 
-function Eyebrow({ children, dark = false }: { children: React.ReactNode; dark?: boolean }) {
+function Eyebrow({
+  children,
+  dark = false,
+}: {
+  children: React.ReactNode;
+  dark?: boolean;
+}) {
   return (
     <p
       className={`text-micro font-semibold uppercase tracking-[0.28em] ${
@@ -206,8 +213,12 @@ function TierCard({ tier }: { tier: Tier }) {
         ) : null}
       </div>
 
-      <h3 className="mt-8 text-2xl font-semibold tracking-[-0.04em]">{tier.name}</h3>
-      <p className={`mt-2 text-xs font-medium ${dark ? "text-primary" : "text-muted-foreground"}`}>
+      <h3 className="mt-8 text-2xl font-semibold tracking-[-0.04em]">
+        {tier.name}
+      </h3>
+      <p
+        className={`mt-2 text-xs font-medium ${dark ? "text-primary" : "text-muted-foreground"}`}
+      >
         {tier.audience}
       </p>
 
@@ -222,14 +233,18 @@ function TierCard({ tier }: { tier: Tier }) {
         >
           {tier.basis}
         </div>
-        <p className={`mt-4 text-sm leading-6 ${dark ? "text-foreground/80" : "text-muted-foreground"}`}>
+        <p
+          className={`mt-4 text-sm leading-6 ${dark ? "text-foreground/80" : "text-muted-foreground"}`}
+        >
           {tier.detail}
         </p>
       </div>
 
       <ul
         className={`mt-8 space-y-3 border-t pt-7 text-sm leading-6 ${
-          dark ? "border-primary/20 text-foreground" : "border-border text-muted-foreground"
+          dark
+            ? "border-primary/20 text-foreground"
+            : "border-border text-muted-foreground"
         }`}
       >
         {tier.features.map((feature) => (
@@ -287,7 +302,10 @@ export default function PricingPage() {
     <div className="bg-canvas text-foreground">
       <ScrollProgress />
       <main>
-        <section aria-labelledby="pricing-heading" className="relative overflow-hidden">
+        <section
+          aria-labelledby="pricing-heading"
+          className="relative overflow-hidden"
+        >
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(15,23,42,0.045)_1px,transparent_1px),linear-gradient(to_bottom,rgba(15,23,42,0.045)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_70%_70%_at_30%_0%,black,transparent)]"
@@ -301,23 +319,29 @@ export default function PricingPage() {
               id="pricing-heading"
               className="mt-8 max-w-5xl text-[clamp(2.6rem,7vw,7rem)] font-semibold leading-[0.88] tracking-[-0.07em]"
             >
-              Buy the proof,{" "}
-              <br />
+              Buy the proof, <br />
               <span className="text-qtrust-700">not another dashboard.</span>
             </h1>
             <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(18rem,0.75fr)] lg:items-end lg:gap-20">
               <p className="max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-                Discovery is commoditising. The layer above it is not: an independent
-                analysis of whether a readiness score can discriminate at all, and a
-                certificate a counterparty can verify without trusting you — or us.
+                Discovery is commoditising. The layer above it is not: an
+                independent analysis of whether a readiness score can
+                discriminate at all, and a certificate a counterparty can verify
+                without trusting you — or us.
               </p>
               <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-muted-foreground lg:justify-end">
                 <span className="inline-flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-qtrust-600" aria-hidden="true" />
+                  <span
+                    className="h-1.5 w-1.5 rounded-full bg-qtrust-600"
+                    aria-hidden="true"
+                  />
                   Free tier: MIT
                 </span>
                 <span className="inline-flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-qtrust-600" aria-hidden="true" />
+                  <span
+                    className="h-1.5 w-1.5 rounded-full bg-qtrust-600"
+                    aria-hidden="true"
+                  />
                   Paid tiers: design partners
                 </span>
               </div>
@@ -325,7 +349,10 @@ export default function PricingPage() {
           </div>
         </section>
 
-        <section aria-label="Pricing status" className="border-y border-border bg-canvas-raised/60">
+        <section
+          aria-label="Pricing status"
+          className="border-y border-border bg-canvas-raised/60"
+        >
           <div className="mx-auto flex max-w-[88rem] flex-col gap-4 px-5 py-5 sm:flex-row sm:items-start sm:gap-8 sm:px-8 lg:px-12">
             <span className="shrink-0 font-mono text-label font-semibold uppercase tracking-[0.2em] text-foreground">
               Status
@@ -334,11 +361,11 @@ export default function PricingPage() {
               <strong className="font-semibold text-foreground">
                 No organisation pays for Q-Trust yet.
               </strong>{" "}
-              The figures below are published targets from our October 2026 model,
-              not validated market prices. We would rather label a target honestly
-              than dress it up as traction. Design partners receive a discount in
-              exchange for feedback and blinded labels — the corpus that makes the
-              ceiling analysis credible for their sector.{" "}
+              The figures below are published targets from our October 2026
+              model, not validated market prices. We would rather label a target
+              honestly than dress it up as traction. Design partners receive a
+              discount in exchange for feedback and blinded labels — the corpus
+              that makes the ceiling analysis credible for their sector.{" "}
               <Link
                 href="#faq"
                 className="font-semibold text-foreground underline decoration-muted-foreground/50 underline-offset-4 transition hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
@@ -350,7 +377,10 @@ export default function PricingPage() {
           </div>
         </section>
 
-        <section aria-labelledby="tiers-heading" className="mx-auto max-w-[88rem] px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
+        <section
+          aria-labelledby="tiers-heading"
+          className="mx-auto max-w-[88rem] px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24"
+        >
           <div>
             <div className="mb-10 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
               <div>
@@ -363,8 +393,8 @@ export default function PricingPage() {
                 </h2>
               </div>
               <p className="max-w-sm text-sm leading-6 text-muted-foreground">
-                Prices in USD. Scope is agreed in writing before work starts. The
-                free tier is not a trial — it is the product, permanently.
+                Prices in USD. Scope is agreed in writing before work starts.
+                The free tier is not a trial — it is the product, permanently.
               </p>
             </div>
           </div>
@@ -378,7 +408,10 @@ export default function PricingPage() {
           </div>
         </section>
 
-        <section aria-labelledby="oem-heading" className="mx-auto max-w-[88rem] px-5 pb-16 sm:px-8 sm:pb-20 lg:px-12 lg:pb-24">
+        <section
+          aria-labelledby="oem-heading"
+          className="mx-auto max-w-[88rem] px-5 pb-16 sm:px-8 sm:pb-20 lg:px-12 lg:pb-24"
+        >
           <div>
             <div className="grid gap-8 border-y border-border py-10 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.55fr)] lg:items-center lg:gap-16">
               <div>
@@ -390,15 +423,17 @@ export default function PricingPage() {
                   Selling readiness? Licence the validity layer.
                 </h2>
                 <p className="mt-5 max-w-2xl text-sm leading-7 text-muted-foreground">
-                  Scanner and readiness vendors can embed the validity gate and the
-                  tie-aware labelling scheduler instead of rebuilding the research.
-                  On designed estates of 100+ assets, the scheduler reaches a target
-                  confidence with 24–42% fewer expert labels — the measured result,
-                  not a projection.
+                  Scanner and readiness vendors can embed the validity gate and
+                  the tie-aware labelling scheduler instead of rebuilding the
+                  research. On designed estates of 100+ assets, the scheduler
+                  reaches a target confidence with 24–42% fewer expert labels —
+                  the measured result, not a projection.
                 </p>
               </div>
               <div className="lg:border-l lg:border-border lg:pl-10">
-                <div className="text-3xl font-semibold tracking-[-0.05em]">from $250k</div>
+                <div className="text-3xl font-semibold tracking-[-0.05em]">
+                  from $250k
+                </div>
                 <div className="mt-2 font-mono text-label font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                   Per year · plus per-certificate royalty
                 </div>
@@ -406,7 +441,8 @@ export default function PricingPage() {
                   href={mailto("Q-Trust — OEM licence discussion")}
                   className="mt-6 inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-3 text-sm font-semibold text-background transition hover:bg-foreground/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
                 >
-                  Discuss a licence <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
+                  Discuss a licence{" "}
+                  <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
                 </a>
                 <p className="mt-4 text-micro leading-5 text-muted-foreground">
                   Exploratory. No OEM agreement is signed.
@@ -416,7 +452,10 @@ export default function PricingPage() {
           </div>
         </section>
 
-        <section aria-labelledby="free-heading" className="bg-night text-night-ink">
+        <section
+          aria-labelledby="free-heading"
+          className="bg-night text-night-ink"
+        >
           <div className="mx-auto max-w-[88rem] px-5 py-16 sm:px-8 sm:py-24 lg:px-12 lg:py-28">
             <div>
               <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.55fr)] lg:items-end lg:gap-20">
@@ -426,15 +465,17 @@ export default function PricingPage() {
                     id="free-heading"
                     className="mt-6 max-w-3xl text-4xl font-semibold leading-[0.92] tracking-[-0.06em] sm:text-6xl"
                   >
-                    We do not charge{" "}
-                    <br />
-                    <span className="text-night-ink-soft">for the trust path.</span>
+                    We do not charge <br />
+                    <span className="text-night-ink-soft">
+                      for the trust path.
+                    </span>
                   </h2>
                 </div>
                 <p className="max-w-md text-sm leading-7 text-night-ink-soft">
-                  Verification is free on purpose. A record only one party can check
-                  is not a record — it is a press release. The paid layer is analysis
-                  and an engagement, never access to the check itself.
+                  Verification is free on purpose. A record only one party can
+                  check is not a record — it is a press release. The paid layer
+                  is analysis and an engagement, never access to the check
+                  itself.
                 </p>
               </div>
             </div>
@@ -451,10 +492,17 @@ export default function PricingPage() {
                       <span className="font-mono text-label font-semibold uppercase tracking-[0.2em] text-night-ink-soft">
                         {item.number}
                       </span>
-                      <ShieldCheckIcon className="h-4 w-4 text-quantum-soft" aria-hidden="true" />
+                      <ShieldCheckIcon
+                        className="h-4 w-4 text-quantum-soft"
+                        aria-hidden="true"
+                      />
                     </div>
-                    <h3 className="mt-8 text-lg font-semibold tracking-[-0.03em]">{item.title}</h3>
-                    <p className="mt-3 text-xs leading-6 text-night-ink-soft">{item.copy}</p>
+                    <h3 className="mt-8 text-lg font-semibold tracking-[-0.03em]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-3 text-xs leading-6 text-night-ink-soft">
+                      {item.copy}
+                    </p>
                   </div>
                 </div>
               ))}
@@ -465,31 +513,38 @@ export default function PricingPage() {
                 href="/v"
                 className="inline-flex items-center gap-1 text-quantum-soft underline underline-offset-4 transition hover:text-night-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft"
               >
-                Verify a record <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                Verify a record{" "}
+                <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
               <Link
                 href="/certify"
                 className="inline-flex items-center gap-1 text-quantum-soft underline underline-offset-4 transition hover:text-night-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft"
               >
-                Verify a bundle <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                Verify a bundle{" "}
+                <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
               <Link
                 href="/scanner"
                 className="inline-flex items-center gap-1 text-night-ink-soft underline decoration-night-edge underline-offset-4 transition hover:text-night-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft"
               >
-                Run the scanner <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                Run the scanner{" "}
+                <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
               <Link
                 href="/developers"
                 className="inline-flex items-center gap-1 text-night-ink-soft underline decoration-night-edge underline-offset-4 transition hover:text-night-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft"
               >
-                Build with the verifier <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                Build with the verifier{" "}
+                <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
           </div>
         </section>
 
-        <section aria-labelledby="principles-heading" className="mx-auto max-w-[88rem] px-5 py-16 sm:px-8 sm:py-24 lg:px-12 lg:py-28">
+        <section
+          aria-labelledby="principles-heading"
+          className="mx-auto max-w-[88rem] px-5 py-16 sm:px-8 sm:py-24 lg:px-12 lg:py-28"
+        >
           <div>
             <div className="flex flex-col justify-between gap-5 border-t border-border pt-6 lg:flex-row lg:items-end">
               <div>
@@ -502,8 +557,9 @@ export default function PricingPage() {
                 </h2>
               </div>
               <p className="max-w-sm text-sm leading-6 text-muted-foreground">
-                If a number on this page is wrong, the reasoning behind it should
-                still be legible. These are the three choices that set it.
+                If a number on this page is wrong, the reasoning behind it
+                should still be legible. These are the three choices that set
+                it.
               </p>
             </div>
           </div>
@@ -523,16 +579,25 @@ export default function PricingPage() {
                     <h3 className="mt-12 text-xl font-semibold tracking-[-0.035em]">
                       {principle.title}
                     </h3>
-                    <p className="mt-4 text-sm leading-6 text-muted-foreground">{principle.copy}</p>
+                    <p className="mt-4 text-sm leading-6 text-muted-foreground">
+                      {principle.copy}
+                    </p>
                   </div>
-                  <span className="mt-8 block h-px w-full bg-border" aria-hidden="true" />
+                  <span
+                    className="mt-8 block h-px w-full bg-border"
+                    aria-hidden="true"
+                  />
                 </article>
               </div>
             ))}
           </div>
         </section>
 
-        <section id="faq" aria-labelledby="faq-heading" className="border-t border-border bg-canvas-raised/50">
+        <section
+          id="faq"
+          aria-labelledby="faq-heading"
+          className="border-t border-border bg-canvas-raised/50"
+        >
           <div className="mx-auto max-w-[88rem] px-5 py-16 sm:px-8 sm:py-24 lg:px-12 lg:py-28">
             <div className="grid gap-10 lg:grid-cols-[minmax(0,0.6fr)_minmax(0,1.4fr)] lg:gap-20">
               <div>
@@ -545,21 +610,25 @@ export default function PricingPage() {
                     The terms, plainly.
                   </h2>
                   <p className="mt-6 max-w-sm text-sm leading-7 text-muted-foreground">
-                    Anything not answered here is worth asking directly. We would
-                    rather have the awkward conversation before a contract than
-                    after one.
+                    Anything not answered here is worth asking directly. We
+                    would rather have the awkward conversation before a contract
+                    than after one.
                   </p>
                   <a
                     href={mailto("Q-Trust — pricing question")}
                     className="mt-8 inline-flex items-center gap-2 text-sm font-semibold underline decoration-border underline-offset-8 transition hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
                   >
-                    Email a question <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
+                    Email a question{" "}
+                    <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
                   </a>
                 </div>
               </div>
               <div className="border-t border-border">
                 {FAQ.map((item) => (
-                  <details key={item.q} className="group border-b border-border">
+                  <details
+                    key={item.q}
+                    className="group border-b border-border"
+                  >
                     <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground [&::-webkit-details-marker]:hidden">
                       <span className="text-base font-semibold tracking-[-0.02em] sm:text-lg">
                         {item.q}
@@ -579,7 +648,10 @@ export default function PricingPage() {
           </div>
         </section>
 
-        <section aria-labelledby="closing-heading" className="mx-auto max-w-[88rem] px-5 py-20 sm:px-8 sm:py-28 lg:px-12 lg:py-32">
+        <section
+          aria-labelledby="closing-heading"
+          className="mx-auto max-w-[88rem] px-5 py-20 sm:px-8 sm:py-28 lg:px-12 lg:py-32"
+        >
           <div>
             <div className="flex flex-col justify-between gap-10 border-t border-foreground pt-7 lg:flex-row lg:items-end">
               <div>
@@ -588,14 +660,15 @@ export default function PricingPage() {
                   id="closing-heading"
                   className="mt-6 max-w-4xl text-[clamp(2.5rem,6vw,6rem)] font-semibold leading-[0.9] tracking-[-0.07em]"
                 >
-                  Run the free scan.{" "}
-                  <br />
-                  <span className="text-qtrust-700">Buy the proof when you need it.</span>
+                  Run the free scan. <br />
+                  <span className="text-qtrust-700">
+                    Buy the proof when you need it.
+                  </span>
                 </h2>
                 <p className="mt-7 max-w-xl text-sm leading-7 text-muted-foreground">
-                  If you only need to know what you run, the open tier is enough. If
-                  someone outside your organisation has to believe the result, that
-                  is the part we do.
+                  If you only need to know what you run, the open tier is
+                  enough. If someone outside your organisation has to believe
+                  the result, that is the part we do.
                 </p>
               </div>
               <div className="flex flex-wrap gap-3 lg:pb-2">

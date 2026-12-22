@@ -17,6 +17,7 @@ views, where one path should not be scored twice. Training corpora should use
 legitimately share a path (E-17: ``keep_longest`` deleted 629 of 681 SolidiFI
 cases and cut held-out F1 by 0.07).
 """
+
 from __future__ import annotations
 
 import hashlib

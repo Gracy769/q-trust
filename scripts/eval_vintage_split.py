@@ -13,6 +13,7 @@ This is a SOURCE-VINTAGE proxy, not a time split: sources added later are
 usually younger projects, but a source's inclusion date is not a code date.
 Recorded in EXPERIMENTS.md as E-19 with that caveat.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -24,8 +25,14 @@ def prf(tp: int, fp: int, fn: int) -> dict:
     p = tp / (tp + fp) if tp + fp else 0.0
     r = tp / (tp + fn) if tp + fn else 0.0
     f = 2 * p * r / (p + r) if p + r else 0.0
-    return {"precision": round(p, 4), "recall": round(r, 4), "f1": round(f, 4),
-            "tp": tp, "fp": fp, "fn": fn}
+    return {
+        "precision": round(p, 4),
+        "recall": round(r, 4),
+        "f1": round(f, 4),
+        "tp": tp,
+        "fp": fp,
+        "fn": fn,
+    }
 
 
 def score(rows: list[dict], gate: float) -> dict:
@@ -43,8 +50,10 @@ def score(rows: list[dict], gate: float) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--v1-corpus", default="../q-trust-datasets/code_corpus.json")
-    ap.add_argument("--predictions",
-                    default="qtrust_ai/artifacts/crypto_codebert_v4/predictions_v4.jsonl")
+    ap.add_argument(
+        "--predictions",
+        default="qtrust_ai/artifacts/crypto_codebert_v4/predictions_v4.jsonl",
+    )
     ap.add_argument("--gate", type=float, default=0.5)
     ap.add_argument("--out", default="qtrust_ai/artifacts/vintage_eval_v4.json")
     args = ap.parse_args()
@@ -53,9 +62,11 @@ def main() -> None:
     v1_files = v1.get("corpus") if isinstance(v1, dict) else v1
     v1_sources = {e["source"] for e in v1_files}
 
-    rows = [json.loads(line)
-            for line in Path(args.predictions).read_text(encoding="utf-8").splitlines()
-            if line.strip()]
+    rows = [
+        json.loads(line)
+        for line in Path(args.predictions).read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
     for r in rows:
         r["vintage"] = "v1" if r["source"] in v1_sources else "post-v1"
 
@@ -69,9 +80,11 @@ def main() -> None:
 
     result = {
         "experiment": "E-19",
-        "definition": ("source-vintage proxy: 'v1' = source present in the "
-                       "original code_corpus.json; 'post-v1' = added by the "
-                       "v2/v3/v4 expansions. NOT a code-time split."),
+        "definition": (
+            "source-vintage proxy: 'v1' = source present in the "
+            "original code_corpus.json; 'post-v1' = added by the "
+            "v2/v3/v4 expansions. NOT a code-time split."
+        ),
         "checkpoint": "crypto_codebert_v4 (canonical)",
         "gate": args.gate,
         "overall": score(rows, args.gate),
@@ -82,8 +95,12 @@ def main() -> None:
         "generated_at": "2026-10-27",
     }
     Path(args.out).write_text(json.dumps(result, indent=2), encoding="utf-8")
-    print(json.dumps({k: result[k] for k in
-                      ("overall", "v1_vintage", "post_v1_vintage")}, indent=1))
+    print(
+        json.dumps(
+            {k: result[k] for k in ("overall", "v1_vintage", "post_v1_vintage")},
+            indent=1,
+        )
+    )
     print(f"artifact -> {args.out}")
 
 

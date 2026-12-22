@@ -2,6 +2,7 @@
 
 CPU-safe; the detector must be trained before analyze_* calls.
 """
+
 import pytest
 
 torch = pytest.importorskip("torch")
@@ -61,7 +62,9 @@ def test_analyze_requires_training():
 def test_train_then_analyze_verdicts(tmp_path):
     analyzer = SideChannelAnalyzer()
     analyzer.train_detector(
-        n_clean=60, n_leaking=60, epochs=5,
+        n_clean=60,
+        n_leaking=60,
+        epochs=5,
         save_path=str(tmp_path / "sc.pt"),
     )
     clean = analyzer.analyze_simulated(leakage_prob=0.0, seed=101)

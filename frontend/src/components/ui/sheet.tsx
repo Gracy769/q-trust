@@ -50,7 +50,10 @@ const SheetContent = React.forwardRef<
     >
       {children}
       <Dialog.Close className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-white transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-qtrust-600 focus:ring-offset-2">
-        <span className="flex h-6 w-6 items-center justify-center rounded bg-neutral-surface text-muted-foreground" aria-hidden="true">
+        <span
+          className="flex h-6 w-6 items-center justify-center rounded bg-neutral-surface text-muted-foreground"
+          aria-hidden="true"
+        >
           ✕
         </span>
         <span className="sr-only">Close</span>
@@ -60,8 +63,17 @@ const SheetContent = React.forwardRef<
 ));
 SheetContent.displayName = Dialog.Content.displayName;
 
-const SheetHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("flex flex-col space-y-2 text-center sm:text-left", className)} {...props} />
+const SheetHeader = ({
+  className,
+  ...props
+}: React.HTMLAttributes<HTMLDivElement>) => (
+  <div
+    className={cn(
+      "flex flex-col space-y-2 text-center sm:text-left",
+      className,
+    )}
+    {...props}
+  />
 );
 SheetHeader.displayName = "SheetHeader";
 
@@ -69,7 +81,11 @@ const SheetTitle = React.forwardRef<
   React.ElementRef<typeof Dialog.Title>,
   React.ComponentPropsWithoutRef<typeof Dialog.Title>
 >(({ className, ...props }, ref) => (
-  <Dialog.Title ref={ref} className={cn("text-lg font-semibold text-foreground", className)} {...props} />
+  <Dialog.Title
+    ref={ref}
+    className={cn("text-lg font-semibold text-foreground", className)}
+    {...props}
+  />
 ));
 SheetTitle.displayName = Dialog.Title.displayName;
 
@@ -77,8 +93,22 @@ const SheetDescription = React.forwardRef<
   React.ElementRef<typeof Dialog.Description>,
   React.ComponentPropsWithoutRef<typeof Dialog.Description>
 >(({ className, ...props }, ref) => (
-  <Dialog.Description ref={ref} className={cn("text-sm text-slate-500", className)} {...props} />
+  <Dialog.Description
+    ref={ref}
+    className={cn("text-sm text-slate-500", className)}
+    {...props}
+  />
 ));
 SheetDescription.displayName = Dialog.Description.displayName;
 
-export { Sheet, SheetPortal, SheetOverlay, SheetTrigger, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetDescription };
+export {
+  Sheet,
+  SheetPortal,
+  SheetOverlay,
+  SheetTrigger,
+  SheetClose,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+};

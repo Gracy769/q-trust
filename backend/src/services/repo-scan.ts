@@ -56,33 +56,58 @@ export class RepoScanError extends Error {
 }
 
 /** Parse `owner/name`, `owner/name.git`, or a github.com repository URL. */
-export function parseGithubRepo(input: string): { owner: string; repo: string } {
+export function parseGithubRepo(input: string): {
+  owner: string;
+  repo: string;
+} {
   const text = input.trim();
-  const urlMatch = /^https?:\/\/github\.com\/([^/?#]+)\/([^/?#]+)\/?$/i.exec(text);
-  const candidate = (urlMatch ? `${urlMatch[1]}/${urlMatch[2]}` : text.replace(/^github\.com\//i, ""))
-    .replace(/\.git$/i, "");
+  const urlMatch = /^https?:\/\/github\.com\/([^/?#]+)\/([^/?#]+)\/?$/i.exec(
+    text,
+  );
+  const candidate = (
+    urlMatch
+      ? `${urlMatch[1]}/${urlMatch[2]}`
+      : text.replace(/^github\.com\//i, "")
+  ).replace(/\.git$/i, "");
   const parts = candidate.split("/");
   if (parts.length !== 2) {
-    throw new RepoScanError("repo must be owner/name or a github.com repository URL", 400);
+    throw new RepoScanError(
+      "repo must be owner/name or a github.com repository URL",
+      400,
+    );
   }
   const [owner, repo] = parts;
-  if (!OWNER_RE.test(owner) || !REPO_RE.test(repo) || repo === "." || repo === "..") {
-    throw new RepoScanError("repo must be owner/name or a github.com repository URL", 400);
+  if (
+    !OWNER_RE.test(owner) ||
+    !REPO_RE.test(repo) ||
+    repo === "." ||
+    repo === ".."
+  ) {
+    throw new RepoScanError(
+      "repo must be owner/name or a github.com repository URL",
+      400,
+    );
   }
   return { owner, repo };
 }
 
 /** Branch, tag, or commit ref; rejects traversal, flags, and control bytes. */
-export function normalizeGithubRef(input: string | undefined): string | undefined {
+export function normalizeGithubRef(
+  input: string | undefined,
+): string | undefined {
   if (input === undefined) return undefined;
   const ref = input.trim();
-  if (!ref || ref.length > 200) throw new RepoScanError("ref is not a valid git ref", 400);
+  if (!ref || ref.length > 200)
+    throw new RepoScanError("ref is not a valid git ref", 400);
   const segments = ref.split("/");
   if (
     segments.length > 5 ||
     segments.some(
       (segment) =>
-        !REF_SEGMENT_RE.test(segment) || segment === "." || segment === ".." || segment.startsWith("-"),
+        !REF_SEGMENT_RE.test(segment) ||
+        segment === "." ||
+        segment === ".." ||
+        segment.startsWith("-"),
     )
   ) {
     throw new RepoScanError("ref is not a valid git ref", 400);
@@ -90,10 +115,12 @@ export function normalizeGithubRef(input: string | undefined): string | undefine
   return ref;
 }
 
-function codeloadUrl(owner: string, repo: string, ref: string | undefined): string {
-  const tail = ref
-    ? ref.split("/").map(encodeURIComponent).join("/")
-    : "HEAD";
+function codeloadUrl(
+  owner: string,
+  repo: string,
+  ref: string | undefined,
+): string {
+  const tail = ref ? ref.split("/").map(encodeURIComponent).join("/") : "HEAD";
   return `https://${CODELOAD_HOST}/${owner}/${repo}/tar.gz/${tail}`;
 }
 
@@ -139,7 +166,10 @@ export async function fetchRepoArchive(
       response = await fetch(url, {
         redirect: "manual",
         signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-        headers: { accept: "application/x-gzip", "user-agent": "qtrust-repo-scan/1.0" },
+        headers: {
+          accept: "application/x-gzip",
+          "user-agent": "qtrust-repo-scan/1.0",
+        },
       });
     } catch (err) {
       throw new RepoScanError(
@@ -151,7 +181,8 @@ export async function fetchRepoArchive(
     }
     if (response.status >= 300 && response.status < 400) {
       const location = response.headers.get("location");
-      if (!location) throw new RepoScanError("GitHub redirect had no location", 502);
+      if (!location)
+        throw new RepoScanError("GitHub redirect had no location", 502);
       let next: URL;
       try {
         next = new URL(location, url);
@@ -159,7 +190,10 @@ export async function fetchRepoArchive(
         throw new RepoScanError("GitHub redirect was not a valid URL", 502);
       }
       if (next.protocol !== "https:" || next.hostname !== CODELOAD_HOST) {
-        throw new RepoScanError("repository archive redirected off GitHub", 502);
+        throw new RepoScanError(
+          "repository archive redirected off GitHub",
+          502,
+        );
       }
       url = next.toString();
       continue;
@@ -176,7 +210,10 @@ export async function fetchRepoArchive(
     }
     return readCappedBody(response);
   }
-  throw new RepoScanError("too many redirects fetching the repository archive", 502);
+  throw new RepoScanError(
+    "too many redirects fetching the repository archive",
+    502,
+  );
 }
 
 function scanFailureFrom(err: unknown): RepoScanError | null {
@@ -191,19 +228,30 @@ function scanFailureFrom(err: unknown): RepoScanError | null {
   }
 }
 
-async function scanArchiveLocally(payload: object): Promise<Record<string, unknown>> {
-  const tempDir = await fsp.mkdtemp(path.join(os.tmpdir(), "qtrust-repo-scan-"));
+async function scanArchiveLocally(
+  payload: object,
+): Promise<Record<string, unknown>> {
+  const tempDir = await fsp.mkdtemp(
+    path.join(os.tmpdir(), "qtrust-repo-scan-"),
+  );
   const payloadPath = path.join(tempDir, "payload.json");
   try {
     await fsp.writeFile(payloadPath, JSON.stringify(payload), "utf8");
     const pythonBin = process.env.QTRUST_INSPECTOR_PYTHON || "python3";
-    const { stdout } = await execFileAsync(pythonBin, [ARCHIVE_SCAN_SCRIPT, "--payload", payloadPath], {
-      timeout: SCAN_TIMEOUT_MS,
-      maxBuffer: 32 * 1024 * 1024,
-    });
+    const { stdout } = await execFileAsync(
+      pythonBin,
+      [ARCHIVE_SCAN_SCRIPT, "--payload", payloadPath],
+      {
+        timeout: SCAN_TIMEOUT_MS,
+        maxBuffer: 32 * 1024 * 1024,
+      },
+    );
     return JSON.parse(stdout) as Record<string, unknown>;
   } catch (err) {
-    throw scanFailureFrom(err) ?? new RepoScanError("local archive scanner unavailable", 503);
+    throw (
+      scanFailureFrom(err) ??
+      new RepoScanError("local archive scanner unavailable", 503)
+    );
   } finally {
     await fsp.rm(tempDir, { recursive: true, force: true }).catch(() => {});
   }
@@ -227,7 +275,9 @@ async function scanArchive(
         method: "POST",
         headers: {
           "content-type": "application/json",
-          ...(SCANNER_SERVICE_API_KEY ? { "x-api-key": SCANNER_SERVICE_API_KEY } : {}),
+          ...(SCANNER_SERVICE_API_KEY
+            ? { "x-api-key": SCANNER_SERVICE_API_KEY }
+            : {}),
         },
         body: JSON.stringify(payload),
         signal: AbortSignal.timeout(SCAN_TIMEOUT_MS),
@@ -237,8 +287,13 @@ async function scanArchive(
       throw new RepoScanError("hosted scanner service is unreachable", 503);
     }
     if (!response.ok) {
-      const detail = (await response.json().catch(() => null)) as { detail?: unknown } | null;
-      log.warn({ status: response.status }, "Hosted scanner rejected an archive scan");
+      const detail = (await response.json().catch(() => null)) as {
+        detail?: unknown;
+      } | null;
+      log.warn(
+        { status: response.status },
+        "Hosted scanner rejected an archive scan",
+      );
       throw new RepoScanError(
         response.status === 422 && typeof detail?.detail === "string"
           ? detail.detail
@@ -275,26 +330,40 @@ export async function resolveGithubCommit(
       `https://${GITHUB_API_HOST}/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/commits/${wanted.split("/").map(encodeURIComponent).join("/")}`,
       {
         signal: AbortSignal.timeout(RESOLVE_TIMEOUT_MS),
-        headers: { accept: "application/vnd.github+json", "user-agent": "qtrust-repo-scan/1.0" },
+        headers: {
+          accept: "application/vnd.github+json",
+          "user-agent": "qtrust-repo-scan/1.0",
+        },
       },
     );
   } catch {
-    throw new RepoScanError("could not resolve repository ref to a commit", 502);
+    throw new RepoScanError(
+      "could not resolve repository ref to a commit",
+      502,
+    );
   }
   if (response.status === 404) {
     throw new RepoScanError("repository or ref not found", 404);
   }
   if (!response.ok) {
-    throw new RepoScanError(`GitHub commit resolution returned status ${response.status}`, 502);
+    throw new RepoScanError(
+      `GitHub commit resolution returned status ${response.status}`,
+      502,
+    );
   }
-  const body = (await response.json().catch(() => null)) as { sha?: unknown } | null;
+  const body = (await response.json().catch(() => null)) as {
+    sha?: unknown;
+  } | null;
   if (!body || typeof body.sha !== "string" || !SHA40_RE.test(body.sha)) {
     throw new RepoScanError("GitHub did not return a full commit SHA", 502);
   }
   // A full-SHA ref must resolve to itself; anything else means the API
   // answered for a different object than the caller asked to bind.
   if (SHA40_RE.test(wanted) && body.sha !== wanted) {
-    throw new RepoScanError("resolved commit does not match the requested SHA", 502);
+    throw new RepoScanError(
+      "resolved commit does not match the requested SHA",
+      502,
+    );
   }
   return body.sha;
 }
@@ -318,13 +387,19 @@ export async function scanGithubRepo(options: {
   scanType: RepoScanType;
   log: Pick<FastifyBaseLogger, "warn">;
   /** Test seam for commit resolution; defaults to the GitHub API. */
-  resolveCommit?: (owner: string, repo: string, ref: string | undefined) => Promise<string>;
+  resolveCommit?: (
+    owner: string,
+    repo: string,
+    ref: string | undefined,
+  ) => Promise<string>;
 }): Promise<RepoScanResult> {
   const { owner, repo } = parseGithubRepo(options.repo);
   const ref = normalizeGithubRef(options.ref);
   // R-1: resolve FIRST and fail closed — if we cannot name the exact
   // commit, we do not scan (a mutable ref is not an identity).
-  const commitSha = await (options.resolveCommit ?? ((o, r, rf) => resolveGithubCommit(o, r, rf)))(owner, repo, ref);
+  const commitSha = await (
+    options.resolveCommit ?? ((o, r, rf) => resolveGithubCommit(o, r, rf))
+  )(owner, repo, ref);
   // Fetch the immutable SHA itself (not the mutable ref) so no branch
   // movement between resolution and download can swap the assessed tree.
   const archive = await fetchRepoArchive(owner, repo, commitSha);
@@ -353,7 +428,8 @@ export async function scanGithubRepo(options: {
       findings.map((f) => {
         const row = (f ?? {}) as Record<string, unknown>;
         return {
-          algorithm: typeof row.algorithm === "string" ? row.algorithm : undefined,
+          algorithm:
+            typeof row.algorithm === "string" ? row.algorithm : undefined,
           severity: typeof row.severity === "string" ? row.severity : undefined,
           file: typeof row.file === "string" ? row.file : undefined,
           line: typeof row.line === "number" ? row.line : undefined,
@@ -370,7 +446,9 @@ export async function scanGithubRepo(options: {
     commitSha,
     scanType: options.scanType,
     findings,
-    ...(typeof result.files_scanned === "number" ? { filesScanned: result.files_scanned } : {}),
+    ...(typeof result.files_scanned === "number"
+      ? { filesScanned: result.files_scanned }
+      : {}),
     ...(detector ? { detector } : {}),
     manifest,
   };

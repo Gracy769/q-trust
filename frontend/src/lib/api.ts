@@ -12,7 +12,10 @@ import {
   matchRouteRule,
 } from "@/lib/api-route-policy";
 import { getOperatorKey } from "@/lib/operator-key";
-import { clearOperatorSession, getOperatorSession } from "@/lib/operator-session";
+import {
+  clearOperatorSession,
+  getOperatorSession,
+} from "@/lib/operator-session";
 
 // Browser API calls use the same-origin Next.js proxy. For public routes the
 // proxy attaches the server-only QTRUST_API_KEY; for operator routes it forwards
@@ -56,13 +59,20 @@ export class ApiError extends Error {
 }
 
 /** True when this path+method is on the privileged (operator) surface. */
-export function endpointNeedsOperatorKey(path: string, method: string): boolean {
+export function endpointNeedsOperatorKey(
+  path: string,
+  method: string,
+): boolean {
   return classifyEndpoint(path, method) === "operator";
 }
 
 async function readErrorMessage(response: Response): Promise<string> {
   try {
-    const body = (await response.json()) as { error?: string; detail?: string; code?: string };
+    const body = (await response.json()) as {
+      error?: string;
+      detail?: string;
+      code?: string;
+    };
     const message = body.detail ?? body.error ?? "";
     // Audit G-10: preserve a machine-readable `code` alongside the prose so
     // callers can branch on it (e.g. contracts_not_configured 503 on /v/[id])
@@ -105,7 +115,6 @@ async function handleResponse<T>(response: Response, path: string): Promise<T> {
   const detail = await readErrorMessage(response);
   throw new ApiError(response.status, detail);
 }
-
 
 const DEFAULT_BACKEND_ORIGIN = "http://localhost:3001";
 
@@ -244,7 +253,10 @@ export async function apiPostJson<T>(
 }
 
 /** GET JSON from the backend, attaching the operator key if set. */
-export async function apiGetJson<T>(path: string, init?: RequestInit): Promise<T> {
+export async function apiGetJson<T>(
+  path: string,
+  init?: RequestInit,
+): Promise<T> {
   const { url, headers } = resolveRequest(path);
   const response = await fetch(url, {
     ...init,
@@ -388,7 +400,9 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   } catch (err) {
     const name = (err as { name?: string } | null)?.name ?? "";
     if (name === "TimeoutError" || name === "AbortError") {
-      throw new Error(`Upstream timed out after ${API_READ_TIMEOUT_MS}ms: ${path}`);
+      throw new Error(
+        `Upstream timed out after ${API_READ_TIMEOUT_MS}ms: ${path}`,
+      );
     }
     throw err;
   }
@@ -401,17 +415,23 @@ export function fetchAsset(assetId: string): Promise<AssetInfo> {
 }
 
 /** Verify an asset's status (read-only). */
-export function fetchAssetVerification(assetId: string): Promise<AssetVerification> {
-  return apiFetch<AssetVerification>(`/v1/assets/${encodeURIComponent(assetId)}/verify`);
+export function fetchAssetVerification(
+  assetId: string,
+): Promise<AssetVerification> {
+  return apiFetch<AssetVerification>(
+    `/v1/assets/${encodeURIComponent(assetId)}/verify`,
+  );
 }
 
 /** Fetch all attestations posted by a vendor. Resilient to paginated vs legacy shape (schema drift). */
 export async function fetchVendorAttestations(
   vendorAddress: string,
 ): Promise<VendorAttestationsResponse> {
-  const raw = await apiFetch<Record<string, unknown> & VendorAttestationsResponse & Paginated<VendorAttestationInfo>>(
-    `/v1/vendors/${encodeURIComponent(vendorAddress)}/attestations`,
-  );
+  const raw = await apiFetch<
+    Record<string, unknown> &
+      VendorAttestationsResponse &
+      Paginated<VendorAttestationInfo>
+  >(`/v1/vendors/${encodeURIComponent(vendorAddress)}/attestations`);
   // New shape: { vendor, items, total, offset, limit } — normalize to legacy { vendor, count, attestations }
   if (Array.isArray((raw as unknown as { items?: unknown }).items)) {
     const items = (raw as unknown as { items: VendorAttestationInfo[] }).items;
@@ -431,35 +451,45 @@ export async function fetchVendorAttestations(
 }
 
 /** Fetch an org's migration progress. Handles migrations as array vs Page (schema drift). */
-export async function fetchOrgMigrations(orgAddress: string): Promise<OrgMigrationsResponse> {
-  const raw = await apiFetch<Record<string, unknown> & OrgMigrationsResponse & { migrations?: unknown }>(
-    `/v1/orgs/${encodeURIComponent(orgAddress)}/migrations`,
-  );
+export async function fetchOrgMigrations(
+  orgAddress: string,
+): Promise<OrgMigrationsResponse> {
+  const raw = await apiFetch<
+    Record<string, unknown> & OrgMigrationsResponse & { migrations?: unknown }
+  >(`/v1/orgs/${encodeURIComponent(orgAddress)}/migrations`);
   let migrations: MigrationInfo[] = [];
   const m = (raw as unknown as { migrations?: unknown }).migrations;
   if (Array.isArray(m)) {
     migrations = m as MigrationInfo[];
-  } else if (m && typeof m === "object" && Array.isArray((m as { items?: unknown }).items)) {
+  } else if (
+    m &&
+    typeof m === "object" &&
+    Array.isArray((m as { items?: unknown }).items)
+  ) {
     migrations = (m as Paginated<MigrationInfo>).items;
   }
   return {
     org: (raw as unknown as { org: string }).org ?? orgAddress,
     progress: (raw as unknown as { progress: MigrationProgressInfo }).progress,
     migrations,
-    latest_audit: (raw as unknown as { latest_audit: LatestAuditInfo }).latest_audit,
+    latest_audit: (raw as unknown as { latest_audit: LatestAuditInfo })
+      .latest_audit,
   };
 }
 
 /** Fetch the assets registered by an org (full records). Handles array vs paginated Page. */
 export async function fetchOrgAssets(orgAddress: string): Promise<AssetInfo[]> {
-  const raw = await apiFetch<unknown>(`/v1/orgs/${encodeURIComponent(orgAddress)}/assets`);
+  const raw = await apiFetch<unknown>(
+    `/v1/orgs/${encodeURIComponent(orgAddress)}/assets`,
+  );
   if (Array.isArray(raw)) return raw as AssetInfo[];
   if (raw && typeof raw === "object") {
     const r = raw as Record<string, unknown>;
     if (Array.isArray(r.items)) return r.items as AssetInfo[];
     if (Array.isArray(r.assets)) return r.assets as AssetInfo[];
     // Some indexer responses nest under "assets" key
-    if (Array.isArray((r as unknown as { data?: unknown }).data)) return (r as unknown as { data: AssetInfo[] }).data;
+    if (Array.isArray((r as unknown as { data?: unknown }).data))
+      return (r as unknown as { data: AssetInfo[] }).data;
   }
   return [];
 }
@@ -469,7 +499,11 @@ export function checkProductSupport(
   productId: string,
   version: string,
   algorithm: string,
-): Promise<{ supported: boolean; vendor_did: string; attestation_id: string | null }> {
+): Promise<{
+  supported: boolean;
+  vendor_did: string;
+  attestation_id: string | null;
+}> {
   return apiFetch(
     `/v1/products/${encodeURIComponent(productId)}/support?version=${encodeURIComponent(version)}&algorithm=${encodeURIComponent(algorithm)}`,
   );
@@ -496,10 +530,11 @@ export async function relayAttestation(payload: {
   // The same-origin proxy authorizes this route with the caller's own key
   // (see lib/api-route-policy.ts): it never attaches the server-side admin key
   // to relayer submissions. `apiPostJson` supplies the operator key when set.
-  return apiPostJson<{ txHash: string; vendorDid: string; attestationId: string }>(
-    "/v1/relay/attestation",
-    payload,
-  );
+  return apiPostJson<{
+    txHash: string;
+    vendorDid: string;
+    attestationId: string;
+  }>("/v1/relay/attestation", payload);
 }
 
 /** Request a migration plan from the AI planner (via the backend proxy). */
@@ -585,7 +620,11 @@ export function scanSnippet<TFinding = Record<string, unknown>>(payload: {
     schema_version: 1;
     engine_id: "qtrust-pattern-ast-v1";
     engine_type: "pattern";
-    inference: { ran: false; location: "backend"; method: "regex_pattern_matching" };
+    inference: {
+      ran: false;
+      location: "backend";
+      method: "regex_pattern_matching";
+    };
     model: null;
   };
   timestamp: string;
@@ -686,7 +725,12 @@ export interface TrustLedgerSnapshot {
       status: "active" | "retired" | "compromised";
     }>;
   } | null;
-  policies: Array<{ id: string; version: string; description: string; max_validity_days: number }>;
+  policies: Array<{
+    id: string;
+    version: string;
+    description: string;
+    max_validity_days: number;
+  }>;
   evidence_chain: {
     mode: string;
     length: number;
@@ -703,12 +747,17 @@ export interface TrustLedgerSnapshot {
 }
 
 /** Fetch protocol-wide public trust ledger snapshot. */
-export function fetchTrustLedger(init?: RequestInit): Promise<TrustLedgerSnapshot> {
+export function fetchTrustLedger(
+  init?: RequestInit,
+): Promise<TrustLedgerSnapshot> {
   return apiGetJson<TrustLedgerSnapshot>("/v1/trust-ledger", init);
 }
 
 /** Fetch recent append-only evidence chain entries with verification status. */
-export function fetchEvidenceLedger(limit = 30, init?: RequestInit): Promise<{
+export function fetchEvidenceLedger(
+  limit = 30,
+  init?: RequestInit,
+): Promise<{
   mode: string;
   valid: boolean;
   reason: string | null;
@@ -742,9 +791,10 @@ export function subscribeWebhook(
  */
 export function isValidIpfsCid(cidOrUri: string): boolean {
   const cid = cidOrUri.replace(/^ipfs:\/\//, "");
-  return /^Qm[1-9A-HJ-NP-Za-km-z]{44}$/.test(cid) || /^b[a-z2-7]{58,}$/.test(cid);
+  return (
+    /^Qm[1-9A-HJ-NP-Za-km-z]{44}$/.test(cid) || /^b[a-z2-7]{58,}$/.test(cid)
+  );
 }
-
 
 /** The list of NIST-standardized PQC algorithms for vendor attestation forms. */
 export const PQC_ALGORITHMS = [
@@ -754,12 +804,30 @@ export const PQC_ALGORITHMS = [
   { value: "ML-DSA-44", label: "ML-DSA-44 (NIST FIPS 204, Category 2)" },
   { value: "ML-DSA-65", label: "ML-DSA-65 (NIST FIPS 204, Category 3)" },
   { value: "ML-DSA-87", label: "ML-DSA-87 (NIST FIPS 204, Category 5)" },
-  { value: "SLH-DSA-SHA2-128s", label: "SLH-DSA-SHA2-128s (NIST FIPS 205, Category 1)" },
-  { value: "SLH-DSA-SHA2-128f", label: "SLH-DSA-SHA2-128f (NIST FIPS 205, Category 1)" },
-  { value: "SLH-DSA-SHA2-192s", label: "SLH-DSA-SHA2-192s (NIST FIPS 205, Category 3)" },
-  { value: "SLH-DSA-SHA2-192f", label: "SLH-DSA-SHA2-192f (NIST FIPS 205, Category 3)" },
-  { value: "SLH-DSA-SHA2-256s", label: "SLH-DSA-SHA2-256s (NIST FIPS 205, Category 5)" },
-  { value: "SLH-DSA-SHA2-256f", label: "SLH-DSA-SHA2-256f (NIST FIPS 205, Category 5)" },
+  {
+    value: "SLH-DSA-SHA2-128s",
+    label: "SLH-DSA-SHA2-128s (NIST FIPS 205, Category 1)",
+  },
+  {
+    value: "SLH-DSA-SHA2-128f",
+    label: "SLH-DSA-SHA2-128f (NIST FIPS 205, Category 1)",
+  },
+  {
+    value: "SLH-DSA-SHA2-192s",
+    label: "SLH-DSA-SHA2-192s (NIST FIPS 205, Category 3)",
+  },
+  {
+    value: "SLH-DSA-SHA2-192f",
+    label: "SLH-DSA-SHA2-192f (NIST FIPS 205, Category 3)",
+  },
+  {
+    value: "SLH-DSA-SHA2-256s",
+    label: "SLH-DSA-SHA2-256s (NIST FIPS 205, Category 5)",
+  },
+  {
+    value: "SLH-DSA-SHA2-256f",
+    label: "SLH-DSA-SHA2-256f (NIST FIPS 205, Category 5)",
+  },
   { value: "HQC-128", label: "HQC-128 (NIST-selected KEM, Category 1)" },
   { value: "HQC-192", label: "HQC-192 (NIST-selected KEM, Category 3)" },
   { value: "HQC-256", label: "HQC-256 (NIST-selected KEM, Category 5)" },
@@ -818,7 +886,11 @@ export interface QuantumPassportData {
   assets_preview: Array<{
     asset_id: string;
     algorithm: string;
-    status: "pqc_ready" | "verified_migration" | "migration_candidate" | "review_required";
+    status:
+      | "pqc_ready"
+      | "verified_migration"
+      | "migration_candidate"
+      | "review_required";
   }>;
 }
 
@@ -886,13 +958,19 @@ export interface MigrationAdviceResult {
 }
 
 /** Independently verify a Base Sepolia transaction hash via RPC receipt + log decoding. */
-export function verifyTxHash(txHash: string): Promise<TransactionVerificationResult> {
-  return apiGetJson<TransactionVerificationResult>(`/v1/tx/${encodeURIComponent(txHash)}`);
+export function verifyTxHash(
+  txHash: string,
+): Promise<TransactionVerificationResult> {
+  return apiGetJson<TransactionVerificationResult>(
+    `/v1/tx/${encodeURIComponent(txHash)}`,
+  );
 }
 
 /** Fetch an organization's live on-chain Quantum Readiness Passport. */
 export function fetchOrgPassport(orgDid: string): Promise<QuantumPassportData> {
-  return apiGetJson<QuantumPassportData>(`/v1/passport/${encodeURIComponent(orgDid)}`);
+  return apiGetJson<QuantumPassportData>(
+    `/v1/passport/${encodeURIComponent(orgDid)}`,
+  );
 }
 
 /** Build a Quantum Readiness Passport from a scan or CBOM inventory payload. */
@@ -912,7 +990,9 @@ export function buildScanPassport(payload: {
 }
 
 /** Run live NIST PQC vs classical benchmark comparison (ML-KEM, ML-DSA, SLH-DSA). */
-export function fetchPqcBenchmark(message?: string): Promise<PqcBenchmarkReport> {
+export function fetchPqcBenchmark(
+  message?: string,
+): Promise<PqcBenchmarkReport> {
   const qs = message ? `?message=${encodeURIComponent(message)}` : "";
   return apiGetJson<PqcBenchmarkReport>(`/v1/pqc/benchmark${qs}`);
 }

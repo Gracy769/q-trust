@@ -6,14 +6,14 @@ branch `main` at `368c7f1`) and this checkout; nothing is estimated.
 
 ## 1. Scope and method
 
-| Surface | How it was checked |
-|---|---|
-| Dependency advisories | GitHub Dependabot alerts API (open), `npm audit` in `frontend/`, `backend/`, `docs-v2/`, `deploy/demo-estate/package.json` review |
-| Static analysis (SAST/SCA/IaC) | GitHub code scanning alerts (CodeQL, Semgrep, Slither, Scorecard, Q-Trust self-scan) |
-| Secrets | GitHub secret scanning alerts; local `gitleaks 8.28.0 detect --no-git --config .gitleaks.toml` |
-| CI/CD supply chain | Manual review of all 16 workflows: top-level vs job-level `permissions:`, action SHA pinning, `pull_request_target` usage, mutable tool installs |
-| Repository settings | GitHub API: secret scanning, push protection, Dependabot security updates, private vulnerability reporting |
-| Code gates | Backend vitest (`--testTimeout=120000`), frontend production build, docs-v2 VitePress build, `scripts/verify_metric_consistency.py` |
+| Surface                        | How it was checked                                                                                                                               |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Dependency advisories          | GitHub Dependabot alerts API (open), `npm audit` in `frontend/`, `backend/`, `docs-v2/`, `deploy/demo-estate/package.json` review                |
+| Static analysis (SAST/SCA/IaC) | GitHub code scanning alerts (CodeQL, Semgrep, Slither, Scorecard, Q-Trust self-scan)                                                             |
+| Secrets                        | GitHub secret scanning alerts; local `gitleaks 8.28.0 detect --no-git --config .gitleaks.toml`                                                   |
+| CI/CD supply chain             | Manual review of all 16 workflows: top-level vs job-level `permissions:`, action SHA pinning, `pull_request_target` usage, mutable tool installs |
+| Repository settings            | GitHub API: secret scanning, push protection, Dependabot security updates, private vulnerability reporting                                       |
+| Code gates                     | Backend vitest (`--testTimeout=120000`), frontend production build, docs-v2 VitePress build, `scripts/verify_metric_consistency.py`              |
 
 ## 2. Findings at audit start
 
@@ -37,12 +37,12 @@ branch `main` at `368c7f1`) and this checkout; nothing is estimated.
 
 ### 3.1 Dependency advisories (all 12 addressed)
 
-| Package | Change | Result |
-|---|---|---|
-| `dompurify` | `docs-v2/package.json` override `^3.5.0`; lockfile 3.4.17 → **3.5.1** | `npm audit`: 0 vulnerabilities; `npm run docs:build` passes |
-| `css-what` | `frontend/package.json` override `^8.1.0`; lockfile 6.2.2 → **8.1.0** | `npm audit`: 0 vulnerabilities; full `next build` (compile + TypeScript + prerender of 21 routes) passes |
-| `minimatch` | `backend/package.json` override `^11.0.12`; both copies deduped to **11.0.13** | `npm audit`: 0 vulnerabilities; backend suite passes |
-| `node-forge` | `deploy/demo-estate/package.json` 1.4.1 → **1.4.4** | manifest-only fixture; no lockfile or code references |
+| Package      | Change                                                                         | Result                                                                                                   |
+| ------------ | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `dompurify`  | `docs-v2/package.json` override `^3.5.0`; lockfile 3.4.17 → **3.5.1**          | `npm audit`: 0 vulnerabilities; `npm run docs:build` passes                                              |
+| `css-what`   | `frontend/package.json` override `^8.1.0`; lockfile 6.2.2 → **8.1.0**          | `npm audit`: 0 vulnerabilities; full `next build` (compile + TypeScript + prerender of 21 routes) passes |
+| `minimatch`  | `backend/package.json` override `^11.0.12`; both copies deduped to **11.0.13** | `npm audit`: 0 vulnerabilities; backend suite passes                                                     |
+| `node-forge` | `deploy/demo-estate/package.json` 1.4.1 → **1.4.4**                            | manifest-only fixture; no lockfile or code references                                                    |
 
 ### 3.2 Workflow least privilege
 
@@ -64,31 +64,31 @@ write scopes are granted only to the jobs that need them:
 
 ## 4. Verification evidence
 
-| Check | Result |
-|---|---|
-| `npm audit` — frontend (incl. dev) | **0 vulnerabilities** |
-| `npm audit` — backend | **0 vulnerabilities** |
-| `npm audit` — docs-v2 | **0 vulnerabilities** |
-| Backend tests (`vitest run --testTimeout=120000`) | **37 files, 454 passed, 2 skipped** |
-| Frontend production build (placeholder WalletConnect ID) | **pass** — compiled, TypeScript clean, 21 routes prerendered |
-| docs-v2 build (`vitepress build`) | **pass** |
-| Metric consistency gate (`scripts/verify_metric_consistency.py`) | **PASS** |
-| `gitleaks detect --no-git --config .gitleaks.toml` | 23 hits, all pre-existing or generated: untracked `frontend/.next/` build output (17) and committed demo PKI fixtures / demo bundle under `hackathon/demo/` (6). **0 hits in files changed by this pass.** |
-| Workflow YAML syntax | validated by parsing all 16 workflow files; actionlint runs in CI (`actionlint.yml`) |
+| Check                                                            | Result                                                                                                                                                                                                     |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm audit` — frontend (incl. dev)                               | **0 vulnerabilities**                                                                                                                                                                                      |
+| `npm audit` — backend                                            | **0 vulnerabilities**                                                                                                                                                                                      |
+| `npm audit` — docs-v2                                            | **0 vulnerabilities**                                                                                                                                                                                      |
+| Backend tests (`vitest run --testTimeout=120000`)                | **37 files, 454 passed, 2 skipped**                                                                                                                                                                        |
+| Frontend production build (placeholder WalletConnect ID)         | **pass** — compiled, TypeScript clean, 21 routes prerendered                                                                                                                                               |
+| docs-v2 build (`vitepress build`)                                | **pass**                                                                                                                                                                                                   |
+| Metric consistency gate (`scripts/verify_metric_consistency.py`) | **PASS**                                                                                                                                                                                                   |
+| `gitleaks detect --no-git --config .gitleaks.toml`               | 23 hits, all pre-existing or generated: untracked `frontend/.next/` build output (17) and committed demo PKI fixtures / demo bundle under `hackathon/demo/` (6). **0 hits in files changed by this pass.** |
+| Workflow YAML syntax                                             | validated by parsing all 16 workflow files; actionlint runs in CI (`actionlint.yml`)                                                                                                                       |
 
 ## 5. Residual / accepted risks
 
-| Item | Disposition | Rationale |
-|---|---|---|
-| `release.yml` job-level `contents: write` (Scorecard TokenPermissions) | Accepted | Creating a GitHub Release requires `contents: write`; the permission is already scoped to the single `release` job and the workflow only runs on `v*.*.*` tags. |
-| Scorecard `PinnedDependenciesID` — `pip install` not hash-pinned (20 workflow commands) | Accepted for now | Most are local editable installs (`pip install -e ./inspector`) which cannot be hash-pinned; hashing single tools (pip-audit, build, twine) requires a full transitive requirements lock with hashes. CI installs from pinned `actions/setup-python` + PyPI; `pip-audit` gates runtime deps. |
-| Scorecard `PinnedDependenciesID` — Docker base images by tag, not digest (9) | Accepted for now | Digests are architecture-specific and churn on every upstream rebuild; Dependabot's `docker` ecosystem entries track these Dockerfiles weekly. `vercel` CLI is now version-pinned (not hash-pinned; npx does not support tarball hashes directly). |
-| Scorecard `BinaryArtifactsID` ×25 | Accepted | Committed `.pt` checkpoints are integrity-verified by `scripts/verify_models.sh` in CI (`model-integrity` job); the remaining hits are the third-party `benchmarks/external/CryptoAPI-Bench` corpus used as the scanner's measured baseline. |
-| Self-scan `QC-CRYPTO-005` ×26 / `QC-CRYPTO-001` ×2 | Accepted (true positives by design) | Findings are in `inspector/benchmarks`, `benchmarks/external`, `deploy/demo-estate`, and `hackathon/demo` — intentionally vulnerable test fixtures and the synthetic demo estate the scanner is evaluated on. |
-| Scorecard `VulnerabilitiesID` (7 existing vulns) | Expected to clear | Derived from OSV against the lockfiles fixed in §3.1; re-evaluated on the next weekly Scorecard run. |
-| Scorecard `FuzzingID`, `CodeReviewID`, `CIIBestPracticesID` | Process items | Invariant/fuzz tests exist in `contracts/` (`invariant-fuzz.yml`, `halmos.yml`) but are not wired to an OSS-Fuzz integration; CodeReviewID reflects missing required approving reviews in branch protection; CII badge is an opt-in external registration. |
-| `secret_scanning_non_provider_patterns`, `secret_scanning_validity_checks` | Operator follow-up | API PATCH was accepted but did not change state; enable in Settings → Code security if the plan allows. |
-| `deploy/demo-estate/package.json` has no lockfile and a placeholder `"tls": "0.0.1"` dependency | Accepted | Synthetic scanner fixture, never installed or executed. |
+| Item                                                                                            | Disposition                         | Rationale                                                                                                                                                                                                                                                                                    |
+| ----------------------------------------------------------------------------------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `release.yml` job-level `contents: write` (Scorecard TokenPermissions)                          | Accepted                            | Creating a GitHub Release requires `contents: write`; the permission is already scoped to the single `release` job and the workflow only runs on `v*.*.*` tags.                                                                                                                              |
+| Scorecard `PinnedDependenciesID` — `pip install` not hash-pinned (20 workflow commands)         | Accepted for now                    | Most are local editable installs (`pip install -e ./inspector`) which cannot be hash-pinned; hashing single tools (pip-audit, build, twine) requires a full transitive requirements lock with hashes. CI installs from pinned `actions/setup-python` + PyPI; `pip-audit` gates runtime deps. |
+| Scorecard `PinnedDependenciesID` — Docker base images by tag, not digest (9)                    | Accepted for now                    | Digests are architecture-specific and churn on every upstream rebuild; Dependabot's `docker` ecosystem entries track these Dockerfiles weekly. `vercel` CLI is now version-pinned (not hash-pinned; npx does not support tarball hashes directly).                                           |
+| Scorecard `BinaryArtifactsID` ×25                                                               | Accepted                            | Committed `.pt` checkpoints are integrity-verified by `scripts/verify_models.sh` in CI (`model-integrity` job); the remaining hits are the third-party `benchmarks/external/CryptoAPI-Bench` corpus used as the scanner's measured baseline.                                                 |
+| Self-scan `QC-CRYPTO-005` ×26 / `QC-CRYPTO-001` ×2                                              | Accepted (true positives by design) | Findings are in `inspector/benchmarks`, `benchmarks/external`, `deploy/demo-estate`, and `hackathon/demo` — intentionally vulnerable test fixtures and the synthetic demo estate the scanner is evaluated on.                                                                                |
+| Scorecard `VulnerabilitiesID` (7 existing vulns)                                                | Expected to clear                   | Derived from OSV against the lockfiles fixed in §3.1; re-evaluated on the next weekly Scorecard run.                                                                                                                                                                                         |
+| Scorecard `FuzzingID`, `CodeReviewID`, `CIIBestPracticesID`                                     | Process items                       | Invariant/fuzz tests exist in `contracts/` (`invariant-fuzz.yml`, `halmos.yml`) but are not wired to an OSS-Fuzz integration; CodeReviewID reflects missing required approving reviews in branch protection; CII badge is an opt-in external registration.                                   |
+| `secret_scanning_non_provider_patterns`, `secret_scanning_validity_checks`                      | Operator follow-up                  | API PATCH was accepted but did not change state; enable in Settings → Code security if the plan allows.                                                                                                                                                                                      |
+| `deploy/demo-estate/package.json` has no lockfile and a placeholder `"tls": "0.0.1"` dependency | Accepted                            | Synthetic scanner fixture, never installed or executed.                                                                                                                                                                                                                                      |
 
 ## 6. Operator-owned follow-ups (cannot be done from this machine)
 

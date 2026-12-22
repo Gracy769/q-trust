@@ -6,15 +6,15 @@ Q-Trust are marked **→**.
 
 ## 1. Commercial feature landscape
 
-| Vendor | Flagship | Migration planning? | On-chain attestation? | AI/ML? |
-|---|---|---|---|---|
-| IBM | Quantum Safe Explorer (code scan), Guardium Cryptography Manager (discovery/CLM, superseded Advisor), Remediator (proxy agility), **QSMO** (Dec 2025: AI migration orchestration — **consulting-led only**) | QSMO — the only serious sequencing product, services-locked | none | marketing-grade ("AI-powered" risk scoring) |
-| SandboxAQ | AQtive Guard (broadest discovery: code, filesystem, passive network, certs, NHI; accepts third-party CBOMs). **OpenCryptography.com** (Oct 2025): free public database, ~1B entries, 60K Docker images | no | none | research-grade detection claims |
-| Keyfactor | Trust Control Plane; cert lifecycle; Aug 2026 "PQC to the silicon" preview | no | none | no |
-| Cryptomathic | CrystalKey 360 crypto-agility, DORA content | no | none | no |
-| Thales | CipherTrust + Luna HSM 8 (Aug 2026, ML-KEM/ML-DSA) | no | none | no |
-| Venafi/CyberArk | ML-DSA/SLH-DSA experimental in TPP 24.1+ (upgrade invalidates PQ keys) | no | none | no |
-| Startups | QIZ Security ($17M seed Jul 2026), QuSecure QuProtect (runtime remediation), Qinsight, pQCee, LuxQuanta, QCEcuring | no self-serve sequencing | none | claims, thin evidence |
+| Vendor          | Flagship                                                                                                                                                                                                    | Migration planning?                                         | On-chain attestation? | AI/ML?                                      |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | --------------------- | ------------------------------------------- |
+| IBM             | Quantum Safe Explorer (code scan), Guardium Cryptography Manager (discovery/CLM, superseded Advisor), Remediator (proxy agility), **QSMO** (Dec 2025: AI migration orchestration — **consulting-led only**) | QSMO — the only serious sequencing product, services-locked | none                  | marketing-grade ("AI-powered" risk scoring) |
+| SandboxAQ       | AQtive Guard (broadest discovery: code, filesystem, passive network, certs, NHI; accepts third-party CBOMs). **OpenCryptography.com** (Oct 2025): free public database, ~1B entries, 60K Docker images      | no                                                          | none                  | research-grade detection claims             |
+| Keyfactor       | Trust Control Plane; cert lifecycle; Aug 2026 "PQC to the silicon" preview                                                                                                                                  | no                                                          | none                  | no                                          |
+| Cryptomathic    | CrystalKey 360 crypto-agility, DORA content                                                                                                                                                                 | no                                                          | none                  | no                                          |
+| Thales          | CipherTrust + Luna HSM 8 (Aug 2026, ML-KEM/ML-DSA)                                                                                                                                                          | no                                                          | none                  | no                                          |
+| Venafi/CyberArk | ML-DSA/SLH-DSA experimental in TPP 24.1+ (upgrade invalidates PQ keys)                                                                                                                                      | no                                                          | none                  | no                                          |
+| Startups        | QIZ Security ($17M seed Jul 2026), QuSecure QuProtect (runtime remediation), Qinsight, pQCee, LuxQuanta, QCEcuring                                                                                          | no self-serve sequencing                                    | none                  | claims, thin evidence                       |
 
 **→ The three unclaimed differentiators:** (1) **self-serve dependency-aware
 migration sequencing** — only consulting-locked IBM QSMO exists; Q-Trust's

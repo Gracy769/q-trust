@@ -13,11 +13,11 @@ stack — and of the systems that will depend on it — seriously.
 
 ## Supported versions
 
-| Version | Supported | Notes |
-| ------- | --------- | ----- |
-| `main` branch | ✅ | The only supported line — fixes land here first |
-| Tagged pre-releases (if any) | ⚠️ Best effort | Upgrade to `main` for security fixes |
-| No stable/production release exists | — | No mainnet deployment; no LTS promises |
+| Version                             | Supported      | Notes                                           |
+| ----------------------------------- | -------------- | ----------------------------------------------- |
+| `main` branch                       | ✅             | The only supported line — fixes land here first |
+| Tagged pre-releases (if any)        | ⚠️ Best effort | Upgrade to `main` for security fixes            |
+| No stable/production release exists | —              | No mainnet deployment; no LTS promises          |
 
 ## Reporting a vulnerability
 

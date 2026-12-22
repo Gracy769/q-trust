@@ -34,7 +34,10 @@ describe("SiteHeader", () => {
   it("renders the brand and every primary destination", () => {
     render(<SiteHeader />);
 
-    expect(screen.getByRole("link", { name: /Q-Trust/ })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: /Q-Trust/ })).toHaveAttribute(
+      "href",
+      "/",
+    );
     for (const { label, href } of destinations) {
       const link = screen.getByRole("link", { name: label });
       expect(link).toHaveAttribute("href", href);
@@ -55,7 +58,9 @@ describe("SiteHeader", () => {
       "page",
     );
     // "/#workflow" has match: null — it never claims to be the current page.
-    expect(screen.getByRole("link", { name: "Protocol" })).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("link", { name: "Protocol" })).not.toHaveAttribute(
+      "aria-current",
+    );
   });
 
   it("matches nested routes as part of the section", () => {
@@ -66,7 +71,9 @@ describe("SiteHeader", () => {
       "aria-current",
       "page",
     );
-    expect(screen.getByRole("link", { name: "Scanner" })).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("link", { name: "Scanner" })).not.toHaveAttribute(
+      "aria-current",
+    );
   });
 
   it("opens the mobile navigation sheet and closes it again", () => {

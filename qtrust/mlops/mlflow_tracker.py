@@ -1,13 +1,16 @@
 """
 MLflow tracking — §51 (§25 pipeline).
 """
+
 from __future__ import annotations
 
 from pathlib import Path
 from typing import Any, Dict
 
 
-def log_run(params: Dict[str, Any], metrics: Dict[str, Any], artifact_path: Path | None = None) -> str:
+def log_run(
+    params: Dict[str, Any], metrics: Dict[str, Any], artifact_path: Path | None = None
+) -> str:
     try:
         import mlflow
 
@@ -24,6 +27,12 @@ def log_run(params: Dict[str, Any], metrics: Dict[str, Any], artifact_path: Path
         import json
 
         runs = json.loads(log_path.read_text()) if log_path.exists() else []
-        runs.append({"params": params, "metrics": metrics, "artifact": str(artifact_path) if artifact_path else None})
+        runs.append(
+            {
+                "params": params,
+                "metrics": metrics,
+                "artifact": str(artifact_path) if artifact_path else None,
+            }
+        )
         log_path.write_text(json.dumps(runs, indent=2))
         return "local-fallback"

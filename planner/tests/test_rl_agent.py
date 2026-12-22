@@ -1,4 +1,5 @@
 """Smoke tests for the RL migration agent (CPU-safe)."""
+
 import sys
 from pathlib import Path
 
@@ -27,7 +28,11 @@ def test_environment_step_and_completion():
         if done:
             break
     assert steps > 0
-    assert all(state.migrated) or not state.available or state.elapsed_days >= state.deadline_days
+    assert (
+        all(state.migrated)
+        or not state.available
+        or state.elapsed_days >= state.deadline_days
+    )
 
 
 def test_invalid_action_penalized():
@@ -127,12 +132,26 @@ REAL_CBOM = {
     "schema_version": "qtrust.cbom.v1",
     "target": "example.edu",
     "assets": [
-        {"host": "example.edu", "algorithm": "RSA-2048", "key_size": 2048,
-         "criticality": "critical", "expired": False, "not_after": "2027-01-01T00:00:00+00:00"},
-        {"host": "mail.example.edu", "algorithm": "ECDSA-P256", "key_size": 256,
-         "criticality": "high"},
-        {"host": "vpn.example.edu", "algorithm": "ML-DSA-65", "key_size": 65,
-         "criticality": "medium"},
+        {
+            "host": "example.edu",
+            "algorithm": "RSA-2048",
+            "key_size": 2048,
+            "criticality": "critical",
+            "expired": False,
+            "not_after": "2027-01-01T00:00:00+00:00",
+        },
+        {
+            "host": "mail.example.edu",
+            "algorithm": "ECDSA-P256",
+            "key_size": 256,
+            "criticality": "high",
+        },
+        {
+            "host": "vpn.example.edu",
+            "algorithm": "ML-DSA-65",
+            "key_size": 65,
+            "criticality": "medium",
+        },
     ],
 }
 
@@ -141,7 +160,11 @@ def test_from_cbom_pins_real_assets():
     env = MigrationEnvironment.from_cbom(REAL_CBOM, seed=7)
     env.reset()
     assert env.n_assets == 3
-    assert [a["algorithm"] for a in env.assets] == ["RSA-2048", "ECDSA-P256", "ML-DSA-65"]
+    assert [a["algorithm"] for a in env.assets] == [
+        "RSA-2048",
+        "ECDSA-P256",
+        "ML-DSA-65",
+    ]
     # PQC asset is detected as ready; classical ones are not.
     assert env.assets[2]["pqc_ready"] is True
     assert env.assets[0]["pqc_ready"] is False
@@ -158,10 +181,20 @@ def test_from_cbom_host_affinity_edges_are_dag():
 def test_from_cbom_explicit_dependencies():
     cbom = {
         "assets": [
-            {"host": "h1", "algorithm": "RSA-4096", "key_size": 4096,
-             "criticality": "low", "depends_on": []},
-            {"host": "h1", "algorithm": "ECC-P256", "key_size": 256,
-             "criticality": "high", "depends_on": [0]},
+            {
+                "host": "h1",
+                "algorithm": "RSA-4096",
+                "key_size": 4096,
+                "criticality": "low",
+                "depends_on": [],
+            },
+            {
+                "host": "h1",
+                "algorithm": "ECC-P256",
+                "key_size": 256,
+                "criticality": "high",
+                "depends_on": [0],
+            },
         ]
     }
     env = MigrationEnvironment.from_cbom(cbom)

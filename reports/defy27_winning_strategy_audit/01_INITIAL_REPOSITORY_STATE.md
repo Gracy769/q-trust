@@ -4,21 +4,21 @@ Recorded 2026-12-12 (read-only recon, before diagnostics).
 
 ## Identity
 
-| Item | Value |
-|---|---|
-| Repo root | `/Users/abhijeetmiskin/AppData/Q trust/q-trust` |
-| Remote | `https://github.com/humoge7502/q-trust.git` |
-| Branch | `fix/mission3-scientific-integrity` @ `5ab13ca` (tracks origin, clean tree) |
-| `origin/main` | `afe5f2a` (Merge PR #188) |
+| Item             | Value                                                                                                                                                      |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Repo root        | `/Users/abhijeetmiskin/AppData/Q trust/q-trust`                                                                                                            |
+| Remote           | `https://github.com/humoge7502/q-trust.git`                                                                                                                |
+| Branch           | `fix/mission3-scientific-integrity` @ `5ab13ca` (tracks origin, clean tree)                                                                                |
+| `origin/main`    | `afe5f2a` (Merge PR #188)                                                                                                                                  |
 | Sibling worktree | `../q-trust-origin-main/` @ `8fbc917` — pre-existing dirty WIP, untouched (read-only `git status` only in prior missions; not part of this audit's writes) |
-| Audit output dir | `reports/defy27_winning_strategy_audit/` (new; did not pre-exist) |
+| Audit output dir | `reports/defy27_winning_strategy_audit/` (new; did not pre-exist)                                                                                          |
 
 ## PR reconciliation (mission brief assumptions corrected)
 
-| PR | Brief assumed | Actual (verified this session via `gh`) |
-|---|---|---|
-| #187 (Mission-2 package) | OPEN | **CLOSED 2026-12-12T15:51Z, mergeCommit=null (closed unmerged)** |
-| #188 (Mission 3) | open handoff | **MERGED 2026-12-12T15:49Z, merge commit `afe5f2a`** |
+| PR                       | Brief assumed | Actual (verified this session via `gh`)                          |
+| ------------------------ | ------------- | ---------------------------------------------------------------- |
+| #187 (Mission-2 package) | OPEN          | **CLOSED 2026-12-12T15:51Z, mergeCommit=null (closed unmerged)** |
+| #188 (Mission 3)         | open handoff  | **MERGED 2026-12-12T15:49Z, merge commit `afe5f2a`**             |
 
 Consequences verified by `git cat-file` per-file checks against `origin/main`:
 
@@ -37,11 +37,11 @@ Consequences verified by `git cat-file` per-file checks against `origin/main`:
 
 ## Environment blockers (re-checked this session)
 
-| Blocker | State |
-|---|---|
-| Vercel live site | `curl` to `q-trust.vercel.app` failed to connect in one probe (000); Mission 3 recorded `503 x-vercel-error: DEPLOYMENT_PAUSED` with healthy control fetch. Live acceptance remains BLOCKED either way (owner-paused). |
-| Docker daemon | down (client 29.9.3 present) |
-| Local suites (Mission 3 final) | backend 430p/2s, frontend 339p, SDK 109p/1s, builds rc0 — historical; re-verified selectively in this audit where cheap/safe |
+| Blocker                        | State                                                                                                                                                                                                                  |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Vercel live site               | `curl` to `q-trust.vercel.app` failed to connect in one probe (000); Mission 3 recorded `503 x-vercel-error: DEPLOYMENT_PAUSED` with healthy control fetch. Live acceptance remains BLOCKED either way (owner-paused). |
+| Docker daemon                  | down (client 29.9.3 present)                                                                                                                                                                                           |
+| Local suites (Mission 3 final) | backend 430p/2s, frontend 339p, SDK 109p/1s, builds rc0 — historical; re-verified selectively in this audit where cheap/safe                                                                                           |
 
 ## Read-only compliance
 

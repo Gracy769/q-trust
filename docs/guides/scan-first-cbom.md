@@ -37,4 +37,4 @@ Next: [Integrate the SDK](integrate-sdk.md) to pin to IPFS and anchor on-chain, 
 
 Source: `inspector/` · `docs/CBOM_CONFORMANCE.md` · `docs/PERFORMANCE.md`
 
-*Last verified: 2026-08-27 · against commit f02d106 · verifier: ./scripts/verify_all.sh*
+_Last verified: 2026-08-27 · against commit f02d106 · verifier: ./scripts/verify_all.sh_

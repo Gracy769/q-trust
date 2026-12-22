@@ -6,31 +6,31 @@ it cannot prove, and the conventions a new test is expected to follow.
 
 ## 1. The claims
 
-| Claim | What proves it |
-|---|---|
+| Claim                                                                                     | What proves it                                                                                                                                  |
+| ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | A verifier accepts only bundles that are intact, in window and signed by the named issuer | tamper matrix in `backend/tests/certification-structure.test.ts` — every signed field is mutated, and the reported reasons are asserted exactly |
-| Issuance refuses, rather than signs, evidence the policy cannot support | per-gate refusal matrix in `backend/tests/certification-policy.test.ts` |
-| Two issuers given identical evidence produce identical bytes | determinism tests (same content ⇒ same `bundle_id`, digest and signature) plus the committed fixture |
-| The Python SDK accepts byte-for-byte what the TypeScript issuer produces | `sdk/tests/test_bundle.py` against `sdk/tests/fixtures/certification_bundle.json`, which CI regenerates and byte-compares |
-| The certification core cannot be quietly weakened | Stryker mutation score with an enforced break threshold (§5) |
-| The documented API surface is the served API surface | `backend/tests/certify-docs.test.ts` boots the plugin and diffs the registered routes against the OpenAPI document |
-| The UI is operable, accessible and within budget | Vitest + Testing Library, axe audits and a Core Web Vitals budget in Playwright (§6) |
-| Registry contracts preserve their invariants under hostile calls | Foundry suites in `contracts/test` (§7) |
+| Issuance refuses, rather than signs, evidence the policy cannot support                   | per-gate refusal matrix in `backend/tests/certification-policy.test.ts`                                                                         |
+| Two issuers given identical evidence produce identical bytes                              | determinism tests (same content ⇒ same `bundle_id`, digest and signature) plus the committed fixture                                            |
+| The Python SDK accepts byte-for-byte what the TypeScript issuer produces                  | `sdk/tests/test_bundle.py` against `sdk/tests/fixtures/certification_bundle.json`, which CI regenerates and byte-compares                       |
+| The certification core cannot be quietly weakened                                         | Stryker mutation score with an enforced break threshold (§5)                                                                                    |
+| The documented API surface is the served API surface                                      | `backend/tests/certify-docs.test.ts` boots the plugin and diffs the registered routes against the OpenAPI document                              |
+| The UI is operable, accessible and within budget                                          | Vitest + Testing Library, axe audits and a Core Web Vitals budget in Playwright (§6)                                                            |
+| Registry contracts preserve their invariants under hostile calls                          | Foundry suites in `contracts/test` (§7)                                                                                                         |
 
 ## 2. Inventory
 
 Counts re-measured on 2026-10-26 by running each suite locally.
 
-| Package | Runner | Files | Tests | Run with |
-|---|---|---|---|---|
-| `backend` | Vitest 4 | 23 | 306 | `cd backend && npm test` |
-| `sdk` | pytest | 9 | 87 | `cd sdk && python -m pytest` |
-| `inspector` | pytest | 14 | 268 | `cd inspector && python -m pytest` |
-| `planner` | pytest | 11 | 99 | `cd planner && python -m pytest` |
-| `qtrust_ai` | pytest | 5 | 60 | `cd qtrust_ai && python -m pytest` |
-| `frontend` | Vitest 4 + jsdom | 23 | 168 | `cd frontend && npm test` |
-| `frontend` (browser) | Playwright | 7 specs | 64 (two viewports) | `cd frontend && npm run test:e2e` |
-| `contracts` | Foundry | 18 `.t.sol` | 209 test functions | `cd contracts && forge test` |
+| Package              | Runner           | Files       | Tests              | Run with                           |
+| -------------------- | ---------------- | ----------- | ------------------ | ---------------------------------- |
+| `backend`            | Vitest 4         | 23          | 306                | `cd backend && npm test`           |
+| `sdk`                | pytest           | 9           | 87                 | `cd sdk && python -m pytest`       |
+| `inspector`          | pytest           | 14          | 268                | `cd inspector && python -m pytest` |
+| `planner`            | pytest           | 11          | 99                 | `cd planner && python -m pytest`   |
+| `qtrust_ai`          | pytest           | 5           | 60                 | `cd qtrust_ai && python -m pytest` |
+| `frontend`           | Vitest 4 + jsdom | 23          | 168                | `cd frontend && npm test`          |
+| `frontend` (browser) | Playwright       | 7 specs     | 64 (two viewports) | `cd frontend && npm run test:e2e`  |
+| `contracts`          | Foundry          | 18 `.t.sol` | 209 test functions | `cd contracts && forge test`       |
 
 Type checking is a separate gate: `cd backend && npm run typecheck`. A test run
 that passes with a type error is not a pass.
@@ -110,12 +110,12 @@ shift. A survivor is one of:
 
 ### Run history
 
-| Run | Mutants | Killed | Timed out | Survived | Score | Note |
-|---|---|---|---|---|---|---|
-| Baseline | 589 | 337 | — | — | 66.73% in scope | first measurement, before the hardening pass |
-| Run 2 | 593 | 548 | 6 | — | 93.58% in scope | tamper matrix and refusal matrix added |
-| Run 3 | 597 | 584 | 3 | 10 | 98.32% | redundant branches removed; survivors triaged |
-| Run 4 | 596 | 588 | 3 | 5 | 99.16% | zero-word comparison, migration floor as a product, id restructure |
+| Run      | Mutants | Killed | Timed out | Survived | Score           | Note                                                               |
+| -------- | ------- | ------ | --------- | -------- | --------------- | ------------------------------------------------------------------ |
+| Baseline | 589     | 337    | —         | —        | 66.73% in scope | first measurement, before the hardening pass                       |
+| Run 2    | 593     | 548    | 6         | —        | 93.58% in scope | tamper matrix and refusal matrix added                             |
+| Run 3    | 597     | 584    | 3         | 10       | 98.32%          | redundant branches removed; survivors triaged                      |
+| Run 4    | 596     | 588    | 3         | 5        | 99.16%          | zero-word comparison, migration floor as a product, id restructure |
 
 Reports for earlier runs are kept under `backend/reports/mutation/baseline-2026-10-25/`
 (the directory is gitignored; regenerate with `npm run test:mutation`).
@@ -126,12 +126,12 @@ one of the five survivors is listed below; none is an untested behaviour.
 
 ### The five survivors, and why they cannot be killed
 
-| Location | Mutation | Why it cannot change an observable result |
-|---|---|---|
-| `sha256Hex` — `createHash().update(input, "utf8")` | encoding → `""` | Node treats an empty encoding for a string input exactly as `utf8`; the digest is identical |
-| `Buffer.from(canonicalJson(...), "utf8")` in signing and in verification | encoding → `""` | same: identical bytes, therefore identical signature |
-| audit fallback `result: "None"` | label → `""` | the fallback sets `exists: false` and only the falsy `exists` is read; the label never reaches a bundle, a refusal or a caveat |
-| audit fallback object literal | whole object → `{}` | as above: `exists` is undefined, which is falsy, and no other field is read |
+| Location                                                                 | Mutation            | Why it cannot change an observable result                                                                                      |
+| ------------------------------------------------------------------------ | ------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `sha256Hex` — `createHash().update(input, "utf8")`                       | encoding → `""`     | Node treats an empty encoding for a string input exactly as `utf8`; the digest is identical                                    |
+| `Buffer.from(canonicalJson(...), "utf8")` in signing and in verification | encoding → `""`     | same: identical bytes, therefore identical signature                                                                           |
+| audit fallback `result: "None"`                                          | label → `""`        | the fallback sets `exists: false` and only the falsy `exists` is read; the label never reaches a bundle, a refusal or a caveat |
+| audit fallback object literal                                            | whole object → `{}` | as above: `exists` is undefined, which is falsy, and no other field is read                                                    |
 
 Two encoding survivors and one label survivor are the cost of writing the obvious
 code rather than an obfuscated equivalent; deleting the encoding argument or the

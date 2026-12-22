@@ -16,18 +16,31 @@ export const metadata: Metadata = {
 type Row = { capability: string; cells: string[] };
 
 // Columns: Q-Trust, Spreadsheet, Point scanner, One-time audit.
-const COLUMNS = ["Capability", "Q-Trust", "Spreadsheet", "Point scanner", "One-time audit"];
+const COLUMNS = [
+  "Capability",
+  "Q-Trust",
+  "Spreadsheet",
+  "Point scanner",
+  "One-time audit",
+];
 const ROWS: Row[] = [
   {
-    capability: "Finds crypto in code, dependencies, binaries, endpoints, and config",
-    cells: ["12+ languages + manifests", "Manual, partial", "Often code-only", "Snapshot only"],
+    capability:
+      "Finds crypto in code, dependencies, binaries, endpoints, and config",
+    cells: [
+      "12+ languages + manifests",
+      "Manual, partial",
+      "Often code-only",
+      "Snapshot only",
+    ],
   },
   {
     capability: "Ranks risk by exposure — not just the algorithm name",
     cells: ["GNN-ranked by impact", "No", "Rarely", "No"],
   },
   {
-    capability: "Scores compliance (NIST 800-131A, CNSA 2.0) with a reason per control",
+    capability:
+      "Scores compliance (NIST 800-131A, CNSA 2.0) with a reason per control",
     cells: ["Yes, per control", "No", "No", "Static only"],
   },
   {
@@ -57,7 +70,10 @@ export default function ComparePage() {
           className="relative overflow-hidden border-b border-white/10"
           aria-labelledby="compare-heading"
         >
-          <div className="hero-grid pointer-events-none absolute inset-0" aria-hidden="true" />
+          <div
+            className="hero-grid pointer-events-none absolute inset-0"
+            aria-hidden="true"
+          />
           <div className="relative mx-auto max-w-[88rem] px-5 pb-16 pt-16 sm:px-8 sm:pt-24 lg:px-12 lg:pb-24 lg:pt-28">
             <p className="text-micro font-semibold uppercase tracking-[0.28em] text-quantum-soft">
               The alternatives, honestly
@@ -66,13 +82,14 @@ export default function ComparePage() {
               id="compare-heading"
               className="mt-6 max-w-4xl text-[clamp(2.4rem,5.6vw,5.2rem)] font-semibold leading-[0.92] tracking-[-0.06em] text-night-ink"
             >
-              The difference between a report and a <span className="text-quantum-soft">record.</span>
+              The difference between a report and a{" "}
+              <span className="text-quantum-soft">record.</span>
             </h1>
             <p className="mt-7 max-w-2xl text-base leading-7 text-night-ink-soft sm:text-lg sm:leading-8">
-              Plenty of tools will tell you what cryptography you run. Almost none
-              make the migration provable to the people who have to trust it — your
-              auditors, your vendors, your future selves. That is the gap Q-Trust
-              closes.
+              Plenty of tools will tell you what cryptography you run. Almost
+              none make the migration provable to the people who have to trust
+              it — your auditors, your vendors, your future selves. That is the
+              gap Q-Trust closes.
             </p>
           </div>
         </section>
@@ -91,8 +108,8 @@ export default function ComparePage() {
               <ScrollX label="Comparison of migration approaches (scroll horizontally on small screens)">
                 <table className="w-full min-w-[46rem] border-collapse text-left text-sm">
                   <caption className="sr-only">
-                    Comparison of Q-Trust against a spreadsheet, a point scanner,
-                    and a one-time audit across seven capabilities.
+                    Comparison of Q-Trust against a spreadsheet, a point
+                    scanner, and a one-time audit across seven capabilities.
                   </caption>
                   <thead>
                     <tr className="border-b border-white/20">
@@ -113,7 +130,10 @@ export default function ComparePage() {
                   </thead>
                   <tbody>
                     {ROWS.map((row, r) => (
-                      <tr key={row.capability} className="border-b border-white/10 align-top">
+                      <tr
+                        key={row.capability}
+                        className="border-b border-white/10 align-top"
+                      >
                         <th
                           scope="row"
                           className="px-4 py-4 text-left font-medium text-night-ink"
@@ -131,7 +151,10 @@ export default function ComparePage() {
                           >
                             {i === 0 ? (
                               <span className="inline-flex items-center justify-center gap-1.5">
-                                <CheckIcon className="h-4 w-4 text-quantum-soft" aria-hidden="true" />
+                                <CheckIcon
+                                  className="h-4 w-4 text-quantum-soft"
+                                  aria-hidden="true"
+                                />
                                 {cell}
                               </span>
                             ) : (
@@ -146,8 +169,8 @@ export default function ComparePage() {
               </ScrollX>
             </Reveal>
             <p className="mt-6 max-w-3xl text-xs leading-6 text-night-ink-soft">
-              Q-Trust is the only option here that keeps the evidence portable: an
-              attestation anchored on-chain can be checked by anyone, with no
+              Q-Trust is the only option here that keeps the evidence portable:
+              an attestation anchored on-chain can be checked by anyone, with no
               wallet and no platform account, long after the original team has
               moved on.
             </p>
@@ -155,7 +178,10 @@ export default function ComparePage() {
         </section>
 
         {/* CTA */}
-        <section className="bg-night text-night-ink" aria-labelledby="compare-cta-heading">
+        <section
+          className="bg-night text-night-ink"
+          aria-labelledby="compare-cta-heading"
+        >
           <div className="mx-auto max-w-[88rem] px-5 py-16 sm:px-8 lg:px-12">
             <Reveal>
               <div className="flex flex-col justify-between gap-8 border-t border-white/15 pt-8 lg:flex-row lg:items-end">
@@ -163,7 +189,8 @@ export default function ComparePage() {
                   id="compare-cta-heading"
                   className="max-w-3xl text-3xl font-semibold leading-[0.95] tracking-[-0.05em] sm:text-5xl"
                 >
-                  See the gap <span className="text-quantum-soft">for yourself.</span>
+                  See the gap{" "}
+                  <span className="text-quantum-soft">for yourself.</span>
                 </h2>
                 <div className="flex flex-wrap gap-3">
                   <Link

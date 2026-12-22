@@ -49,19 +49,31 @@ describe("ScannerDashboard", () => {
   it("shows the scan tab by default and switches panels on tab activation", () => {
     render(<ScannerDashboard />);
 
-    expect(screen.getByRole("tab", { name: "Scan", selected: true })).toBeInTheDocument();
+    expect(
+      screen.getByRole("tab", { name: "Scan", selected: true }),
+    ).toBeInTheDocument();
     expect(screen.getByText("Cryptographic Asset Scan")).toBeInTheDocument();
     expect(screen.queryByText("Quantum Risk Scores")).not.toBeInTheDocument();
 
-    fireEvent.mouseDown(screen.getByRole("tab", { name: "Risk Scores" }), { button: 0 });
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Risk Scores" }), {
+      button: 0,
+    });
 
-    expect(screen.getByRole("tab", { name: "Risk Scores", selected: true })).toBeInTheDocument();
+    expect(
+      screen.getByRole("tab", { name: "Risk Scores", selected: true }),
+    ).toBeInTheDocument();
     expect(screen.getByText("Quantum Risk Scores")).toBeInTheDocument();
-    expect(screen.queryByText("Cryptographic Asset Scan")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Cryptographic Asset Scan"),
+    ).not.toBeInTheDocument();
 
-    fireEvent.mouseDown(screen.getByRole("tab", { name: "Evidence" }), { button: 0 });
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Evidence" }), {
+      button: 0,
+    });
     expect(screen.getByText("Evidence Record")).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "Evidence", selected: true })).toBeInTheDocument();
+    expect(
+      screen.getByRole("tab", { name: "Evidence", selected: true }),
+    ).toBeInTheDocument();
   });
 
   it("sends POST /v1/scan/full when Run scan is clicked and renders the results", async () => {
@@ -100,7 +112,9 @@ describe("ScannerDashboard", () => {
     // The table shows the basename and keeps the full path in the title.
     expect(screen.getAllByText("tls.py")[0]).toBeInTheDocument();
     expect(screen.getAllByTitle("src/tls.py")[0]).toBeInTheDocument();
-    expect(screen.getAllByText("quantum-vulnerable key exchange")[0]).toBeInTheDocument();
+    expect(
+      screen.getAllByText("quantum-vulnerable key exchange")[0],
+    ).toBeInTheDocument();
   });
 
   it("scans a public repository through POST /v1/scan/repo", async () => {

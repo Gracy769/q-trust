@@ -4,6 +4,7 @@ Adversarial benchmark — §40.
 Obfuscation, aliases, wrappers, dynamic imports, vendored deps, dead code, etc.
 Differentiation from competitors.
 """
+
 from __future__ import annotations
 
 from typing import Any, Dict, List
@@ -28,5 +29,13 @@ def generate_adversarial(n: int = 1000, seed: int = 42) -> List[Dict[str, Any]]:
         # Add misleading comment 10%
         if rnd.random() < 0.1:
             code = "# not crypto\n" + code
-        out.append({"code": code, "language": lang, "is_crypto": is_crypto, "id": i, "adversarial": True})
+        out.append(
+            {
+                "code": code,
+                "language": lang,
+                "is_crypto": is_crypto,
+                "id": i,
+                "adversarial": True,
+            }
+        )
     return out

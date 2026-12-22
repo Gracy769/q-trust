@@ -34,21 +34,21 @@
 
 ## Phase verdicts
 
-| Phase | Deliverable | Verdict |
-|---|---|---|
-| 0 | `00_initial_state.md` | VERIFIED (exact commits/PR/baselines) |
-| 1 | Truthful identity + tests (fa80e66) | VERIFIED (430p suite, new absence/forgery tests) |
-| 2 | Canonical eval + registry (58d7b37) | VERIFIED (arithmetic 8/8; limits stated) |
-| 3 | Provenance + repro guide (13150f6) | VERIFIED w/ FAILED fresh-clone-unaided (documented) |
-| 4 | Space acceptance (7abffcf) | PARTIAL: deployment/source/wiring VERIFIED; live inference NOT VERIFIED |
-| 5 | License/supply-chain (3429232) | VERIFIED findings; base-license gap + dup cleanup = owner actions |
-| 6 | Claims audit (1e2c752) | VERIFIED corrections applied; 1 owner-deferred |
-| 7 | API adversarial (22525fe) | VERIFIED (+AJV coercion fix, full suite green) |
-| 8 | Deployment (f68c01d) | BLOCKED (Docker down; Vercel paused) — precise, owner-side |
-| 9 | Performance (90d2cfc) | VERIFIED (medians, machine-bound, limits stated) |
-| 10 | Multi-agent | Adapted: single fresh independent reviewer (prior-session hallucination lesson); no parallel writers (overlapping files) |
-| 11 | PLI docs + regression | Learning notes committed; regression green (see 08) |
-| 12 | Acceptance | This package + PR (owner merges) |
+| Phase | Deliverable                         | Verdict                                                                                                                  |
+| ----- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| 0     | `00_initial_state.md`               | VERIFIED (exact commits/PR/baselines)                                                                                    |
+| 1     | Truthful identity + tests (fa80e66) | VERIFIED (430p suite, new absence/forgery tests)                                                                         |
+| 2     | Canonical eval + registry (58d7b37) | VERIFIED (arithmetic 8/8; limits stated)                                                                                 |
+| 3     | Provenance + repro guide (13150f6)  | VERIFIED w/ FAILED fresh-clone-unaided (documented)                                                                      |
+| 4     | Space acceptance (7abffcf)          | PARTIAL: deployment/source/wiring VERIFIED; live inference NOT VERIFIED                                                  |
+| 5     | License/supply-chain (3429232)      | VERIFIED findings; base-license gap + dup cleanup = owner actions                                                        |
+| 6     | Claims audit (1e2c752)              | VERIFIED corrections applied; 1 owner-deferred                                                                           |
+| 7     | API adversarial (22525fe)           | VERIFIED (+AJV coercion fix, full suite green)                                                                           |
+| 8     | Deployment (f68c01d)                | BLOCKED (Docker down; Vercel paused) — precise, owner-side                                                               |
+| 9     | Performance (90d2cfc)               | VERIFIED (medians, machine-bound, limits stated)                                                                         |
+| 10    | Multi-agent                         | Adapted: single fresh independent reviewer (prior-session hallucination lesson); no parallel writers (overlapping files) |
+| 11    | PLI docs + regression               | Learning notes committed; regression green (see 08)                                                                      |
+| 12    | Acceptance                          | This package + PR (owner merges)                                                                                         |
 
 ## Security posture delta (Mission 3)
 

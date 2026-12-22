@@ -27,10 +27,9 @@ function stubMatchMedia() {
   vi.stubGlobal(
     "matchMedia",
     vi.fn().mockImplementation((query: string) => ({
-      matches:
-        query.includes("prefers-reduced-motion")
-          ? motionState.reduced
-          : motionState.hoverFine,
+      matches: query.includes("prefers-reduced-motion")
+        ? motionState.reduced
+        : motionState.hoverFine,
       media: query,
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
@@ -72,8 +71,11 @@ describe("MagneticButton", () => {
     const yTo = vi.fn();
     const quickToSpy = vi
       .spyOn(gsap, "quickTo")
-      .mockImplementation((_target, prop) =>
-        (prop === "x" ? xTo : yTo) as unknown as ReturnType<typeof gsap.quickTo>,
+      .mockImplementation(
+        (_target, prop) =>
+          (prop === "x" ? xTo : yTo) as unknown as ReturnType<
+            typeof gsap.quickTo
+          >,
       );
 
     render(
@@ -96,7 +98,9 @@ describe("MagneticButton", () => {
   it("stays a plain wrapper for reduced-motion visitors", async () => {
     stubMatchMedia();
     motionState.reduced = true;
-    const quickToSpy = vi.spyOn(gsap, "quickTo").mockReturnValue(vi.fn() as unknown as ReturnType<typeof gsap.quickTo>);
+    const quickToSpy = vi
+      .spyOn(gsap, "quickTo")
+      .mockReturnValue(vi.fn() as unknown as ReturnType<typeof gsap.quickTo>);
 
     render(
       <MagneticButton>
@@ -111,7 +115,9 @@ describe("MagneticButton", () => {
   it("stays a plain wrapper on coarse or no-hover pointers", async () => {
     stubMatchMedia();
     motionState.hoverFine = false;
-    const quickToSpy = vi.spyOn(gsap, "quickTo").mockReturnValue(vi.fn() as unknown as ReturnType<typeof gsap.quickTo>);
+    const quickToSpy = vi
+      .spyOn(gsap, "quickTo")
+      .mockReturnValue(vi.fn() as unknown as ReturnType<typeof gsap.quickTo>);
 
     render(
       <MagneticButton>
@@ -125,20 +131,28 @@ describe("MagneticButton", () => {
   it("keeps the children reachable when GSAP cannot load", async () => {
     stubMatchMedia();
     motionState.gsapFail = true;
-    const quickToSpy = vi.spyOn(gsap, "quickTo").mockReturnValue(vi.fn() as unknown as ReturnType<typeof gsap.quickTo>);
+    const quickToSpy = vi
+      .spyOn(gsap, "quickTo")
+      .mockReturnValue(vi.fn() as unknown as ReturnType<typeof gsap.quickTo>);
 
     render(
       <MagneticButton>
         <a href="/dashboard">Launch app</a>
       </MagneticButton>,
     );
-    await waitFor(() => expect(screen.getByRole("link", { name: "Launch app" })).toBeInTheDocument());
+    await waitFor(() =>
+      expect(
+        screen.getByRole("link", { name: "Launch app" }),
+      ).toBeInTheDocument(),
+    );
     expect(quickToSpy).not.toHaveBeenCalled();
   });
 
   it("clears tweens and transforms on unmount", async () => {
     stubMatchMedia();
-    vi.spyOn(gsap, "quickTo").mockReturnValue(vi.fn() as unknown as ReturnType<typeof gsap.quickTo>);
+    vi.spyOn(gsap, "quickTo").mockReturnValue(
+      vi.fn() as unknown as ReturnType<typeof gsap.quickTo>,
+    );
     const killSpy = vi.spyOn(gsap, "killTweensOf");
 
     const { unmount } = render(

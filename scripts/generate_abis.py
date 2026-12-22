@@ -6,6 +6,7 @@ Usage:
     python3 scripts/generate_abis.py --target ts   # backend/src/lib/abis.ts only
     python3 scripts/generate_abis.py --target py   # sdk/qtrust/contracts.py only
 """
+
 import argparse
 import json
 import sys
@@ -44,6 +45,7 @@ ALL_CONTRACTS = {**CORE_REGISTRIES, **GOVERNANCE_CONTRACTS, **TRUST_INFRA_CONTRA
 
 # ── TypeScript generation ────────────────────────────────────────────────────
 
+
 def _ts_value(value):
     if isinstance(value, bool):
         return "true" if value else "false"
@@ -52,11 +54,14 @@ def _ts_value(value):
     if isinstance(value, list):
         if not value:
             return "[]"
-        items = ",\n".join("      " + _ts_value(v).replace("\n", "\n      ") for v in value)
+        items = ",\n".join(
+            "      " + _ts_value(v).replace("\n", "\n      ") for v in value
+        )
         return f"[\n{items},\n    ]"
     if isinstance(value, dict):
         items = ",\n".join(
-            f"      {k}: {_ts_value(v).replace(chr(10), chr(10)+'      ')}" for k, v in value.items()
+            f"      {k}: {_ts_value(v).replace(chr(10), chr(10)+'      ')}"
+            for k, v in value.items()
         )
         return f"{{\n{items},\n    }}"
     raise TypeError(f"unsupported type: {type(value)}")
@@ -80,7 +85,8 @@ def generate_ts():
         entries = []
         for item in artifact["abi"]:
             body = ",\n".join(
-                f"      {k}: {_ts_value(v).replace(chr(10), chr(10)+'      ')}" for k, v in item.items()
+                f"      {k}: {_ts_value(v).replace(chr(10), chr(10)+'      ')}"
+                for k, v in item.items()
             )
             entries.append(f"    {{\n{body},\n    }}")
         lines.append(f"export const {const_name} = [")
@@ -109,6 +115,7 @@ def generate_ts():
 
 # ── Python generation ────────────────────────────────────────────────────────
 
+
 def generate_py():
     out = ROOT / "sdk" / "qtrust" / "contracts.py"
     lines = [
@@ -124,13 +131,26 @@ def generate_py():
             print(f"  SKIP {contract} (artifact not found)", file=sys.stderr)
             continue
         artifact = json.loads(artifact_path.read_text())
-        const_name = name.upper() + "_ABI" if name.isupper() else "_".join(
-            c.upper() if c.isupper() else c.lower() for c in name
-        ).upper() + "_ABI"
+        const_name = (
+            name.upper() + "_ABI"
+            if name.isupper()
+            else "_".join(c.upper() if c.isupper() else c.lower() for c in name).upper()
+            + "_ABI"
+        )
         # Simpler naming: just uppercase with underscores
-        const_name = "".join(f"_{c}" if c.isupper() and i > 0 else c.upper() for i, c in enumerate(name)).lstrip("_") + "_ABI"
+        const_name = (
+            "".join(
+                f"_{c}" if c.isupper() and i > 0 else c.upper()
+                for i, c in enumerate(name)
+            ).lstrip("_")
+            + "_ABI"
+        )
         abi = json.dumps(artifact["abi"], indent=2)
-        abi = abi.replace(": true", ": True").replace(": false", ": False").replace(": null", ": None")
+        abi = (
+            abi.replace(": true", ": True")
+            .replace(": false", ": False")
+            .replace(": null", ": None")
+        )
         lines.append(f"{const_name} = {abi}")
         lines.append("")
         py_names[const_name] = name
@@ -148,13 +168,19 @@ def generate_py():
 
 # ── CLI ──────────────────────────────────────────────────────────────────────
 
+
 def main():
-    parser = argparse.ArgumentParser(description="Regenerate ABI bindings from Forge artifacts")
+    parser = argparse.ArgumentParser(
+        description="Regenerate ABI bindings from Forge artifacts"
+    )
     parser.add_argument("--target", choices=["ts", "py", "all"], default="all")
     args = parser.parse_args()
 
     if not ARTIFACT_DIR.exists():
-        print(f"ERROR: {ARTIFACT_DIR} not found — run 'forge build' first", file=sys.stderr)
+        print(
+            f"ERROR: {ARTIFACT_DIR} not found — run 'forge build' first",
+            file=sys.stderr,
+        )
         sys.exit(1)
 
     print("Generating ABIs...")

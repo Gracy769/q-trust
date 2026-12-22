@@ -11,8 +11,7 @@
  */
 
 export type OrgBinding =
-  | { kind: "address"; address: string }
-  | { kind: "did"; did: string };
+  { kind: "address"; address: string } | { kind: "did"; did: string };
 
 /** Anything that has resolved to a credential with an optional binding. */
 export interface ScopedActor {
@@ -29,7 +28,8 @@ export function parseOrgBinding(value: unknown): OrgBinding | null {
   if (typeof value !== "string") return null;
   const v = value.trim();
   if (ADDRESS_RE.test(v)) return { kind: "address", address: v.toLowerCase() };
-  if (v.length <= MAX_DID_LENGTH && DID_RE.test(v)) return { kind: "did", did: v };
+  if (v.length <= MAX_DID_LENGTH && DID_RE.test(v))
+    return { kind: "did", did: v };
   return null;
 }
 
@@ -44,7 +44,8 @@ export function subjectAddress(value: unknown): string | null {
   const parts = value.split(":");
   const last = parts[parts.length - 1];
   if (parts[0] !== "did" || !ADDRESS_RE.test(last)) return null;
-  if (parts[1] === "ethr" || (parts[1] === "pkh" && parts[2] === "eip155")) return last.toLowerCase();
+  if (parts[1] === "ethr" || (parts[1] === "pkh" && parts[2] === "eip155"))
+    return last.toLowerCase();
   return null;
 }
 
@@ -84,10 +85,15 @@ export function orgScopeViolation(
   }
 
   if (target.did !== undefined) {
-    if (target.did === org.did || target.did.startsWith(`${org.did}:`)) return null;
+    if (target.did === org.did || target.did.startsWith(`${org.did}:`))
+      return null;
   }
   const bound = subjectAddress(org.did);
-  if (bound !== null && target.address !== undefined && subjectAddress(target.address) === bound) {
+  if (
+    bound !== null &&
+    target.address !== undefined &&
+    subjectAddress(target.address) === bound
+  ) {
     return null;
   }
   return DENIED;
@@ -98,7 +104,9 @@ export function orgScopeViolation(
  * organisation (the /v1/write/* relayer routes). A tenant key may not use
  * them: there is no organisation in the request to scope against.
  */
-export function operatorOnlyViolation(actor: ScopedActor | undefined): string | null {
+export function operatorOnlyViolation(
+  actor: ScopedActor | undefined,
+): string | null {
   return actor?.org
     ? "API key is scoped to one organisation and cannot use operator-level write routes"
     : null;

@@ -13,6 +13,7 @@ Usage:
     result = scanner.scan_enterprise(["host1.com", "host2.com", ...])
     print(f"Scanned {result['total_hosts']} hosts, found {result['total_assets']} assets")
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -35,6 +36,7 @@ from .scanner import validate_scan_target
 @dataclass
 class ScanStats:
     """Statistics from a parallel scan."""
+
     total_hosts: int
     hosts_scanned: int
     hosts_failed: int
@@ -113,7 +115,9 @@ class ParallelScanner:
             else:
                 candidate_paths = []
                 # Packaged location (if models are vendored into the inspector)
-                candidate_paths.append(Path(__file__).resolve().parent / "models" / "model_gpu_v3.pt")
+                candidate_paths.append(
+                    Path(__file__).resolve().parent / "models" / "model_gpu_v3.pt"
+                )
                 candidate_paths.append(Path(__file__).resolve().parent / "models" / "model.pt")
                 # Legacy repo-relative fallback (deprecated)
                 legacy_dir = Path(__file__).resolve().parents[2] / "planner"
@@ -132,7 +136,10 @@ class ParallelScanner:
                 # the resolution order above, not a deprecated behavior — no
                 # removal is planned and no packaged model ships yet. Operators
                 # who want package decoupling can still pin QTRUST_PLANNER_MODEL.
-                if model_path.parent.name == "planner" and model_path.parents[1].name != "qtrust_inspector":
+                if (
+                    model_path.parent.name == "planner"
+                    and model_path.parents[1].name != "qtrust_inspector"
+                ):
                     _log.info(
                         "using planner sibling model %s — set QTRUST_PLANNER_MODEL or "
                         "vendor the model under inspector/qtrust_inspector/models/ to decouple packages",
@@ -193,9 +200,7 @@ class ParallelScanner:
                 loop = asyncio.get_event_loop()
                 try:
                     validate_scan_target(host)
-                    result = await loop.run_in_executor(
-                        None, self.scanner.scan_host, host
-                    )
+                    result = await loop.run_in_executor(None, self.scanner.scan_host, host)
                     return {"host": host, "result": result, "error": None}
                 except Exception as e:
                     return {"host": host, "result": None, "error": str(e)}
@@ -231,9 +236,21 @@ class ParallelScanner:
         by_criticality = {}
 
         for asset in all_assets:
-            alg = asset.get("algorithm", "Unknown") if isinstance(asset, dict) else getattr(asset, "algorithm", "Unknown")
-            atype = asset.get("asset_type", "Unknown") if isinstance(asset, dict) else getattr(asset, "asset_type", "Unknown")
-            crit = asset.get("criticality", "medium") if isinstance(asset, dict) else getattr(asset, "criticality", "medium")
+            alg = (
+                asset.get("algorithm", "Unknown")
+                if isinstance(asset, dict)
+                else getattr(asset, "algorithm", "Unknown")
+            )
+            atype = (
+                asset.get("asset_type", "Unknown")
+                if isinstance(asset, dict)
+                else getattr(asset, "asset_type", "Unknown")
+            )
+            crit = (
+                asset.get("criticality", "medium")
+                if isinstance(asset, dict)
+                else getattr(asset, "criticality", "medium")
+            )
 
             by_algorithm[alg] = by_algorithm.get(alg, 0) + 1
             by_type[atype] = by_type.get(atype, 0) + 1
@@ -254,7 +271,11 @@ class ParallelScanner:
         return {
             "stats": asdict(stats),
             "assets": [
-                a if isinstance(a, dict) else asdict(a) if hasattr(a, "__dataclass_fields__") else str(a)
+                a
+                if isinstance(a, dict)
+                else asdict(a)
+                if hasattr(a, "__dataclass_fields__")
+                else str(a)
                 for a in all_assets
             ],
             "risk_scores": risk_scores,
@@ -296,10 +317,7 @@ class ParallelScanner:
 
         n = features_tensor.size(0)
         empty_edges = torch.empty((2, 0), dtype=torch.long, device=self.device)
-        graphs = [
-            Data(x=features_tensor[i].unsqueeze(0), edge_index=empty_edges)
-            for i in range(n)
-        ]
+        graphs = [Data(x=features_tensor[i].unsqueeze(0), edge_index=empty_edges) for i in range(n)]
         batch_data = Batch.from_data_list(graphs).to(self.device)
 
         # Batch inference (all assets at once)
@@ -312,7 +330,9 @@ class ParallelScanner:
 
         return risk.detach().float().cpu().view(-1).tolist()
 
-    def _asset_to_features(self, algorithm: str, key_size: int, pqc_ready: bool, criticality: str) -> torch.Tensor:
+    def _asset_to_features(
+        self, algorithm: str, key_size: int, pqc_ready: bool, criticality: str
+    ) -> torch.Tensor:
         """Convert asset metadata to 6-dim feature vector.
 
         Prefers the canonical ``qtrust_planner.model_v3.encode_algorithm_type``
@@ -325,10 +345,23 @@ class ParallelScanner:
         except ImportError:
             # Vendored fallback — must stay in sync with planner/qtrust_planner/model_v3.py
             _MAP = {
-                "RSA": 0, "ECC": 1, "DSA": 2, "DH": 3, "ECDH": 4, "ECDSA": 5,
-                "EDDSA": 6, "SHA": 7, "AES": 8, "HMAC": 9, "CHACHA20": 10,
-                "ML-KEM": 11, "ML-DSA": 12, "SLH-DSA": 13, "UNKNOWN": 14,
+                "RSA": 0,
+                "ECC": 1,
+                "DSA": 2,
+                "DH": 3,
+                "ECDH": 4,
+                "ECDSA": 5,
+                "EDDSA": 6,
+                "SHA": 7,
+                "AES": 8,
+                "HMAC": 9,
+                "CHACHA20": 10,
+                "ML-KEM": 11,
+                "ML-DSA": 12,
+                "SLH-DSA": 13,
+                "UNKNOWN": 14,
             }
+
             def encode_algorithm_type(algorithm: str) -> int:  # type: ignore[no-redef]
                 a = algorithm.upper()
                 if a in _MAP:
@@ -341,22 +374,31 @@ class ParallelScanner:
         alg_type = encode_algorithm_type(algorithm)
         crit_map = {"low": 1, "medium": 2, "high": 3, "critical": 4}
 
-        return torch.tensor([
-            alg_type / 14.0,
-            min(key_size / 4096.0, 1.0),
-            1.0 if pqc_ready else 0.0,
-            crit_map.get(criticality, 2) / 5.0,
-            365.0 / 3650.0,  # default 1 year to deadline
-            0.5,  # default required rate
-        ], dtype=torch.float32)
+        return torch.tensor(
+            [
+                alg_type / 14.0,
+                min(key_size / 4096.0, 1.0),
+                1.0 if pqc_ready else 0.0,
+                crit_map.get(criticality, 2) / 5.0,
+                365.0 / 3650.0,  # default 1 year to deadline
+                0.5,  # default required rate
+            ],
+            dtype=torch.float32,
+        )
 
     def _heuristic_risk(self, asset) -> float:
         """Single canonical heuristic — delegates to qtrust_common (see Blueprint §5.4)."""
         try:
             from qtrust_common.heuristics import pqc_risk
+
             # normalize dataclass vs dict
             if not isinstance(asset, dict):
-                asset = {"algorithm": getattr(asset, "algorithm", ""), "key_size": getattr(asset, "key_size", 2048), "criticality": getattr(asset, "criticality", "medium"), "pqc_ready": getattr(asset, "pqc_ready", False)}
+                asset = {
+                    "algorithm": getattr(asset, "algorithm", ""),
+                    "key_size": getattr(asset, "key_size", 2048),
+                    "criticality": getattr(asset, "criticality", "medium"),
+                    "pqc_ready": getattr(asset, "pqc_ready", False),
+                }
             return pqc_risk(asset)
         except ImportError:
             # fallback (should not happen in repo checkout)

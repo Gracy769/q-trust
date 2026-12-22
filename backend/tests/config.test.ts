@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { allContractsConfigured, isZeroAddress, parseAssetId, toBytes32 } from "../src/config.js";
+import {
+  allContractsConfigured,
+  isZeroAddress,
+  parseAssetId,
+  toBytes32,
+} from "../src/config.js";
 
 describe("contract address configuration", () => {
   it("treats shorthand and full zero addresses as unset", () => {
@@ -20,11 +25,15 @@ describe("parseAssetId", () => {
   });
 
   it("rejects non-hex prefix", () => {
-    expect(() => parseAssetId("1234" + "ab".repeat(31))).toThrow("0x-prefixed 64-character hexadecimal");
+    expect(() => parseAssetId("1234" + "ab".repeat(31))).toThrow(
+      "0x-prefixed 64-character hexadecimal",
+    );
   });
 
   it("rejects wrong length", () => {
-    expect(() => parseAssetId("0x" + "ab".repeat(16))).toThrow("0x-prefixed 64-character hexadecimal");
+    expect(() => parseAssetId("0x" + "ab".repeat(16))).toThrow(
+      "0x-prefixed 64-character hexadecimal",
+    );
   });
 });
 
@@ -32,7 +41,10 @@ describe("pagination parsing", () => {
   it("uses safe defaults and caps the requested page size", async () => {
     const { parsePagination } = await import("../src/config.js");
     expect(parsePagination({})).toEqual({ offset: 0, limit: 50 });
-    expect(parsePagination({ offset: "12", limit: "999" })).toEqual({ offset: 12, limit: 200 });
+    expect(parsePagination({ offset: "12", limit: "999" })).toEqual({
+      offset: 12,
+      limit: 200,
+    });
   });
 
   it.each([

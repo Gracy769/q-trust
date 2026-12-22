@@ -11,6 +11,7 @@ Edge index (edge_index):
     [source, target] — asset source must be migrated before target
     (i.e., edges point in the direction of dependencies: B -> A means A depends on B)
 """
+
 from __future__ import annotations
 
 import torch
@@ -32,8 +33,8 @@ ALGORITHM_TYPE_MAP = {
     "AES": 8,
     "HMAC": 9,
     "ChaCha20": 10,
-    "ML-KEM": 11,   # post-quantum KEM (already PQC)
-    "ML-DSA": 12,   # post-quantum DSA (already PQC)
+    "ML-KEM": 11,  # post-quantum KEM (already PQC)
+    "ML-DSA": 12,  # post-quantum DSA (already PQC)
     "SLH-DSA": 13,  # post-quantum hash-based (already PQC)
     "Unknown": 14,
 }
@@ -107,11 +108,15 @@ class MigrationGNN(nn.Module):
         # Linear projectors for residual (skip) connections so that node-level
         # features survive message passing.
         self.res1 = (
-            nn.Linear(input_features, hidden_dim) if input_features != hidden_dim else nn.Identity()
+            nn.Linear(input_features, hidden_dim)
+            if input_features != hidden_dim
+            else nn.Identity()
         )
         self.res2 = nn.Identity()
         self.res3 = (
-            nn.Linear(hidden_dim, embedding_dim) if hidden_dim != embedding_dim else nn.Identity()
+            nn.Linear(hidden_dim, embedding_dim)
+            if hidden_dim != embedding_dim
+            else nn.Identity()
         )
 
         # Prediction heads
@@ -180,11 +185,14 @@ def build_node_features(
     - days_to_deadline: 0-730 days normalized to [0, 1].
     - required_rate: deadline pressure (higher = more urgent) in [0, 1].
     """
-    return torch.tensor([
-        algorithm_type / 14.0,
-        min(key_size / 4096.0, 1.0),
-        1.0 if vendor_pqc_ready else 0.0,
-        criticality / 5.0,
-        min(max(days_to_deadline / 730.0, 0.0), 1.0),
-        min(max(required_rate, 0.0), 1.0),
-    ], dtype=torch.float32)
+    return torch.tensor(
+        [
+            algorithm_type / 14.0,
+            min(key_size / 4096.0, 1.0),
+            1.0 if vendor_pqc_ready else 0.0,
+            criticality / 5.0,
+            min(max(days_to_deadline / 730.0, 0.0), 1.0),
+            min(max(required_rate, 0.0), 1.0),
+        ],
+        dtype=torch.float32,
+    )

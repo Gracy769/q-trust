@@ -88,5 +88,5 @@ Run the suites for every subsystem the PR touches (verified against
 
 ---
 
-*Reviewer rule of thumb: review the code, not the author. Ask questions before
-demanding changes; be specific and kind — see the Code of Conduct.*
+_Reviewer rule of thumb: review the code, not the author. Ask questions before
+demanding changes; be specific and kind — see the Code of Conduct._

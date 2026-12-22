@@ -88,7 +88,8 @@ const MOCKS: Record<string, unknown> = {
   "/api/v1/risk/score": {
     findings: FINDINGS.map((f, i) => ({
       ...f,
-      algorithmClassification: i === 0 ? "BROKEN" : i === 1 ? "WEAKENED" : "SAFE",
+      algorithmClassification:
+        i === 0 ? "BROKEN" : i === 1 ? "WEAKENED" : "SAFE",
       riskScore: [96, 71, 44, 18, 5][i],
       riskLevel: ["CRITICAL", "HIGH", "MEDIUM", "LOW", "NONE"][i],
     })),
@@ -102,7 +103,10 @@ const MOCKS: Record<string, unknown> = {
       ...f,
       compliance: {
         compliant: i % 2 === 0,
-        reason: i % 2 === 0 ? "No deprecation before 2030" : "Deprecated for federal use",
+        reason:
+          i % 2 === 0
+            ? "No deprecation before 2030"
+            : "Deprecated for federal use",
       },
     })),
   },
@@ -258,12 +262,16 @@ test.describe("application surface a11y (populated state)", () => {
     await prepareScan(page);
     await openTab(page, "Roadmap");
     await page.getByRole("button", { name: "Generate roadmap" }).click();
-    await expect(page.getByRole("heading", { name: "Inventory and classify" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Inventory and classify" }),
+    ).toBeVisible();
 
     expect(seriousViolations(await auditPage(page))).toEqual([]);
   });
 
-  test("evidence ledger and its verified pill audit clean", async ({ page }) => {
+  test("evidence ledger and its verified pill audit clean", async ({
+    page,
+  }) => {
     await prepareScan(page);
     await openTab(page, "Evidence");
     await page.getByRole("button", { name: "Create evidence record" }).click();

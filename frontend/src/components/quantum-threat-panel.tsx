@@ -109,7 +109,10 @@ export default function QuantumThreatPanel() {
       )}
 
       {operatorEndpoint && (
-        <OperatorAccessInline endpoint={operatorEndpoint} onSaved={() => void run()} />
+        <OperatorAccessInline
+          endpoint={operatorEndpoint}
+          onSaved={() => void run()}
+        />
       )}
 
       {result && (

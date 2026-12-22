@@ -11,7 +11,9 @@
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-const BRIDGE_SCRIPT = fileURLToPath(new URL("../../scripts/run_assurance.py", import.meta.url));
+const BRIDGE_SCRIPT = fileURLToPath(
+  new URL("../../scripts/run_assurance.py", import.meta.url),
+);
 
 export const MAX_ASSURANCE_FINDINGS = 2000;
 const TIMEOUT_MS = 60_000;
@@ -57,7 +59,9 @@ export async function runAssurance(
 
     const timer = setTimeout(() => {
       child.kill();
-      finish(() => reject(new AssuranceUnavailableError("assurance evaluation timed out")));
+      finish(() =>
+        reject(new AssuranceUnavailableError("assurance evaluation timed out")),
+      );
     }, TIMEOUT_MS);
 
     child.stdout.setEncoding("utf8");
@@ -66,7 +70,13 @@ export async function runAssurance(
       stdout += chunk;
       if (stdout.length > 32 * 1024 * 1024) {
         child.kill();
-        finish(() => reject(new AssuranceUnavailableError("assurance output exceeded the size limit")));
+        finish(() =>
+          reject(
+            new AssuranceUnavailableError(
+              "assurance output exceeded the size limit",
+            ),
+          ),
+        );
       }
     });
     child.stderr.on("data", (chunk: string) => {
@@ -74,7 +84,13 @@ export async function runAssurance(
       if (stderr.length < 16_384) stderr += chunk;
     });
     child.on("error", () => {
-      finish(() => reject(new AssuranceUnavailableError("assurance bridge could not be started")));
+      finish(() =>
+        reject(
+          new AssuranceUnavailableError(
+            "assurance bridge could not be started",
+          ),
+        ),
+      );
     });
     child.on("close", (code) => {
       let parsed: unknown;

@@ -30,8 +30,14 @@ and the data behind the
 ## Record schema
 
 ```json
-{"code": "...", "language": "python", "label": "RSA/ECC", "is_crypto": true,
- "source": "pyca/cryptography", "path": "src/.../rsa.py"}
+{
+  "code": "...",
+  "language": "python",
+  "label": "RSA/ECC",
+  "is_crypto": true,
+  "source": "pyca/cryptography",
+  "path": "src/.../rsa.py"
+}
 ```
 
 ## Split and evaluation protocol
@@ -43,11 +49,11 @@ the longest copy per path, chosen without looking at the label, for n = 1,779.
 
 Measured detector results on this corpus (digest split):
 
-| View | Gate | Precision | Recall | F1 | n |
-|---|---|---:|---:|---:|---:|
-| De-duplicated, one per path (primary) | 0.50 | 0.9264 | 0.9146 | **0.9205** | 1,779 |
-| Raw records | 0.50 | 0.9201 | 0.9088 | 0.9144 | 2,238 |
-| Native split, raw records | 0.50 | 0.9232 | 0.9238 | **0.9235** | 2,566 |
+| View                                  | Gate | Precision | Recall |         F1 |     n |
+| ------------------------------------- | ---- | --------: | -----: | ---------: | ----: |
+| De-duplicated, one per path (primary) | 0.50 |    0.9264 | 0.9146 | **0.9205** | 1,779 |
+| Raw records                           | 0.50 |    0.9201 | 0.9088 |     0.9144 | 2,238 |
+| Native split, raw records             | 0.50 |    0.9232 | 0.9238 | **0.9235** | 2,566 |
 
 One-per-path sensitivity across policies: 0.9208 (keep-first), 0.9223 (keep-last), 0.9205
 (keep-longest, primary). The full protocol, including dedup policies and recorded negatives, is in

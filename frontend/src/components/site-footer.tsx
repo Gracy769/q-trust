@@ -40,8 +40,16 @@ const columns = [
       { label: "Watch demo", href: "/demo" },
       { label: "For developers", href: "/developers" },
       { label: "API reference", href: `${docsBase}/docs`, external: true },
-      { label: "Documentation", href: "https://humoge7502.github.io/q-trust/", external: true },
-      { label: "GitHub", href: "https://github.com/humoge7502/q-trust", external: true },
+      {
+        label: "Documentation",
+        href: "https://humoge7502.github.io/q-trust/",
+        external: true,
+      },
+      {
+        label: "GitHub",
+        href: "https://github.com/humoge7502/q-trust",
+        external: true,
+      },
       { label: "Block explorer", href: explorerUrl, external: true },
     ],
   },
@@ -72,7 +80,9 @@ export function SiteFooter() {
               >
                 QT
               </span>
-              <span className="text-sm font-semibold text-night-ink">Q-Trust</span>
+              <span className="text-sm font-semibold text-night-ink">
+                Q-Trust
+              </span>
             </Link>
             <p className="mt-5 text-xs leading-6">
               Post-quantum migration assurance on {CHAIN.name}. Scan the estate,
@@ -83,13 +93,20 @@ export function SiteFooter() {
               {/* Emerald is the "verified/live" semantic; qtrust-300 (#5eead4,
                   teal-green family) carries the same cue on the brand token
                   scale without a raw palette utility. */}
-              <ShieldCheckIcon className="h-3.5 w-3.5 text-qtrust-300" aria-hidden="true" />
+              <ShieldCheckIcon
+                className="h-3.5 w-3.5 text-qtrust-300"
+                aria-hidden="true"
+              />
               Hash-only on-chain · evidence stays private
             </p>
           </div>
 
           {columns.map((column) => (
-            <nav key={column.label} aria-label={column.label} className="text-xs">
+            <nav
+              key={column.label}
+              aria-label={column.label}
+              className="text-xs"
+            >
               <h2 className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-night-ink-soft">
                 {column.label}
               </h2>
@@ -104,7 +121,10 @@ export function SiteFooter() {
                         className="inline-flex items-center gap-1 transition hover:text-night-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft"
                       >
                         {link.label}
-                        <ArrowTopRightOnSquareIcon className="h-3 w-3" aria-hidden="true" />
+                        <ArrowTopRightOnSquareIcon
+                          className="h-3 w-3"
+                          aria-hidden="true"
+                        />
                       </a>
                     ) : (
                       <Link

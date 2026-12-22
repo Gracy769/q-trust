@@ -5,14 +5,26 @@ import { ed25519 } from "@noble/curves/ed25519";
 
 vi.mock("node:https", () => ({ request: vi.fn() }));
 vi.mock("../src/services/webhook.js", async () => {
-  const actual = await vi.importActual<typeof import("../src/services/webhook.js")>("../src/services/webhook.js");
+  const actual = await vi.importActual<
+    typeof import("../src/services/webhook.js")
+  >("../src/services/webhook.js");
   return {
     ...actual,
-    resolvePublicAddress: vi.fn(async () => ({ address: "93.184.216.34", family: 4 })),
+    resolvePublicAddress: vi.fn(async () => ({
+      address: "93.184.216.34",
+      family: 4,
+    })),
   };
 });
 
-import { issueCredential, verifyCredential, signCredential, canonicalJson, publicKeyToDidKey, didKeyToPublicKey } from "../src/services/vc.js";
+import {
+  issueCredential,
+  verifyCredential,
+  signCredential,
+  canonicalJson,
+  publicKeyToDidKey,
+  didKeyToPublicKey,
+} from "../src/services/vc.js";
 import { resolvePublicAddress } from "../src/services/webhook.js";
 
 afterEach(() => {
@@ -41,7 +53,9 @@ describe("did:key helpers", () => {
     expect(did.startsWith("did:key:z")).toBe(true);
     const back = didKeyToPublicKey(did);
     expect(back).not.toBeNull();
-    expect(Buffer.from(back!).toString("hex")).toBe(Buffer.from(pub).toString("hex"));
+    expect(Buffer.from(back!).toString("hex")).toBe(
+      Buffer.from(pub).toString("hex"),
+    );
   });
 
   it("rejects malformed did:key values", () => {
@@ -88,7 +102,10 @@ describe("verifyCredential — fail-closed", () => {
   });
 
   it("rejects a credential with a tampered claim", async () => {
-    const vc = issueCredential({ subject_did: "did:ethr:0xabc", claims: { pqc_ready: true } });
+    const vc = issueCredential({
+      subject_did: "did:ethr:0xabc",
+      claims: { pqc_ready: true },
+    });
     (vc.credentialSubject as Record<string, unknown>).pqc_ready = false;
     const result = await verifyCredential(vc);
     expect(result.valid).toBe(false);
@@ -216,7 +233,10 @@ describe("verifyCredential — fail-closed", () => {
       return request;
     });
 
-    vi.mocked(https.request).mockImplementation(((_options: unknown, callback: (response: MockResponse) => void) => {
+    vi.mocked(https.request).mockImplementation(((
+      _options: unknown,
+      callback: (response: MockResponse) => void,
+    ) => {
       requestCallback = callback;
       return request;
     }) as never);
@@ -224,14 +244,20 @@ describe("verifyCredential — fail-closed", () => {
     const result = await verifyCredential(vc);
     expect(result.valid).toBe(true);
     expect(result.checked.signature).toBe(true);
-    const options = vi.mocked(https.request).mock.calls[0][0] as { hostname: string; servername: string; headers: { host: string } };
+    const options = vi.mocked(https.request).mock.calls[0][0] as {
+      hostname: string;
+      servername: string;
+      headers: { host: string };
+    };
     expect(options.hostname).toBe("93.184.216.34");
     expect(options.servername).toBe("qtrust.example");
     expect(options.headers.host).toBe("qtrust.example");
   });
 
   it("rejects did:web issuers when DNS resolves to a private address", async () => {
-    vi.mocked(resolvePublicAddress).mockRejectedValueOnce(new Error("blocked private address"));
+    vi.mocked(resolvePublicAddress).mockRejectedValueOnce(
+      new Error("blocked private address"),
+    );
     const vc = issueCredential({ subject_did: "did:ethr:0xabc" });
     (vc as Record<string, unknown>).issuer = "did:web:attacker.example";
     const result = await verifyCredential(vc);

@@ -16,6 +16,7 @@ Run:
     python scripts/analyze_ensemble_threshold.py --split native
     python scripts/analyze_ensemble_threshold.py --split pinned
 """
+
 from __future__ import annotations
 
 import argparse
@@ -45,17 +46,27 @@ def metrics(rows: list[dict], predictions: list[int]) -> dict:
     f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
     return {
         "n": len(rows),
-        "tp": tp, "fp": fp, "fn": fn, "tn": tn,
+        "tp": tp,
+        "fp": fp,
+        "fn": fn,
+        "tn": tn,
         "precision": round(precision, 4),
         "recall": round(recall, 4),
         "f1": round(f1, 4),
     }
 
 
-def ensemble_predictions(rows: list[dict], decisive: float, ml_threshold: float = 0.5) -> list[int]:
+def ensemble_predictions(
+    rows: list[dict], decisive: float, ml_threshold: float = 0.5
+) -> list[int]:
     predictions = []
     for row in rows:
-        static, ast, dataflow, prob = row["static"], row["ast"], row["dataflow"], row["ml_prob"]
+        static, ast, dataflow, prob = (
+            row["static"],
+            row["ast"],
+            row["dataflow"],
+            row["ml_prob"],
+        )
         weight = (
             (0.30 if static else 0.0)
             + (0.30 if ast else 0.0)
@@ -145,9 +156,14 @@ def main() -> int:
         },
         "scores": [
             {
-                "source": r["source"], "path": r["path"], "language": r.get("language"),
-                "truth": r["truth"], "ml_prob": round(r["ml_prob"], 6),
-                "static": r["static"], "ast": r["ast"], "dataflow": r["dataflow"],
+                "source": r["source"],
+                "path": r["path"],
+                "language": r.get("language"),
+                "truth": r["truth"],
+                "ml_prob": round(r["ml_prob"], 6),
+                "static": r["static"],
+                "ast": r["ast"],
+                "dataflow": r["dataflow"],
             }
             for r in rows
         ],
@@ -158,8 +174,10 @@ def main() -> int:
 
     print("gate 0.85 (current):", report["raw"]["current_gate_0.85"])
     for gate, row in report["raw"]["by_decisive_gate"].items():
-        print(f"gate {gate}: P={row['precision']:.4f} R={row['recall']:.4f} "
-              f"F1={row['f1']:.4f} FN={row['fn']}")
+        print(
+            f"gate {gate}: P={row['precision']:.4f} R={row['recall']:.4f} "
+            f"F1={row['f1']:.4f} FN={row['fn']}"
+        )
     print("keep_longest gate 0.50:", report["keep_longest"]["by_decisive_gate"]["0.50"])
     print(f"artifact: {out}")
     return 0

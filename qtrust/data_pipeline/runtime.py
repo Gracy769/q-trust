@@ -6,6 +6,7 @@ Combine static + runtime; flag evidence conflicts.
 
 Secret weapon vs pure static competitors.
 """
+
 from __future__ import annotations
 
 import ssl
@@ -24,7 +25,9 @@ class RuntimeObservation:
     pqc_hybrid: bool
 
 
-def observe_tls(host: str, port: int = 443, timeout: float = 5.0) -> RuntimeObservation | None:
+def observe_tls(
+    host: str, port: int = 443, timeout: float = 5.0
+) -> RuntimeObservation | None:
     try:
         ctx = ssl.create_default_context()
         # Observe what a modern client negotiates; pre-TLS1.2 endpoints fail
@@ -39,7 +42,9 @@ def observe_tls(host: str, port: int = 443, timeout: float = 5.0) -> RuntimeObse
                     host=host,
                     tls_version=ssock.version() or "unknown",
                     cipher_suite=cipher[0] if cipher else "unknown",
-                    certificate_alg=str(cert.get("subject", ""))[:40] if cert else "unknown",
+                    certificate_alg=str(cert.get("subject", ""))[:40]
+                    if cert
+                    else "unknown",
                     key_exchange=cipher[1] if cipher and len(cipher) > 1 else "unknown",
                     pqc_hybrid="MLKEM" in (cipher[0] if cipher else ""),
                 )
@@ -47,10 +52,21 @@ def observe_tls(host: str, port: int = 443, timeout: float = 5.0) -> RuntimeObse
         return None
 
 
-def fuse_evidence(static: Dict[str, Any], runtime: RuntimeObservation | None) -> Dict[str, Any]:
-    fused: Dict[str, Any] = {"static": static, "runtime": runtime.__dict__ if runtime else None}
-    if runtime and static.get("algorithm") and runtime.certificate_alg not in static["algorithm"]:
-        fused["conflict"] = f"static {static['algorithm']} vs runtime {runtime.certificate_alg}"
+def fuse_evidence(
+    static: Dict[str, Any], runtime: RuntimeObservation | None
+) -> Dict[str, Any]:
+    fused: Dict[str, Any] = {
+        "static": static,
+        "runtime": runtime.__dict__ if runtime else None,
+    }
+    if (
+        runtime
+        and static.get("algorithm")
+        and runtime.certificate_alg not in static["algorithm"]
+    ):
+        fused["conflict"] = (
+            f"static {static['algorithm']} vs runtime {runtime.certificate_alg}"
+        )
         fused["confidence"] = 0.96  # runtime is ground truth (§44)
     else:
         fused["confidence"] = 0.92

@@ -13,6 +13,7 @@ Models:
 Usage:
     python scripts/train_real_models.py --model all
 """
+
 from __future__ import annotations
 
 import argparse
@@ -33,6 +34,7 @@ DATA_DIR = REPO_ROOT / "planner" / "data" / "real_cboms"
 # ---------------------------------------------------------------------------
 # Real-data loading / normalization
 # ---------------------------------------------------------------------------
+
 
 def load_real_findings(paths: list[Path]) -> list[dict]:
     """Load the host-disjoint real CBOM corpus and flatten assets into raw
@@ -133,8 +135,14 @@ def risk_criticality_from_scan(
     elif "RSA" in alg:
         if key_size and key_size <= 1024:
             return "critical"  # broken key size
-        base = 4 if (not key_size or key_size < 3072) else 3  # RSA-2048 high, RSA-4096 medium
-    elif alg.startswith(("ECDSA", "ECDH", "ECC")) or alg in ("ED25519", "ED448", "X25519"):
+        base = (
+            4 if (not key_size or key_size < 3072) else 3
+        )  # RSA-2048 high, RSA-4096 medium
+    elif alg.startswith(("ECDSA", "ECDH", "ECC")) or alg in (
+        "ED25519",
+        "ED448",
+        "X25519",
+    ):
         base = 3  # classical asymmetric (Shor-vulnerable) — migrate, below RSA-2048
     if expired:
         base += 2
@@ -195,8 +203,10 @@ def group_by_host(assets: list[dict]) -> list[dict]:
     by_host: dict[str, list[dict]] = {}
     for a in assets:
         by_host.setdefault(a["host"] or a["location"], []).append(a)
-    return [{"schema_version": "qtrust.cbom.v1", "assets": assets_}
-            for assets_ in by_host.values()]
+    return [
+        {"schema_version": "qtrust.cbom.v1", "assets": assets_}
+        for assets_ in by_host.values()
+    ]
 
 
 def pack_graph_cboms(assets: list[dict], n_packs: int, seed: int = 42) -> list[dict]:
@@ -216,15 +226,16 @@ def pack_graph_cboms(assets: list[dict], n_packs: int, seed: int = 42) -> list[d
     packs = []
     cursor = 0
     while len(packs) < n_packs:
-        size = rng.randint(6, 24)          # hosts per pack
-        chunk_hosts = hosts[cursor:cursor + size]
+        size = rng.randint(6, 24)  # hosts per pack
+        chunk_hosts = hosts[cursor : cursor + size]
         cursor += size
-        if cursor >= len(hosts):           # reshuffle and continue
+        if cursor >= len(hosts):  # reshuffle and continue
             rng.shuffle(hosts)
             cursor = 0
-            chunk_hosts += hosts[:max(0, size - len(chunk_hosts))]
-        pack_assets = [a for h in chunk_hosts
-                       for a in assets if (a["host"] or a["location"]) == h]
+            chunk_hosts += hosts[: max(0, size - len(chunk_hosts))]
+        pack_assets = [
+            a for h in chunk_hosts for a in assets if (a["host"] or a["location"]) == h
+        ]
         if 2 <= len(pack_assets) <= 150:
             packs.append({"schema_version": "qtrust.cbom.v1", "assets": pack_assets})
     return packs
@@ -233,6 +244,7 @@ def pack_graph_cboms(assets: list[dict], n_packs: int, seed: int = 42) -> list[d
 # ---------------------------------------------------------------------------
 # Anomaly detector
 # ---------------------------------------------------------------------------
+
 
 def inject_anomalies(cboms: list[dict], seed: int = 7) -> list[dict]:
     """Real-world attack patterns applied to real normal CBOMs."""
@@ -245,11 +257,18 @@ def inject_anomalies(cboms: list[dict], seed: int = 7) -> list[dict]:
     # Pattern 1: weak RSA-1024 key appears (bad rollback migration)
     for cbom in cboms:
         c = clone(cbom)
-        c["assets"].append({
-            "location": "unknown-host.example", "algorithm": "RSA-1024",
-            "key_size": 1024, "criticality": "critical", "expired": True,
-            "self_signed": True, "days_until_expiry": -30, "vendor": None,
-        })
+        c["assets"].append(
+            {
+                "location": "unknown-host.example",
+                "algorithm": "RSA-1024",
+                "key_size": 1024,
+                "criticality": "critical",
+                "expired": True,
+                "self_signed": True,
+                "days_until_expiry": -30,
+                "vendor": None,
+            }
+        )
         out.append(c)
 
     # Pattern 2: configuration drift — every key shrinks below policy
@@ -282,8 +301,11 @@ def train_anomaly(per_host_cboms: list[dict], epochs: int) -> None:
     train_cboms, eval_normal = shuffled[:cut], shuffled[cut:]
 
     detector = CBOMAnomalyDetector()
-    detector.train(train_cboms, epochs=epochs,
-                   save_path=str(REPO_ROOT / "inspector" / "anomaly_model_real.pt"))
+    detector.train(
+        train_cboms,
+        epochs=epochs,
+        save_path=str(REPO_ROOT / "inspector" / "anomaly_model_real.pt"),
+    )
 
     anomalies = inject_anomalies(eval_normal)
 
@@ -300,15 +322,20 @@ def train_anomaly(per_host_cboms: list[dict], epochs: int) -> None:
         r = detector.score_cbom(cbom)
         tp += r.is_anomalous
         if i < 9:
-            print(f"  pattern {i // len(eval_normal) + 1}: "
-                  f"score={r.anomaly_score:.4f} flagged={r.is_anomalous}")
-    print(f"\nDetection rate: {tp}/{len(anomalies)} "
-          f"({tp / max(len(anomalies), 1) * 100:.0f}%), FPR {fp}/{len(eval_normal)}")
+            print(
+                f"  pattern {i // len(eval_normal) + 1}: "
+                f"score={r.anomaly_score:.4f} flagged={r.is_anomalous}"
+            )
+    print(
+        f"\nDetection rate: {tp}/{len(anomalies)} "
+        f"({tp / max(len(anomalies), 1) * 100:.0f}%), FPR {fp}/{len(eval_normal)}"
+    )
 
 
 # ---------------------------------------------------------------------------
 # GNN planner
 # ---------------------------------------------------------------------------
+
 
 def train_gnn(real_assets: list[dict], epochs: int, synthetic_graphs: int) -> None:
     sys.path.insert(0, str(REPO_ROOT / "planner"))
@@ -317,9 +344,11 @@ def train_gnn(real_assets: list[dict], epochs: int, synthetic_graphs: int) -> No
 
     packs = pack_graph_cboms(real_assets, n_packs=300)
     real_graphs = [cbom_to_dependency_graph(p, seed=i) for i, p in enumerate(packs)]
-    print(f"Built {len(real_graphs)} real dependency graphs "
-          f"(nodes/graph: min={min(g.n_assets for g in real_graphs)}, "
-          f"max={max(g.n_assets for g in real_graphs)})")
+    print(
+        f"Built {len(real_graphs)} real dependency graphs "
+        f"(nodes/graph: min={min(g.n_assets for g in real_graphs)}, "
+        f"max={max(g.n_assets for g in real_graphs)})"
+    )
 
     train_gpu(
         n_graphs=synthetic_graphs,
@@ -333,6 +362,7 @@ def train_gnn(real_assets: list[dict], epochs: int, synthetic_graphs: int) -> No
 # RL agent
 # ---------------------------------------------------------------------------
 
+
 def train_rl(real_assets: list[dict], episodes: int) -> None:
     from qtrust_planner.rl_agent import MigrationEnvironment, train_agent
 
@@ -342,7 +372,9 @@ def train_rl(real_assets: list[dict], episodes: int) -> None:
     cycle = {"i": 0}
 
     def env_factory():
-        env = MigrationEnvironment.from_cbom(packs[cycle["i"] % len(packs)], seed=cycle["i"])
+        env = MigrationEnvironment.from_cbom(
+            packs[cycle["i"] % len(packs)], seed=cycle["i"]
+        )
         cycle["i"] += 1
         return env
 
@@ -358,9 +390,13 @@ def train_rl(real_assets: list[dict], episodes: int) -> None:
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
     agent = MigrationAgent(n_features=6, hidden_dim=128).to(device)
-    agent.load_state_dict(torch.load(  # nosemgrep — torch.load with weights_only=True: safe deserialization
-    REPO_ROOT / "planner" / "rl_agent_real.pt",
-    map_location=device, weights_only=True))
+    agent.load_state_dict(
+        torch.load(  # nosemgrep — torch.load with weights_only=True: safe deserialization
+            REPO_ROOT / "planner" / "rl_agent_real.pt",
+            map_location=device,
+            weights_only=True,
+        )
+    )
     agent.eval()
     env = MigrationEnvironment.from_cbom(packs[0])
     state = env.reset()
@@ -376,15 +412,20 @@ def train_rl(real_assets: list[dict], episodes: int) -> None:
         total_r += reward
         if done:
             break
-    print(f"Greedy rollout on real env #{0}: total_reward={total_r:.2f}, "
-          f"migrated={sum(state.migrated)}/{state.deadline_days}d elapsed={state.elapsed_days}")
+    print(
+        f"Greedy rollout on real env #{0}: total_reward={total_r:.2f}, "
+        f"migrated={sum(state.migrated)}/{state.deadline_days}d elapsed={state.elapsed_days}"
+    )
 
 
 # ---------------------------------------------------------------------------
 
+
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--model", choices=["anomaly", "gnn", "rl", "all"], default="all")
+    parser.add_argument(
+        "--model", choices=["anomaly", "gnn", "rl", "all"], default="all"
+    )
     parser.add_argument("--epochs", type=int, default=100)
     parser.add_argument("--gnn-synthetic-graphs", type=int, default=50_000)
     parser.add_argument("--gnn-epochs", type=int, default=60)
@@ -393,7 +434,9 @@ def main() -> None:
 
     paths = sorted(DATA_DIR.glob("*.json"))
     if not paths:
-        raise FileNotFoundError(f"no real CBOMs found in {DATA_DIR} — run scripts/build_real_cboms.py first")
+        raise FileNotFoundError(
+            f"no real CBOMs found in {DATA_DIR} — run scripts/build_real_cboms.py first"
+        )
     findings = load_real_findings(paths)
     assets = [normalize_asset(f) for f in findings]
     assets = [a for a in assets if a["algorithm"] != "Unknown" or a["key_size"]]
@@ -404,7 +447,9 @@ def main() -> None:
         train_anomaly(group_by_host(assets), epochs=args.epochs)
     if args.model in ("gnn", "all"):
         print("\n=== GNN planner ===")
-        train_gnn(assets, epochs=args.gnn_epochs, synthetic_graphs=args.gnn_synthetic_graphs)
+        train_gnn(
+            assets, epochs=args.gnn_epochs, synthetic_graphs=args.gnn_synthetic_graphs
+        )
     if args.model in ("rl", "all"):
         print("\n=== RL agent ===")
         train_rl(assets, episodes=args.rl_episodes)

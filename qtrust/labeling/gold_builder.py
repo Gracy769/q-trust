@@ -5,6 +5,7 @@ Each candidate annotated with 7 dimensions:
 algorithm, primitive, role, location, reachability, data sensitivity, business criticality.
 This becomes the proprietary QTrust-RiskBench.
 """
+
 from __future__ import annotations
 
 import json
@@ -39,7 +40,14 @@ def validate_gold(sample: GoldSample) -> List[str]:
     errors: List[str] = []
     if sample.business_criticality not in range(1, 6):
         errors.append("business_criticality must be 1-5")
-    if sample.operation not in ("signature", "encryption", "kem", "hashing", "mac", "key_establishment"):
+    if sample.operation not in (
+        "signature",
+        "encryption",
+        "kem",
+        "hashing",
+        "mac",
+        "key_establishment",
+    ):
         errors.append(f"invalid operation {sample.operation}")
     return errors
 

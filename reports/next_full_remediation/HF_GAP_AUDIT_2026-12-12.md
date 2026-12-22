@@ -80,7 +80,7 @@ Everything else cross-checks cleanly (see §Verified-consistent).
 - **Gap G-A3 (legacy model still runnable):** the card's own usage snippet loads v1
   (`pipeline(..., model="KRISHNAPURI/q-trust-codebert")` → `LABEL_1 0.99` example). Anyone
   following the snippet gets the leak-trained model with a confident example output. The
-  "Superseded" banner mitigates; a deprecation warning *in the snippet itself* would close it.
+  "Superseded" banner mitigates; a deprecation warning _in the snippet itself_ would close it.
 
 ### 2. `KRISHNAPURI/q-trust-crypto-detector` (model, v4 current — not in the user's list, found via cards)
 
@@ -115,7 +115,7 @@ Everything else cross-checks cleanly (see §Verified-consistent).
   "never publish demo data as expert results", third-party corpora (SolidiFI/SmartBugs/EIPs/
   WebAuthn) explicitly **not** re-hosted.
 - **Gap G-A7 (umbrella vs canonical corpus confusion):** the v4 detector's card points at a
-  *separate* dataset repo (`q-trust-code-corpus-v4`, 198 MB, viewer broken with
+  _separate_ dataset repo (`q-trust-code-corpus-v4`, 198 MB, viewer broken with
   `TooBigContentError`), while this bundle also carries `code_corpus_v4_dedup.json` (171 MB).
   Two homes for "v4 corpus" with no stated relationship. A researcher cannot tell which is
   canonical without reading `scripts/push_to_hf.py`.
@@ -143,7 +143,7 @@ Everything else cross-checks cleanly (see §Verified-consistent).
   `hf.space` subdomain fetch 404'd through the sandbox proxy; REST egress truncated).
   The container state is "Running" per HF's own page. The in-browser WASM/ONNX claim
   ("runs locally, no upload") matches the code: transformers.js `pipeline("text-classification",
-  MODEL, ...)` with the quantized ONNX (`deploy/hf-space/index.html:254`), with an explicit
+MODEL, ...)` with the quantized ONNX (`deploy/hf-space/index.html:254`), with an explicit
   load-failure message path (line 266). Privacy claim = accurate by construction.
 - **Gap G-A11 (no uptime/version badge hygiene):** Space README (live) still says
   experiments "E-14c v5 training was a recorded negative" — current as of push time; will
@@ -167,8 +167,8 @@ Everything else cross-checks cleanly (see §Verified-consistent).
   stands in when torch/transformers absent, and "static-rule hits decisive: the trusted
   deterministic layer cannot be vetoed by the ML fallback" (line 14). Honest in code,
   invisible in product claims. The calibration module (`calibration.py`) is real and
-  matched to `paper/analysis/codebert_eval.json`, so the *evaluation* machinery exists —
-  the *inference* wiring does not.
+  matched to `paper/analysis/codebert_eval.json`, so the _evaluation_ machinery exists —
+  the _inference_ wiring does not.
 - **Gap G-A15 (docs drift vs artifacts):** `GAP_ANALYSIS_REPORT.md` (2026-10-23) predates the
   v4 cleanup claims it audits; it still describes the stale pre-reanalysis F1-vs-0.9395
   discrepancy as a live error and `broadcast/` on Base Sepolia as fact. Mission-2 §07
@@ -213,7 +213,7 @@ Everything else cross-checks cleanly (see §Verified-consistent).
 ## Recommended fixes (priority order)
 
 1. **G-A13**: rename snippet-scan detector fields to lineage-only semantics (or wire real
-   ONNX inference). Update the pinned test accordingly. *(correctness of claims)*
+   ONNX inference). Update the pinned test accordingly. _(correctness of claims)_
 2. **G-A5/A6**: state HF-as-source-of-truth in README's ML section; add a
    `huggingface_hub.snapshot_download` bootstrap script so a fresh clone can fetch the v4
    checkpoint + corpus with one command; pin a revision in the Space loader.

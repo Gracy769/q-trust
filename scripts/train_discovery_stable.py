@@ -25,6 +25,7 @@ Examples
     python scripts/train_discovery_stable.py --corpus-version 3 \
         --name v3-stable --epochs 2 --max-len 192 --batch-size 16
 """
+
 from __future__ import annotations
 
 import argparse
@@ -65,7 +66,9 @@ def _threshold_sweep(probs: list[float], labels: list[int]) -> dict:
                 fp += 1
         precision = tp / (tp + fp) if tp + fp else 0.0
         recall = tp / (tp + fn) if tp + fn else 0.0
-        f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+        f1 = (
+            2 * precision * recall / (precision + recall) if precision + recall else 0.0
+        )
         if f1 > best["f1"] + 1e-12:
             best = {
                 "threshold": round(float(threshold), 4),
@@ -81,24 +84,39 @@ def _dataset_stats(rows: list[dict]) -> dict:
         "files": len(rows),
         "crypto": sum(1 for r in rows if r.get("is_crypto")),
         "sources": len({r.get("source", "unknown") for r in rows}),
-        "languages": dict(Counter(str(r.get("language", "unknown")) for r in rows).most_common()),
-        "labels": dict(Counter(str(r.get("label", "NONE")) for r in rows).most_common(15)),
+        "languages": dict(
+            Counter(str(r.get("language", "unknown")) for r in rows).most_common()
+        ),
+        "labels": dict(
+            Counter(str(r.get("label", "NONE")) for r in rows).most_common(15)
+        ),
     }
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--corpus-version", type=int, choices=sorted(CORPUS_PATHS), default=4)
-    ap.add_argument("--eval-corpus-version", type=int, choices=sorted(CORPUS_PATHS), default=None,
-                    help="use another corpus version's stable evaluation split "
-                         "(for a fair baseline whose corpus lacks the candidate's new sources)")
+    ap.add_argument(
+        "--corpus-version", type=int, choices=sorted(CORPUS_PATHS), default=4
+    )
+    ap.add_argument(
+        "--eval-corpus-version",
+        type=int,
+        choices=sorted(CORPUS_PATHS),
+        default=None,
+        help="use another corpus version's stable evaluation split "
+        "(for a fair baseline whose corpus lacks the candidate's new sources)",
+    )
     ap.add_argument("--name", default="v4-stable")
     ap.add_argument("--epochs", type=int, default=2)
     ap.add_argument("--max-len", type=int, default=192)
     ap.add_argument("--batch-size", type=int, default=16)
-    ap.add_argument("--max-chunks", type=int, default=4,
-                    help="overlapping inference windows; 1 reproduces the historical "
-                         "single-window behaviour")
+    ap.add_argument(
+        "--max-chunks",
+        type=int,
+        default=4,
+        help="overlapping inference windows; 1 reproduces the historical "
+        "single-window behaviour",
+    )
     ap.add_argument("--lr", type=float, default=2e-5)
     ap.add_argument("--max-train", type=int, default=None)
     ap.add_argument("--seed", type=int, default=42)
@@ -122,10 +140,14 @@ def main() -> None:
     if args.eval_corpus_version and args.eval_corpus_version != args.corpus_version:
         eval_path = CORPUS_PATHS[args.eval_corpus_version]
         eval_doc = json.loads(eval_path.read_text(encoding="utf-8"))
-        _eval_fit, _eval_cal, evaluation = split_corpus(eval_doc["corpus"], seed=args.seed)
-        print(f"evaluation split overridden from corpus v{args.eval_corpus_version}: "
-              f"{len(evaluation)} files / "
-              f"{len({r['source'] for r in evaluation})} sources")
+        _eval_fit, _eval_cal, evaluation = split_corpus(
+            eval_doc["corpus"], seed=args.seed
+        )
+        print(
+            f"evaluation split overridden from corpus v{args.eval_corpus_version}: "
+            f"{len(evaluation)} files / "
+            f"{len({r['source'] for r in evaluation})} sources"
+        )
     if args.max_train:
         fit = fit[: args.max_train]
     if not fit or not calibration or not evaluation:
@@ -142,13 +164,17 @@ def main() -> None:
         if overlap:
             raise SystemExit(f"source leak in {label}: {sorted(overlap)[:5]}")
 
-    print(f"corpus v{args.corpus_version}: {len(corpus)} files / "
-          f"{len({r['source'] for r in corpus})} sources")
+    print(
+        f"corpus v{args.corpus_version}: {len(corpus)} files / "
+        f"{len({r['source'] for r in corpus})} sources"
+    )
     print(f"fit: {len(fit)} files / {len(fit_sources)} sources")
     print(f"cal: {len(calibration)} files / {len(cal_sources)} sources")
     print(f"eval: {len(evaluation)} files / {len(eval_sources)} sources")
-    print(f"eval crypto base rate: "
-          f"{sum(1 for r in evaluation if r.get('is_crypto')) / len(evaluation):.4f}")
+    print(
+        f"eval crypto base rate: "
+        f"{sum(1 for r in evaluation if r.get('is_crypto')) / len(evaluation):.4f}"
+    )
 
     ckpt = REPO_ROOT / "qtrust_ai" / "artifacts" / f"crypto_codebert_{args.name}"
     det = CryptoCodeDetector(seed=args.seed)
@@ -169,8 +195,9 @@ def main() -> None:
 
     # Calibration and threshold are selected on a source-disjoint split.
     t0 = time.time()
-    cal_probs_raw = det.score_codes(calibration, batch_size=args.batch_size,
-                                    calibrated=False)
+    cal_probs_raw = det.score_codes(
+        calibration, batch_size=args.batch_size, calibrated=False
+    )
     cal_labels = [1 if r.get("is_crypto") else 0 for r in calibration]
     sweep = _threshold_sweep(cal_probs_raw, cal_labels)
     scaler = TemperatureScaler().fit(cal_probs_raw, cal_labels)
@@ -180,24 +207,29 @@ def main() -> None:
     chosen_is_calibrated = chosen is sweep_calibrated
     scaler.save(ckpt / "calibration.json")
     (ckpt / "threshold.json").write_text(
-        json.dumps({
-            "threshold": chosen["threshold"],
-            "selected_on": "source-disjoint calibration split",
-            "calibrated_probabilities": chosen_is_calibrated,
-            "calibration_f1": chosen["f1"],
-            "calibration_precision": chosen["precision"],
-            "calibration_recall": chosen["recall"],
-            "n_calibration": len(calibration),
-        }, indent=2),
+        json.dumps(
+            {
+                "threshold": chosen["threshold"],
+                "selected_on": "source-disjoint calibration split",
+                "calibrated_probabilities": chosen_is_calibrated,
+                "calibration_f1": chosen["f1"],
+                "calibration_precision": chosen["precision"],
+                "calibration_recall": chosen["recall"],
+                "n_calibration": len(calibration),
+            },
+            indent=2,
+        ),
         encoding="utf-8",
     )
     calibration_block = {
         "temperature": scaler.temperature,
         "cross_fitted_note": "single temperature fit on the calibration split; "
-                             "evaluation is reported on the untouched eval split",
+        "evaluation is reported on the untouched eval split",
         "n_calibration": len(calibration),
         "calibration_f1_at_0.5_raw": _threshold_sweep(cal_probs_raw, cal_labels)["f1"],
-        "calibration_f1_at_0.5_calibrated": _threshold_sweep(cal_probs, cal_labels)["f1"],
+        "calibration_f1_at_0.5_calibrated": _threshold_sweep(cal_probs, cal_labels)[
+            "f1"
+        ],
         "chosen_threshold": chosen,
         "threshold_uses_calibrated": chosen_is_calibrated,
         "calibration_seconds": round(time.time() - t0, 1),
@@ -209,10 +241,12 @@ def main() -> None:
     print(f"checkpoint reload: {reload_ok} | threshold={det.config.threshold}")
 
     t0 = time.time()
-    eval_probs_raw = det.score_codes(evaluation, batch_size=args.batch_size,
-                                     calibrated=False)
-    eval_probs_cal = det.score_codes(evaluation, batch_size=args.batch_size,
-                                     calibrated=True)
+    eval_probs_raw = det.score_codes(
+        evaluation, batch_size=args.batch_size, calibrated=False
+    )
+    eval_probs_cal = det.score_codes(
+        evaluation, batch_size=args.batch_size, calibrated=True
+    )
     eval_labels = [1 if r.get("is_crypto") else 0 for r in evaluation]
     eval_ml = det.evaluate_ml(evaluation, threshold=det.config.threshold)
     eval_ml_at_half = det.evaluate_ml(evaluation, threshold=0.5)
@@ -221,27 +255,35 @@ def main() -> None:
         "ml_at_0.5": eval_ml_at_half,
         "raw_probability": {
             "brier": round(brier_score(eval_probs_raw, eval_labels), 4),
-            "ece_10bin": round(expected_calibration_error(eval_probs_raw, eval_labels), 4),
+            "ece_10bin": round(
+                expected_calibration_error(eval_probs_raw, eval_labels), 4
+            ),
             "mean": round(statistics.mean(eval_probs_raw), 4),
         },
         "calibrated_probability": {
             "brier": round(brier_score(eval_probs_cal, eval_labels), 4),
-            "ece_10bin": round(expected_calibration_error(eval_probs_cal, eval_labels), 4),
+            "ece_10bin": round(
+                expected_calibration_error(eval_probs_cal, eval_labels), 4
+            ),
             "mean": round(statistics.mean(eval_probs_cal), 4),
         },
         "eval_seconds": round(time.time() - t0, 1),
     }
-    print(f"eval ML @ {det.config.threshold}: "
-          f"F1={eval_ml['f1']} P={eval_ml['precision']} R={eval_ml['recall']} "
-          f"AUC={eval_ml['roc_auc']}")
+    print(
+        f"eval ML @ {det.config.threshold}: "
+        f"F1={eval_ml['f1']} P={eval_ml['precision']} R={eval_ml['recall']} "
+        f"AUC={eval_ml['roc_auc']}"
+    )
 
     if not args.skip_ensemble_eval:
         t0 = time.time()
         ensemble = det.evaluate(evaluation)
         eval_metrics["ensemble_at_tuned_threshold"] = ensemble
         eval_metrics["ensemble_seconds"] = round(time.time() - t0, 1)
-        print(f"ensemble F1={ensemble['f1']} P={ensemble['precision']} "
-              f"R={ensemble['recall']}")
+        print(
+            f"ensemble F1={ensemble['f1']} P={ensemble['precision']} "
+            f"R={ensemble['recall']}"
+        )
 
     report = {
         "name": args.name,
@@ -274,7 +316,9 @@ def main() -> None:
         "device": "cpu",
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
-    report_path = REPO_ROOT / "qtrust_ai" / "artifacts" / f"training_report_{args.name}.json"
+    report_path = (
+        REPO_ROOT / "qtrust_ai" / "artifacts" / f"training_report_{args.name}.json"
+    )
     report_path.write_text(json.dumps(report, indent=2, default=str), encoding="utf-8")
     print(f"report: {report_path}")
 

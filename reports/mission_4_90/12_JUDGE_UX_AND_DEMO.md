@@ -17,14 +17,14 @@ Public verification requires **no wallet and no account**:
 
 ## What a judge sees, screen by screen
 
-| Screen | Shows | Wallet? |
-| --- | --- | --- |
-| Home hero | VerifyBox (live lookup), "no wallet needed to verify", demo records labeled as seeded | No |
-| `/scanner` | Snippet scan with honest engine label ("Pattern engine · no ML model loaded"); repo scan results now include `commitSha` + bound manifest | No |
-| `/certify` | Bundle verifier: 5 checks + chain anchor + **lifecycle state in words** (Phase 6) | No |
-| `/passport` | Org passport; assets show status meta | No (address entry) |
-| `/v/[id]` | Public record view | No |
-| `/dashboard`, write flows | Attest/migrate actions | Yes — only here, explained |
+| Screen                    | Shows                                                                                                                                     | Wallet?                    |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| Home hero                 | VerifyBox (live lookup), "no wallet needed to verify", demo records labeled as seeded                                                     | No                         |
+| `/scanner`                | Snippet scan with honest engine label ("Pattern engine · no ML model loaded"); repo scan results now include `commitSha` + bound manifest | No                         |
+| `/certify`                | Bundle verifier: 5 checks + chain anchor + **lifecycle state in words** (Phase 6)                                                         | No                         |
+| `/passport`               | Org passport; assets show status meta                                                                                                     | No (address entry)         |
+| `/v/[id]`                 | Public record view                                                                                                                        | No                         |
+| `/dashboard`, write flows | Attest/migrate actions                                                                                                                    | Yes — only here, explained |
 
 ## The 6-minute demo script
 
@@ -43,7 +43,7 @@ Public verification requires **no wallet and no account**:
    bundle → EXPIRED stated in words. Show REVOKED_UNCHECKED semantics:
    "missing revocation proof is a refusal now, not a caveat."
 5. **(4:30) No backend trust.** Standalone verifier CLI on the manifest
-   fixtures: torn manifest → INCOMPLETE (exit 2); missing chain → 
+   fixtures: torn manifest → INCOMPLETE (exit 2); missing chain →
    UNVERIFIABLE (exit 3). "Infrastructure failure is never a pass."
 6. **(5:30) Close.** Multi-engine evidence (semgrep findings with engine
    identity, trivy honestly unavailable on this network — the label says

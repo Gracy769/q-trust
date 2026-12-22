@@ -3,7 +3,11 @@
  * error that drives the "Operator access required" UI.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { getOperatorKey, setOperatorKey, subscribeOperatorKey } from "@/lib/operator-key";
+import {
+  getOperatorKey,
+  setOperatorKey,
+  subscribeOperatorKey,
+} from "@/lib/operator-key";
 import { OperatorKeyRequiredError, apiPostJson } from "@/lib/api";
 import { OPERATOR_KEY_HEADER } from "@/lib/api-route-policy";
 
@@ -70,14 +74,20 @@ describe("apiPostJson", () => {
 
   it("throws a typed error when the proxy reports operator_key_required", async () => {
     fetchMock.mockResolvedValue(
-      new Response(JSON.stringify({ error: "operator access required", code: "operator_key_required" }), {
-        status: 403,
-        headers: { "content-type": "application/json" },
-      }),
+      new Response(
+        JSON.stringify({
+          error: "operator access required",
+          code: "operator_key_required",
+        }),
+        {
+          status: 403,
+          headers: { "content-type": "application/json" },
+        },
+      ),
     );
-    await expect(apiPostJson("/v1/relay/attestation", {})).rejects.toBeInstanceOf(
-      OperatorKeyRequiredError,
-    );
+    await expect(
+      apiPostJson("/v1/relay/attestation", {}),
+    ).rejects.toBeInstanceOf(OperatorKeyRequiredError);
   });
 
   it("keeps plain 403s as ordinary errors", async () => {
@@ -87,7 +97,9 @@ describe("apiPostJson", () => {
         headers: { "content-type": "application/json" },
       }),
     );
-    const error = await apiPostJson("/v1/relay/attestation", {}).catch((e: unknown) => e);
+    const error = await apiPostJson("/v1/relay/attestation", {}).catch(
+      (e: unknown) => e,
+    );
     expect(error).toBeInstanceOf(Error);
     expect(error).not.toBeInstanceOf(OperatorKeyRequiredError);
   });

@@ -10,6 +10,7 @@ Instead of coarse ``RSA`` vs ``ECDSA``, normalize to:
 
 This enables fine-grained compliance (NIST, CNSA 2.0) and precise migration targets.
 """
+
 from __future__ import annotations
 
 import re
@@ -33,10 +34,32 @@ class CryptoTaxonomy:
 
 # CycloneDX registry inspired patterns
 PATTERNS = [
-    (re.compile(r"RSA.*PKCS1.*SHA-256.*2048", re.I), {"family": "RSA", "mode": "PKCS1-1.5", "primitive": "signature", "key_size": 2048}),
-    (re.compile(r"ECDSA.*P-256", re.I), {"family": "ECDSA", "curve": "P-256", "primitive": "signature"}),
-    (re.compile(r"ML-KEM-768", re.I), {"family": "ML-KEM", "parameter_set": "768", "primitive": "kem", "standard": "FIPS 203"}),
-    (re.compile(r"AES-256-GCM", re.I), {"family": "AES", "mode": "GCM", "primitive": "encryption", "key_size": 256}),
+    (
+        re.compile(r"RSA.*PKCS1.*SHA-256.*2048", re.I),
+        {
+            "family": "RSA",
+            "mode": "PKCS1-1.5",
+            "primitive": "signature",
+            "key_size": 2048,
+        },
+    ),
+    (
+        re.compile(r"ECDSA.*P-256", re.I),
+        {"family": "ECDSA", "curve": "P-256", "primitive": "signature"},
+    ),
+    (
+        re.compile(r"ML-KEM-768", re.I),
+        {
+            "family": "ML-KEM",
+            "parameter_set": "768",
+            "primitive": "kem",
+            "standard": "FIPS 203",
+        },
+    ),
+    (
+        re.compile(r"AES-256-GCM", re.I),
+        {"family": "AES", "mode": "GCM", "primitive": "encryption", "key_size": 256},
+    ),
 ]
 
 
@@ -44,8 +67,16 @@ def normalize(algorithm: str, key_size: Optional[int] = None) -> CryptoTaxonomy:
     alg = (algorithm or "").strip()
     for pat, meta in PATTERNS:
         if pat.search(alg):
-            return CryptoTaxonomy(**{**meta, "key_size": key_size or meta.get("key_size")})
+            return CryptoTaxonomy(
+                **{**meta, "key_size": key_size or meta.get("key_size")}
+            )
     # Fallback coarse
     family = alg.split("-")[0].upper() if alg else "Unknown"
-    primitive = "signature" if family in ("RSA", "ECDSA") else "kem" if family in ("ML-KEM", "ECDH") else "encryption"
+    primitive = (
+        "signature"
+        if family in ("RSA", "ECDSA")
+        else "kem"
+        if family in ("ML-KEM", "ECDH")
+        else "encryption"
+    )
     return CryptoTaxonomy(family=family, primitive=primitive, key_size=key_size)

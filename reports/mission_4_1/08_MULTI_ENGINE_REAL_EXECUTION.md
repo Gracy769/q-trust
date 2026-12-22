@@ -11,6 +11,7 @@ died (OCI copy EOF / context deadline) three times. Official troubleshooting
 ## Fix applied (`backend/src/scripts/multi-engine-scan.ts`)
 
 Runner now defaults (env-overridable):
+
 - `TRIVY_DB_REPOSITORY=ghcr.io/aquasecurity/trivy-db:2` (official GHCR path)
 - `TRIVY_TIMEOUT=20m`
 - Warm-up `trivy fs --download-db-only`, then scans with `--skip-db-update`

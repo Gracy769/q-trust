@@ -6,6 +6,7 @@ force, Smith's-rule optimality on edgeless estates, feasibility of the
 list-scheduling projection, and PyG graph construction (shapes, label
 semantics, determinism).
 """
+
 from __future__ import annotations
 
 import sys
@@ -39,15 +40,29 @@ from qtrust_planner.outcome_sim import (  # noqa: E402
 # Classification + durations
 # ---------------------------------------------------------------------------
 
+
 class TestRiskRates:
     def test_broken_families(self):
-        for alg in ("RSA-2048", "RSA-4096", "ECDSA-P256", "ECDSA-P384",
-                    "ED25519", "X25519", "ECDH-P256", "DSA-2048"):
+        for alg in (
+            "RSA-2048",
+            "RSA-4096",
+            "ECDSA-P256",
+            "ECDSA-P384",
+            "ED25519",
+            "X25519",
+            "ECDH-P256",
+            "DSA-2048",
+        ):
             assert risk_rate(alg) == 1.0
 
     def test_pqc_families(self):
-        for alg in ("ML-KEM-768", "ML-DSA-65", "SLH-DSA-SHA2-128s",
-                    "FALCON-512", "HQC-128"):
+        for alg in (
+            "ML-KEM-768",
+            "ML-DSA-65",
+            "SLH-DSA-SHA2-128s",
+            "FALCON-512",
+            "HQC-128",
+        ):
             assert risk_rate(alg) == 0.0
 
     def test_weakened_and_safe(self):
@@ -79,12 +94,12 @@ class TestDurations:
 # QRD objective
 # ---------------------------------------------------------------------------
 
+
 def _two_asset_estate() -> MigrationEstate:
     """Hand-computable: A = RSA-2048 (w=2*1, d=32), B = ML-DSA (w=0, d=3)."""
     a = EstateAsset(0, "RSA-2048", 2048, 2, False, 1.0, 32.0)
     b = EstateAsset(1, "ML-DSA-65", 244, 4, True, 0.0, 3.0)
-    return MigrationEstate("hand", [a, b], dependencies=[],
-                           days_to_deadline=365)
+    return MigrationEstate("hand", [a, b], dependencies=[], days_to_deadline=365)
 
 
 class TestQRD:
@@ -112,6 +127,7 @@ class TestQRD:
 # Exactness + feasibility
 # ---------------------------------------------------------------------------
 
+
 class TestOptimalDP:
     def test_dp_matches_bruteforce_with_deps(self):
         estates = [generate_synthetic_estate(6, seed=100 + s) for s in range(15)]
@@ -138,6 +154,7 @@ class TestOptimalDP:
 class TestProjection:
     def test_projection_always_feasible(self):
         import random
+
         rng = random.Random(0)
         for seed in range(15):
             e = generate_synthetic_estate(8, seed=300 + seed)
@@ -167,6 +184,7 @@ class TestProjection:
 # Estates from CBOMs + graphs
 # ---------------------------------------------------------------------------
 
+
 class TestEstateFromCbom:
     def _cbom(self):
         return {
@@ -174,12 +192,23 @@ class TestEstateFromCbom:
             "target": "example.test",
             "industry": "finance",
             "assets": [
-                {"algorithm": "RSA-2048", "key_size": 2048,
-                 "criticality": "high", "host": "a.example"},
-                {"algorithm": "ML-KEM-768", "key_size": 1184,
-                 "criticality": "medium", "host": "b.example"},
-                {"algorithm": "ECDSA-P256", "criticality": "medium",
-                 "host": "b.example"},
+                {
+                    "algorithm": "RSA-2048",
+                    "key_size": 2048,
+                    "criticality": "high",
+                    "host": "a.example",
+                },
+                {
+                    "algorithm": "ML-KEM-768",
+                    "key_size": 1184,
+                    "criticality": "medium",
+                    "host": "b.example",
+                },
+                {
+                    "algorithm": "ECDSA-P256",
+                    "criticality": "medium",
+                    "host": "b.example",
+                },
             ],
         }
 
@@ -219,6 +248,7 @@ class TestOutcomeGraph:
 
 def torch_equal(a, b) -> bool:
     import torch
+
     return torch.equal(a, b)
 
 
@@ -228,6 +258,7 @@ class TestHeuristicBaseline:
         # deadline_pressure=1 (365d), no in-degrees.
         # A: 2*2 + log1p(2048)/4 + 1*2/5;  B: 4*2 + 1.5 - 1 + 4/5
         import math
+
         exp_a = 2 * 2 + math.log1p(2048) / 4 + 1 * 2 / 5
         exp_b = 4 * 2 + 1.5 - 1.0 + 1 * 4 / 5
         s = heuristic_priority_scores(e)
@@ -239,8 +270,7 @@ class TestSyntheticGenerator:
     def test_seeded_reproducibility(self):
         a = generate_synthetic_estates(5, seed=7)
         b = generate_synthetic_estates(5, seed=7)
-        assert [(x.n, x.dependencies) for x in a] == \
-               [(x.n, x.dependencies) for x in b]
+        assert [(x.n, x.dependencies) for x in a] == [(x.n, x.dependencies) for x in b]
 
     def test_dag_structure(self):
         for seed in range(10):
@@ -273,10 +303,10 @@ class TestExplainOrder:
                     continue
                 swapped = list(order)
                 swapped[pos], swapped[pos + 1] = swapped[pos + 1], swapped[pos]
-                expected = (e.total_quantum_risk_days(swapped)
-                            - e.total_quantum_risk_days(order))
-                assert f["neighbor_swap_delta_qrd"] == pytest.approx(
-                    round(expected, 2))
+                expected = e.total_quantum_risk_days(
+                    swapped
+                ) - e.total_quantum_risk_days(order)
+                assert f["neighbor_swap_delta_qrd"] == pytest.approx(round(expected, 2))
 
     def test_exact_optimum_is_locally_swap_optimal(self):
         # An exact-DP optimum cannot be improved by any adjacent swap:
@@ -305,5 +335,4 @@ class TestExplainOrder:
 
     def test_determinism(self):
         e = generate_synthetic_estate(6, seed=5)
-        assert explain_order(e, optimal_order(e)) == \
-               explain_order(e, optimal_order(e))
+        assert explain_order(e, optimal_order(e)) == explain_order(e, optimal_order(e))

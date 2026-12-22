@@ -37,7 +37,9 @@ export function WalletGate({ description }: WalletGateProps) {
         <h1 className="text-xl font-semibold tracking-[-0.02em] text-foreground">
           Connect your wallet
         </h1>
-        <p className="mt-3 text-sm leading-6 text-muted-foreground">{description}</p>
+        <p className="mt-3 text-sm leading-6 text-muted-foreground">
+          {description}
+        </p>
         <div className="mt-6 flex justify-center [&>div]:w-auto">
           <ConnectButton />
         </div>

@@ -6,6 +6,7 @@ the local CLI runs. Extraction is deliberately conservative: no symlinks, no
 hardlinks, no device nodes, no absolute paths, no ``..`` segments, and hard
 caps on member count and total extracted bytes.
 """
+
 from __future__ import annotations
 
 import base64
@@ -29,8 +30,12 @@ from qtrust_inspector.manifest_scanner import scan_manifest
 from qtrust_inspector.source_scanner import scan_source_directory
 
 SCAN_TYPES = {"source", "manifests", "full"}
-MAX_ARCHIVE_BYTES = int(os.environ.get("QTRUST_SCANNER_MAX_ARCHIVE_BYTES", 3 * 1024 * 1024))
-MAX_EXTRACTED_BYTES = int(os.environ.get("QTRUST_SCANNER_MAX_EXTRACTED_BYTES", 64 * 1024 * 1024))
+MAX_ARCHIVE_BYTES = int(
+    os.environ.get("QTRUST_SCANNER_MAX_ARCHIVE_BYTES", 3 * 1024 * 1024)
+)
+MAX_EXTRACTED_BYTES = int(
+    os.environ.get("QTRUST_SCANNER_MAX_EXTRACTED_BYTES", 64 * 1024 * 1024)
+)
 MAX_FILES = int(os.environ.get("QTRUST_SCANNER_MAX_FILES", 5000))
 MAX_FILE_BYTES = 8 * 1024 * 1024
 COPY_CHUNK = 256 * 1024
@@ -98,7 +103,9 @@ class _Budget:
         if self.files > MAX_FILES:
             raise ValidationError(f"archive has more than {MAX_FILES} files")
         if size > MAX_FILE_BYTES:
-            raise ValidationError("archive contains a file larger than the per-file cap")
+            raise ValidationError(
+                "archive contains a file larger than the per-file cap"
+            )
         if self.bytes + max(0, size) > MAX_EXTRACTED_BYTES:
             raise ValidationError(f"archive expands beyond {MAX_EXTRACTED_BYTES} bytes")
 
@@ -127,7 +134,9 @@ def _write_member(src: Any, target: Path, budget: _Budget, declared_size: int) -
                     break
                 written += len(chunk)
                 if written > MAX_FILE_BYTES:
-                    raise ValidationError("archive contains a file larger than the per-file cap")
+                    raise ValidationError(
+                        "archive contains a file larger than the per-file cap"
+                    )
                 budget.charge_written(len(chunk))
                 out.write(chunk)
     except BaseException:
@@ -246,11 +255,16 @@ def scan_payload(payload: dict[str, Any]) -> dict[str, Any]:
         if scan_type in ("manifests", "full"):
             findings.extend(f.model_dump() for f in scan_manifest(str(scan_root)))
         if scan_type == "full":
-            findings.extend(f.model_dump() for f in scan_binaries_in_directory(str(scan_root)))
+            findings.extend(
+                f.model_dump() for f in scan_binaries_in_directory(str(scan_root))
+            )
 
         _relativize_hosts(findings, scan_root)
 
-        result: dict[str, Any] = {"findings": findings, "files_scanned": _count_files(scan_root)}
+        result: dict[str, Any] = {
+            "findings": findings,
+            "files_scanned": _count_files(scan_root),
+        }
         if detector is not None:
             result["detector"] = detector
         return result

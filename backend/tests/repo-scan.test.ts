@@ -15,9 +15,8 @@ process.env.QTRUST_SCANNER_SERVICE_URL = "https://scanner.example/";
 process.env.QTRUST_SCANNER_API_KEY = "scanner-service-key";
 process.env.QTRUST_DATA_DIR = process.env.TEMP || "/tmp";
 
-const { parseGithubRepo, normalizeGithubRef, RepoScanError } = await import(
-  "../src/services/repo-scan.js"
-);
+const { parseGithubRepo, normalizeGithubRef, RepoScanError } =
+  await import("../src/services/repo-scan.js");
 const { registerScannerRoutes } = await import("../src/routes/scanner.js");
 
 async function scannerApp() {
@@ -30,13 +29,19 @@ async function scannerApp() {
 type FetchCall = { url: string; init?: RequestInit };
 const fetchCalls: FetchCall[] = [];
 
-function stubFetch(handler: (url: string, init?: RequestInit) => Response | Promise<Response>) {
+function stubFetch(
+  handler: (url: string, init?: RequestInit) => Response | Promise<Response>,
+) {
   fetchCalls.length = 0;
   vi.stubGlobal(
     "fetch",
     vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url =
-        typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+        typeof input === "string"
+          ? input
+          : input instanceof URL
+            ? input.toString()
+            : input.url;
       fetchCalls.push({ url, init });
       return handler(url, init);
     }),
@@ -68,7 +73,9 @@ describe("github repo parsing", () => {
       owner: "octocat",
       repo: "Spoon-Knife",
     });
-    expect(parseGithubRepo("https://github.com/octocat/Spoon-Knife.git")).toEqual({
+    expect(
+      parseGithubRepo("https://github.com/octocat/Spoon-Knife.git"),
+    ).toEqual({
       owner: "octocat",
       repo: "Spoon-Knife",
     });
@@ -95,8 +102,16 @@ describe("github repo parsing", () => {
   it("accepts branch refs and rejects traversal/flag refs", () => {
     expect(normalizeGithubRef(undefined)).toBeUndefined();
     expect(normalizeGithubRef("main")).toBe("main");
-    expect(normalizeGithubRef("refs/heads/release/1.2")).toBe("refs/heads/release/1.2");
-    for (const bad of ["../main", "main/..", "-force", "a//b", "x".repeat(201)]) {
+    expect(normalizeGithubRef("refs/heads/release/1.2")).toBe(
+      "refs/heads/release/1.2",
+    );
+    for (const bad of [
+      "../main",
+      "main/..",
+      "-force",
+      "a//b",
+      "x".repeat(201),
+    ]) {
       expect(() => normalizeGithubRef(bad), bad).toThrow(RepoScanError);
     }
   });
@@ -135,16 +150,27 @@ describe("POST /v1/scan/repo", () => {
     const archive = Buffer.from("fake-tarball-bytes");
     const resolvedSha = "a".repeat(40);
     stubFetch((url) => {
-      if (url.startsWith("https://api.github.com/repos/octocat/Spoon-Knife/commits/")) {
+      if (
+        url.startsWith(
+          "https://api.github.com/repos/octocat/Spoon-Knife/commits/",
+        )
+      ) {
         return jsonResponse(200, { sha: resolvedSha });
       }
-      if (url === `https://codeload.github.com/octocat/Spoon-Knife/tar.gz/${resolvedSha}`) {
+      if (
+        url ===
+        `https://codeload.github.com/octocat/Spoon-Knife/tar.gz/${resolvedSha}`
+      ) {
         return new Response(new Uint8Array(archive), { status: 200 });
       }
       if (url === "https://scanner.example/api/scan") {
         return jsonResponse(200, {
           findings: [
-            { asset_type: "source_crypto_usage", host: "app.py", algorithm: "RSA-2048" },
+            {
+              asset_type: "source_crypto_usage",
+              host: "app.py",
+              algorithm: "RSA-2048",
+            },
           ],
           files_scanned: 4,
           detector: { python: "stdlib-ast" },
@@ -175,11 +201,17 @@ describe("POST /v1/scan/repo", () => {
     expect(body.manifest.assessment_id).toMatch(/^[0-9a-f]{64}$/);
     expect(body.manifest.findings_count).toBe(1);
     const resolveCall = fetchCalls[0];
-    expect(resolveCall.url).toContain("api.github.com/repos/octocat/Spoon-Knife/commits/");
+    expect(resolveCall.url).toContain(
+      "api.github.com/repos/octocat/Spoon-Knife/commits/",
+    );
 
-    const scannerCall = fetchCalls.find((call) => call.url === "https://scanner.example/api/scan");
+    const scannerCall = fetchCalls.find(
+      (call) => call.url === "https://scanner.example/api/scan",
+    );
     expect(scannerCall?.init?.method).toBe("POST");
-    expect(new Headers(scannerCall?.init?.headers).get("x-api-key")).toBe("scanner-service-key");
+    expect(new Headers(scannerCall?.init?.headers).get("x-api-key")).toBe(
+      "scanner-service-key",
+    );
     const sent = JSON.parse(String(scannerCall?.init?.body)) as {
       archive_b64: string;
       archive_format: string;
@@ -194,10 +226,17 @@ describe("POST /v1/scan/repo", () => {
   it("passes an explicit ref and scan type through", async () => {
     const resolvedSha = "b".repeat(40);
     stubFetch((url) => {
-      if (url.startsWith("https://api.github.com/repos/octocat/Spoon-Knife/commits/refs/heads/release/1.2")) {
+      if (
+        url.startsWith(
+          "https://api.github.com/repos/octocat/Spoon-Knife/commits/refs/heads/release/1.2",
+        )
+      ) {
         return jsonResponse(200, { sha: resolvedSha });
       }
-      if (url === `https://codeload.github.com/octocat/Spoon-Knife/tar.gz/${resolvedSha}`) {
+      if (
+        url ===
+        `https://codeload.github.com/octocat/Spoon-Knife/tar.gz/${resolvedSha}`
+      ) {
         return new Response(new Uint8Array(Buffer.from("x")), { status: 200 });
       }
       if (url === "https://scanner.example/api/scan") {
@@ -219,8 +258,12 @@ describe("POST /v1/scan/repo", () => {
     expect(res.statusCode).toBe(200);
     expect(res.json().ref).toBe("refs/heads/release/1.2");
     expect(res.json().scanType).toBe("manifests");
-    const scannerCall = fetchCalls.find((call) => call.url.endsWith("/api/scan"));
-    expect(JSON.parse(String(scannerCall?.init?.body)).scan_type).toBe("manifests");
+    const scannerCall = fetchCalls.find((call) =>
+      call.url.endsWith("/api/scan"),
+    );
+    expect(JSON.parse(String(scannerCall?.init?.body)).scan_type).toBe(
+      "manifests",
+    );
     await app.close();
   });
 
@@ -243,7 +286,9 @@ describe("POST /v1/scan/repo", () => {
       if (url.startsWith("https://api.github.com/")) {
         return new Response(null, { status: 404 });
       }
-      throw new Error(`tarball must not be fetched for unresolved refs: ${url}`);
+      throw new Error(
+        `tarball must not be fetched for unresolved refs: ${url}`,
+      );
     });
     const app = await scannerApp();
     const res = await app.inject({
@@ -253,7 +298,9 @@ describe("POST /v1/scan/repo", () => {
       payload: { repo: "octocat/Spoon-Knife", ref: "no-such-branch" },
     });
     expect(res.statusCode).toBe(404);
-    expect(fetchCalls.some((c) => new URL(c.url).hostname === "codeload.github.com")).toBe(false);
+    expect(
+      fetchCalls.some((c) => new URL(c.url).hostname === "codeload.github.com"),
+    ).toBe(false);
     await app.close();
   });
 
@@ -315,7 +362,9 @@ describe("POST /v1/scan/repo", () => {
       if (url.startsWith("https://codeload.github.com/")) {
         return new Response(new Uint8Array(archive), { status: 200 });
       }
-      return jsonResponse(422, { detail: "archive contains a file larger than the per-file cap" });
+      return jsonResponse(422, {
+        detail: "archive contains a file larger than the per-file cap",
+      });
     });
     const app = await scannerApp();
     const rejected = await app.inject({

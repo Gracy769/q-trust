@@ -48,6 +48,7 @@ from typing import Any, Dict, List, Optional, Tuple
 # ---------------------------------------------------------------------------
 try:
     import torch  # type: ignore
+
     HAS_TORCH = True
 except ImportError:
     HAS_TORCH = False
@@ -55,6 +56,7 @@ except ImportError:
 
 try:
     from transformers import AutoTokenizer, AutoModel  # type: ignore
+
     HAS_TRANSFORMERS = True
 except ImportError:
     HAS_TRANSFORMERS = False
@@ -63,6 +65,7 @@ except ImportError:
 
 try:
     from sklearn.metrics import accuracy_score  # type: ignore
+
     HAS_SKLEARN = True
 except ImportError:
     HAS_SKLEARN = False
@@ -90,33 +93,91 @@ def _default_model_revision(model_name: str) -> str:
 
 
 SUPPORTED_LANGUAGES: List[str] = [
-    "python", "java", "c", "cpp", "c/c++", "rust", "go",
-    "javascript", "typescript", "js", "ts", "csharp", "c#",
-    "kotlin", "swift", "php", "solidity", "shell", "bash", "sh",
+    "python",
+    "java",
+    "c",
+    "cpp",
+    "c/c++",
+    "rust",
+    "go",
+    "javascript",
+    "typescript",
+    "js",
+    "ts",
+    "csharp",
+    "c#",
+    "kotlin",
+    "swift",
+    "php",
+    "solidity",
+    "shell",
+    "bash",
+    "sh",
 ]
 
 # Normalise language aliases -> canonical
 _LANGUAGE_ALIASES: Dict[str, str] = {
-    "c++": "cpp", "c/c++": "cpp", "js": "javascript", "ts": "typescript",
-    "c#": "csharp", "csharp": "csharp", "sh": "shell", "bash": "shell",
+    "c++": "cpp",
+    "c/c++": "cpp",
+    "js": "javascript",
+    "ts": "typescript",
+    "c#": "csharp",
+    "csharp": "csharp",
+    "sh": "shell",
+    "bash": "shell",
     "py": "python",
 }
 
 ALGORITHM_LABELS: List[str] = [
-    "RSA", "ECDSA", "ECDH", "DSA", "DH", "Ed25519", "Ed448", "X25519", "X448",
-    "AES-128", "AES-256", "ChaCha20-Poly1305", "3DES", "DES",
-    "SHA-256", "SHA-384", "SHA-512", "SHA3-256", "MD5",
-    "HMAC-SHA256", "ML-KEM-768", "ML-KEM-1024", "ML-DSA-65", "ML-DSA-87",
-    "SLH-DSA-SHA2-128s", "HQC-128", "UNKNOWN",
+    "RSA",
+    "ECDSA",
+    "ECDH",
+    "DSA",
+    "DH",
+    "Ed25519",
+    "Ed448",
+    "X25519",
+    "X448",
+    "AES-128",
+    "AES-256",
+    "ChaCha20-Poly1305",
+    "3DES",
+    "DES",
+    "SHA-256",
+    "SHA-384",
+    "SHA-512",
+    "SHA3-256",
+    "MD5",
+    "HMAC-SHA256",
+    "ML-KEM-768",
+    "ML-KEM-1024",
+    "ML-DSA-65",
+    "ML-DSA-87",
+    "SLH-DSA-SHA2-128s",
+    "HQC-128",
+    "UNKNOWN",
 ]
 
 # File extensions -> language
 _EXTENSION_MAP: Dict[str, str] = {
-    ".py": "python", ".java": "java", ".c": "c", ".h": "c", ".cpp": "cpp",
-    ".cc": "cpp", ".hpp": "cpp", ".rs": "rust", ".go": "go",
-    ".js": "javascript", ".ts": "typescript", ".cs": "csharp",
-    ".kt": "kotlin", ".swift": "swift", ".php": "php", ".sol": "solidity",
-    ".sh": "shell", ".bash": "shell",
+    ".py": "python",
+    ".java": "java",
+    ".c": "c",
+    ".h": "c",
+    ".cpp": "cpp",
+    ".cc": "cpp",
+    ".hpp": "cpp",
+    ".rs": "rust",
+    ".go": "go",
+    ".js": "javascript",
+    ".ts": "typescript",
+    ".cs": "csharp",
+    ".kt": "kotlin",
+    ".swift": "swift",
+    ".php": "php",
+    ".sol": "solidity",
+    ".sh": "shell",
+    ".bash": "shell",
 }
 
 # ---------------------------------------------------------------------------
@@ -233,7 +294,10 @@ STATIC_PATTERNS: Dict[str, List[Tuple[str, str]]] = {
         (r"\b(SHA1|SHA256|SHA384|SHA512|MD5)\b", "SHA-256"),
     ],
     "php": [
-        (r"openssl_(encrypt|decrypt|sign|verify|pkey|public|private|seal|open|error)", "RSA"),
+        (
+            r"openssl_(encrypt|decrypt|sign|verify|pkey|public|private|seal|open|error)",
+            "RSA",
+        ),
         (r"\bopenssl_[a-z_]+", "RSA"),
         (r"sodium_crypto", "Ed25519"),
         (r"hash\(\s*['\"]sha256", "SHA-256"),
@@ -279,6 +343,7 @@ OBFUSCATION_PATTERNS: List[Tuple[str, str]] = [
 # ---------------------------------------------------------------------------
 # Dataclasses
 # ---------------------------------------------------------------------------
+
 
 @dataclass
 class CryptoFinding:
@@ -364,6 +429,7 @@ class DetectorConfig:
 # Helper utilities
 # ---------------------------------------------------------------------------
 
+
 def _canonical_language(lang: str) -> str:
     lang = lang.lower().strip()
     return _LANGUAGE_ALIASES.get(lang, lang)
@@ -380,8 +446,21 @@ def _deterministic_score(text: str, seed: int = 42) -> float:
     # use first 8 hex chars -> int -> [0,1)
     val = int(h[:8], 16) / 0xFFFFFFFF
     # bias: crypto keywords push score up
-    crypto_kw = ["encrypt", "decrypt", "sign", "verify", "hash", "cipher",
-                 "rsa", "ecdsa", "aes", "hmac", "crypto", "key", "cert"]
+    crypto_kw = [
+        "encrypt",
+        "decrypt",
+        "sign",
+        "verify",
+        "hash",
+        "cipher",
+        "rsa",
+        "ecdsa",
+        "aes",
+        "hmac",
+        "crypto",
+        "key",
+        "cert",
+    ]
     lower = text.lower()
     bonus = sum(0.07 for kw in crypto_kw if kw in lower)
     return min(1.0, val * 0.6 + bonus)
@@ -404,13 +483,18 @@ def _precision_recall_f1_fallback(
     fn = sum(1 for t, p in zip(y_true, y_pred) if t == 1 and p == 0)
     precision = tp / (tp + fp) if (tp + fp) > 0 else 0.0
     recall = tp / (tp + fn) if (tp + fn) > 0 else 0.0
-    f1 = 2 * precision * recall / (precision + recall) if (precision + recall) > 0 else 0.0
+    f1 = (
+        2 * precision * recall / (precision + recall)
+        if (precision + recall) > 0
+        else 0.0
+    )
     return precision, recall, f1
 
 
 # ---------------------------------------------------------------------------
 # Main detector
 # ---------------------------------------------------------------------------
+
 
 class CryptoCodeDetector:
     """CryptoCodeBERT / CryptoTransformer ensemble detector.
@@ -481,17 +565,19 @@ class CryptoCodeDetector:
         for idx, line in enumerate(lines, start=1):
             for pat, algo in patterns:
                 if re.search(pat, line, re.IGNORECASE):
-                    findings.append(CryptoFinding(
-                        file="<snippet>",
-                        line=idx,
-                        language=lang,
-                        algorithm=algo,
-                        category="crypto",
-                        confidence=0.85,
-                        method="static",
-                        context=line.strip()[:200],
-                        obfuscated=obf,
-                    ))
+                    findings.append(
+                        CryptoFinding(
+                            file="<snippet>",
+                            line=idx,
+                            language=lang,
+                            algorithm=algo,
+                            category="crypto",
+                            confidence=0.85,
+                            method="static",
+                            context=line.strip()[:200],
+                            obfuscated=obf,
+                        )
+                    )
         return findings
 
     def _ast_layer(self, code: str, language: str) -> List[CryptoFinding]:
@@ -515,18 +601,23 @@ class CryptoCodeDetector:
                         else:
                             names = [a.name for a in node.names] + [node.module or ""]
                         blob = " ".join(names).lower()
-                        if any(kw in blob for kw in ("crypto", "hashlib", "rsa", "ecdsa", "nacl")):
-                            findings.append(CryptoFinding(
-                                file="<snippet>",
-                                line=getattr(node, "lineno", 1),
-                                language=lang,
-                                algorithm="RSA" if "rsa" in blob else "SHA-256",
-                                category="crypto",
-                                confidence=0.80,
-                                method="ast",
-                                context=blob[:200],
-                                obfuscated=obf,
-                            ))
+                        if any(
+                            kw in blob
+                            for kw in ("crypto", "hashlib", "rsa", "ecdsa", "nacl")
+                        ):
+                            findings.append(
+                                CryptoFinding(
+                                    file="<snippet>",
+                                    line=getattr(node, "lineno", 1),
+                                    language=lang,
+                                    algorithm="RSA" if "rsa" in blob else "SHA-256",
+                                    category="crypto",
+                                    confidence=0.80,
+                                    method="ast",
+                                    context=blob[:200],
+                                    obfuscated=obf,
+                                )
+                            )
                     # Call detection
                     if isinstance(node, ast.Call):
                         func_name = ""
@@ -534,32 +625,46 @@ class CryptoCodeDetector:
                             func_name = node.func.attr
                         elif isinstance(node.func, ast.Name):
                             func_name = node.func.id
-                        if func_name.lower() in ("encrypt", "decrypt", "sign", "verify", "hash", "digest"):
-                            findings.append(CryptoFinding(
-                                file="<snippet>",
-                                line=getattr(node, "lineno", 1),
-                                language=lang,
-                                algorithm=func_name,
-                                category="crypto",
-                                confidence=0.75,
-                                method="ast",
-                                context=func_name,
-                                obfuscated=obf,
-                            ))
+                        if func_name.lower() in (
+                            "encrypt",
+                            "decrypt",
+                            "sign",
+                            "verify",
+                            "hash",
+                            "digest",
+                        ):
+                            findings.append(
+                                CryptoFinding(
+                                    file="<snippet>",
+                                    line=getattr(node, "lineno", 1),
+                                    language=lang,
+                                    algorithm=func_name,
+                                    category="crypto",
+                                    confidence=0.75,
+                                    method="ast",
+                                    context=func_name,
+                                    obfuscated=obf,
+                                )
+                            )
                     # Class wrapper detection
                     if isinstance(node, ast.ClassDef):
-                        if any(kw in node.name.lower() for kw in ("crypto", "cipher", "wrapper", "sdk")):
-                            findings.append(CryptoFinding(
-                                file="<snippet>",
-                                line=getattr(node, "lineno", 1),
-                                language=lang,
-                                algorithm="WRAPPER",
-                                category="crypto",
-                                confidence=0.60,
-                                method="ast",
-                                context=f"class {node.name}",
-                                obfuscated=True,
-                            ))
+                        if any(
+                            kw in node.name.lower()
+                            for kw in ("crypto", "cipher", "wrapper", "sdk")
+                        ):
+                            findings.append(
+                                CryptoFinding(
+                                    file="<snippet>",
+                                    line=getattr(node, "lineno", 1),
+                                    language=lang,
+                                    algorithm="WRAPPER",
+                                    category="crypto",
+                                    confidence=0.60,
+                                    method="ast",
+                                    context=f"class {node.name}",
+                                    obfuscated=True,
+                                )
+                            )
             except SyntaxError:
                 pass
         else:
@@ -575,34 +680,38 @@ class CryptoCodeDetector:
             )
             for idx, line in enumerate(code.splitlines(), start=1):
                 if wrapper_pat.search(line):
-                    findings.append(CryptoFinding(
-                        file="<snippet>",
-                        line=idx,
-                        language=lang,
-                        algorithm="WRAPPER",
-                        category="crypto",
-                        confidence=0.55,
-                        method="ast",
-                        context=line.strip()[:200],
-                        obfuscated=True,
-                    ))
+                    findings.append(
+                        CryptoFinding(
+                            file="<snippet>",
+                            line=idx,
+                            language=lang,
+                            algorithm="WRAPPER",
+                            category="crypto",
+                            confidence=0.55,
+                            method="ast",
+                            context=line.strip()[:200],
+                            obfuscated=True,
+                        )
+                    )
             # Obfuscation indicators are *amplifiers*, not detectors: they only
             # surface as findings when the file already shows real crypto
             # evidence. A lone base64/`eval`/`ffi` occurrence in non-crypto
             # code (JSON parsers, CLI tools) must not become a crypto finding.
             if obf and any(f.category == "crypto" for f in findings):
                 for hit in obf_hits:
-                    findings.append(CryptoFinding(
-                        file="<snippet>",
-                        line=1,
-                        language=lang,
-                        algorithm="OBFUSCATED",
-                        category="crypto",
-                        confidence=0.65,
-                        method="ast",
-                        context=hit,
-                        obfuscated=True,
-                    ))
+                    findings.append(
+                        CryptoFinding(
+                            file="<snippet>",
+                            line=1,
+                            language=lang,
+                            algorithm="OBFUSCATED",
+                            category="crypto",
+                            confidence=0.65,
+                            method="ast",
+                            context=hit,
+                            obfuscated=True,
+                        )
+                    )
         return findings
 
     def _dataflow_layer(self, code: str, language: str) -> List[CryptoFinding]:
@@ -626,17 +735,19 @@ class CryptoCodeDetector:
                 if var in line and idx != src_line:
                     # avoid double-counting the assignment line itself
                     if re.search(rf"\b{re.escape(var)}\b\s*\.", line):
-                        findings.append(CryptoFinding(
-                            file="<snippet>",
-                            line=idx,
-                            language=lang,
-                            algorithm="DATAFLOW",
-                            category="crypto",
-                            confidence=0.70,
-                            method="dataflow",
-                            context=line.strip()[:200],
-                            obfuscated=False,
-                        ))
+                        findings.append(
+                            CryptoFinding(
+                                file="<snippet>",
+                                line=idx,
+                                language=lang,
+                                algorithm="DATAFLOW",
+                                category="crypto",
+                                confidence=0.70,
+                                method="dataflow",
+                                context=line.strip()[:200],
+                                obfuscated=False,
+                            )
+                        )
                         break
         return findings
 
@@ -688,10 +799,15 @@ class CryptoCodeDetector:
         loaded; otherwise the deterministic hash fallback will run and
         callers must not present its output as ML inference (R-3).
         """
-        return "transformer" if (self._hf_model is not None and self._hf_tokenizer is not None) else "hash-fallback"
+        return (
+            "transformer"
+            if (self._hf_model is not None and self._hf_tokenizer is not None)
+            else "hash-fallback"
+        )
 
-    def _score_texts(self, texts: List[str], languages: List[str],
-                     batch_size: int = 32) -> List[float]:
+    def _score_texts(
+        self, texts: List[str], languages: List[str], batch_size: int = 32
+    ) -> List[float]:
         """Score raw code texts with optional multi-window max-pooling.
 
         A file-level label ("contains crypto somewhere") is a multiple-instance
@@ -709,19 +825,24 @@ class CryptoCodeDetector:
         self._last_score_used_fallback = False
         if self._hf_model is None or self._hf_tokenizer is None:
             self._last_score_used_fallback = True
-            return [self._fallback_ml_score(t, lang) for t, lang in zip(texts, languages)]
+            return [
+                self._fallback_ml_score(t, lang) for t, lang in zip(texts, languages)
+            ]
         max_chunks = max(1, int(self._hf_max_chunks))
         char_cap = max(1024, self._hf_max_len * 16 * max_chunks)
         raw_scores: List[float] = []
         self._hf_model.eval()
         batch_size = max(1, int(batch_size))
         for start in range(0, len(texts), batch_size):
-            batch_texts = [str(t)[:char_cap] for t in texts[start:start + batch_size]]
+            batch_texts = [str(t)[:char_cap] for t in texts[start : start + batch_size]]
             try:
                 if max_chunks == 1:
                     enc = self._hf_tokenizer(
-                        batch_texts, truncation=True, max_length=self._hf_max_len,
-                        padding=True, return_tensors="pt",
+                        batch_texts,
+                        truncation=True,
+                        max_length=self._hf_max_len,
+                        padding=True,
+                        return_tensors="pt",
                     )
                     enc = {k: v.to(self._hf_device) for k, v in enc.items()}
                     with torch.no_grad():
@@ -745,7 +866,11 @@ class CryptoCodeDetector:
                     for text in batch_texts:
                         raw_scores.append(self._score_single_chunked(text))
                     continue
-                mapping = mapping_obj.tolist() if hasattr(mapping_obj, "tolist") else list(mapping_obj)
+                mapping = (
+                    mapping_obj.tolist()
+                    if hasattr(mapping_obj, "tolist")
+                    else list(mapping_obj)
+                )
                 Counter(mapping)
                 seen: Counter[int] = Counter()
                 keep = []
@@ -758,17 +883,23 @@ class CryptoCodeDetector:
                     logits = self._hf_model(**enc).logits  # type: ignore
                     chunk_probs = torch.softmax(logits, dim=-1)[:, 1].tolist()
                 pooled = [0.0] * len(batch_texts)
-                keep_positions = {chunk_index: pos for pos, chunk_index in enumerate(keep)}
+                keep_positions = {
+                    chunk_index: pos for pos, chunk_index in enumerate(keep)
+                }
                 for chunk_index, sample_index in enumerate(mapping):
                     pos = keep_positions.get(chunk_index)
                     if pos is not None:
-                        pooled[sample_index] = max(pooled[sample_index], float(chunk_probs[pos]))
+                        pooled[sample_index] = max(
+                            pooled[sample_index], float(chunk_probs[pos])
+                        )
                 raw_scores.extend(pooled)
             except Exception:
                 self._last_score_used_fallback = True
                 raw_scores.extend(
                     self._fallback_ml_score(t, lang)
-                    for t, lang in zip(batch_texts, languages[start:start + batch_size])
+                    for t, lang in zip(
+                        batch_texts, languages[start : start + batch_size]
+                    )
                 )
         return raw_scores
 
@@ -781,11 +912,13 @@ class CryptoCodeDetector:
         window_chars = self._hf_max_len * 8
         stride_chars = step * 8
         for offset in range(0, min(len(text), window_chars * max_chunks), stride_chars):
-            piece = text[offset:offset + window_chars]
+            piece = text[offset : offset + window_chars]
             if not piece:
                 break
             enc = self._hf_tokenizer(
-                piece, truncation=True, max_length=self._hf_max_len,
+                piece,
+                truncation=True,
+                max_length=self._hf_max_len,
                 return_tensors="pt",
             )
             enc = {k: v.to(self._hf_device) for k, v in enc.items()}
@@ -801,8 +934,9 @@ class CryptoCodeDetector:
         """Return the uncalibrated crypto probability from the active model."""
         return self._score_texts([code], [language])[0]
 
-    def predict_proba(self, code: str, language: str = "python", *,
-                      calibrated: bool = True) -> float:
+    def predict_proba(
+        self, code: str, language: str = "python", *, calibrated: bool = True
+    ) -> float:
         """Public probability API for calibration, evaluation, and reports.
 
         ``calibrated=False`` returns the raw model score (useful for fitting a
@@ -817,8 +951,13 @@ class CryptoCodeDetector:
             raise ValueError("max_chunks must be >= 1")
         self._hf_max_chunks = int(max_chunks)
 
-    def score_codes(self, examples: List[Dict[str, Any]], *,
-                    batch_size: int = 32, calibrated: bool = True) -> List[float]:
+    def score_codes(
+        self,
+        examples: List[Dict[str, Any]],
+        *,
+        batch_size: int = 32,
+        calibrated: bool = True,
+    ) -> List[float]:
         """Batch-score ``{"code", "language"}`` examples with the ML layer.
 
         This is the fast path used by evaluation and calibration scripts; the
@@ -856,7 +995,9 @@ class CryptoCodeDetector:
                     if cand in lower:
                         algo = cand.upper()
                         break
-                if algo == "UNKNOWN" and any(kw in lower for kw in ("cipher", "crypto", "hash")):
+                if algo == "UNKNOWN" and any(
+                    kw in lower for kw in ("cipher", "crypto", "hash")
+                ):
                     algo = "AES-256"
         return is_crypto, algo, p_crypto
 
@@ -896,7 +1037,9 @@ class CryptoCodeDetector:
         is_crypto = total_positive_weight >= cfg.threshold or bool(static)
 
         # If any layer fired but ensemble below threshold, still flag if 2+ layers
-        layers_fired = sum(bool(x) for x in [static, ast_f, dflow]) + (1 if ml_is_crypto else 0)
+        layers_fired = sum(bool(x) for x in [static, ast_f, dflow]) + (
+            1 if ml_is_crypto else 0
+        )
         if layers_fired >= 2:
             is_crypto = True
 
@@ -932,7 +1075,11 @@ class CryptoCodeDetector:
         all_findings = static + ast_f + dflow
         if all_findings:
             # most common non-UNKNOWN/WRAPPER/DATAFLOW algorithm
-            c = Counter(f.algorithm for f in all_findings if f.algorithm not in ("WRAPPER", "DATAFLOW", "OBFUSCATED"))
+            c = Counter(
+                f.algorithm
+                for f in all_findings
+                if f.algorithm not in ("WRAPPER", "DATAFLOW", "OBFUSCATED")
+            )
             if c:
                 algo = c.most_common(1)[0][0]
             else:
@@ -945,13 +1092,19 @@ class CryptoCodeDetector:
         # transformer inference; hash-fallback scores keep their own stamp
         # so exports/UI can never present them as model predictions.
         if ml_is_crypto:
-            all_findings.append(CryptoFinding(
-                file="<snippet>", line=1, language=_canonical_language(language),
-                algorithm=ml_algo, category="crypto", confidence=ml_score,
-                method="ml" if ml_is_real else "ml-fallback-hash",
-                context=code[:200],
-                obfuscated=_is_obfuscated(code)[0],
-            ))
+            all_findings.append(
+                CryptoFinding(
+                    file="<snippet>",
+                    line=1,
+                    language=_canonical_language(language),
+                    algorithm=ml_algo,
+                    category="crypto",
+                    confidence=ml_score,
+                    method="ml" if ml_is_real else "ml-fallback-hash",
+                    context=code[:200],
+                    obfuscated=_is_obfuscated(code)[0],
+                )
+            )
         confidence = max(0.0, min(1.0, confidence))
         return is_crypto, algo, confidence, all_findings
 
@@ -983,11 +1136,19 @@ class CryptoCodeDetector:
         expl_parts.append(f"ml_origin={self.ml_origin()}")
         if obf:
             expl_parts.append("obfuscated=True (rule+AST flagged)")
-        explanation = "; ".join(expl_parts) if is_crypto else f"no crypto signals (conf={conf:.2f})"
+        explanation = (
+            "; ".join(expl_parts)
+            if is_crypto
+            else f"no crypto signals (conf={conf:.2f})"
+        )
         return DetectionResult(
-            is_crypto=is_crypto, algorithm=algo if is_crypto else "UNKNOWN",
-            confidence=conf, language=lang, findings=findings,
-            obfuscated=obf, explanation=explanation,
+            is_crypto=is_crypto,
+            algorithm=algo if is_crypto else "UNKNOWN",
+            confidence=conf,
+            language=lang,
+            findings=findings,
+            obfuscated=obf,
+            explanation=explanation,
             ml_origin=self.ml_origin(),
         )
 
@@ -1009,7 +1170,9 @@ class CryptoCodeDetector:
         try:
             if p.stat().st_size > self.config.max_file_size_bytes:
                 # sample first N bytes
-                text = p.read_text(encoding="utf-8", errors="ignore")[: self.config.max_file_size_bytes]
+                text = p.read_text(encoding="utf-8", errors="ignore")[
+                    : self.config.max_file_size_bytes
+                ]
             else:
                 text = p.read_text(encoding="utf-8", errors="ignore")
         except (OSError, UnicodeDecodeError):
@@ -1027,7 +1190,9 @@ class CryptoCodeDetector:
             return []
         return findings
 
-    def scan_repo(self, root: str | Path, exclude_dirs: Optional[List[str]] = None) -> List[CryptoFinding]:
+    def scan_repo(
+        self, root: str | Path, exclude_dirs: Optional[List[str]] = None
+    ) -> List[CryptoFinding]:
         """Recursively scan a repository.
 
         Args:
@@ -1040,11 +1205,26 @@ class CryptoCodeDetector:
         root_p = Path(root)
         if not root_p.is_dir():
             return []
-        exclude = set(exclude_dirs or [".git", "__pycache__", "node_modules", ".venv", "venv", "target", "build", ".idea", ".vscode"])
+        exclude = set(
+            exclude_dirs
+            or [
+                ".git",
+                "__pycache__",
+                "node_modules",
+                ".venv",
+                "venv",
+                "target",
+                "build",
+                ".idea",
+                ".vscode",
+            ]
+        )
         all_findings: List[CryptoFinding] = []
         for dirpath, dirnames, filenames in os.walk(root_p):
             # prune excluded dirs in-place
-            dirnames[:] = [d for d in dirnames if d not in exclude and not d.startswith(".")]
+            dirnames[:] = [
+                d for d in dirnames if d not in exclude and not d.startswith(".")
+            ]
             for fname in filenames:
                 fpath = Path(dirpath) / fname
                 if fpath.suffix.lower() not in _EXTENSION_MAP:
@@ -1082,19 +1262,22 @@ class CryptoCodeDetector:
         model.save_pretrained(save_dir)  # type: ignore
         tok.save_pretrained(save_dir)  # type: ignore
         (Path(save_dir) / "training_config.json").write_text(
-            json.dumps({
-                "base_model": model_name,
-                "max_len": max_len,
-                "epochs": epochs_this_run,
-                "epochs_completed": epochs_completed,
-                "batch_size": batch_size,
-                "learning_rate": lr,
-                "seed": self.config.seed,
-                "max_chunks": self._hf_max_chunks,
-                "examples": examples,
-                "resumed_from": init_from,
-                "trained_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-            }, indent=2),
+            json.dumps(
+                {
+                    "base_model": model_name,
+                    "max_len": max_len,
+                    "epochs": epochs_this_run,
+                    "epochs_completed": epochs_completed,
+                    "batch_size": batch_size,
+                    "learning_rate": lr,
+                    "seed": self.config.seed,
+                    "max_chunks": self._hf_max_chunks,
+                    "examples": examples,
+                    "resumed_from": init_from,
+                    "trained_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                },
+                indent=2,
+            ),
             encoding="utf-8",
         )
 
@@ -1178,7 +1361,10 @@ class CryptoCodeDetector:
         labels = [1 if c.get("is_crypto") else 0 for c in corpus]
         encs = tok(
             [str(c.get("code", ""))[: max(1024, max_len * 16)] for c in corpus],
-            truncation=True, max_length=max_len, padding=True, return_tensors="pt",
+            truncation=True,
+            max_length=max_len,
+            padding=True,
+            return_tensors="pt",
         )
         inputs = encs["input_ids"].to(dev)
         masks = encs["attention_mask"].to(dev)
@@ -1202,9 +1388,11 @@ class CryptoCodeDetector:
             epoch_rng.shuffle(epoch_order)
             model.train()
             total_loss, correct, seen = 0.0, 0, 0
-            print(f"[code-detector] epoch {epoch_index + 1}/{epochs} "
-                  f"start ({n} examples, batch={batch_size}, max_len={max_len})",
-                  flush=True)
+            print(
+                f"[code-detector] epoch {epoch_index + 1}/{epochs} "
+                f"start ({n} examples, batch={batch_size}, max_len={max_len})",
+                flush=True,
+            )
             for i in range(0, n, batch_size):
                 idx = epoch_order[i : i + batch_size]
                 b_in = inputs[idx]
@@ -1220,15 +1408,22 @@ class CryptoCodeDetector:
                 seen += len(b_t)
             train_acc = round(correct / seen, 4)
             final_loss = round(total_loss / seen, 4)
-            print(f"[code-detector] epoch {epoch_index + 1}/{epochs} "
-                  f"done: loss={final_loss:.4f} train_acc={train_acc:.4f}",
-                  flush=True)
+            print(
+                f"[code-detector] epoch {epoch_index + 1}/{epochs} "
+                f"done: loss={final_loss:.4f} train_acc={train_acc:.4f}",
+                flush=True,
+            )
             if save_dir:
                 try:
                     self._persist_hf_checkpoint(
-                        save_dir, model, tok,
-                        model_name=model_name, max_len=max_len,
-                        batch_size=batch_size, lr=lr, examples=n,
+                        save_dir,
+                        model,
+                        tok,
+                        model_name=model_name,
+                        max_len=max_len,
+                        batch_size=batch_size,
+                        lr=lr,
+                        examples=n,
                         epochs_this_run=epochs,
                         epochs_completed=start_epoch + epoch_index + 1,
                         init_from=init_from,
@@ -1237,19 +1432,25 @@ class CryptoCodeDetector:
                     save_error = None
                 except Exception as exc:
                     save_error = str(exc)
-                    print(f"[code-detector] checkpoint save failed: {exc}",
-                          flush=True)
+                    print(f"[code-detector] checkpoint save failed: {exc}", flush=True)
 
         # Persist label priors so predict() can name the algorithm
         self._label_counts = Counter(
-            str(c.get("label", c.get("algorithm", "UNKNOWN"))) for c in corpus if c.get("is_crypto")
+            str(c.get("label", c.get("algorithm", "UNKNOWN")))
+            for c in corpus
+            if c.get("is_crypto")
         )
         self._trained = True
         result: Dict[str, Any] = {
-            "status": "trained", "model": model_name, "device": dev,
-            "epochs": epochs, "epochs_completed": start_epoch + epochs,
-            "examples": n, "batch_size": batch_size,
-            "train_accuracy": train_acc, "final_loss": final_loss,
+            "status": "trained",
+            "model": model_name,
+            "device": dev,
+            "epochs": epochs,
+            "epochs_completed": start_epoch + epochs,
+            "examples": n,
+            "batch_size": batch_size,
+            "train_accuracy": train_acc,
+            "final_loss": final_loss,
             "gpus_visible": torch.cuda.device_count(),
         }
         if save_dir:
@@ -1265,9 +1466,14 @@ class CryptoCodeDetector:
             return False
         try:
             from transformers import AutoModelForSequenceClassification, AutoTokenizer  # type: ignore
+
             self._hf_tokenizer = AutoTokenizer.from_pretrained(save_dir)  # type: ignore
-            self._hf_model = AutoModelForSequenceClassification.from_pretrained(save_dir)  # type: ignore
-            self._hf_device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+            self._hf_model = AutoModelForSequenceClassification.from_pretrained(
+                save_dir
+            )  # type: ignore
+            self._hf_device = torch.device(
+                "cuda" if torch.cuda.is_available() else "cpu"
+            )
             self._hf_model = self._hf_model.to(self._hf_device)
             self._checkpoint_dir = Path(save_dir)
             self._calibration_path = None
@@ -1327,10 +1533,14 @@ class CryptoCodeDetector:
         """
         random.seed(self.config.seed)
         if corpus is None:
-            corpus = self._generate_synthetic_corpus(n=500, synthetic_ratio=synthetic_ratio)
+            corpus = self._generate_synthetic_corpus(
+                n=500, synthetic_ratio=synthetic_ratio
+            )
         # Count labels
         self._label_counts = Counter(
-            ex.get("label", ex.get("algorithm", "UNKNOWN")) for ex in corpus if ex.get("is_crypto", True)
+            ex.get("label", ex.get("algorithm", "UNKNOWN"))
+            for ex in corpus
+            if ex.get("is_crypto", True)
         )
         # Simulate per-language bias learning: languages with more crypto examples get positive bias
         lang_crypto = Counter(ex["language"] for ex in corpus if ex.get("is_crypto"))
@@ -1339,7 +1549,9 @@ class CryptoCodeDetector:
         for lang in lang_total:
             ratio = lang_crypto[lang] / lang_total[lang] if lang_total[lang] else 0.5
             # bias in [-0.05, +0.10] scaled by epochs/lr
-            self._ml_bias[_canonical_language(lang)] = (ratio - 0.5) * 0.2 * (epochs / 3)
+            self._ml_bias[_canonical_language(lang)] = (
+                (ratio - 0.5) * 0.2 * (epochs / 3)
+            )
 
         self._trained = True
         result: Dict[str, Any] = {
@@ -1350,15 +1562,19 @@ class CryptoCodeDetector:
             "has_torch": HAS_TORCH,
             "has_transformers": HAS_TRANSFORMERS,
             "note": "fallback path (no transformers/GPU); priors populated deterministically — "
-                   "use fine_tune() for the real CodeBERTa fine-tune",
+            "use fine_tune() for the real CodeBERTa fine-tune",
         }
         # If torch available, simulate a training loop log
         if HAS_TORCH:
             result["torch_available"] = True
-            result["simulated_loss"] = round(0.9 - 0.08 * epochs + random.random() * 0.05, 4)
+            result["simulated_loss"] = round(
+                0.9 - 0.08 * epochs + random.random() * 0.05, 4
+            )
         return result
 
-    def evaluate(self, dataset: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+    def evaluate(
+        self, dataset: Optional[List[Dict[str, Any]]] = None
+    ) -> Dict[str, Any]:
         """Evaluate detector on a labelled dataset.
 
         Reports Precision / Recall / F1 / coverage (and accuracy) per
@@ -1373,10 +1589,14 @@ class CryptoCodeDetector:
             ``false_negatives``, ``coverage``, ``n``, ``per_language`` breakdown.
         """
         if dataset is None:
-            dataset = self._generate_synthetic_corpus(n=200, synthetic_ratio=0.5, seed=self.config.seed + 1)
+            dataset = self._generate_synthetic_corpus(
+                n=200, synthetic_ratio=0.5, seed=self.config.seed + 1
+            )
         y_true: List[int] = []
         y_pred: List[int] = []
-        per_lang: Dict[str, Dict[str, int]] = defaultdict(lambda: {"tp": 0, "fp": 0, "fn": 0, "tn": 0})
+        per_lang: Dict[str, Dict[str, int]] = defaultdict(
+            lambda: {"tp": 0, "fp": 0, "fn": 0, "tn": 0}
+        )
         fns: List[Dict[str, Any]] = []
         for ex in dataset:
             code = ex.get("code", "")
@@ -1393,21 +1613,32 @@ class CryptoCodeDetector:
                 per_lang[key]["fp"] += 1
             elif true == 1 and pred == 0:
                 per_lang[key]["fn"] += 1
-                fns.append({"code": code[:80], "language": lang, "label": ex.get("label")})
+                fns.append(
+                    {"code": code[:80], "language": lang, "label": ex.get("label")}
+                )
             else:
                 per_lang[key]["tn"] += 1
 
         if HAS_SKLEARN and y_true:
             try:
                 from sklearn.metrics import precision_recall_fscore_support as prfs  # type: ignore
+
                 p, r, f1, _ = prfs(y_true, y_pred, average="binary", zero_division=0)  # type: ignore
                 acc = accuracy_score(y_true, y_pred)  # type: ignore
             except Exception:
                 p, r, f1 = _precision_recall_f1_fallback(y_true, y_pred)
-                acc = sum(1 for t, p_ in zip(y_true, y_pred) if t == p_) / len(y_true) if y_true else 0.0
+                acc = (
+                    sum(1 for t, p_ in zip(y_true, y_pred) if t == p_) / len(y_true)
+                    if y_true
+                    else 0.0
+                )
         else:
             p, r, f1 = _precision_recall_f1_fallback(y_true, y_pred)
-            acc = sum(1 for t, p_ in zip(y_true, y_pred) if t == p_) / len(y_true) if y_true else 0.0
+            acc = (
+                sum(1 for t, p_ in zip(y_true, y_pred) if t == p_) / len(y_true)
+                if y_true
+                else 0.0
+            )
 
         # coverage = fraction of inputs the model attempted (always 1.0 here)
         coverage = 1.0
@@ -1463,7 +1694,10 @@ class CryptoCodeDetector:
                 per_lang[key]["tn"] += 1
         if HAS_SKLEARN:
             try:
-                from sklearn.metrics import precision_recall_fscore_support, roc_auc_score
+                from sklearn.metrics import (
+                    precision_recall_fscore_support,
+                    roc_auc_score,
+                )
 
                 p, r, f1, _ = precision_recall_fscore_support(
                     y_true, y_pred, average="binary", zero_division=0
@@ -1500,24 +1734,54 @@ class CryptoCodeDetector:
         rnd = random.Random(seed if seed is not None else self.config.seed)
         templates_crypto = [
             ("python", "import hashlib\nhashlib.sha256(b'{msg}')", "SHA-256", True),
-            ("python", "from Crypto.Cipher import AES\nAES.new(key, AES.MODE_GCM)", "AES-256", True),
-            ("java", 'Cipher c = Cipher.getInstance("AES/GCM/NoPadding");', "AES-256", True),
+            (
+                "python",
+                "from Crypto.Cipher import AES\nAES.new(key, AES.MODE_GCM)",
+                "AES-256",
+                True,
+            ),
+            (
+                "java",
+                'Cipher c = Cipher.getInstance("AES/GCM/NoPadding");',
+                "AES-256",
+                True,
+            ),
             ("java", 'KeyPairGenerator.getInstance("RSA")', "RSA", True),
-            ("go", 'import "crypto/rsa"\nrsa.GenerateKey(rand.Reader, 2048)', "RSA", True),
+            (
+                "go",
+                'import "crypto/rsa"\nrsa.GenerateKey(rand.Reader, 2048)',
+                "RSA",
+                True,
+            ),
             ("javascript", "crypto.createHash('sha256').update(data)", "SHA-256", True),
-            ("rust", "use ring::digest; digest::digest(&digest::SHA256, data)", "SHA-256", True),
+            (
+                "rust",
+                "use ring::digest; digest::digest(&digest::SHA256, data)",
+                "SHA-256",
+                True,
+            ),
             ("solidity", "keccak256(abi.encodePacked(data))", "SHA3-256", True),
             ("shell", "openssl enc -aes-256-cbc -in file.txt", "AES-256", True),
             ("python", "rsa.sign(data, priv_key, 'SHA-256')", "RSA", True),
-            ("python", "base64.b64decode('Y3J5cHRv'); eval(code)", "OBFUSCATED", True),  # adversarial
-            ("python", "class CryptoWrapper:\n    def encrypt(self, d): pass", "WRAPPER", True),
+            (
+                "python",
+                "base64.b64decode('Y3J5cHRv'); eval(code)",
+                "OBFUSCATED",
+                True,
+            ),  # adversarial
+            (
+                "python",
+                "class CryptoWrapper:\n    def encrypt(self, d): pass",
+                "WRAPPER",
+                True,
+            ),
         ]
         templates_benign = [
             ("python", "def add(a, b): return a + b", "UNKNOWN", False),
             ("java", "public class Foo { int x = 1; }", "UNKNOWN", False),
             ("javascript", "console.log('hello')", "UNKNOWN", False),
             ("go", 'fmt.Println("hi")', "UNKNOWN", False),
-            ("rust", "fn main() { println!(\"hi\"); }", "UNKNOWN", False),
+            ("rust", 'fn main() { println!("hi"); }', "UNKNOWN", False),
             ("shell", "ls -la /tmp", "UNKNOWN", False),
             ("python", "import os\nos.listdir('.')", "UNKNOWN", False),
         ]
@@ -1532,7 +1796,15 @@ class CryptoCodeDetector:
             # adversarial wrapper variant 10% of the time
             if rnd.random() < 0.10 and is_crypto:
                 code = f"# wrapped\n{code}\n# end"
-            corpus.append({"code": code, "language": lang, "label": label, "is_crypto": is_crypto, "id": i})
+            corpus.append(
+                {
+                    "code": code,
+                    "language": lang,
+                    "label": label,
+                    "is_crypto": is_crypto,
+                    "id": i,
+                }
+            )
         return corpus
 
 
@@ -1543,14 +1815,16 @@ class CryptoCodeDetector:
 if __name__ == "__main__":
     det = CryptoCodeDetector(seed=42)
     print("=== CryptoCodeDetector demo ===")
-    print(f"Model: {det.config.model_name} | languages: {len(SUPPORTED_LANGUAGES)} | torch={HAS_TORCH}")
+    print(
+        f"Model: {det.config.model_name} | languages: {len(SUPPORTED_LANGUAGES)} | torch={HAS_TORCH}"
+    )
     # Train stub
     train_res = det.train(epochs=2)
     print(f"\n[train] {json.dumps(train_res, indent=2)}")
 
     snippets = [
         ("import hashlib; hashlib.sha256(b'hello')", "python"),
-        ("Cipher c = Cipher.getInstance(\"RSA/ECB/PKCS1Padding\");", "java"),
+        ('Cipher c = Cipher.getInstance("RSA/ECB/PKCS1Padding");', "java"),
         ("def add(a,b): return a+b", "python"),
         ("base64.b64decode('abcd'); eval(__import__('os').system('x'))", "python"),
         ("openssl enc -aes-256-cbc -in secret.txt", "shell"),
@@ -1558,32 +1832,45 @@ if __name__ == "__main__":
     ]
     for code, lang in snippets:
         r = det.predict(code, language=lang)
-        print(f"\n[{lang:10s}] crypto={r.is_crypto} algo={r.algorithm} conf={r.confidence:.2f} obf={r.obfuscated}")
+        print(
+            f"\n[{lang:10s}] crypto={r.is_crypto} algo={r.algorithm} conf={r.confidence:.2f} obf={r.obfuscated}"
+        )
         print(f"  code: {code[:70]}")
         print(f"  expl: {r.explanation}")
         if r.findings:
             for f in r.findings[:2]:
-                print(f"    - {f.method}:{f.algorithm} @L{f.line} conf={f.confidence:.2f}")
+                print(
+                    f"    - {f.method}:{f.algorithm} @L{f.line} conf={f.confidence:.2f}"
+                )
 
     # scan_file demo via temp file
     import tempfile
+
     with tempfile.NamedTemporaryFile(mode="w", suffix=".py", delete=False) as tf:
-        tf.write("from Crypto.Cipher import AES\nkey = b'0'*32\ncipher = AES.new(key, AES.MODE_GCM)\n")
+        tf.write(
+            "from Crypto.Cipher import AES\nkey = b'0'*32\ncipher = AES.new(key, AES.MODE_GCM)\n"
+        )
         tf_path = tf.name
     findings = det.scan_file(tf_path)
     print(f"\n[scan_file] {tf_path} -> {len(findings)} findings")
     for f in findings:
-        print(f"  {f.language}:{f.algorithm} L{f.line} {f.method} conf={f.confidence:.2f} -> {f.context[:60]}")
+        print(
+            f"  {f.language}:{f.algorithm} L{f.line} {f.method} conf={f.confidence:.2f} -> {f.context[:60]}"
+        )
     os.unlink(tf_path)
 
     # evaluate
     eval_res = det.evaluate()
-    print(f"\n[evaluate] P={eval_res['precision']} R={eval_res['recall']} F1={eval_res['f1']} "
-          f"acc={eval_res['accuracy']} FN={eval_res['false_negatives']}/{eval_res['n']}")
+    print(
+        f"\n[evaluate] P={eval_res['precision']} R={eval_res['recall']} F1={eval_res['f1']} "
+        f"acc={eval_res['accuracy']} FN={eval_res['false_negatives']}/{eval_res['n']}"
+    )
 
     # scan_repo demo on a temp repo
     with tempfile.TemporaryDirectory() as tmpdir:
-        Path(tmpdir, "app.py").write_text("import hashlib\nimport rsa\nrsa.newkeys(2048)\n")
+        Path(tmpdir, "app.py").write_text(
+            "import hashlib\nimport rsa\nrsa.newkeys(2048)\n"
+        )
         Path(tmpdir, "util.go").write_text('package main\nimport "crypto/rsa"\n')
         Path(tmpdir, "README.md").write_text("# no crypto here\n")
         repo_findings = det.scan_repo(tmpdir)

@@ -71,7 +71,9 @@ describe("POST /v1/roadmap/generate", () => {
     const body = res.json();
     expect(body.summary.totalFindings).toBe(3);
     expect(body.phases).toHaveLength(4);
-    const medium = body.phases.find((p: { priority: string }) => p.priority === "MEDIUM");
+    const medium = body.phases.find(
+      (p: { priority: string }) => p.priority === "MEDIUM",
+    );
     expect(medium).toBeDefined();
     expect(medium.findings).toHaveLength(1);
     expect(medium.findings[0].algorithm).toBe("AES-128");

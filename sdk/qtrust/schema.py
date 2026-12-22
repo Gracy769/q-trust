@@ -1,5 +1,6 @@
 # sdk/qtrust/schema.py
 """Pydantic models for Q-Trust attestation objects."""
+
 from __future__ import annotations
 
 import re
@@ -13,21 +14,61 @@ from pydantic import BaseModel, Field, field_validator
 # "ML-DSA-441" (parameter counts concatenated with the variant). Everything
 # entering a CBOM is normalized through this table.
 _CANONICAL_ALGORITHMS = {
-    "ML-DSA-44", "ML-DSA-65", "ML-DSA-87",
-    "ML-KEM-512", "ML-KEM-768", "ML-KEM-1024",
-    "SLH-DSA-SHA2-128s", "SLH-DSA-SHA2-128f", "SLH-DSA-SHA2-192s",
-    "SLH-DSA-SHA2-192f", "SLH-DSA-SHA2-256s", "SLH-DSA-SHA2-256f",
-    "FALCON-512", "FALCON-1024", "HQC-128", "HQC-192", "HQC-256",
-    "RSA-1024", "RSA-2048", "RSA-3072", "RSA-4096",
-    "ECC-P256", "ECC-P384", "ECC-P521",
-    "ECDSA-P256", "ECDSA-P384", "ECDSA-P521",
-    "ECDH-P256", "ECDH-P384", "ECDH-P521",
-    "DSA-1024", "DSA-2048", "DH-2048", "DH-4096",
-    "Ed25519", "Ed448", "X25519", "X448",
-    "SHA-1", "SHA-256", "SHA-384", "SHA-512",
-    "SHA3-256", "SHA3-384", "SHA3-512",
-    "AES-128", "AES-192", "AES-256", "3DES", "DES", "RC4",
-    "HMAC-SHA256", "HMAC-SHA384", "HMAC-SHA512", "HMAC-MD5",
+    "ML-DSA-44",
+    "ML-DSA-65",
+    "ML-DSA-87",
+    "ML-KEM-512",
+    "ML-KEM-768",
+    "ML-KEM-1024",
+    "SLH-DSA-SHA2-128s",
+    "SLH-DSA-SHA2-128f",
+    "SLH-DSA-SHA2-192s",
+    "SLH-DSA-SHA2-192f",
+    "SLH-DSA-SHA2-256s",
+    "SLH-DSA-SHA2-256f",
+    "FALCON-512",
+    "FALCON-1024",
+    "HQC-128",
+    "HQC-192",
+    "HQC-256",
+    "RSA-1024",
+    "RSA-2048",
+    "RSA-3072",
+    "RSA-4096",
+    "ECC-P256",
+    "ECC-P384",
+    "ECC-P521",
+    "ECDSA-P256",
+    "ECDSA-P384",
+    "ECDSA-P521",
+    "ECDH-P256",
+    "ECDH-P384",
+    "ECDH-P521",
+    "DSA-1024",
+    "DSA-2048",
+    "DH-2048",
+    "DH-4096",
+    "Ed25519",
+    "Ed448",
+    "X25519",
+    "X448",
+    "SHA-1",
+    "SHA-256",
+    "SHA-384",
+    "SHA-512",
+    "SHA3-256",
+    "SHA3-384",
+    "SHA3-512",
+    "AES-128",
+    "AES-192",
+    "AES-256",
+    "3DES",
+    "DES",
+    "RC4",
+    "HMAC-SHA256",
+    "HMAC-SHA384",
+    "HMAC-SHA512",
+    "HMAC-MD5",
     "ChaCha20-Poly1305",
 }
 
@@ -73,6 +114,7 @@ def _validate_hash(v: str) -> str:
 
 class CBOMEntry(BaseModel):
     """A single cryptographic asset in a CBOM."""
+
     asset_type: str = Field(..., description="tls_cert | ssh_key | code_signing | hsm | jwt")
     algorithm: str = Field(..., description="e.g., RSA-2048, ECC-P256, ML-DSA-44")
     location: str = Field(..., description="Hostname, file path, or service identifier")
@@ -91,6 +133,7 @@ class CBOMEntry(BaseModel):
 
 class CBOM(BaseModel):
     """A Cryptographic Bill of Materials."""
+
     schema_version: str = Field(default="cbom.v1")
     org_did: str = Field(..., description="Organization DID")
     generated_at: int = Field(..., description="Unix timestamp of CBOM generation")
@@ -101,6 +144,7 @@ class CBOM(BaseModel):
 
 class AssetRecord(BaseModel):
     """An asset record as returned by the on-chain AssetRegistry."""
+
     asset_id: str
     org_did: str
     cbom_hash: str
@@ -116,6 +160,7 @@ class AssetRecord(BaseModel):
 
 class VendorInfo(BaseModel):
     """Vendor information."""
+
     name: str
     metadata_uri: str
     registered_at: int
@@ -124,6 +169,7 @@ class VendorInfo(BaseModel):
 
 class ProductAttestation(BaseModel):
     """A vendor product attestation."""
+
     attestation_id: str
     vendor_did: str
     product_id: str
@@ -137,6 +183,7 @@ class ProductAttestation(BaseModel):
 
 class MigrationRecord(BaseModel):
     """A record of a migration step."""
+
     migration_id: str
     asset_id: str
     org_did: str

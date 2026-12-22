@@ -43,7 +43,12 @@ function installIntersection(visible: boolean) {
       constructor(private cb: IntersectionObserverCallback) {}
       observe = (element: Element) =>
         this.cb(
-          [{ isIntersecting: visible, target: element } as unknown as IntersectionObserverEntry],
+          [
+            {
+              isIntersecting: visible,
+              target: element,
+            } as unknown as IntersectionObserverEntry,
+          ],
           this as unknown as IntersectionObserver,
         );
       disconnect = vi.fn();
@@ -65,9 +70,15 @@ describe("WorkflowStory", () => {
     installIntersection(true);
     render(<WorkflowStory />);
 
-    expect(screen.getByRole("heading", { name: "See what you actually run." })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Turn exposure into a sequence." })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Make progress portable." })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "See what you actually run." }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Turn exposure into a sequence." }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Make progress portable." }),
+    ).toBeInTheDocument();
     expect(screen.getByText("Scan")).toBeInTheDocument();
     expect(screen.getByText("Plan")).toBeInTheDocument();
     expect(screen.getByText("Attest")).toBeInTheDocument();
@@ -83,8 +94,12 @@ describe("WorkflowStory", () => {
 
     const section = container.querySelector("section");
     expect(section).toHaveAttribute("aria-labelledby", "workflow-heading");
-    expect(document.getElementById("workflow-heading")?.textContent).toMatch(/Less theatre\./);
-    expect(document.getElementById("workflow-heading")?.textContent).toMatch(/More traceability\./);
+    expect(document.getElementById("workflow-heading")?.textContent).toMatch(
+      /Less theatre\./,
+    );
+    expect(document.getElementById("workflow-heading")?.textContent).toMatch(
+      /More traceability\./,
+    );
   });
 
   it("carries the per-step meta copy and counters", () => {
@@ -92,7 +107,9 @@ describe("WorkflowStory", () => {
     installIntersection(true);
     render(<WorkflowStory />);
 
-    expect(screen.getByText("12+ source languages / 10+ manifest formats")).toBeInTheDocument();
+    expect(
+      screen.getByText("12+ source languages / 10+ manifest formats"),
+    ).toBeInTheDocument();
     expect(screen.getByText("NIST / CNSA / GNN-ranked")).toBeInTheDocument();
     expect(screen.getByText("EIP-712 / UUPS / hash-only")).toBeInTheDocument();
     expect(screen.getByText("01 / 03")).toBeInTheDocument();
@@ -112,6 +129,8 @@ describe("WorkflowStory", () => {
     expect(rail).toBeInTheDocument();
     expect(rail).not.toHaveAttribute("style");
     // All content stays visible — nothing is hidden in the fallback.
-    expect(screen.getByRole("heading", { name: "See what you actually run." })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "See what you actually run." }),
+    ).toBeInTheDocument();
   });
 });

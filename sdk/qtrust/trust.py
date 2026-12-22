@@ -4,6 +4,7 @@
 Implements the TrustAssessment data model from the Q-Trust 2030 Blueprint.
 Trust assessments are deterministic: same evidence + same policy + same version = same result.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -17,6 +18,7 @@ from pydantic import BaseModel, Field
 
 class EvidenceContribution(BaseModel):
     """How a single piece of evidence contributed to the assessment."""
+
     evidence_id: str
     evidence_type: str
     contribution: float = Field(ge=0.0, le=1.0)
@@ -26,6 +28,7 @@ class EvidenceContribution(BaseModel):
 
 class Conflict(BaseModel):
     """A conflict between evidence sources."""
+
     evidence_ids: list[str]
     conflict_type: str
     description: str
@@ -34,6 +37,7 @@ class Conflict(BaseModel):
 
 class PolicyClauseStatus(BaseModel):
     """Status of a single policy clause evaluation."""
+
     clause_id: str
     status: str
     evidence: str | None = None
@@ -42,6 +46,7 @@ class PolicyClauseStatus(BaseModel):
 
 class TrustAssessment(BaseModel):
     """A deterministic, explainable trust assessment."""
+
     assessment_id: str = Field(default_factory=lambda: f"urn:uuid:{uuid.uuid4()}")
     subject_did: str
     policy_id: str
@@ -151,13 +156,15 @@ class TrustEvaluator:
                 )
                 satisfied_weight += weight
 
-                evidence_used.append(EvidenceContribution(
-                    evidence_id=matching_evidence["evidence_id"],
-                    evidence_type=matching_evidence.get("evidence_type", "unknown"),
-                    contribution=weight,
-                    matched_clauses=[clause_id],
-                    summary=f"Satisfies {clause_id}",
-                ))
+                evidence_used.append(
+                    EvidenceContribution(
+                        evidence_id=matching_evidence["evidence_id"],
+                        evidence_type=matching_evidence.get("evidence_type", "unknown"),
+                        contribution=weight,
+                        matched_clauses=[clause_id],
+                        summary=f"Satisfies {clause_id}",
+                    )
+                )
             else:
                 explanation[clause_id] = PolicyClauseStatus(
                     clause_id=clause_id,
@@ -171,11 +178,13 @@ class TrustEvaluator:
 
         evidence_ids = [e.evidence_id for e in evidence_used]
         if len(evidence_ids) != len(set(evidence_ids)):
-            conflicts.append(Conflict(
-                evidence_ids=list(set(evidence_ids)),
-                conflict_type="duplicate_evidence",
-                description="Same evidence used for multiple clauses",
-            ))
+            conflicts.append(
+                Conflict(
+                    evidence_ids=list(set(evidence_ids)),
+                    conflict_type="duplicate_evidence",
+                    description="Same evidence used for multiple clauses",
+                )
+            )
 
         assessment = TrustAssessment(
             subject_did=subject_did,
@@ -186,9 +195,9 @@ class TrustEvaluator:
             evidence_used=evidence_used,
             conflicts=conflicts,
             explanation=explanation,
-            valid_until=(datetime.now(timezone.utc).replace(
-                hour=0, minute=0, second=0, microsecond=0
-            )).isoformat(),
+            valid_until=(
+                datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+            ).isoformat(),
         )
         assessment.assessment_hash = assessment.compute_hash()
         return assessment

@@ -45,7 +45,12 @@ except ImportError:  # pragma: no cover
     OrgEvidence = None  # type: ignore
 
 try:
-    from .llm import LLMProvider, DeterministicProvider, OpenAICompatibleProvider, build_llm_provider
+    from .llm import (
+        LLMProvider,
+        DeterministicProvider,
+        OpenAICompatibleProvider,
+        build_llm_provider,
+    )
 except ImportError:  # pragma: no cover
     LLMProvider = None  # type: ignore
     DeterministicProvider = None  # type: ignore
@@ -118,10 +123,19 @@ if __name__ == "__main__":
         g = DependencyGraph()
         g.build_from_findings(
             [
-                {"algorithm": "RSA-2048", "file": "services/payment/api.py", "criticality": "critical"},
-                {"algorithm": "ECDSA-P256", "file": "services/auth/tls.go", "criticality": "high"},
+                {
+                    "algorithm": "RSA-2048",
+                    "file": "services/payment/api.py",
+                    "criticality": "critical",
+                },
+                {
+                    "algorithm": "ECDSA-P256",
+                    "file": "services/auth/tls.go",
+                    "criticality": "high",
+                },
             ],
-            app_name="payment-api", app_criticality="critical",
+            app_name="payment-api",
+            app_criticality="critical",
         )
         copilot = SecurityCopilot(seed=42)  # type: ignore
         copilot.attach_graph(g)

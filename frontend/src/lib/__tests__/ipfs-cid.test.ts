@@ -8,21 +8,29 @@ import { isValidIpfsCid } from "../api";
  */
 describe("isValidIpfsCid", () => {
   it("accepts a bare CIDv0", () => {
-    expect(isValidIpfsCid("QmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbdG")).toBe(true);
+    expect(
+      isValidIpfsCid("QmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbdG"),
+    ).toBe(true);
   });
 
   it("accepts an ipfs:// prefixed CIDv0", () => {
-    expect(isValidIpfsCid("ipfs://QmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbdG")).toBe(true);
+    expect(
+      isValidIpfsCid("ipfs://QmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbdG"),
+    ).toBe(true);
   });
 
   it("accepts a CIDv1 in base32", () => {
     expect(
-      isValidIpfsCid("bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi"),
+      isValidIpfsCid(
+        "bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi",
+      ),
     ).toBe(true);
   });
 
   it("rejects an absolute http URL (internal SSRF target)", () => {
-    expect(isValidIpfsCid("http://169.254.169.254/latest/meta-data/")).toBe(false);
+    expect(isValidIpfsCid("http://169.254.169.254/latest/meta-data/")).toBe(
+      false,
+    );
   });
 
   it("rejects an internal hostname", () => {

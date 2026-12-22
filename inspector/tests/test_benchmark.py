@@ -1,4 +1,5 @@
 """Benchmark-corpus gate: precision/recall must meet ground_truth thresholds."""
+
 from __future__ import annotations
 
 import json

@@ -6,6 +6,7 @@ drift guard. The server-level checks exercise ``server._verify_checkpoint_integr
 (the startup path) without needing a real torch checkpoint, because verification
 happens BEFORE ``torch.load``.
 """
+
 from __future__ import annotations
 
 import sys
@@ -24,7 +25,12 @@ import qtrust_planner.checkpoint_manifest as cm  # noqa: E402
 import server  # noqa: E402
 
 # The planner checkpoints tracked in git (also listed in the manifests).
-TRACKED_PLANNER = ["model_real_v3.pt", "model_gpu_v3.pt", "model_ddp_v3.pt", "rl_agent.pt"]
+TRACKED_PLANNER = [
+    "model_real_v3.pt",
+    "model_gpu_v3.pt",
+    "model_ddp_v3.pt",
+    "rl_agent.pt",
+]
 
 
 def _write(path: Path, data: bytes) -> Path:
@@ -49,27 +55,36 @@ def test_planner_manifest_matches_root_manifest() -> None:
     planner_entries = cm.load_manifest(PLANNER_ROOT / "models.sha256")
     assert set(planner_entries) == set(TRACKED_PLANNER)
     for name in TRACKED_PLANNER:
-        assert planner_entries[name] == root_entries[name], f"{name} pinned hash drifted"
+        assert (
+            planner_entries[name] == root_entries[name]
+        ), f"{name} pinned hash drifted"
 
 
 def test_verify_passes_against_auto_discovered_manifest() -> None:
     """A pristine tracked checkpoint resolves to a manifest and verifies."""
     result = cm.verify_checkpoint(PLANNER_ROOT / "model_real_v3.pt")
     assert result["status"] == "verified"
-    assert result["sha256"] == cm.load_manifest(PLANNER_ROOT / "models.sha256")["model_real_v3.pt"]
+    assert (
+        result["sha256"]
+        == cm.load_manifest(PLANNER_ROOT / "models.sha256")["model_real_v3.pt"]
+    )
     assert Path(result["manifest"]).is_file()
 
 
 def test_verify_passes_with_explicit_root_manifest() -> None:
     """The same file verifies against the explicit repo-root manifest too."""
-    result = cm.verify_checkpoint(PLANNER_ROOT / "rl_agent.pt", manifest=REPO_ROOT / "models.sha256")
+    result = cm.verify_checkpoint(
+        PLANNER_ROOT / "rl_agent.pt", manifest=REPO_ROOT / "models.sha256"
+    )
     assert result["status"] == "verified"
 
 
 def test_tampered_checkpoint_fails_closed(tmp_path: Path) -> None:
     """A swapped checkpoint with a pinned basename must raise, not load."""
     pinned = cm.load_manifest(PLANNER_ROOT / "models.sha256")["model_real_v3.pt"]
-    manifest = _write(tmp_path / "models.sha256", f"{pinned}  model_real_v3.pt\n".encode())
+    manifest = _write(
+        tmp_path / "models.sha256", f"{pinned}  model_real_v3.pt\n".encode()
+    )
     poisoned = _write(tmp_path / "model_real_v3.pt", b"poisoned-pickle-payload")
     with pytest.raises(cm.CheckpointVerificationError, match="integrity check FAILED"):
         cm.verify_checkpoint(poisoned, manifest=manifest)
@@ -91,7 +106,9 @@ def test_unlisted_checkpoint_reports_without_raising(tmp_path: Path) -> None:
     assert result["status"] == "unlisted"
 
 
-def test_no_manifest_reports_and_enforce_fails_closed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_no_manifest_reports_and_enforce_fails_closed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """No manifest = reported; with QTRUST_ENFORCE_MODEL_MANIFEST=1, refused."""
     (tmp_path / "isolated").mkdir()
     isolated = _write(tmp_path / "isolated" / "custom.pt", b"x")

@@ -6,13 +6,13 @@ rule applied: optimize only where a measurable hotspot exists.
 
 ## Baselines (medians of repeated runs)
 
-| Path | Measurement | Result |
-| --- | --- | --- |
-| `manifestDigest()` (canonicalize + sha256) | median of 21 | **0.005 ms** |
-| `mergeEngineEvidence` (18-finding SARIF doc) | median of 11 | **0.05 ms** |
-| Tar extraction 5 MiB / 100 files (stdlib) | median of 5 | **17.7 ms** (~280 MiB/s, I/O-bound) |
-| Backend test-suite wall (466 tests) | full run | ~2 s |
-| Frontend test-suite wall (339 tests) | full run | ~5.5 s |
+| Path                                         | Measurement  | Result                              |
+| -------------------------------------------- | ------------ | ----------------------------------- |
+| `manifestDigest()` (canonicalize + sha256)   | median of 21 | **0.005 ms**                        |
+| `mergeEngineEvidence` (18-finding SARIF doc) | median of 11 | **0.05 ms**                         |
+| Tar extraction 5 MiB / 100 files (stdlib)    | median of 5  | **17.7 ms** (~280 MiB/s, I/O-bound) |
+| Backend test-suite wall (466 tests)          | full run     | ~2 s                                |
+| Frontend test-suite wall (339 tests)         | full run     | ~5.5 s                              |
 
 ## Analysis
 
@@ -36,11 +36,11 @@ rule applied: optimize only where a measurable hotspot exists.
 
 ## Optimizations applied this mission (correctness-first, measured where claimed)
 
-| Change | Type | Evidence |
-| --- | --- | --- |
-| Trivy runner: GHCR mirror + 20m timeout + skip-db-update | Reliability (was: 3 failures) | DB 147.61 MiB downloaded; two-engine merge digest reproducible (`ffffc12c…`) |
-| Frontend Dockerfile: native toolchain in build stages only | Build correctness | `npm ci` green past node-gyp stage (was: exit 1 at utf-8-validate) |
-| Standalone demo compose (no required-var interpolation) | Deployability | `docker compose config` OK with zero `.env` (was: 10 interpolation errors) |
+| Change                                                     | Type                          | Evidence                                                                     |
+| ---------------------------------------------------------- | ----------------------------- | ---------------------------------------------------------------------------- |
+| Trivy runner: GHCR mirror + 20m timeout + skip-db-update   | Reliability (was: 3 failures) | DB 147.61 MiB downloaded; two-engine merge digest reproducible (`ffffc12c…`) |
+| Frontend Dockerfile: native toolchain in build stages only | Build correctness             | `npm ci` green past node-gyp stage (was: exit 1 at utf-8-validate)           |
+| Standalone demo compose (no required-var interpolation)    | Deployability                 | `docker compose config` OK with zero `.env` (was: 10 interpolation errors)   |
 
 ## Deliberately NOT optimized (no evidence of need)
 

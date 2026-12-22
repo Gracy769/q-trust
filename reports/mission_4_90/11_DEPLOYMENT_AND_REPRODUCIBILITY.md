@@ -4,10 +4,11 @@
 
 Before this mission, the only working deployment topology required the
 developer's laptop to stay on: Docker indexer + Python scanner + ML bridge
-+ planner were exposed through Cloudflare quick tunnels, and the hosted
-Vercel API proxied to them (`deploy/STATUS.md` "Known limitations"). A
-judge opening the site with the laptop off met proxy errors. That is the
-opposite of laptop-independent.
+
+- planner were exposed through Cloudflare quick tunnels, and the hosted
+  Vercel API proxied to them (`deploy/STATUS.md` "Known limitations"). A
+  judge opening the site with the laptop off met proxy errors. That is the
+  opposite of laptop-independent.
 
 ## What shipped
 
@@ -61,7 +62,7 @@ will actually see"), and an explicit list of what is NOT in the demo
 - Compose files read end-to-end; demo overrides checked against the
   backend's documented in-memory fallback semantics.
 - Frontend production build PASS (with the documented demo WalletConnect
-  opt-in pair — the build *intentionally* refuses otherwise; that refusal
+  opt-in pair — the build _intentionally_ refuses otherwise; that refusal
   is by design in `wagmi.ts`, not a defect).
 - Backend build rc=0; full suites green (§15).
 - **Not run:** an actual `docker compose up` of the demo profile — the

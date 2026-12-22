@@ -13,7 +13,7 @@ failure-state design on /v) is genuinely top-decile for hackathon
 work and is a judging asset under DeFy'27's credibility-sensitive
 criteria.
 
-It is not yet a winning candidate because the *demonstrable*
+It is not yet a winning candidate because the _demonstrable_
 differentiator is incomplete where it matters most:
 
 1. **The commit-bound assessment does not exist as one object.**
@@ -54,6 +54,6 @@ Official criteria have no published weights; these are our strict
 internal estimates, not DeFy numbers.
 
 Round-1 recommendation: **submit** — the idea is differentiated and
-honest, but frame it around the *verifiability layer* (commit-bound,
+honest, but frame it around the _verifiability layer_ (commit-bound,
 multi-engine, publicly checkable), never around the ML score, and
 commit only to the Stage-B build list in `12_`.

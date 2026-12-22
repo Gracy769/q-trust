@@ -24,6 +24,7 @@ Usage:
     python scripts/eval_rl_agent.py                        # planner/rl_agent.pt, 20 envs
     python scripts/eval_rl_agent.py --model-path /tmp/rl.pt --n-envs 30 --seed 7
 """
+
 from __future__ import annotations
 
 import argparse
@@ -53,7 +54,9 @@ FEASIBLE_MAX = 50
 _CRIT_WEIGHT = {"low": 1, "medium": 2, "high": 3, "critical": 4}
 
 
-def _greedy_rollout(agent: MigrationAgent, env: MigrationEnvironment, device: str) -> tuple[float, int, bool]:
+def _greedy_rollout(
+    agent: MigrationAgent, env: MigrationEnvironment, device: str
+) -> tuple[float, int, bool]:
     state = env.reset()
     total_r = 0.0
     steps = 0
@@ -113,13 +116,17 @@ def _random_baseline(env: MigrationEnvironment) -> tuple[float, int, bool]:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--model-path", type=str, default=str(ROOT / "planner" / "rl_agent.pt"))
+    parser.add_argument(
+        "--model-path", type=str, default=str(ROOT / "planner" / "rl_agent.pt")
+    )
     parser.add_argument("--n-envs", type=int, default=20)
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--json-out", type=str, default=None)
     args = parser.parse_args()
 
-    device = str(resolve_device())  # probe-based; never label GPU numbers we didn't measure on GPU
+    device = str(
+        resolve_device()
+    )  # probe-based; never label GPU numbers we didn't measure on GPU
     agent = MigrationAgent(n_features=6, hidden_dim=128)
     sd = torch.load(args.model_path, map_location="cpu", weights_only=True)
     agent.load_state_dict(sd)
@@ -129,7 +136,10 @@ def main() -> None:
     random.seed(args.seed)
     torch.manual_seed(args.seed)
     envs = [
-        MigrationEnvironment(n_assets=random.randint(FEASIBLE_MIN, FEASIBLE_MAX), seed=args.seed * 1000 + i)
+        MigrationEnvironment(
+            n_assets=random.randint(FEASIBLE_MIN, FEASIBLE_MAX),
+            seed=args.seed * 1000 + i,
+        )
         for i in range(args.n_envs)
     ]
 

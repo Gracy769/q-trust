@@ -12,7 +12,7 @@ The DeFy'audit (A5, primary sources, preserved untouched in
 - **SonarQube** ties findings to commits but internally — results are not
   publicly verifiable without trusting Sonar's server.
 - **Semgrep / CodeQL / Trivy** are evidence engines, not rivals; Q-Trust
-  now *uses* them as first-class engines with identity preserved (§10)
+  now _uses_ them as first-class engines with identity preserved (§10)
   instead of pretending to replace them.
 - **EAS** is infrastructure to ride, not a competitor (§05): Q-Trust's
   registries stay the system of record; EAS is the public mirror.
@@ -26,15 +26,15 @@ single scanner or score.
 
 ## What Mission 4 changed competitively
 
-| Audit gap | Mission 4 status |
-| --- | --- |
+| Audit gap                                | Mission 4 status                                                                                                |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | Regex scanner stamped ML lineage (G-A13) | Already fixed M3 (Path A); M4 additionally fixes the Python ensemble's hash-fallback `method="ml"` stamps (R-3) |
-| No commit binding | **Fixed (R-1)** — resolved-SHA-bound manifest + contract binding |
-| No public anchor | **Code-complete (R-2)** — EAS mirror + registry binding; live tx owner-gated (§18) |
-| Revocation display-only-ish | **Fixed (Phase 6)** — default-on revocation root, fail-closed issuance, lifecycle states end to end |
-| Single-engine dressed as multi | **Fixed (Phase 7)** — identity-preserving merge, computed labeling |
-| Laptop-dependent demo | **Fixed in code (Phase 8)** — demo compose profile + runbook; container-run pending a Docker daemon |
-| Wallet-gated judge path | **Fixed (Phase 9)** — hero states it; public flows anonymous by proxy invariant |
+| No commit binding                        | **Fixed (R-1)** — resolved-SHA-bound manifest + contract binding                                                |
+| No public anchor                         | **Code-complete (R-2)** — EAS mirror + registry binding; live tx owner-gated (§18)                              |
+| Revocation display-only-ish              | **Fixed (Phase 6)** — default-on revocation root, fail-closed issuance, lifecycle states end to end             |
+| Single-engine dressed as multi           | **Fixed (Phase 7)** — identity-preserving merge, computed labeling                                              |
+| Laptop-dependent demo                    | **Fixed in code (Phase 8)** — demo compose profile + runbook; container-run pending a Docker daemon             |
+| Wallet-gated judge path                  | **Fixed (Phase 9)** — hero states it; public flows anonymous by proxy invariant                                 |
 
 ## Public-goods fit (TRK-02, frozen)
 

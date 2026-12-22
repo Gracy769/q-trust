@@ -17,6 +17,7 @@ Usage:
     if score > 0.8:
         print("ANOMALY DETECTED")
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -41,6 +42,7 @@ from qtrust_inspector._device import resolve_device
 @dataclass
 class AnomalyResult:
     """Result of anomaly detection on a CBOM."""
+
     anomaly_score: float  # 0 = normal, 1 = anomalous
     is_anomalous: bool
     threshold: float
@@ -63,7 +65,9 @@ class CBOMVariationalAutoencoder(nn.Module if nn is not None else object):  # ty
 
     def __init__(self, n_features: int = 10, latent_dim: int = 16):
         if torch is None or nn is None:
-            raise ImportError("torch is required for CBOMVariationalAutoencoder — install with: pip install qtrust-inspector[ml]")
+            raise ImportError(
+                "torch is required for CBOMVariationalAutoencoder — install with: pip install qtrust-inspector[ml]"
+            )
         super().__init__()
         self.n_features = n_features
         self.latent_dim = latent_dim
@@ -142,11 +146,13 @@ class CBOMAnomalyDetector:
         device: str | None = None,
     ):
         if torch is None:
-            raise ImportError("torch is required for CBOMAnomalyDetector — install with: pip install qtrust-inspector[ml]")
+            raise ImportError(
+                "torch is required for CBOMAnomalyDetector — install with: pip install qtrust-inspector[ml]"
+            )
         self.device = resolve_device(device)
-        self.model = CBOMVariationalAutoencoder(
-            n_features=self.N_FEATURES, latent_dim=16
-        ).to(self.device)
+        self.model = CBOMVariationalAutoencoder(n_features=self.N_FEATURES, latent_dim=16).to(
+            self.device
+        )
         self.threshold = threshold
         self.trained = False
 
@@ -189,9 +195,20 @@ class CBOMAnomalyDetector:
 
         features = []
         alg_types = {
-            "RSA": 0, "ECC": 1, "DSA": 2, "DH": 3, "ECDH": 4, "ECDSA": 5,
-            "EdDSA": 6, "SHA": 7, "AES": 8, "HMAC": 9, "ML-KEM": 10,
-            "ML-DSA": 11, "SLH-DSA": 12, "Unknown": 13,
+            "RSA": 0,
+            "ECC": 1,
+            "DSA": 2,
+            "DH": 3,
+            "ECDH": 4,
+            "ECDSA": 5,
+            "EdDSA": 6,
+            "SHA": 7,
+            "AES": 8,
+            "HMAC": 9,
+            "ML-KEM": 10,
+            "ML-DSA": 11,
+            "SLH-DSA": 12,
+            "Unknown": 13,
         }
 
         # Audit H-9: compute the RSA ratio once instead of re-scanning all
@@ -233,18 +250,20 @@ class CBOMAnomalyDetector:
                 days_left = 365.0
             days_until_expiry = min(days_left / 365.0, 1.0)
 
-            features.append([
-                alg_type / 13.0,
-                min(key_size / 4096.0, 1.0),
-                is_pqc,
-                criticality,
-                is_expired,
-                has_vendor,
-                is_self_signed,
-                rsa_ratio,
-                weak_key,
-                days_until_expiry,
-            ])
+            features.append(
+                [
+                    alg_type / 13.0,
+                    min(key_size / 4096.0, 1.0),
+                    is_pqc,
+                    criticality,
+                    is_expired,
+                    has_vendor,
+                    is_self_signed,
+                    rsa_ratio,
+                    weak_key,
+                    days_until_expiry,
+                ]
+            )
 
         return torch.tensor(features, dtype=torch.float32)
 
@@ -290,7 +309,7 @@ class CBOMAnomalyDetector:
             recon, mu, logvar = self.model(X)
 
             # VAE loss: reconstruction + KL divergence
-            recon_loss = nn.MSELoss(reduction='sum')(recon, X)
+            recon_loss = nn.MSELoss(reduction="sum")(recon, X)
             kl_div = -0.5 * torch.sum(1 + logvar - mu.pow(2) - logvar.exp())
             loss = recon_loss + kl_div
 
@@ -362,12 +381,14 @@ class CBOMAnomalyDetector:
         top_anomalous = []
         for i, err in enumerate(errors.tolist()):
             if i < len(assets) and err > self.threshold:
-                top_anomalous.append({
-                    "asset_index": i,
-                    "location": assets[i].get("location", "unknown"),
-                    "algorithm": assets[i].get("algorithm", "unknown"),
-                    "reconstruction_error": float(err),
-                })
+                top_anomalous.append(
+                    {
+                        "asset_index": i,
+                        "location": assets[i].get("location", "unknown"),
+                        "algorithm": assets[i].get("algorithm", "unknown"),
+                        "reconstruction_error": float(err),
+                    }
+                )
 
         top_anomalous.sort(key=lambda x: x["reconstruction_error"], reverse=True)
 
@@ -378,9 +399,9 @@ class CBOMAnomalyDetector:
             "features_analyzed": self.N_FEATURES,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        evidence_hash = "0x" + hashlib.sha256(
-            json.dumps(evidence, sort_keys=True).encode()
-        ).hexdigest()
+        evidence_hash = (
+            "0x" + hashlib.sha256(json.dumps(evidence, sort_keys=True).encode()).hexdigest()
+        )
 
         return AnomalyResult(
             anomaly_score=float(anomaly_score),
@@ -425,23 +446,27 @@ class CBOMAnomalyDetector:
                 )
                 alg_info = next(a for a in algorithms if a[0] == alg_choice)
 
-                assets.append({
-                    "algorithm": alg_info[0],
-                    "key_size": alg_info[1],
-                    "criticality": rng.choice(
-                        ["low", "medium", "high", "critical"], p=[0.2, 0.4, 0.3, 0.1]
-                    ),
-                    "expired": bool(rng.random() < 0.05),
-                    "vendor": rng.choice(["DigiCert", "Let's Encrypt", "GlobalSign", None]),
-                    "self_signed": bool(rng.random() < 0.1),
-                    "days_until_expiry": int(rng.integers(1, 365)),
-                    "location": f"host-{j}.example.com",
-                })
+                assets.append(
+                    {
+                        "algorithm": alg_info[0],
+                        "key_size": alg_info[1],
+                        "criticality": rng.choice(
+                            ["low", "medium", "high", "critical"], p=[0.2, 0.4, 0.3, 0.1]
+                        ),
+                        "expired": bool(rng.random() < 0.05),
+                        "vendor": rng.choice(["DigiCert", "Let's Encrypt", "GlobalSign", None]),
+                        "self_signed": bool(rng.random() < 0.1),
+                        "days_until_expiry": int(rng.integers(1, 365)),
+                        "location": f"host-{j}.example.com",
+                    }
+                )
 
-            cboms.append({
-                "assets": assets,
-                "scanner_version": "synthetic-v1",
-            })
+            cboms.append(
+                {
+                    "assets": assets,
+                    "scanner_version": "synthetic-v1",
+                }
+            )
 
         return cboms
 
@@ -469,9 +494,16 @@ if __name__ == "__main__":
     print("\n--- Testing on anomalous CBOM (many weak RSA-1024 keys) ---")
     anomalous_cbom = {
         "assets": [
-            {"algorithm": "RSA-1024", "key_size": 1024, "criticality": "critical",
-             "expired": True, "vendor": None, "self_signed": True,
-             "days_until_expiry": 0, "location": "compromised.example.com"}
+            {
+                "algorithm": "RSA-1024",
+                "key_size": 1024,
+                "criticality": "critical",
+                "expired": True,
+                "vendor": None,
+                "self_signed": True,
+                "days_until_expiry": 0,
+                "location": "compromised.example.com",
+            }
             for _ in range(20)
         ]
     }

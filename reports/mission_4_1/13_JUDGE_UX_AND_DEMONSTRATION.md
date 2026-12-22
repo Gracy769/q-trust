@@ -19,16 +19,16 @@
 
 ## Six-minute script (rehearsed order, all artifacts exist)
 
-| Time | Beat | Artifact shown |
-| --- | --- | --- |
-| 0:00 | Problem: a badge can't prove *this revision* was assessed | Hero |
-| 0:40 | Immutable identity: resolve ref → SHA | repo-scan response |
-| 1:20 | Real assessment: two engines, same tree | `multi_engine=true` merge (§08) |
-| 2:15 | Manifest + digest | sample manifest (§06 package) |
-| 3:00 | Public attestation | Sepolia (owner-live) or readiness template (§05) — labeled honestly |
-| 3:45 | Independent verification + tamper rejection | CLI VALID → INCOMPLETE (§06) |
-| 4:50 | Lifecycle: revoked fixture | CLI REVOKED |
-| 5:30 | Public Goods close | runbook + open verifier |
+| Time | Beat                                                      | Artifact shown                                                      |
+| ---- | --------------------------------------------------------- | ------------------------------------------------------------------- |
+| 0:00 | Problem: a badge can't prove _this revision_ was assessed | Hero                                                                |
+| 0:40 | Immutable identity: resolve ref → SHA                     | repo-scan response                                                  |
+| 1:20 | Real assessment: two engines, same tree                   | `multi_engine=true` merge (§08)                                     |
+| 2:15 | Manifest + digest                                         | sample manifest (§06 package)                                       |
+| 3:00 | Public attestation                                        | Sepolia (owner-live) or readiness template (§05) — labeled honestly |
+| 3:45 | Independent verification + tamper rejection               | CLI VALID → INCOMPLETE (§06)                                        |
+| 4:50 | Lifecycle: revoked fixture                                | CLI REVOKED                                                         |
+| 5:30 | Public Goods close                                        | runbook + open verifier                                             |
 
 Fallback if network dies mid-demo: the §06 CLI fixtures run fully offline;
 the recording (if made) must be labeled as a recording — never presented

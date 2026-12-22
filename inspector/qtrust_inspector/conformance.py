@@ -14,6 +14,7 @@ reported as SKIP with an explicit reason.
 
 Run: crypto-inspector conformance --algorithm ML-KEM-768
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -23,6 +24,7 @@ from typing import Any
 
 class PQCAlgorithm(str, Enum):
     """NIST PQC algorithms."""
+
     ML_KEM_512 = "ML-KEM-512"
     ML_KEM_768 = "ML-KEM-768"
     ML_KEM_1024 = "ML-KEM-1024"
@@ -42,6 +44,7 @@ class PQCAlgorithm(str, Enum):
 
 class TestStatus(str, Enum):
     """Validation result status."""
+
     PASS = "PASS"
     FAIL = "FAIL"
     SKIP = "SKIP"
@@ -55,6 +58,7 @@ EXTERNAL_REASON = "requires NIST ACVP vectors / liboqs integration"
 @dataclass
 class TestCase:
     """Individual parameter-set validation case."""
+
     name: str
     description: str
     status: TestStatus = TestStatus.SKIP
@@ -66,6 +70,7 @@ class TestCase:
 @dataclass
 class ConformanceResult:
     """Result of parameter-set validation."""
+
     algorithm: PQCAlgorithm
     level: int
     total_tests: int = 0
@@ -126,35 +131,80 @@ class ConformanceResult:
 # Declared FIPS 203 (ML-KEM) parameters
 ML_KEM_PARAMS: dict[str, dict[str, int]] = {
     "ML-KEM-512": {
-        "k": 2, "n": 256, "eta1": 3, "eta2": 2, "du": 10, "dv": 4,
-        "pk_size": 800, "sk_size": 1632, "ct_size": 768,
+        "k": 2,
+        "n": 256,
+        "eta1": 3,
+        "eta2": 2,
+        "du": 10,
+        "dv": 4,
+        "pk_size": 800,
+        "sk_size": 1632,
+        "ct_size": 768,
     },
     "ML-KEM-768": {
-        "k": 3, "n": 256, "eta1": 2, "eta2": 2, "du": 10, "dv": 4,
-        "pk_size": 1184, "sk_size": 2400, "ct_size": 1088,
+        "k": 3,
+        "n": 256,
+        "eta1": 2,
+        "eta2": 2,
+        "du": 10,
+        "dv": 4,
+        "pk_size": 1184,
+        "sk_size": 2400,
+        "ct_size": 1088,
     },
     "ML-KEM-1024": {
-        "k": 4, "n": 256, "eta1": 2, "eta2": 2, "du": 11, "dv": 5,
-        "pk_size": 1568, "sk_size": 3168, "ct_size": 1568,
+        "k": 4,
+        "n": 256,
+        "eta1": 2,
+        "eta2": 2,
+        "du": 11,
+        "dv": 5,
+        "pk_size": 1568,
+        "sk_size": 3168,
+        "ct_size": 1568,
     },
 }
 
 # Declared FIPS 204 (ML-DSA) parameters
 ML_DSA_PARAMS: dict[str, dict[str, int]] = {
     "ML-DSA-44": {
-        "n": 256, "q": 8380417, "k": 4, "l": 4, "eta": 2, "tau": 39,
-        "gamma1": (1 << 17), "gamma2": (8380417 - 1) // 88,
-        "pk_size": 1312, "sk_size": 2560, "sig_size": 2420,
+        "n": 256,
+        "q": 8380417,
+        "k": 4,
+        "l": 4,
+        "eta": 2,
+        "tau": 39,
+        "gamma1": (1 << 17),
+        "gamma2": (8380417 - 1) // 88,
+        "pk_size": 1312,
+        "sk_size": 2560,
+        "sig_size": 2420,
     },
     "ML-DSA-65": {
-        "n": 256, "q": 8380417, "k": 6, "l": 5, "eta": 4, "tau": 49,
-        "gamma1": (1 << 19), "gamma2": (8380417 - 1) // 32,
-        "pk_size": 1952, "sk_size": 4032, "sig_size": 3309,
+        "n": 256,
+        "q": 8380417,
+        "k": 6,
+        "l": 5,
+        "eta": 4,
+        "tau": 49,
+        "gamma1": (1 << 19),
+        "gamma2": (8380417 - 1) // 32,
+        "pk_size": 1952,
+        "sk_size": 4032,
+        "sig_size": 3309,
     },
     "ML-DSA-87": {
-        "n": 256, "q": 8380417, "k": 8, "l": 7, "eta": 2, "tau": 60,
-        "gamma1": (1 << 19), "gamma2": (8380417 - 1) // 32,
-        "pk_size": 2592, "sk_size": 4896, "sig_size": 4627,
+        "n": 256,
+        "q": 8380417,
+        "k": 8,
+        "l": 7,
+        "eta": 2,
+        "tau": 60,
+        "gamma1": (1 << 19),
+        "gamma2": (8380417 - 1) // 32,
+        "pk_size": 2592,
+        "sk_size": 4896,
+        "sig_size": 4627,
     },
 }
 
@@ -162,18 +212,52 @@ ML_DSA_PARAMS: dict[str, dict[str, int]] = {
 # validated against the standard; internal tree parameters (h/d/log_t/w)
 # are recorded here for reference but require full ACVP coverage to verify.
 SLH_DSA_PARAMS: dict[str, dict[str, Any]] = {
-    "SLH-DSA-128s": {"n": 16, "h": 7, "d": 12, "log_t": 6, "w": 7,
-                     "pk_size": 32, "sig_size": 7856},
-    "SLH-DSA-128f": {"n": 16, "h": 6, "d": 12, "log_t": 12, "w": 9,
-                     "pk_size": 32, "sig_size": 17088},
-    "SLH-DSA-192s": {"n": 24, "h": 7, "d": 14, "log_t": 7, "w": 7,
-                     "pk_size": 48, "sig_size": 16224},
-    "SLH-DSA-192f": {"n": 24, "h": 6, "d": 14, "log_t": 14, "w": 9,
-                     "pk_size": 48, "sig_size": 35664},
-    "SLH-DSA-256s": {"n": 32, "h": 8, "d": 14, "log_t": 8, "w": 7,
-                     "pk_size": 64, "sig_size": 29792},
-    "SLH-DSA-256f": {"n": 32, "h": 6, "d": 14, "log_t": 16, "w": 9,
-                     "pk_size": 64, "sig_size": 49856},
+    "SLH-DSA-128s": {"n": 16, "h": 7, "d": 12, "log_t": 6, "w": 7, "pk_size": 32, "sig_size": 7856},
+    "SLH-DSA-128f": {
+        "n": 16,
+        "h": 6,
+        "d": 12,
+        "log_t": 12,
+        "w": 9,
+        "pk_size": 32,
+        "sig_size": 17088,
+    },
+    "SLH-DSA-192s": {
+        "n": 24,
+        "h": 7,
+        "d": 14,
+        "log_t": 7,
+        "w": 7,
+        "pk_size": 48,
+        "sig_size": 16224,
+    },
+    "SLH-DSA-192f": {
+        "n": 24,
+        "h": 6,
+        "d": 14,
+        "log_t": 14,
+        "w": 9,
+        "pk_size": 48,
+        "sig_size": 35664,
+    },
+    "SLH-DSA-256s": {
+        "n": 32,
+        "h": 8,
+        "d": 14,
+        "log_t": 8,
+        "w": 7,
+        "pk_size": 64,
+        "sig_size": 29792,
+    },
+    "SLH-DSA-256f": {
+        "n": 32,
+        "h": 6,
+        "d": 14,
+        "log_t": 16,
+        "w": 9,
+        "pk_size": 64,
+        "sig_size": 49856,
+    },
 }
 
 
@@ -186,16 +270,37 @@ SLH_DSA_PARAMS: dict[str, dict[str, Any]] = {
 # ct=⌈du·k·n/8⌉+⌈dv·n/8⌉.
 FIPS_ML_KEM_SPEC: dict[str, dict[str, int]] = {
     "ML-KEM-512": {
-        "k": 2, "n": 256, "eta1": 3, "eta2": 2, "du": 10, "dv": 4,
-        "pk_size": 800, "sk_size": 1632, "ct_size": 768,
+        "k": 2,
+        "n": 256,
+        "eta1": 3,
+        "eta2": 2,
+        "du": 10,
+        "dv": 4,
+        "pk_size": 800,
+        "sk_size": 1632,
+        "ct_size": 768,
     },
     "ML-KEM-768": {
-        "k": 3, "n": 256, "eta1": 2, "eta2": 2, "du": 10, "dv": 4,
-        "pk_size": 1184, "sk_size": 2400, "ct_size": 1088,
+        "k": 3,
+        "n": 256,
+        "eta1": 2,
+        "eta2": 2,
+        "du": 10,
+        "dv": 4,
+        "pk_size": 1184,
+        "sk_size": 2400,
+        "ct_size": 1088,
     },
     "ML-KEM-1024": {
-        "k": 4, "n": 256, "eta1": 2, "eta2": 2, "du": 11, "dv": 5,
-        "pk_size": 1568, "sk_size": 3168, "ct_size": 1568,
+        "k": 4,
+        "n": 256,
+        "eta1": 2,
+        "eta2": 2,
+        "du": 11,
+        "dv": 5,
+        "pk_size": 1568,
+        "sk_size": 3168,
+        "ct_size": 1568,
     },
 }
 
@@ -203,19 +308,43 @@ FIPS_ML_KEM_SPEC: dict[str, dict[str, int]] = {
 # (PK/SK/|σ|).
 FIPS_ML_DSA_SPEC: dict[str, dict[str, int]] = {
     "ML-DSA-44": {
-        "n": 256, "q": 8380417, "k": 4, "l": 4, "eta": 2, "tau": 39,
-        "gamma1": (1 << 17), "gamma2": (8380417 - 1) // 88,
-        "pk_size": 1312, "sk_size": 2560, "sig_size": 2420,
+        "n": 256,
+        "q": 8380417,
+        "k": 4,
+        "l": 4,
+        "eta": 2,
+        "tau": 39,
+        "gamma1": (1 << 17),
+        "gamma2": (8380417 - 1) // 88,
+        "pk_size": 1312,
+        "sk_size": 2560,
+        "sig_size": 2420,
     },
     "ML-DSA-65": {
-        "n": 256, "q": 8380417, "k": 6, "l": 5, "eta": 4, "tau": 49,
-        "gamma1": (1 << 19), "gamma2": (8380417 - 1) // 32,
-        "pk_size": 1952, "sk_size": 4032, "sig_size": 3309,
+        "n": 256,
+        "q": 8380417,
+        "k": 6,
+        "l": 5,
+        "eta": 4,
+        "tau": 49,
+        "gamma1": (1 << 19),
+        "gamma2": (8380417 - 1) // 32,
+        "pk_size": 1952,
+        "sk_size": 4032,
+        "sig_size": 3309,
     },
     "ML-DSA-87": {
-        "n": 256, "q": 8380417, "k": 8, "l": 7, "eta": 2, "tau": 60,
-        "gamma1": (1 << 19), "gamma2": (8380417 - 1) // 32,
-        "pk_size": 2592, "sk_size": 4896, "sig_size": 4627,
+        "n": 256,
+        "q": 8380417,
+        "k": 8,
+        "l": 7,
+        "eta": 2,
+        "tau": 60,
+        "gamma1": (1 << 19),
+        "gamma2": (8380417 - 1) // 32,
+        "pk_size": 2592,
+        "sk_size": 4896,
+        "sig_size": 4627,
     },
 }
 
@@ -234,11 +363,18 @@ FIPS_SLH_DSA_SPEC: dict[str, dict[str, int]] = {
 # -1024 Cat 5 (FIPS 203); ML-DSA-44 Cat 2, -65 Cat 3, -87 Cat 5 (FIPS 204);
 # SLH-DSA-{128,192,256}-* Cat {1,3,5} (FIPS 205).
 FIPS_SECURITY_CATEGORY: dict[PQCAlgorithm, int] = {
-    PQCAlgorithm.ML_KEM_512: 1, PQCAlgorithm.ML_KEM_768: 3, PQCAlgorithm.ML_KEM_1024: 5,
-    PQCAlgorithm.ML_DSA_44: 2, PQCAlgorithm.ML_DSA_65: 3, PQCAlgorithm.ML_DSA_87: 5,
-    PQCAlgorithm.SLH_DSA_128S: 1, PQCAlgorithm.SLH_DSA_128F: 1,
-    PQCAlgorithm.SLH_DSA_192S: 3, PQCAlgorithm.SLH_DSA_192F: 3,
-    PQCAlgorithm.SLH_DSA_256S: 5, PQCAlgorithm.SLH_DSA_256F: 5,
+    PQCAlgorithm.ML_KEM_512: 1,
+    PQCAlgorithm.ML_KEM_768: 3,
+    PQCAlgorithm.ML_KEM_1024: 5,
+    PQCAlgorithm.ML_DSA_44: 2,
+    PQCAlgorithm.ML_DSA_65: 3,
+    PQCAlgorithm.ML_DSA_87: 5,
+    PQCAlgorithm.SLH_DSA_128S: 1,
+    PQCAlgorithm.SLH_DSA_128F: 1,
+    PQCAlgorithm.SLH_DSA_192S: 3,
+    PQCAlgorithm.SLH_DSA_192F: 3,
+    PQCAlgorithm.SLH_DSA_256S: 5,
+    PQCAlgorithm.SLH_DSA_256F: 5,
 }
 CATEGORY_MIN_BITS = {1: 128, 2: 128, 3: 192, 5: 256}
 
@@ -277,9 +413,12 @@ def _normalize_algorithm(algorithm: str, level: str | None = None) -> tuple[PQCA
         if "f" in algo_upper.lower():
             mode = mode.replace("s", "f")
         level_map = {
-            "128s": PQCAlgorithm.SLH_DSA_128S, "128f": PQCAlgorithm.SLH_DSA_128F,
-            "192s": PQCAlgorithm.SLH_DSA_192S, "192f": PQCAlgorithm.SLH_DSA_192F,
-            "256s": PQCAlgorithm.SLH_DSA_256S, "256f": PQCAlgorithm.SLH_DSA_256F,
+            "128s": PQCAlgorithm.SLH_DSA_128S,
+            "128f": PQCAlgorithm.SLH_DSA_128F,
+            "192s": PQCAlgorithm.SLH_DSA_192S,
+            "192f": PQCAlgorithm.SLH_DSA_192F,
+            "256s": PQCAlgorithm.SLH_DSA_256S,
+            "256f": PQCAlgorithm.SLH_DSA_256F,
         }
         return level_map.get(mode, PQCAlgorithm.SLH_DSA_128S), 128
 
@@ -329,27 +468,36 @@ def _test_security_strength(algorithm: PQCAlgorithm) -> list[TestCase]:
     category = FIPS_SECURITY_CATEGORY.get(algorithm)
     min_bits = CATEGORY_MIN_BITS.get(category)
     declared_strength = {
-        PQCAlgorithm.ML_KEM_512: 128, PQCAlgorithm.ML_KEM_768: 192, PQCAlgorithm.ML_KEM_1024: 256,
-        PQCAlgorithm.ML_DSA_44: 128, PQCAlgorithm.ML_DSA_65: 192, PQCAlgorithm.ML_DSA_87: 256,
-        PQCAlgorithm.SLH_DSA_128S: 128, PQCAlgorithm.SLH_DSA_128F: 128,
-        PQCAlgorithm.SLH_DSA_192S: 192, PQCAlgorithm.SLH_DSA_192F: 192,
-        PQCAlgorithm.SLH_DSA_256S: 256, PQCAlgorithm.SLH_DSA_256F: 256,
+        PQCAlgorithm.ML_KEM_512: 128,
+        PQCAlgorithm.ML_KEM_768: 192,
+        PQCAlgorithm.ML_KEM_1024: 256,
+        PQCAlgorithm.ML_DSA_44: 128,
+        PQCAlgorithm.ML_DSA_65: 192,
+        PQCAlgorithm.ML_DSA_87: 256,
+        PQCAlgorithm.SLH_DSA_128S: 128,
+        PQCAlgorithm.SLH_DSA_128F: 128,
+        PQCAlgorithm.SLH_DSA_192S: 192,
+        PQCAlgorithm.SLH_DSA_192F: 192,
+        PQCAlgorithm.SLH_DSA_256S: 256,
+        PQCAlgorithm.SLH_DSA_256F: 256,
     }.get(algorithm)
     ok = declared_strength is not None and min_bits is not None and declared_strength >= min_bits
-    return [TestCase(
-        name=f"{algorithm.value}_security_strength",
-        description=(
-            f"FIPS category {category} requires ≥{min_bits}-bit classical security; "
-            f"declared {declared_strength}-bit"
-        ),
-        expected=f">={min_bits}-bit (Category {category})",
-        actual=f"{declared_strength}-bit",
-        status=TestStatus.PASS if ok else TestStatus.FAIL,
-        details=(
-            f"NIST PQC category for {algorithm.value}: Category {category} "
-            f"(≥ AES-{min_bits} classical strength)"
-        ),
-    )]
+    return [
+        TestCase(
+            name=f"{algorithm.value}_security_strength",
+            description=(
+                f"FIPS category {category} requires ≥{min_bits}-bit classical security; "
+                f"declared {declared_strength}-bit"
+            ),
+            expected=f">={min_bits}-bit (Category {category})",
+            actual=f"{declared_strength}-bit",
+            status=TestStatus.PASS if ok else TestStatus.FAIL,
+            details=(
+                f"NIST PQC category for {algorithm.value}: Category {category} "
+                f"(≥ AES-{min_bits} classical strength)"
+            ),
+        )
+    ]
 
 
 def _skip_external(name: str, description: str, ref: str) -> TestCase:
@@ -364,38 +512,46 @@ def _skip_external(name: str, description: str, ref: str) -> TestCase:
 
 def _test_keygen_consistency(algorithm: PQCAlgorithm) -> list[TestCase]:
     """Known-answer keygen determinism test — needs an implementation + ACVP vectors."""
-    return [_skip_external(
-        f"{algorithm.value}_keygen_kat",
-        "Verify deterministic key generation with same seed (known-answer test)",
-        "Keygen KAT",
-    )]
+    return [
+        _skip_external(
+            f"{algorithm.value}_keygen_kat",
+            "Verify deterministic key generation with same seed (known-answer test)",
+            "Keygen KAT",
+        )
+    ]
 
 
 def _test_encaps_consistency(algorithm: PQCAlgorithm) -> list[TestCase]:
     """Encaps/decaps known-answer test — needs an implementation + ACVP vectors."""
     if "ML-KEM" not in algorithm.value:
         return []
-    return [_skip_external(
-        f"{algorithm.value}_encaps_kat",
-        "Verify encaps(ek) -> ct, decaps(sk, ct) -> ss matches shared secret (KAT)",
-        "FIPS 203 §4.3 encaps/decaps KAT",
-    )]
+    return [
+        _skip_external(
+            f"{algorithm.value}_encaps_kat",
+            "Verify encaps(ek) -> ct, decaps(sk, ct) -> ss matches shared secret (KAT)",
+            "FIPS 203 §4.3 encaps/decaps KAT",
+        )
+    ]
 
 
 def _test_signature_consistency(algorithm: PQCAlgorithm) -> list[TestCase]:
     """Sign/verify known-answer test — needs an implementation + ACVP vectors."""
     if "SLH-DSA" in algorithm.value:
-        return [_skip_external(
-            f"{algorithm.value}_sign_verify_kat",
-            "Verify sign(sk, msg) -> sig, verify(pk, msg, sig) = true (KAT)",
-            "FIPS 205 §4 sign/verify KAT",
-        )]
+        return [
+            _skip_external(
+                f"{algorithm.value}_sign_verify_kat",
+                "Verify sign(sk, msg) -> sig, verify(pk, msg, sig) = true (KAT)",
+                "FIPS 205 §4 sign/verify KAT",
+            )
+        ]
     if "ML-DSA" in algorithm.value:
-        return [_skip_external(
-            f"{algorithm.value}_sign_verify_kat",
-            "Verify sign(sk, msg) -> sig, verify(pk, msg, sig) = true (KAT)",
-            "FIPS 204 §4 sign/verify KAT",
-        )]
+        return [
+            _skip_external(
+                f"{algorithm.value}_sign_verify_kat",
+                "Verify sign(sk, msg) -> sig, verify(pk, msg, sig) = true (KAT)",
+                "FIPS 204 §4 sign/verify KAT",
+            )
+        ]
     return []
 
 
@@ -470,9 +626,7 @@ def run_conformance_tests(
     recommendations = []
 
     if failed > 0:
-        warnings.append(
-            f"{failed} parameter-set check(s) FAILED against FIPS 203/204/205 tables"
-        )
+        warnings.append(f"{failed} parameter-set check(s) FAILED against FIPS 203/204/205 tables")
         recommendations.append(
             "Correct the declared parameter tables to match the FIPS-published values"
         )

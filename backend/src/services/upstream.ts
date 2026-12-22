@@ -24,7 +24,8 @@ export function isTunnelFailure(status: number, contentType = ""): boolean {
   // 520-530 is Cloudflare's origin/tunnel error band (520 unknown error,
   // 521 origin down, 522 connection timed out, 523 unreachable, 524 origin
   // timeout, 525/526 TLS, 530 tunnel not found).
-  if (TUNNEL_STATUSES.has(status) || (status >= 520 && status <= 530)) return true;
+  if (TUNNEL_STATUSES.has(status) || (status >= 520 && status <= 530))
+    return true;
   // A non-JSON HTML body on a failure means we got an edge error page, not the
   // API's own error envelope.
   return status >= 400 && contentType.includes("text/html");
@@ -41,7 +42,8 @@ export interface FetchWithRetryOptions {
   onRetry?: (info: { attempt: number; status: number }) => void;
 }
 
-const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+const sleep = (ms: number) =>
+  new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /**
  * Fetch with bounded retries on tunnel-level failures.

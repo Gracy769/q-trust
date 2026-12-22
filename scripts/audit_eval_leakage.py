@@ -17,6 +17,7 @@ the number is auditable rather than asserted.
 
 Run: python scripts/audit_eval_leakage.py
 """
+
 from __future__ import annotations
 
 import json
@@ -38,9 +39,9 @@ def load(name: str) -> list[dict]:
 def main() -> None:
     from qtrust_ai.discovery.data_split import split_corpus
 
-    v1 = load("code_corpus.json")        # 13,973 files / 38 sources (v1 training)
-    v3 = load("code_corpus_v3.json")     # 16,100 files / 50 sources
-    v4 = load("code_corpus_v4.json")     # 17,171 files / 58 sources
+    v1 = load("code_corpus.json")  # 13,973 files / 38 sources (v1 training)
+    v3 = load("code_corpus_v3.json")  # 16,100 files / 50 sources
+    v4 = load("code_corpus_v4.json")  # 17,171 files / 58 sources
 
     # The digest eval split of corpus v3 == what v4/v3 were scored on.
     _, _, ev = split_corpus(v3, seed=42)
@@ -62,6 +63,7 @@ def main() -> None:
 
     # reconstruct v3 shuffle-train repos
     import random
+
     srcs = sorted({r["source"] for r in v3})
     rnd = random.Random(42)
     rnd.shuffle(srcs)
@@ -84,8 +86,10 @@ def main() -> None:
             "overlap_fraction": round(frac, 4),
             "clean_heldout": overlap == 0,
         }
-        print(f"{name}: {overlap}/{len(eval_paths)} eval files were in training "
-              f"({frac:.1%}) -> {'CLEAN' if overlap == 0 else 'LEAKED'}")
+        print(
+            f"{name}: {overlap}/{len(eval_paths)} eval files were in training "
+            f"({frac:.1%}) -> {'CLEAN' if overlap == 0 else 'LEAKED'}"
+        )
 
     # per-repo breakdown of v1 leakage (the worst offender)
     per_repo = {}
@@ -100,7 +104,7 @@ def main() -> None:
 
     report = {
         "eval_split": f"corpus v3 digest split (seed 42): {len(ev)} raw records, "
-                      f"{len(eval_paths)} unique (source,path), {len(eval_src)} repos",
+        f"{len(eval_paths)} unique (source,path), {len(eval_src)} repos",
         "eval_raw_records": len(ev),
         "eval_unique_paths": len(eval_paths),
         "duplicate_path_records": len(ev) - len(eval_paths),

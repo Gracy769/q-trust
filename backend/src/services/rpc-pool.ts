@@ -17,11 +17,15 @@ const COOLDOWN_MS = 60_000;
 function loadRpcUrls(): string[] {
   const pooled = process.env.QTRUST_RPC_URLS ?? "";
   const urls: string[] = [];
-  for (const url of pooled.split(",").map((s) => s.trim()).filter(Boolean)) {
+  for (const url of pooled
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean)) {
     if (!urls.includes(url)) urls.push(url);
   }
   // Audit L-8: HTTPS public default instead of plaintext local HTTP.
-  const fallback = process.env.QTRUST_BASE_SEPOLIA_RPC || "https://sepolia.base.org";
+  const fallback =
+    process.env.QTRUST_BASE_SEPOLIA_RPC || "https://sepolia.base.org";
   if (!urls.includes(fallback)) urls.push(fallback);
   return urls;
 }
@@ -52,7 +56,10 @@ function publicClientFor(url: string): PooledPublicClient {
   return client as PooledPublicClient;
 }
 
-function walletClientFor(account: Account | Address, url: string): PooledWalletClient {
+function walletClientFor(
+  account: Account | Address,
+  url: string,
+): PooledWalletClient {
   const address = typeof account === "string" ? account : account.address;
   const key = `${address.toLowerCase()}|${url}`;
   let client = walletClients.get(key);
@@ -98,7 +105,12 @@ async function withFailover<T>(run: (url: string) => Promise<T>): Promise<T> {
       updateHealthGauge();
     }
   }
-  throw lastError ?? new Error(`No RPC endpoints available (${describeEndpoints(endpoints.map((e) => e.url))})`);
+  throw (
+    lastError ??
+    new Error(
+      `No RPC endpoints available (${describeEndpoints(endpoints.map((e) => e.url))})`,
+    )
+  );
 }
 
 /**
@@ -139,7 +151,8 @@ function pooledClient<C extends object>(clientForUrl: (url: string) => C): C {
       // unless they remember to `await`. Bypass failover for these sync
       // subscription methods so the unwatch handle is returned directly.
       if (typeof prop === "string" && SYNC_PASSTHROUGH_METHODS.has(prop)) {
-        return (...args: unknown[]) => (value as (...a: unknown[]) => unknown)(...args);
+        return (...args: unknown[]) =>
+          (value as (...a: unknown[]) => unknown)(...args);
       }
       return (...args: unknown[]) =>
         withFailover(async (url: string) => {
@@ -151,7 +164,10 @@ function pooledClient<C extends object>(clientForUrl: (url: string) => C): C {
         });
     },
     has(_target, prop: string | symbol) {
-      return prop in (clientForUrl(endpoints[cursor % endpoints.length].url) as object);
+      return (
+        prop in
+        (clientForUrl(endpoints[cursor % endpoints.length].url) as object)
+      );
     },
   }) as C;
 }

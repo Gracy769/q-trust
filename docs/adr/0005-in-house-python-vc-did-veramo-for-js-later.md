@@ -24,13 +24,13 @@ separators, ensure_ascii) so both languages verify each other's credentials.
 
 Consequences:
 
-* The Python SDK stays self-contained (no Node sidecar for CI or pilots).
-* We own maintenance of a small, well-scoped VC layer instead of a large
+- The Python SDK stays self-contained (no Node sidecar for CI or pilots).
+- We own maintenance of a small, well-scoped VC layer instead of a large
   dependency tree; W3C conformance is tested explicitly.
-* Backend `/v1/credentials/issue` signs real Ed25519Signature2020 credentials
+- Backend `/v1/credentials/issue` signs real Ed25519Signature2020 credentials
   and `/v1/credentials/verify` performs fail-closed cryptographic verification
   (structure + expiry + signature vs the resolved issuer DID key; did:key
   offline, did:web via HTTPS with an SSRF guard). Cross-language compatibility
   is covered by tests in both `backend/tests/vc.test.ts` and the SDK.
-* If JS-local verification grows further (e.g. Veramo), the data model mirrors
+- If JS-local verification grows further (e.g. Veramo), the data model mirrors
   standard VCs so migration is cheap.

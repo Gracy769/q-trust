@@ -129,14 +129,34 @@ export const ROUTE_POLICY: readonly RouteRule[] = [
   { prefix: "/v1/evaluate", methods: POST, routeClass: "public-compute" },
   { prefix: "/v1/risk/score", methods: POST, routeClass: "public-compute" },
   { prefix: "/v1/risk/summary", methods: POST, routeClass: "public-compute" },
-  { prefix: "/v1/compliance/evaluate", methods: POST, routeClass: "public-compute" },
-  { prefix: "/v1/compliance/full-report", methods: POST, routeClass: "public-compute" },
-  { prefix: "/v1/credentials/verify", methods: POST, routeClass: "public-compute" },
-  { prefix: "/v1/evidence/verify", methods: POST, routeClass: "public-compute" },
+  {
+    prefix: "/v1/compliance/evaluate",
+    methods: POST,
+    routeClass: "public-compute",
+  },
+  {
+    prefix: "/v1/compliance/full-report",
+    methods: POST,
+    routeClass: "public-compute",
+  },
+  {
+    prefix: "/v1/credentials/verify",
+    methods: POST,
+    routeClass: "public-compute",
+  },
+  {
+    prefix: "/v1/evidence/verify",
+    methods: POST,
+    routeClass: "public-compute",
+  },
   { prefix: "/v1/certify/verify", methods: POST, routeClass: "public-compute" },
 
   // ---- Anonymous compute that stays public ----
-  { prefix: "/v1/roadmap/generate", methods: POST, routeClass: "public-compute" },
+  {
+    prefix: "/v1/roadmap/generate",
+    methods: POST,
+    routeClass: "public-compute",
+  },
   { prefix: "/v1/passport", methods: POST, routeClass: "public-compute" },
   { prefix: "/v1/pqc/verify", methods: POST, routeClass: "public-compute" },
   { prefix: "/v1/advise", methods: POST, routeClass: "public-compute" },
@@ -200,7 +220,10 @@ export function matchRouteRule(pathName: string): RouteRule | null {
 }
 
 /** Authorization class for a path+method, or null when the path is not exposed. */
-export function classifyEndpoint(pathName: string, method: string): RouteClass | null {
+export function classifyEndpoint(
+  pathName: string,
+  method: string,
+): RouteClass | null {
   const rule = matchRouteRule(pathName);
   if (!rule) return null;
   if (!rule.methods.has(method.toUpperCase())) return null;
@@ -212,7 +235,10 @@ export function classifyEndpoint(pathName: string, method: string): RouteClass |
  * key. UI controls use this to show an "operator access required" state rather
  * than a button that always fails.
  */
-export function endpointRequiresOperatorKey(pathName: string, method: string): boolean {
+export function endpointRequiresOperatorKey(
+  pathName: string,
+  method: string,
+): boolean {
   return classifyEndpoint(pathName, method) === "operator";
 }
 

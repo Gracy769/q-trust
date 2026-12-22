@@ -3,6 +3,7 @@
 Generates before/after migration code snippets in 11 languages and applies
 patches with backup and rollback support.
 """
+
 from __future__ import annotations
 
 import difflib
@@ -14,6 +15,7 @@ from typing import Any
 @dataclass
 class Remediation:
     """A single code remediation."""
+
     file_path: str
     line_start: int
     line_end: int
@@ -35,14 +37,14 @@ REMEDIATION_DB: dict[str, dict[str, dict[str, str]]] = {
     "python": {
         "RSA": {
             "pattern": r"from\s+cryptography\.hazmat\.primitives\.asymmetric\s+import\s+rsa",
-            "replacement": "# PQC Migration: Replace RSA with ML-KEM (FIPS 203) for key exchange\n# or ML-DSA (FIPS 204) for signatures\nfrom oqs import KeyEncapsulation, Signature\n\n# ML-KEM key exchange (replaces RSA key exchange)\nkem = KeyEncapsulation(\"ML-KEM-768\")\npk = kem.generate_keypair()\nct = kem.encap_secret(pk)\nss = kem.decap_secret(ct)",
+            "replacement": '# PQC Migration: Replace RSA with ML-KEM (FIPS 203) for key exchange\n# or ML-DSA (FIPS 204) for signatures\nfrom oqs import KeyEncapsulation, Signature\n\n# ML-KEM key exchange (replaces RSA key exchange)\nkem = KeyEncapsulation("ML-KEM-768")\npk = kem.generate_keypair()\nct = kem.encap_secret(pk)\nss = kem.decap_secret(ct)',
             "explanation": "RSA is vulnerable to Shor's algorithm. Replace with ML-KEM-768 (FIPS 203) for key exchange or ML-DSA-65 (FIPS 204) for digital signatures.",
             "nist": "FIPS 203 / FIPS 204",
             "replacement_algorithm": "ML-KEM-768 or ML-DSA-65",
         },
         "ECDSA": {
             "pattern": r"from\s+cryptography\.hazmat\.primitives\.asymmetric\s+import\s+ec",
-            "replacement": "# PQC Migration: Replace ECDSA with ML-DSA (FIPS 204)\nfrom oqs import Signature\n\nsig = Signature(\"ML-DSA-65\")\npk = sig.generate_keypair()\nsignature = sig.sign(message)\nverified = sig.verify(message, signature, pk)",
+            "replacement": '# PQC Migration: Replace ECDSA with ML-DSA (FIPS 204)\nfrom oqs import Signature\n\nsig = Signature("ML-DSA-65")\npk = sig.generate_keypair()\nsignature = sig.sign(message)\nverified = sig.verify(message, signature, pk)',
             "explanation": "ECDSA is vulnerable to Shor's algorithm. Replace with ML-DSA-65 (FIPS 204) for digital signatures.",
             "nist": "FIPS 204",
             "replacement_algorithm": "ML-DSA-65",
@@ -104,7 +106,7 @@ REMEDIATION_DB: dict[str, dict[str, dict[str, str]]] = {
     "java": {
         "RSA": {
             "pattern": r"KeyPairGenerator\.getInstance\(['\"]RSA['\"]\)",
-            "replacement": "// PQC Migration: Replace RSA with ML-KEM (FIPS 203)\n// Use Bouncy Castle PQC provider\nimport org.bouncycastle.pqc.jcajce.provider.BouncyCastlePQCProvider;\nKeyPairGenerator kpg = KeyPairGenerator.getInstance(\"ML-KEM-768\", \"BCPQC\");",
+            "replacement": '// PQC Migration: Replace RSA with ML-KEM (FIPS 203)\n// Use Bouncy Castle PQC provider\nimport org.bouncycastle.pqc.jcajce.provider.BouncyCastlePQCProvider;\nKeyPairGenerator kpg = KeyPairGenerator.getInstance("ML-KEM-768", "BCPQC");',
             "explanation": "RSA is vulnerable to Shor's algorithm. Replace with ML-KEM-768 (FIPS 203).",
             "nist": "FIPS 203",
             "replacement_algorithm": "ML-KEM-768",
@@ -167,7 +169,7 @@ REMEDIATION_DB: dict[str, dict[str, dict[str, str]]] = {
     "kotlin": {
         "RSA": {
             "pattern": r"KeyPairGenerator\.getInstance\(['\"]RSA['\"]\)",
-            "replacement": "// PQC Migration: Replace RSA with ML-KEM (FIPS 203)\n// Use Bouncy Castle PQC\nimport org.bouncycastle.pqc.jcajce.provider.BouncyCastlePQCProvider\nval kpg = KeyPairGenerator.getInstance(\"ML-KEM-768\", \"BCPQC\")",
+            "replacement": '// PQC Migration: Replace RSA with ML-KEM (FIPS 203)\n// Use Bouncy Castle PQC\nimport org.bouncycastle.pqc.jcajce.provider.BouncyCastlePQCProvider\nval kpg = KeyPairGenerator.getInstance("ML-KEM-768", "BCPQC")',
             "explanation": "RSA is vulnerable to Shor's algorithm. Replace with ML-KEM-768 (FIPS 203).",
             "nist": "FIPS 203",
             "replacement_algorithm": "ML-KEM-768",
@@ -179,11 +181,21 @@ REMEDIATION_DB: dict[str, dict[str, dict[str, str]]] = {
 def _get_language_from_path(file_path: str) -> str:
     """Detect language from file extension."""
     ext_map = {
-        ".py": "python", ".js": "javascript", ".ts": "javascript",
-        ".go": "go", ".java": "java", ".rs": "rust",
-        ".c": "c", ".cpp": "c", ".cc": "c", ".h": "c",
-        ".cs": "csharp", ".php": "php", ".swift": "swift",
-        ".rb": "ruby", ".kt": "kotlin",
+        ".py": "python",
+        ".js": "javascript",
+        ".ts": "javascript",
+        ".go": "go",
+        ".java": "java",
+        ".rs": "rust",
+        ".c": "c",
+        ".cpp": "c",
+        ".cc": "c",
+        ".h": "c",
+        ".cs": "csharp",
+        ".php": "php",
+        ".swift": "swift",
+        ".rb": "ruby",
+        ".kt": "kotlin",
     }
     ext = Path(file_path).suffix.lower()
     return ext_map.get(ext, "unknown")
@@ -224,31 +236,37 @@ def generate_remediations(
         original = finding.get("evidence", finding.get("code", ""))
 
         # Generate unified diff
-        diff = "\n".join(difflib.unified_diff(
-            original.splitlines(keepends=True),
-            algo_remediation["replacement"].splitlines(keepends=True),
-            fromfile=f"a/{file_path}",
-            tofile=f"b/{file_path}",
-            n=3,
-        ))
+        diff = "\n".join(
+            difflib.unified_diff(
+                original.splitlines(keepends=True),
+                algo_remediation["replacement"].splitlines(keepends=True),
+                fromfile=f"a/{file_path}",
+                tofile=f"b/{file_path}",
+                n=3,
+            )
+        )
 
-        remediations.append(Remediation(
-            file_path=file_path,
-            line_start=line_num,
-            line_end=line_num + len(original.splitlines()),
-            language=language,
-            algorithm=algorithm,
-            severity=finding.get("severity", "HIGH"),
-            original_code=original,
-            remediated_code=algo_remediation["replacement"],
-            diff=diff,
-            explanation=algo_remediation["explanation"],
-            nist_standard=algo_remediation["nist"],
-            # `replacement` is the code template; the human label lives in
-            # `replacement_algorithm` (F601 fix — the label used to overwrite
-            # the code template via a duplicated dict key).
-            replacement_algorithm=algo_remediation.get("replacement_algorithm", algo_remediation.get("replacement", "")),
-        ))
+        remediations.append(
+            Remediation(
+                file_path=file_path,
+                line_start=line_num,
+                line_end=line_num + len(original.splitlines()),
+                language=language,
+                algorithm=algorithm,
+                severity=finding.get("severity", "HIGH"),
+                original_code=original,
+                remediated_code=algo_remediation["replacement"],
+                diff=diff,
+                explanation=algo_remediation["explanation"],
+                nist_standard=algo_remediation["nist"],
+                # `replacement` is the code template; the human label lives in
+                # `replacement_algorithm` (F601 fix — the label used to overwrite
+                # the code template via a duplicated dict key).
+                replacement_algorithm=algo_remediation.get(
+                    "replacement_algorithm", algo_remediation.get("replacement", "")
+                ),
+            )
+        )
 
     return remediations
 
@@ -294,9 +312,7 @@ def apply_remediation(
             "dry_run": True,
             "file": file_path,
             "changes": len(replacement_lines) - len(original_lines),
-            "diff": "\n".join(difflib.unified_diff(
-                original_lines, replacement_lines, lineterm=""
-            )),
+            "diff": "\n".join(difflib.unified_diff(original_lines, replacement_lines, lineterm="")),
         }
 
     # Backup

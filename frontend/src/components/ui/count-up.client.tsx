@@ -24,7 +24,9 @@ export function CountUp({ to, className }: { to: number; className?: string }) {
       try {
         const { gsap } = await loadGsap();
         const state = { value: 0 };
-        const render = () => { el.textContent = String(Math.round(state.value)); };
+        const render = () => {
+          el.textContent = String(Math.round(state.value));
+        };
         const tween = gsap.to(state, {
           value: to,
           duration: 1.6,
@@ -33,22 +35,34 @@ export function CountUp({ to, className }: { to: number; className?: string }) {
           onUpdate: render,
           paused: true,
         });
-        observer = new IntersectionObserver(([entry]) => {
-          if (entry.isIntersecting) {
-            tween.play();
-            observer?.disconnect();
-          }
-        }, { threshold: 0.4 });
+        observer = new IntersectionObserver(
+          ([entry]) => {
+            if (entry.isIntersecting) {
+              tween.play();
+              observer?.disconnect();
+            }
+          },
+          { threshold: 0.4 },
+        );
         observer.observe(el);
-        cleanup = () => { tween.kill(); };
+        cleanup = () => {
+          tween.kill();
+        };
       } catch {
         // GSAP failed to load: the figure stays at the server-rendered final
         // value (same as reduced motion). Fail silent, by design.
       }
     })();
 
-    return () => { observer?.disconnect(); cleanup?.(); };
+    return () => {
+      observer?.disconnect();
+      cleanup?.();
+    };
   }, [to]);
 
-  return <span ref={ref} className={className}>{to}</span>;
+  return (
+    <span ref={ref} className={className}>
+      {to}
+    </span>
+  );
 }

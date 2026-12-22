@@ -20,6 +20,7 @@ Usage:
     python run_demo.py --open          # also open evidence.html
     python run_demo.py --quiet         # artifacts only
 """
+
 from __future__ import annotations
 
 import argparse
@@ -76,13 +77,14 @@ console = Console(highlight=False, emoji=False)
 
 ORG = "0x7A3f9C21bE45d8Aa10c4F6e2D9bB3c8107Ee5a42"
 ORG_NAME = "Bharat Payments Ltd"
-SENSITIVITY = 4          # payment-card data: high
-DATA_LIFETIME = 10       # years a settlement record must stay confidential
+SENSITIVITY = 4  # payment-card data: high
+DATA_LIFETIME = 10  # years a settlement record must stay confidential
 
 
 # ---------------------------------------------------------------------------
 # crypto plumbing for the attestation
 # ---------------------------------------------------------------------------
+
 
 def new_issuer() -> tuple[object, str]:
     """Create a fresh Ed25519 issuer key and its did:key identifier."""
@@ -148,6 +150,7 @@ def build_bundle(sk, issuer: str, records: list[dict], claims: dict) -> dict:
 # pipeline
 # ---------------------------------------------------------------------------
 
+
 def scan_estate(root: Path) -> ScanResult:
     result = scan_directory(str(root))
     for f in scan_source_directory(str(root)):
@@ -171,7 +174,9 @@ def scan_estate(root: Path) -> ScanResult:
 def score_estate(scan: ScanResult):
     scored = []
     for f in scan.findings:
-        rs = calculate_risk_score(f, data_sensitivity=SENSITIVITY, data_lifetime_years=DATA_LIFETIME)
+        rs = calculate_risk_score(
+            f, data_sensitivity=SENSITIVITY, data_lifetime_years=DATA_LIFETIME
+        )
         pr = calculate_migration_priority(
             f, rs, data_sensitivity=SENSITIVITY, data_lifetime_years=DATA_LIFETIME
         )
@@ -270,11 +275,15 @@ def main() -> int:
         console.print(t)
 
     # ---- 3. COMPLY ---------------------------------------------------------
-    say("\n[bold cyan]③ COMPLY[/bold cyan]    against the frameworks that set the deadline")
+    say(
+        "\n[bold cyan]③ COMPLY[/bold cyan]    against the frameworks that set the deadline"
+    )
     compliance = comply(scan)
     for name, c in compliance.items():
         bar = "█" * int(c["score"] / 5) + "░" * (20 - int(c["score"] / 5))
-        say(f"   {name:<22} {bar} {c['score']:>5.1f}%   ({c['compliant']}/{c['rules']} rules)")
+        say(
+            f"   {name:<22} {bar} {c['score']:>5.1f}%   ({c['compliant']}/{c['rules']} rules)"
+        )
 
     # ---- 4. PLAN -----------------------------------------------------------
     say("\n[bold cyan]④ PLAN[/bold cyan]      an order a CISO can sign")
@@ -287,10 +296,15 @@ def main() -> int:
                 name = ph.get("name") or ph.get("phase") or "phase"
                 n = len(ph.get("tasks") or ph.get("assets") or [])
                 days = ph.get("effort_days")
-                say(f"   {str(name)[:44]:<44} {n:>3} assets" + (f"   [dim]{days:.0f}d[/dim]" if days else ""))
+                say(
+                    f"   {str(name)[:44]:<44} {n:>3} assets"
+                    + (f"   [dim]{days:.0f}d[/dim]" if days else "")
+                )
     cost = roadmap.get("estimated_cost")
-    say(f"   [dim]estimated effort: {total_effort} engineer-days"
-        + (f" · ${cost:,.0f} at $1,200/day[/dim]" if cost else "[/dim]"))
+    say(
+        f"   [dim]estimated effort: {total_effort} engineer-days"
+        + (f" · ${cost:,.0f} at $1,200/day[/dim]" if cost else "[/dim]")
+    )
 
     # ---- 5. ATTEST ---------------------------------------------------------
     say("\n[bold cyan]⑤ ATTEST[/bold cyan]    seal the evidence, sign it, commit it")
@@ -302,7 +316,9 @@ def main() -> int:
                 "id": f"asset-{i:03d}",
                 "record": {
                     "asset_type": f.asset_type,
-                    "location": Path(f.host).name if ("\\" in f.host or "/" in f.host) else f.host,
+                    "location": Path(f.host).name
+                    if ("\\" in f.host or "/" in f.host)
+                    else f.host,
                     "algorithm": f.algorithm,
                     "key_size": f.key_size,
                     "quantum_vulnerability": rs.quantum_vulnerability.value,
@@ -329,8 +345,7 @@ def main() -> int:
 
     verdict = "QUALIFIED" if levels.get("CRITICAL", 0) == 0 else "AT_RISK"
     pqc_ready = sum(
-        1 for _, rs, _ in scored
-        if rs.quantum_vulnerability.value == "pqc_ready"
+        1 for _, rs, _ in scored if rs.quantum_vulnerability.value == "pqc_ready"
     )
     claims = {
         "verdict": verdict,
@@ -350,7 +365,9 @@ def main() -> int:
     say(f"   issuer          : [dim]{issuer[:34]}…[/dim]")
 
     # ---- 6. VERIFY ---------------------------------------------------------
-    say("\n[bold cyan]⑥ VERIFY[/bold cyan]    the part nobody else can do: check it without trusting us")
+    say(
+        "\n[bold cyan]⑥ VERIFY[/bold cyan]    the part nobody else can do: check it without trusting us"
+    )
     verification = verify_bundle(bundle)
     checks = verification.checked
     for label, ok in (
@@ -378,7 +395,9 @@ def main() -> int:
     (out_dir / "cbom.json").write_text(json.dumps(cbom, indent=2), encoding="utf-8")
     (out_dir / "bundle.json").write_text(json.dumps(bundle, indent=2), encoding="utf-8")
 
-    html = render_html(bundle, scored, compliance, roadmap, estate, verification, tampered)
+    html = render_html(
+        bundle, scored, compliance, roadmap, estate, verification, tampered
+    )
     (out_dir / "evidence.html").write_text(html, encoding="utf-8")
 
     if not args.quiet:
@@ -407,7 +426,10 @@ def main() -> int:
 # the certificate page
 # ---------------------------------------------------------------------------
 
-def render_html(bundle, scored, compliance, roadmap, estate, verification, tampered) -> str:
+
+def render_html(
+    bundle, scored, compliance, roadmap, estate, verification, tampered
+) -> str:
     leaves = bundle["evidence"]["leaves"]
     assets = [leaf["record"] for leaf in leaves if leaf["kind"] == "asset"]
 

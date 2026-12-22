@@ -1,4 +1,5 @@
 """Conformance checks for the inspector's emitted CycloneDX 1.7 CBOM."""
+
 from __future__ import annotations
 
 import re

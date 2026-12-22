@@ -5,8 +5,8 @@
 ## The problem
 
 Every regulated organisation now has to answer a question it cannot currently
-evidence: *which of our systems depend on cryptography that a quantum computer
-will break, and what do we do first?* Inventories are incomplete, the migration
+evidence: _which of our systems depend on cryptography that a quantum computer
+will break, and what do we do first?_ Inventories are incomplete, the migration
 order is guesswork, and the answers live in spreadsheets no auditor can verify.
 
 ## What we deliver
@@ -55,5 +55,5 @@ Reply with: (a) the repository or system boundary you want assessed, (b) who
 owns the migration decision, (c) the deadline or filing driving the work. We
 confirm scope in one call and start within a week.
 
-*Named prospects, outreach copy and pipeline live in `PROSPECTS.csv` and
-`KPI-TRACKER.md`.*
+_Named prospects, outreach copy and pipeline live in `PROSPECTS.csv` and
+`KPI-TRACKER.md`._

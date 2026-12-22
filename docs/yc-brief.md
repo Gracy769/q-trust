@@ -40,7 +40,7 @@ mandate = budget.
 ## Why we win vs incumbents
 
 Crypto-misuse tools (Semgrep rules, CodeQL queries) detect bugs in known
-crypto; nobody owns *inventory → prioritized plan → proof*. Our moat is the
+crypto; nobody owns _inventory → prioritized plan → proof_. Our moat is the
 measurement loop: every pilot estate improves the public RiskBench, which
 improves ranking for everyone — a data flywheel competitors cannot copy
 without the open corpus.

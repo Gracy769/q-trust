@@ -106,8 +106,20 @@ if __name__ == "__main__":
         det.train()  # type: ignore
         # Simulate baseline vs current with RSA spike + new algo
         from qtrust_ai.monitoring.anomaly import CryptoSnapshot  # type: ignore
-        baseline = CryptoSnapshot(algorithm_counts={"RSA-2048": 40, "ECDSA-P256": 10, "AES-256": 30}, total_assets=80)  # type: ignore
-        current = CryptoSnapshot(algorithm_counts={"RSA-2048": 65, "ECDSA-P256": 10, "AES-256": 30, "DES": 2}, total_assets=107)  # type: ignore
+
+        baseline = CryptoSnapshot(
+            algorithm_counts={"RSA-2048": 40, "ECDSA-P256": 10, "AES-256": 30},
+            total_assets=80,
+        )  # type: ignore
+        current = CryptoSnapshot(
+            algorithm_counts={
+                "RSA-2048": 65,
+                "ECDSA-P256": 10,
+                "AES-256": 30,
+                "DES": 2,
+            },
+            total_assets=107,
+        )  # type: ignore
         det.establish_baseline([baseline])  # type: ignore
         alerts = det.detect(current)  # type: ignore
         print(f"\n[CryptoAnomalyDetector] {len(alerts)} alerts")
@@ -115,9 +127,15 @@ if __name__ == "__main__":
             print(f"  {a.alert_type:18s} {a.severity:8s} {a.message}")
     if CryptoRegressionDetector is not None:
         reg = CryptoRegressionDetector()  # type: ignore
-        baseline_cbom = {"assets": [{"algorithm": "ML-KEM-768"}, {"algorithm": "ML-DSA-65"}]}  # type: ignore
-        regressed_cbom = {"assets": [{"algorithm": "RSA-2048"}, {"algorithm": "ML-DSA-65"}]}  # type: ignore
+        baseline_cbom = {
+            "assets": [{"algorithm": "ML-KEM-768"}, {"algorithm": "ML-DSA-65"}]
+        }  # type: ignore
+        regressed_cbom = {
+            "assets": [{"algorithm": "RSA-2048"}, {"algorithm": "ML-DSA-65"}]
+        }  # type: ignore
         verdict = reg.check_ci_gate(baseline_cbom, regressed_cbom)  # type: ignore
-        print(f"\n[CryptoRegressionDetector] blocked={verdict.blocked} severity={verdict.severity} findings={len(verdict.findings)}")
+        print(
+            f"\n[CryptoRegressionDetector] blocked={verdict.blocked} severity={verdict.severity} findings={len(verdict.findings)}"
+        )
         for f in verdict.findings:  # type: ignore
             print(f"  {f.regression_type:20s} {f.severity:8s} {f.message}")

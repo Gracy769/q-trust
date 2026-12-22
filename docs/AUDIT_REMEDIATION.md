@@ -6,27 +6,27 @@ measured locally on this checkout, not estimated.
 
 ## 1. Verification matrix (all checks that exist in CI / Makefile / README)
 
-| Check | Command | Result |
-|---|---|---|
-| Contracts (unit + invariant + fuzz + attack) | `forge test` (contracts/) | **213/213 pass** |
-| Formal verification (Halmos) | `halmos --contract RegistrySymbolicTest --function check_ --loop 1` | **4/4 pass — was broken** (see §8) |
-| Backend typecheck | `npm run typecheck` (backend/) | pass |
-| Backend unit tests | `npm test` (backend/, vitest) | **79/79 pass** |
-| Backend production build | `npm run build` (backend/, tsc emit) | pass |
-| Frontend unit tests | `npm test` (frontend/, vitest) | **55/55 pass** |
-| Frontend lint | `npm run lint` (frontend/) | **pass — was broken** (see §2) |
-| Frontend production build | `npm run build` (frontend/, Next 16.3.1) | pass (requires `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID`, same as CI) |
-| Frontend npm audit | `npm audit --audit-level=high` | **0 vulnerabilities** |
-| Backend npm audit | `npm audit --audit-level=high` | **0 vulnerabilities** |
-| SDK tests | `pytest sdk/tests/` | **64 pass, 1 skip — was collection-broken** (see §3) |
-| Inspector tests | `pytest inspector/tests/` | **202 pass, 1 skip (203 collected) — was 8 failed** (see §4; includes scanner regression coverage) |
-| Planner tests | `pytest planner/tests/` | **57/57 pass** |
-| qtrust_ai tests | `pytest qtrust_ai/tests/` | **12/12 pass** |
-| Full Python suite | `pytest` (all four suites) | **current component suites pass; inspector 202 pass/1 skip, SDK 64 pass/1 skip, planner 57 pass, qtrust_ai 12 pass** |
-| Python lint | `ruff check .` | **pass — was 449 violations** (see §5) |
-| Docs site | `mkdocs build --strict` | pass |
-| Docs v2 (VitePress) | `npm run docs:build` (docs-v2/) | pass |
-| Go-live preflight | `scripts/check_golive_blockers.sh` | **passed** |
+| Check                                        | Command                                                             | Result                                                                                                               |
+| -------------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Contracts (unit + invariant + fuzz + attack) | `forge test` (contracts/)                                           | **213/213 pass**                                                                                                     |
+| Formal verification (Halmos)                 | `halmos --contract RegistrySymbolicTest --function check_ --loop 1` | **4/4 pass — was broken** (see §8)                                                                                   |
+| Backend typecheck                            | `npm run typecheck` (backend/)                                      | pass                                                                                                                 |
+| Backend unit tests                           | `npm test` (backend/, vitest)                                       | **79/79 pass**                                                                                                       |
+| Backend production build                     | `npm run build` (backend/, tsc emit)                                | pass                                                                                                                 |
+| Frontend unit tests                          | `npm test` (frontend/, vitest)                                      | **55/55 pass**                                                                                                       |
+| Frontend lint                                | `npm run lint` (frontend/)                                          | **pass — was broken** (see §2)                                                                                       |
+| Frontend production build                    | `npm run build` (frontend/, Next 16.3.1)                            | pass (requires `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID`, same as CI)                                                   |
+| Frontend npm audit                           | `npm audit --audit-level=high`                                      | **0 vulnerabilities**                                                                                                |
+| Backend npm audit                            | `npm audit --audit-level=high`                                      | **0 vulnerabilities**                                                                                                |
+| SDK tests                                    | `pytest sdk/tests/`                                                 | **64 pass, 1 skip — was collection-broken** (see §3)                                                                 |
+| Inspector tests                              | `pytest inspector/tests/`                                           | **202 pass, 1 skip (203 collected) — was 8 failed** (see §4; includes scanner regression coverage)                   |
+| Planner tests                                | `pytest planner/tests/`                                             | **57/57 pass**                                                                                                       |
+| qtrust_ai tests                              | `pytest qtrust_ai/tests/`                                           | **12/12 pass**                                                                                                       |
+| Full Python suite                            | `pytest` (all four suites)                                          | **current component suites pass; inspector 202 pass/1 skip, SDK 64 pass/1 skip, planner 57 pass, qtrust_ai 12 pass** |
+| Python lint                                  | `ruff check .`                                                      | **pass — was 449 violations** (see §5)                                                                               |
+| Docs site                                    | `mkdocs build --strict`                                             | pass                                                                                                                 |
+| Docs v2 (VitePress)                          | `npm run docs:build` (docs-v2/)                                     | pass                                                                                                                 |
+| Go-live preflight                            | `scripts/check_golive_blockers.sh`                                  | **passed**                                                                                                           |
 
 ## 2. Frontend lint was completely broken
 
@@ -61,7 +61,7 @@ whenever the repository root is on `sys.path`; end-users of
 `pip install qtrust-sdk` are unaffected.
 
 - Added `sdk/tests/conftest.py` that puts the SDK root first on `sys.path`
-  *and* eagerly imports `qtrust` so `sdk/qtrust` is registered in
+  _and_ eagerly imports `qtrust` so `sdk/qtrust` is registered in
   `sys.modules` — later test imports resolve to the SDK regardless of how
   pytest reorders `sys.path` (per-test basedirs and conftest directories are
   prepended after conftests run, so path-order alone is not stable across
@@ -124,16 +124,17 @@ Ran the real-data pipeline on the existing real corpus (37 host-disjoint CBOMs,
 277 hosts). All numbers below were produced by actually executing the scripts;
 nothing is estimated. See `docs/DEVELOPER_ROADMAP.md` for interpretation.
 
-| Run | Command | Measured result | Artifact |
-|---|---|---|---|
-| Real-CBOM LOO (3 folds) | `python scripts/eval_real_cbom_loo.py --quick --epochs 3 --n-synthetic 600` | model τ-b **0.6546** = heuristic **0.6546** (Δ 0.0000); random 0.3416 | `planner/results/real_cbom_loo_cpu_repro.json` |
-| RL agent (20 synthetic feasible envs, 20-50 assets — reference for sequencing skill under deadline pressure) | `python scripts/eval_rl_agent.py --n-envs 20` | agent reward **108.93** vs heuristic **112.40** vs random **100.11**; completion 100% | `planner/results/rl_benchmark_cpu_repro.json` |
-| Anomaly detector on real CBOMs | `python scripts/train_real_models.py --model anomaly --epochs 120` | detection **162/162 (100%)**, FPR **2/54 (3.7%)** (recorded 2026-09-02; 168/168/3/56 in older logs was a smaller/earlier corpus split) | `inspector/anomaly_model_real.pt` (gitignored) |
-| Full real-data training (all 15 models) | `python scripts/train_qtrust_all.py --real --hf-epochs 4` | **15/15 trained, 15/15 anchors, 6/7 models beat their best naive baseline (mean relative gain 1.55×)**, wall 328s (2026-09-02, deterministic CodeBERTa fine-tune) | `qtrust_ai/artifacts/training_report_real.json` |
-| Full 40-fold LOO (4 A100s, 30-epoch fine-tune, deterministic-kernel harness) | `python scripts/eval_real_cbom_loo.py --epochs 30 --n-synthetic 2000` + `--fold-start/--fold-end` shards + `--merge-shards` | model τ-b **0.7263** vs heuristic **0.7450** (Δ **−0.0188**); random 0.2234 (**+0.503**); reproduces the doctrine on **38/40** folds (0 wins / 38 ties / 2 losses, both n≤13). Supersedes: 37-fold τ-b 0.7229/36-of-37 and the pre-determinism 40-fold τ-b 0.7377/39-of-40 (seeded-shuffle fix changed per-fold fine-tunes; 3-fold repro is bit-identical) | `planner/results/real_cbom_loo_40.json` |
-| RL agent (real-CBOM estates, scan-derived risk) | `python scripts/retrain_rl_real_cbom.py 190 planner/rl_agent_real.pt 42` + `python scripts/eval_rl_real_cbom.py` | agent **140.34** ± 8.13 vs heuristic **140.62** (Δ −0.28, tie) vs random **136.84** (+2.6%); 100% completion, 2/40 wins / 27 ties / 11 losses — learns real risk-priority, matches the doctrine (archived “beats heuristic 130.20” was not reproducible; all-medium criticality bug fixed + `pack_graph_cboms` set-order determinism fixed 2026-09-02; two independent processes give identical results) | `planner/results/rl_benchmark_real_cbom.json` |
+| Run                                                                                                          | Command                                                                                                                     | Measured result                                                                                                                                                                                                                                                                                                                                                                                          | Artifact                                        |
+| ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Real-CBOM LOO (3 folds)                                                                                      | `python scripts/eval_real_cbom_loo.py --quick --epochs 3 --n-synthetic 600`                                                 | model τ-b **0.6546** = heuristic **0.6546** (Δ 0.0000); random 0.3416                                                                                                                                                                                                                                                                                                                                    | `planner/results/real_cbom_loo_cpu_repro.json`  |
+| RL agent (20 synthetic feasible envs, 20-50 assets — reference for sequencing skill under deadline pressure) | `python scripts/eval_rl_agent.py --n-envs 20`                                                                               | agent reward **108.93** vs heuristic **112.40** vs random **100.11**; completion 100%                                                                                                                                                                                                                                                                                                                    | `planner/results/rl_benchmark_cpu_repro.json`   |
+| Anomaly detector on real CBOMs                                                                               | `python scripts/train_real_models.py --model anomaly --epochs 120`                                                          | detection **162/162 (100%)**, FPR **2/54 (3.7%)** (recorded 2026-09-02; 168/168/3/56 in older logs was a smaller/earlier corpus split)                                                                                                                                                                                                                                                                   | `inspector/anomaly_model_real.pt` (gitignored)  |
+| Full real-data training (all 15 models)                                                                      | `python scripts/train_qtrust_all.py --real --hf-epochs 4`                                                                   | **15/15 trained, 15/15 anchors, 6/7 models beat their best naive baseline (mean relative gain 1.55×)**, wall 328s (2026-09-02, deterministic CodeBERTa fine-tune)                                                                                                                                                                                                                                        | `qtrust_ai/artifacts/training_report_real.json` |
+| Full 40-fold LOO (4 A100s, 30-epoch fine-tune, deterministic-kernel harness)                                 | `python scripts/eval_real_cbom_loo.py --epochs 30 --n-synthetic 2000` + `--fold-start/--fold-end` shards + `--merge-shards` | model τ-b **0.7263** vs heuristic **0.7450** (Δ **−0.0188**); random 0.2234 (**+0.503**); reproduces the doctrine on **38/40** folds (0 wins / 38 ties / 2 losses, both n≤13). Supersedes: 37-fold τ-b 0.7229/36-of-37 and the pre-determinism 40-fold τ-b 0.7377/39-of-40 (seeded-shuffle fix changed per-fold fine-tunes; 3-fold repro is bit-identical)                                               | `planner/results/real_cbom_loo_40.json`         |
+| RL agent (real-CBOM estates, scan-derived risk)                                                              | `python scripts/retrain_rl_real_cbom.py 190 planner/rl_agent_real.pt 42` + `python scripts/eval_rl_real_cbom.py`            | agent **140.34** ± 8.13 vs heuristic **140.62** (Δ −0.28, tie) vs random **136.84** (+2.6%); 100% completion, 2/40 wins / 27 ties / 11 losses — learns real risk-priority, matches the doctrine (archived “beats heuristic 130.20” was not reproducible; all-medium criticality bug fixed + `pack_graph_cboms` set-order determinism fixed 2026-09-02; two independent processes give identical results) | `planner/results/rl_benchmark_real_cbom.json`   |
 
 One defect was found and fixed during this pass:
+
 - `scripts/train_factory.py --phase all` crashed in `phase_risk` when a real
   CBOM asset carried `"algorithm": null` (`.get("algorithm", "RSA-2048")`
   returns `None` for a present-but-null key), which then blew up
@@ -143,6 +144,7 @@ One defect was found and fixed during this pass:
   completes end-to-end (discovery → risk → graph).
 
 Two integrity fixes were made during reproduction:
+
 - `scripts/eval_real_cbom_loo.py` / `scripts/eval_rl_agent.py` naively picked
   `"cuda"` whenever `torch.cuda.is_available()` was true and could record a
   GPU device label even when the device was unusable/busy at runtime. Both now
@@ -165,6 +167,7 @@ within any CI time budget. The job was `continue-on-error: true`
 (report-only), and halmos itself was unpinned (`pip install halmos`).
 
 Fixes:
+
 - `contracts/test/invariant/RegistryHandler.t.sol` — removed the two
   Halmos-hostile patterns that mattered even for forge runs of the fuzz
   handler: `vm.toString` in setup/helpers (replaced with constant strings; no
@@ -181,7 +184,7 @@ Fixes:
   The proxy-based stateful fuzz invariants remain covered by forge
   (`RegistryInvariant.t.sol`, 4/4).
 - `.github/workflows/halmos.yml` — runs `halmos --contract
-  RegistrySymbolicTest --function check_ --loop 1` as a **blocking** job
+RegistrySymbolicTest --function check_ --loop 1` as a **blocking** job
   (`continue-on-error` removed) and pins `halmos==0.3.3`.
 - Verified locally: the exact CI command passes with exit 0 (4/4 symbolic
   properties in 1.36 s); `forge test` 213/213.
@@ -204,18 +207,18 @@ exports the same day; every fix ships with a regression test.
 
 ### Inspector correctness (B-6..B-15)
 
-| ID | Fix | Test |
-|---|---|---|
-| B-6 | `negotiated_group` reports `SSLSocket.group()` (Python 3.14+) or an explicit `"not captured"` marker — never a cipher-suite tuple | source assertion in `test_audit_remediation.py` |
-| B-7 | New `tls_registry.py`: single IANA-verified group + sigalg tables shared by `tls_probe` and `pcap_scanner`; corrects x25519 (0x001D), secp256r1 (0x0017), ML-KEM groups (0x0200-0x0202), marks obsolete Kyber drafts (0x6399/0x639A), removes Unassigned 0x639B/0x639C, adds SLH-DSA schemes | 5 registry tests incl. cross-consumer parity |
-| B-8 | Evidence ledger v2: entry hash covers metadata (incl. risk_summary); v1 ledgers verify under legacy hash and upgrade to v2 on save | tamper + migration + append tests |
-| B-9 | Calibration on a seeded random holdout instead of the ordered tail of already-trained data | manual verification (deterministic seed) |
-| B-10 | ECE last bin closed on the right (p=1.0 samples counted) | perfect-confidence ECE test |
-| B-11 | Dedupe key normalizes `line` vs regex `lines` metadata | merge test |
-| B-13 | `collect_timing_traces` drops failed runs, logs via `logging`, raises when all runs fail | 2 tests |
-| B-14 | gem archive scan guards `extractfile() is None` | crafted tar with directory member |
-| B-15 | capture classification is parse-then-classify (EVE schema required) | 3-case test |
-| — | dead `auto-remediate --patch/--dry-run/--backup` flags removed | signature test |
+| ID   | Fix                                                                                                                                                                                                                                                                                          | Test                                            |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| B-6  | `negotiated_group` reports `SSLSocket.group()` (Python 3.14+) or an explicit `"not captured"` marker — never a cipher-suite tuple                                                                                                                                                            | source assertion in `test_audit_remediation.py` |
+| B-7  | New `tls_registry.py`: single IANA-verified group + sigalg tables shared by `tls_probe` and `pcap_scanner`; corrects x25519 (0x001D), secp256r1 (0x0017), ML-KEM groups (0x0200-0x0202), marks obsolete Kyber drafts (0x6399/0x639A), removes Unassigned 0x639B/0x639C, adds SLH-DSA schemes | 5 registry tests incl. cross-consumer parity    |
+| B-8  | Evidence ledger v2: entry hash covers metadata (incl. risk_summary); v1 ledgers verify under legacy hash and upgrade to v2 on save                                                                                                                                                           | tamper + migration + append tests               |
+| B-9  | Calibration on a seeded random holdout instead of the ordered tail of already-trained data                                                                                                                                                                                                   | manual verification (deterministic seed)        |
+| B-10 | ECE last bin closed on the right (p=1.0 samples counted)                                                                                                                                                                                                                                     | perfect-confidence ECE test                     |
+| B-11 | Dedupe key normalizes `line` vs regex `lines` metadata                                                                                                                                                                                                                                       | merge test                                      |
+| B-13 | `collect_timing_traces` drops failed runs, logs via `logging`, raises when all runs fail                                                                                                                                                                                                     | 2 tests                                         |
+| B-14 | gem archive scan guards `extractfile() is None`                                                                                                                                                                                                                                              | crafted tar with directory member               |
+| B-15 | capture classification is parse-then-classify (EVE schema required)                                                                                                                                                                                                                          | 3-case test                                     |
+| —    | dead `auto-remediate --patch/--dry-run/--backup` flags removed                                                                                                                                                                                                                               | signature test                                  |
 
 ### Security / ops
 
@@ -261,17 +264,17 @@ exports the same day; every fix ships with a regression test.
 
 ### Verification matrix for this pass
 
-| Check | Result |
-|---|---|
-| `pytest inspector/tests/` | **228 passed, 1 skip** (incl. 18 new regressions) |
-| `pytest sdk/tests/ qtrust_ai/tests/` | **76 passed, 1 skip** |
-| `pytest planner/tests/` | **57 passed** |
-| backend `vitest` | **94 passed** (incl. relayer-guard + webhook S-7) |
-| frontend `vitest` | **95 passed** (incl. 40 S-1 auth-matrix tests) |
-| backend `npm run typecheck` + `npm run build` | pass |
-| frontend `npm run lint` | pass |
-| `ruff check .` | pass |
-| `sha256sum -c models.sha256` | 7/7 OK |
+| Check                                           | Result                                                                                  |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `pytest inspector/tests/`                       | **228 passed, 1 skip** (incl. 18 new regressions)                                       |
+| `pytest sdk/tests/ qtrust_ai/tests/`            | **76 passed, 1 skip**                                                                   |
+| `pytest planner/tests/`                         | **57 passed**                                                                           |
+| backend `vitest`                                | **94 passed** (incl. relayer-guard + webhook S-7)                                       |
+| frontend `vitest`                               | **95 passed** (incl. 40 S-1 auth-matrix tests)                                          |
+| backend `npm run typecheck` + `npm run build`   | pass                                                                                    |
+| frontend `npm run lint`                         | pass                                                                                    |
+| `ruff check .`                                  | pass                                                                                    |
+| `sha256sum -c models.sha256`                    | 7/7 OK                                                                                  |
 | VC SSRF regression (`backend/tests/vc.test.ts`) | **16/16 pass** — pinned-transport, DNS-blocked, and malformed-authority cases all green |
 
 ## 10. Full verification sweep (2026-09-06)
@@ -299,24 +302,24 @@ unassigned `client` in the new override test.
 
 Measured matrix for this checkout (all commands executed locally):
 
-| Check | Result |
-|---|---|
-| `forge test` (contracts/) | **211/211 pass** (19 suites; count corrected from the stale "213" in docs) |
-| backend `vitest` | **104/104 pass** |
-| backend `typecheck` + `build` | pass |
-| frontend `eslint` + `vitest` | **95/95 pass**; production build emits |
-| backend + frontend `npm audit --audit-level=high` | **0 vulnerabilities** |
-| `pytest inspector/tests/` | **228 passed, 1 skip** |
-| `pytest sdk/tests/` | **64 passed, 1 skip** |
-| `pytest planner/tests/` | **58/58 pass** |
-| `pytest qtrust_ai/tests/` | **12/12 pass** |
-| Hypothesis property tests | pass |
-| SDK `mypy qtrust` (strict) | pass |
-| `ruff check .` | pass |
+| Check                                                                           | Result                                                                      |
+| ------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `forge test` (contracts/)                                                       | **211/211 pass** (19 suites; count corrected from the stale "213" in docs)  |
+| backend `vitest`                                                                | **104/104 pass**                                                            |
+| backend `typecheck` + `build`                                                   | pass                                                                        |
+| frontend `eslint` + `vitest`                                                    | **95/95 pass**; production build emits                                      |
+| backend + frontend `npm audit --audit-level=high`                               | **0 vulnerabilities**                                                       |
+| `pytest inspector/tests/`                                                       | **228 passed, 1 skip**                                                      |
+| `pytest sdk/tests/`                                                             | **64 passed, 1 skip**                                                       |
+| `pytest planner/tests/`                                                         | **58/58 pass**                                                              |
+| `pytest qtrust_ai/tests/`                                                       | **12/12 pass**                                                              |
+| Hypothesis property tests                                                       | pass                                                                        |
+| SDK `mypy qtrust` (strict)                                                      | pass                                                                        |
+| `ruff check .`                                                                  | pass                                                                        |
 | Planner CI gates: training smoke, eval harness, provenance gate, promotion gate | all pass (promotion: v3 τ 0.975 (synthetic-scale, held-out)3 > v2 τ 0.9703) |
-| `mkdocs build --strict` + docs-v2 `npm run docs:build` | pass |
-| `bash scripts/check_golive_blockers.sh` | pass |
-| `sha256sum -c models.sha256` | all OK |
+| `mkdocs build --strict` + docs-v2 `npm run docs:build`                          | pass                                                                        |
+| `bash scripts/check_golive_blockers.sh`                                         | pass                                                                        |
+| `sha256sum -c models.sha256`                                                    | all OK                                                                      |
 
 Documentation honesty repairs in the same sweep: `docs/CHANGELOG.md` was a
 stale divergent copy of the root changelog (missing the entire 09-03 pass) and

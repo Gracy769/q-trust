@@ -15,6 +15,7 @@ and emits bootstrap CIs on the mean ceiling / attainment.
 
 Output: paper/analysis/metric_taxonomy.json
 """
+
 import json
 import math
 import os
@@ -46,6 +47,7 @@ def load_estates():
 def groups_from_keys(ks):
     """Target preorder: descending key size. Returns list of group sizes."""
     from collections import Counter
+
     c = Counter(ks)
     return [c[k] for k in sorted(c.keys(), reverse=True)]
 
@@ -148,13 +150,22 @@ def main():
         ta = (C - D) / n0 if d else 1.0
         tb = (C - D) / math.sqrt(n0 * d) if d else 1.0
         rho = spearman(doctrine_pred_ranks(ks), target_avg_ranks(ks))
-        rows.append({
-            "estate": fn, "n": n, "n0": n0, "d": d,
-            "tau_a": ta, "tau_a_ceil": (d / n0) if d else 1.0,
-            "tau_b": tb, "tau_b_ceil": math.sqrt(d / n0) if d else 1.0,
-            "gamma": gamma, "gamma_ceil": 1.0,
-            "rho": rho, "rho_ceil": rho_ceiling(ks),
-        })
+        rows.append(
+            {
+                "estate": fn,
+                "n": n,
+                "n0": n0,
+                "d": d,
+                "tau_a": ta,
+                "tau_a_ceil": (d / n0) if d else 1.0,
+                "tau_b": tb,
+                "tau_b_ceil": math.sqrt(d / n0) if d else 1.0,
+                "gamma": gamma,
+                "gamma_ceil": 1.0,
+                "rho": rho,
+                "rho_ceil": rho_ceiling(ks),
+            }
+        )
 
     def mean(key):
         return sum(r[key] for r in rows) / len(rows)

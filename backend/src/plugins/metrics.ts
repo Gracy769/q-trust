@@ -73,29 +73,39 @@ export function registerMetrics(server: FastifyInstance): void {
   ensureCollectors();
 
   server.addHook("onRequest", async (request: FastifyRequest) => {
-    (request as unknown as Record<symbol, bigint>)[REQUEST_START] = process.hrtime.bigint();
+    (request as unknown as Record<symbol, bigint>)[REQUEST_START] =
+      process.hrtime.bigint();
   });
 
-  server.addHook("onResponse", async (request: FastifyRequest, reply: FastifyReply) => {
-    const start = (request as unknown as Record<symbol, bigint | undefined>)[REQUEST_START];
-    if (!httpDuration || start === undefined) return;
-    const seconds = Number(process.hrtime.bigint() - start) / 1e9;
-    // routeOptions.url is the registered pattern (e.g. /v1/assets/:id);
-    // unmatched paths (404s) report as "unmatched" to bound label cardinality.
-    const route = request.routeOptions?.url ?? "unmatched";
-    httpDuration
-      .labels(route, request.method, String(reply.statusCode))
-      .observe(seconds);
-  });
+  server.addHook(
+    "onResponse",
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      const start = (request as unknown as Record<symbol, bigint | undefined>)[
+        REQUEST_START
+      ];
+      if (!httpDuration || start === undefined) return;
+      const seconds = Number(process.hrtime.bigint() - start) / 1e9;
+      // routeOptions.url is the registered pattern (e.g. /v1/assets/:id);
+      // unmatched paths (404s) report as "unmatched" to bound label cardinality.
+      const route = request.routeOptions?.url ?? "unmatched";
+      httpDuration
+        .labels(route, request.method, String(reply.statusCode))
+        .observe(seconds);
+    },
+  );
 
-  server.get("/metrics", {
-    // REG-18: /metrics enumerates internal routes and process details —
-    // an unauthenticated recon surface. In production it is gated behind
-    // the same API-key middleware as the rest of the API; local dev stays
-    // open so Prometheus against a laptop still works out of the box.
-    preHandler: requireApiKey,
-  }, async (_request, reply) => {
-    reply.header("content-type", registry.contentType);
-    return registry.metrics();
-  });
+  server.get(
+    "/metrics",
+    {
+      // REG-18: /metrics enumerates internal routes and process details —
+      // an unauthenticated recon surface. In production it is gated behind
+      // the same API-key middleware as the rest of the API; local dev stays
+      // open so Prometheus against a laptop still works out of the box.
+      preHandler: requireApiKey,
+    },
+    async (_request, reply) => {
+      reply.header("content-type", registry.contentType);
+      return registry.metrics();
+    },
+  );
 }

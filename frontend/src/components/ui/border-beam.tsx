@@ -20,7 +20,11 @@ export interface BorderBeamProps {
   className?: string;
 }
 
-export function BorderBeam({ size = 120, delay = 0, className = "" }: BorderBeamProps) {
+export function BorderBeam({
+  size = 120,
+  delay = 0,
+  className = "",
+}: BorderBeamProps) {
   const arc = `${Math.min(120, Math.max(10, Math.round((size / 1600) * 360)))}deg`;
   return (
     <div

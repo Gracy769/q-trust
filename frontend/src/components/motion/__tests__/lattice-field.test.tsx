@@ -54,9 +54,9 @@ describe("LatticeField", () => {
     expect(container.querySelector("canvas")).toBeInTheDocument();
     // No shader work happened, so no draw calls can leak.
     expect(
-      vi.mocked(HTMLCanvasElement.prototype.getContext).mock.results.filter(
-        (result) => result.type === "return",
-      ).length,
+      vi
+        .mocked(HTMLCanvasElement.prototype.getContext)
+        .mock.results.filter((result) => result.type === "return").length,
     ).toBe(1);
   });
 

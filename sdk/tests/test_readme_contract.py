@@ -5,6 +5,7 @@ and `engine.score()` — none of which existed. These tests parse the README cod
 blocks and assert that every documented constructor kwarg and method call
 exists on the actual SDK objects, so the docs can't silently drift again.
 """
+
 from __future__ import annotations
 
 import inspect

@@ -16,21 +16,30 @@ const rpc = vi.hoisted(() => ({
   getBlock: vi.fn(),
   readContract: vi.fn(),
 }));
-const chain = vi.hoisted(() => ({ revocationAnchor: "0x0000000000000000000000000000000000000000" }));
+const chain = vi.hoisted(() => ({
+  revocationAnchor: "0x0000000000000000000000000000000000000000",
+}));
 
 vi.mock("../src/config.js", async (importOriginal) => {
   const actual = await importOriginal<Record<string, unknown>>();
   const contracts = Object.defineProperty(
-    { ...actual.CONTRACTS as Record<string, unknown> },
+    { ...(actual.CONTRACTS as Record<string, unknown>) },
     "revocationAnchor",
     { get: () => chain.revocationAnchor as Address, enumerable: true },
   );
   return { ...actual, publicClient: rpc, CONTRACTS: contracts };
 });
 
-const { CertificationRefusedError, defaultDeps, issueCertification, verifyCertificationBundle } =
-  await import("../src/services/certification.js");
-import type { BundleAnchor, CertificationDeps } from "../src/services/certification.js";
+const {
+  CertificationRefusedError,
+  defaultDeps,
+  issueCertification,
+  verifyCertificationBundle,
+} = await import("../src/services/certification.js");
+import type {
+  BundleAnchor,
+  CertificationDeps,
+} from "../src/services/certification.js";
 
 const ORG = "0x1111111111111111111111111111111111111111" as Address;
 const NOW = new Date("2026-10-24T12:00:00.000Z");
@@ -43,7 +52,9 @@ const ANCHOR: BundleAnchor = {
   anchored: true,
 };
 
-function stubDeps(overrides: Partial<CertificationDeps> = {}): CertificationDeps {
+function stubDeps(
+  overrides: Partial<CertificationDeps> = {},
+): CertificationDeps {
   return {
     summary: async () => ({
       org: ORG,
@@ -77,7 +88,11 @@ function stubDeps(overrides: Partial<CertificationDeps> = {}): CertificationDeps
       result_code: 1,
       timestamp: Math.floor(NOW.getTime() / 1000) - 86_400,
     }),
-    revocation: async () => ({ checked: true, root: `0x${"9".repeat(64)}`, configured: true }),
+    revocation: async () => ({
+      checked: true,
+      root: `0x${"9".repeat(64)}`,
+      configured: true,
+    }),
     anchor: async () => ANCHOR,
     ...overrides,
   };
@@ -105,19 +120,29 @@ describe("verifier chain re-anchor", () => {
       number: BigInt(ANCHOR.block_number),
       timestamp: BigInt(ANCHOR.block_timestamp),
     });
-    const result = await verifyCertificationBundle(bundle, { now: NOW, check_chain: true });
+    const result = await verifyCertificationBundle(bundle, {
+      now: NOW,
+      check_chain: true,
+    });
     expect(result.chain_anchor).toBe("verified");
     expect(result.valid).toBe(true);
     expect(result.reasons).toEqual([]);
     // The anchor is a block *number*, so a re-anchor must pin that exact block
     // rather than whatever the node considers latest.
-    expect(rpc.getBlock).toHaveBeenCalledWith({ blockNumber: BigInt(ANCHOR.block_number) });
+    expect(rpc.getBlock).toHaveBeenCalledWith({
+      blockNumber: BigInt(ANCHOR.block_number),
+    });
   });
 
   it("matches the hash case-insensitively", async () => {
     const bundle = await issueCertification({ org: ORG, now: NOW }, stubDeps());
-    rpc.getBlock.mockResolvedValue({ hash: (ANCHOR.block_hash as string).toUpperCase() });
-    const result = await verifyCertificationBundle(bundle, { now: NOW, check_chain: true });
+    rpc.getBlock.mockResolvedValue({
+      hash: (ANCHOR.block_hash as string).toUpperCase(),
+    });
+    const result = await verifyCertificationBundle(bundle, {
+      now: NOW,
+      check_chain: true,
+    });
     expect(result.chain_anchor).toBe("verified");
     expect(result.valid).toBe(true);
   });
@@ -125,9 +150,14 @@ describe("verifier chain re-anchor", () => {
   it("rejects a bundle whose anchored block no longer matches the chain", async () => {
     const bundle = await issueCertification({ org: ORG, now: NOW }, stubDeps());
     rpc.getBlock.mockResolvedValue({ hash: `0x${"1".repeat(64)}` });
-    const result = await verifyCertificationBundle(bundle, { now: NOW, check_chain: true });
+    const result = await verifyCertificationBundle(bundle, {
+      now: NOW,
+      check_chain: true,
+    });
     expect(result.chain_anchor).toBe("mismatch");
-    expect(result.reasons).toContain("anchored block hash does not match the chain");
+    expect(result.reasons).toContain(
+      "anchored block hash does not match the chain",
+    );
     // A reworded chain check is still a failed check: reorgs must not pass.
     expect(result.valid).toBe(false);
     expect(result.checked.signature).toBe(true);
@@ -136,7 +166,10 @@ describe("verifier chain re-anchor", () => {
   it("fails closed when the node returns no block hash", async () => {
     const bundle = await issueCertification({ org: ORG, now: NOW }, stubDeps());
     rpc.getBlock.mockResolvedValue({ hash: undefined });
-    const result = await verifyCertificationBundle(bundle, { now: NOW, check_chain: true });
+    const result = await verifyCertificationBundle(bundle, {
+      now: NOW,
+      check_chain: true,
+    });
     expect(result.chain_anchor).toBe("mismatch");
     expect(result.valid).toBe(false);
   });
@@ -144,7 +177,10 @@ describe("verifier chain re-anchor", () => {
   it("reports an unreachable node as unavailable, not as verified", async () => {
     const bundle = await issueCertification({ org: ORG, now: NOW }, stubDeps());
     rpc.getBlock.mockRejectedValue(new Error("fetch failed"));
-    const result = await verifyCertificationBundle(bundle, { now: NOW, check_chain: true });
+    const result = await verifyCertificationBundle(bundle, {
+      now: NOW,
+      check_chain: true,
+    });
     expect(result.chain_anchor).toBe("unavailable");
     expect(result.reasons).toContain("could not fetch the anchored block");
     // Requesting a chain check and not performing one is not a pass.
@@ -165,7 +201,10 @@ describe("verifier chain re-anchor", () => {
         }),
       }),
     );
-    const result = await verifyCertificationBundle(bundle, { now: NOW, check_chain: true });
+    const result = await verifyCertificationBundle(bundle, {
+      now: NOW,
+      check_chain: true,
+    });
     expect(result.chain_anchor).toBe("unavailable");
     expect(result.reasons).toContain("bundle carries no chain anchor");
     expect(result.valid).toBe(false);
@@ -177,7 +216,10 @@ describe("verifier chain re-anchor", () => {
       { org: ORG, now: NOW },
       stubDeps({ anchor: async () => ({ ...ANCHOR, block_hash: null }) }),
     );
-    const result = await verifyCertificationBundle(bundle, { now: NOW, check_chain: true });
+    const result = await verifyCertificationBundle(bundle, {
+      now: NOW,
+      check_chain: true,
+    });
     expect(result.chain_anchor).toBe("unavailable");
     expect(rpc.getBlock).not.toHaveBeenCalled();
   });
@@ -203,7 +245,10 @@ describe("live chain readers", () => {
 
   it.each([
     ["a node that returns no hash", { number: 1n, timestamp: 2n }],
-    ["a pending block, which has no number", { hash: ANCHOR.block_hash, number: null, timestamp: 2n }],
+    [
+      "a pending block, which has no number",
+      { hash: ANCHOR.block_hash, number: null, timestamp: 2n },
+    ],
   ])("records no anchor for %s", async (_label, block) => {
     rpc.getBlock.mockResolvedValue(block);
     const anchor = await defaultDeps.anchor();
@@ -240,7 +285,10 @@ describe("live chain readers", () => {
       configured: true,
     });
     expect(rpc.readContract).toHaveBeenCalledWith(
-      expect.objectContaining({ functionName: "getRevocationRoot", args: [ORG] }),
+      expect.objectContaining({
+        functionName: "getRevocationRoot",
+        args: [ORG],
+      }),
     );
   });
 

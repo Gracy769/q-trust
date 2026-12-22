@@ -13,7 +13,9 @@ describe("the advertised example record", () => {
     // chain, so "use the example" — the advertised first run — landed on a 404.
     // Tying it to the seed file makes that class of drift impossible: if the
     // seed regenerates to different IDs, the example moves with it.
-    const seeded = demoRecords.records.map((record) => record.assetId).filter(Boolean);
+    const seeded = demoRecords.records
+      .map((record) => record.assetId)
+      .filter(Boolean);
     expect(seeded.length).toBeGreaterThan(0);
     expect(seeded).toContain(EXAMPLE_ASSET_ID);
   });

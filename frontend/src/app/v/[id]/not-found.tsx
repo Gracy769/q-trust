@@ -19,10 +19,24 @@ const SEEDED = demoRecords.records.find((record) => record.assetId)?.assetId;
 
 const EXITS = [
   ...(SEEDED
-    ? [{ label: "Try the seeded example", href: `/v/${SEEDED}`, copy: "A record that exists on Base Sepolia — the same lookup, with a result." }]
+    ? [
+        {
+          label: "Try the seeded example",
+          href: `/v/${SEEDED}`,
+          copy: "A record that exists on Base Sepolia — the same lookup, with a result.",
+        },
+      ]
     : []),
-  { label: "Enter a different asset ID", href: "/v", copy: "Paste the 0x + 64 hex identifier from a report or vendor link." },
-  { label: "Verify a certification bundle", href: "/certify", copy: "Check a signed, offline-verifiable snapshot instead of a single asset." },
+  {
+    label: "Enter a different asset ID",
+    href: "/v",
+    copy: "Paste the 0x + 64 hex identifier from a report or vendor link.",
+  },
+  {
+    label: "Verify a certification bundle",
+    href: "/certify",
+    copy: "Check a signed, offline-verifiable snapshot instead of a single asset.",
+  },
 ];
 
 export default function AssetNotFound() {
@@ -43,7 +57,10 @@ export default function AssetNotFound() {
           validity of any other record.
         </p>
 
-        <nav aria-label="Suggested destinations" className="mt-14 border-t border-border">
+        <nav
+          aria-label="Suggested destinations"
+          className="mt-14 border-t border-border"
+        >
           {EXITS.map((exit) => (
             <Link
               key={exit.label}
@@ -54,7 +71,9 @@ export default function AssetNotFound() {
                 <span className="block text-lg font-semibold tracking-[-0.02em] text-foreground transition group-hover:text-qtrust-700">
                   {exit.label}
                 </span>
-                <span className="mt-1 block text-xs leading-6 text-muted-foreground">{exit.copy}</span>
+                <span className="mt-1 block text-xs leading-6 text-muted-foreground">
+                  {exit.copy}
+                </span>
               </span>
               <ArrowRightIcon
                 className="h-5 w-5 shrink-0 text-muted-foreground transition group-hover:translate-x-1 group-hover:text-foreground motion-reduce:group-hover:translate-x-0"

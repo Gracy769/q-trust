@@ -4,18 +4,9 @@
   "mode": "",
   "revision": "1.0",
   "isSample": true,
-  "conformances": [
-    "RFC3686"
-  ],
-  "keyLen": [
-    128,
-    192,
-    256
-  ],
-  "direction": [
-    "encrypt",
-    "decrypt"
-  ],
+  "conformances": ["RFC3686"],
+  "keyLen": [128, 192, 256],
+  "direction": ["encrypt", "decrypt"],
   "payloadLen": [
     {
       "min": 1,

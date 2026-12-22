@@ -57,7 +57,10 @@ const DEFAULT_POLICY_CLAUSES: Record<string, PolicyClause> = {
   tls_min_2048: { required_claims: ["tls_min_key_bits"], weight: 0.25 },
   pqc_plan_exists: { required_claims: ["migration_plan_date"], weight: 0.2 },
   no_weak_hash: { required_claims: ["no_md5_sha1_signing"], weight: 0.15 },
-  vendor_attestations: { required_claims: ["vendor_pqc_ready_count"], weight: 0.1 },
+  vendor_attestations: {
+    required_claims: ["vendor_pqc_ready_count"],
+    weight: 0.1,
+  },
 };
 
 /**
@@ -83,7 +86,10 @@ export function evaluate(
 
     if (matchingEvidence) {
       satisfiedWeight += clause.weight;
-      explanation[clauseId] = { status: "satisfied", evidence: matchingEvidence.evidence_id };
+      explanation[clauseId] = {
+        status: "satisfied",
+        evidence: matchingEvidence.evidence_id,
+      };
       evidenceUsed.push({
         evidence_id: matchingEvidence.evidence_id,
         evidence_type: matchingEvidence.evidence_type,
@@ -99,7 +105,9 @@ export function evaluate(
   }
 
   const confidence = totalWeight > 0 ? satisfiedWeight / totalWeight : 0;
-  const allSatisfied = Object.values(explanation).every((e) => e.status === "satisfied");
+  const allSatisfied = Object.values(explanation).every(
+    (e) => e.status === "satisfied",
+  );
 
   return {
     assessment_id: `urn:uuid:${randomUUID()}`,

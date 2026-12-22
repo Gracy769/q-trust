@@ -17,6 +17,7 @@ Usage:
     result = analyzer.analyze("/path/to/ml_dsa_implementation")
     print(result)  # {"leakage_prob": 0.02, "verdict": "VERIFIED", ...}
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -48,6 +49,7 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 # Model
 # ---------------------------------------------------------------------------
+
 
 class SideChannelDetector(nn.Module if nn is not None else object):
     """Timing-distribution side-channel leakage classifier.
@@ -119,7 +121,7 @@ def traces_to_model_input(traces: np.ndarray, trace_length: int) -> np.ndarray:
     var = float(t.var())
     skew = float(np.mean((t - t.mean()) ** 3) / (var * std + 1e-12)) if var > 0 else 0.0
     m4 = float(np.mean((t - t.mean()) ** 4))
-    kurt = m4 / (var ** 2 + 1e-12) - 3.0 if var > 0 else 0.0
+    kurt = m4 / (var**2 + 1e-12) - 3.0 if var > 0 else 0.0
 
     L = sorted_t.shape[0]
     channels = np.empty((3, L), dtype=np.float32)
@@ -133,9 +135,11 @@ def traces_to_model_input(traces: np.ndarray, trace_length: int) -> np.ndarray:
 # Trace collection
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class TimingTrace:
     """A single timing measurement."""
+
     input_hash: str
     duration_ns: int
     timestamp: float
@@ -260,9 +264,11 @@ def simulate_timing_traces(
 # Analyzer
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class SideChannelResult:
     """Result of a side-channel analysis."""
+
     implementation: str
     traces_collected: int
     leakage_probability: float
@@ -409,9 +415,9 @@ class SideChannelAnalyzer:
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "model_trained": self.model_trained,
         }
-        evidence_hash = "0x" + hashlib.sha256(
-            json.dumps(evidence, sort_keys=True).encode()
-        ).hexdigest()
+        evidence_hash = (
+            "0x" + hashlib.sha256(json.dumps(evidence, sort_keys=True).encode()).hexdigest()
+        )
 
         return SideChannelResult(
             implementation=implementation_cmd,
@@ -477,7 +483,7 @@ class SideChannelAnalyzer:
             total_loss = 0.0
             n_batches = 0
             for i in range(0, len(X_train), batch_size):
-                sel = ep_perm[i:i + batch_size]
+                sel = ep_perm[i : i + batch_size]
                 batch_X = X_train[sel]
                 batch_y = y_train[sel]
 

@@ -50,6 +50,7 @@ from typing import Any, Dict, List, Optional, Set
 # Dataclasses
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class BlastRadiusResult:
     """Result of a blast-radius computation.
@@ -93,6 +94,7 @@ class BlastRadiusConfig:
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _level_from_score(score: float) -> str:
     """Map 0-100 score to risk level (aligns with risk_engine.py)."""
     if score >= 80:
@@ -132,6 +134,7 @@ def _sensitivity_score(node_ids: Set[str], graph: Any) -> float:
 # ---------------------------------------------------------------------------
 # BlastRadius
 # ---------------------------------------------------------------------------
+
 
 class BlastRadius:
     """Crypto Blast Radius scorer.
@@ -202,7 +205,9 @@ class BlastRadius:
         if sensitivity_sum is not None and cfg.sensitivity_weighted:
             # cap at datasets_cap * 3 (avg sensitivity 3) ≈ 30 sensitivity points
             cap_sens = cfg.datasets_cap * 3
-            s_datasets = min(sensitivity_sum / cap_sens, 1.0) * 25.0 if cap_sens else 0.0
+            s_datasets = (
+                min(sensitivity_sum / cap_sens, 1.0) * 25.0 if cap_sens else 0.0
+            )
         else:
             s_datasets = _scale(datasets, cfg.datasets_cap, 25.0)
 
@@ -226,7 +231,12 @@ class BlastRadius:
             "critical": round(s_critical, 2),
             "datasets": round(s_datasets, 2),
         }
-        counts = {"direct": direct, "indirect": indirect, "critical": critical, "datasets": datasets}
+        counts = {
+            "direct": direct,
+            "indirect": indirect,
+            "critical": critical,
+            "datasets": datasets,
+        }
         # Explanation
         parts: List[str] = []
         parts.append(f"{direct} direct, {indirect} indirect dependents")
@@ -237,8 +247,11 @@ class BlastRadius:
         parts.append(f"-> {level} ({score}/100)")
         explanation = "; ".join(parts)
         return BlastRadiusResult(
-            primitive=primitive, score=score, level=level,
-            breakdown=breakdown, counts=counts,
+            primitive=primitive,
+            score=score,
+            level=level,
+            breakdown=breakdown,
+            counts=counts,
             affected_nodes=affected_nodes or [],
             explanation=explanation,
         )
@@ -291,12 +304,17 @@ class BlastRadius:
             direct = min(direct + 5, 20)
             critical = min(critical + 2, 10)
         return self.compute_from_counts(
-            primitive=primitive, direct=direct, indirect=indirect,
-            critical=critical, datasets=datasets,
+            primitive=primitive,
+            direct=direct,
+            indirect=indirect,
+            critical=critical,
+            datasets=datasets,
             affected_nodes=[],
         )
 
-    def compute_all(self, primitives: Optional[List[str]] = None) -> Dict[str, BlastRadiusResult]:
+    def compute_all(
+        self, primitives: Optional[List[str]] = None
+    ) -> Dict[str, BlastRadiusResult]:
         """Compute blast radius for multiple primitives.
 
         Args:
@@ -309,10 +327,13 @@ class BlastRadius:
         """
         if primitives is None:
             if self.graph is not None and hasattr(self.graph, "nodes"):
-                primitives = list({
-                    n.algorithm for n in self.graph.nodes.values()  # type: ignore
-                    if getattr(n, "algorithm", None)
-                })
+                primitives = list(
+                    {
+                        n.algorithm
+                        for n in self.graph.nodes.values()  # type: ignore
+                        if getattr(n, "algorithm", None)
+                    }
+                )
                 if not primitives:
                     primitives = ["RSA-2048", "ECDSA-P256", "AES-256", "ML-KEM-768"]
             else:
@@ -344,7 +365,12 @@ class BlastRadius:
             Dict with ``temperature``, ``mae_before``, ``mae_after``, ``n``.
         """
         if not observations or method == "none":
-            return {"temperature": self.config.temperature, "mae_before": None, "mae_after": None, "n": len(observations) if observations else 0}
+            return {
+                "temperature": self.config.temperature,
+                "mae_before": None,
+                "mae_after": None,
+                "n": len(observations) if observations else 0,
+            }
 
         # Compute MAE before
         def mae(temp: float) -> float:
@@ -397,29 +423,62 @@ if __name__ == "__main__":
         ("UNKNOWN-ALGO", (0, 0, 0, 0)),
     ]:
         r = br.compute_from_counts(prim, *counts)
-        print(f"{prim:15s} direct={counts[0]:2d} indirect={counts[1]:2d} critical={counts[2]} datasets={counts[3]} "
-              f"-> {r.level:8s} {r.score:5.1f}  breakdown={r.breakdown}")
+        print(
+            f"{prim:15s} direct={counts[0]:2d} indirect={counts[1]:2d} critical={counts[2]} datasets={counts[3]} "
+            f"-> {r.level:8s} {r.score:5.1f}  breakdown={r.breakdown}"
+        )
 
     # Graph-backed demo
     try:
         from qtrust_ai.graph.dependency_graph import DependencyGraph, NodeType
+
         g = DependencyGraph()
         # Build a realistic enterprise graph
         findings = [
-            {"algorithm": "RSA-2048", "file": "services/payment/api.py", "criticality": "critical", "key_size": 2048},
-            {"algorithm": "RSA-2048", "file": "services/auth/service.java", "criticality": "critical", "key_size": 2048},
-            {"algorithm": "ECDSA-P256", "file": "services/tls/gateway.go", "criticality": "high"},
-            {"algorithm": "AES-256", "file": "services/payment/crypto.py", "criticality": "high"},
-            {"algorithm": "SHA-256", "file": "services/payment/hash.py", "criticality": "medium"},
+            {
+                "algorithm": "RSA-2048",
+                "file": "services/payment/api.py",
+                "criticality": "critical",
+                "key_size": 2048,
+            },
+            {
+                "algorithm": "RSA-2048",
+                "file": "services/auth/service.java",
+                "criticality": "critical",
+                "key_size": 2048,
+            },
+            {
+                "algorithm": "ECDSA-P256",
+                "file": "services/tls/gateway.go",
+                "criticality": "high",
+            },
+            {
+                "algorithm": "AES-256",
+                "file": "services/payment/crypto.py",
+                "criticality": "high",
+            },
+            {
+                "algorithm": "SHA-256",
+                "file": "services/payment/hash.py",
+                "criticality": "medium",
+            },
         ]
-        g.build_from_findings(findings, app_name="payment-platform", app_criticality="critical")
+        g.build_from_findings(
+            findings, app_name="payment-platform", app_criticality="critical"
+        )
         # Add extra downstream data nodes to make blast more interesting
         g.add_node("customer_pii", NodeType.DATA, sensitivity=5, criticality="critical")
-        g.add_node("payment_ledger", NodeType.DATA, sensitivity=5, criticality="critical")
+        g.add_node(
+            "payment_ledger", NodeType.DATA, sensitivity=5, criticality="critical"
+        )
         g.add_node("audit_logs", NodeType.DATA, sensitivity=3, criticality="high")
         # Link certificate to extra data
         for nid, node in list(g.nodes.items()):
-            if node.type.value == "certificate" and node.algorithm and "RSA" in node.algorithm:
+            if (
+                node.type.value == "certificate"
+                and node.algorithm
+                and "RSA" in node.algorithm
+            ):
                 g.add_edge(nid, "customer_pii")
                 g.add_edge(nid, "payment_ledger")
 
@@ -438,9 +497,30 @@ if __name__ == "__main__":
         # Calibration demo
         print("\n--- calibration ---")
         obs = [
-            {"primitive": "RSA-2048", "direct": 12, "indirect": 35, "critical": 6, "datasets": 4, "observed_score": 85},
-            {"primitive": "AES-256", "direct": 3, "indirect": 5, "critical": 1, "datasets": 1, "observed_score": 22},
-            {"primitive": "ECDSA-P256", "direct": 8, "indirect": 20, "critical": 3, "datasets": 2, "observed_score": 58},
+            {
+                "primitive": "RSA-2048",
+                "direct": 12,
+                "indirect": 35,
+                "critical": 6,
+                "datasets": 4,
+                "observed_score": 85,
+            },
+            {
+                "primitive": "AES-256",
+                "direct": 3,
+                "indirect": 5,
+                "critical": 1,
+                "datasets": 1,
+                "observed_score": 22,
+            },
+            {
+                "primitive": "ECDSA-P256",
+                "direct": 8,
+                "indirect": 20,
+                "critical": 3,
+                "datasets": 2,
+                "observed_score": 58,
+            },
         ]
         cal = br2.calibrate(obs)
         print(f"Calibration: {json.dumps(cal, indent=2)}")
@@ -451,5 +531,6 @@ if __name__ == "__main__":
 
     except Exception as e:
         import traceback
+
         print(f"[graph demo] error: {e}")
         traceback.print_exc()

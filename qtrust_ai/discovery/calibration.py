@@ -20,6 +20,7 @@ Protocol notes (honesty):
     ``load_calibration``; detectors without a calibration artifact behave
     exactly as before.
 """
+
 from __future__ import annotations
 
 import json
@@ -27,7 +28,9 @@ import math
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-ARTIFACT_PATH = Path(__file__).resolve().parents[2] / "qtrust_ai" / "artifacts" / "calibration.json"
+ARTIFACT_PATH = (
+    Path(__file__).resolve().parents[2] / "qtrust_ai" / "artifacts" / "calibration.json"
+)
 
 
 def _logit(p: float, eps: float = 1e-6) -> float:
@@ -58,8 +61,13 @@ class TemperatureScaler:
             return prob
         return _sigmoid(_logit(prob) / self.temperature)
 
-    def fit(self, probs: list[float], labels: list[int],
-            max_iter: int = 200, lr: float = 0.05) -> "TemperatureScaler":
+    def fit(
+        self,
+        probs: list[float],
+        labels: list[int],
+        max_iter: int = 200,
+        lr: float = 0.05,
+    ) -> "TemperatureScaler":
         """Fit T by minimising NLL via simple robust 1-D search.
 
         Deterministic golden-section-style refinement over log(T) — no
@@ -147,8 +155,9 @@ class PlattScaler:
             return prob
         return _sigmoid(self.a * _logit(prob) + self.b)
 
-    def fit(self, probs: list[float], labels: list[int],
-            max_iter: int = 300) -> "PlattScaler":
+    def fit(
+        self, probs: list[float], labels: list[int], max_iter: int = 300
+    ) -> "PlattScaler":
         """Deterministic gradient-free fit: coarse grid + ternary refinement
         over (log a, b), minimising NLL. a is constrained positive via
         log-parameterisation."""
@@ -182,11 +191,19 @@ class PlattScaler:
                         if dim == 0:
                             cand = nll_at(la + sign * delta, b)
                             if cand < best[0] - 1e-12:
-                                best, la, improved = (cand, la + sign * delta, b), la + sign * delta, True
+                                best, la, improved = (
+                                    (cand, la + sign * delta, b),
+                                    la + sign * delta,
+                                    True,
+                                )
                         else:
                             cand = nll_at(la, b + sign * delta)
                             if cand < best[0] - 1e-12:
-                                best, b, improved = (cand, la, b + sign * delta), b + sign * delta, True
+                                best, b, improved = (
+                                    (cand, la, b + sign * delta),
+                                    b + sign * delta,
+                                    True,
+                                )
                 if not improved:
                     break
         self.a = round(math.exp(la), 6)
@@ -198,16 +215,22 @@ class PlattScaler:
     def save(self, path: str | Path) -> None:
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
-        payload = {"method": "platt_scaling", "preserves_ranking": self.a > 0,
-                   **asdict(self)}
+        payload = {
+            "method": "platt_scaling",
+            "preserves_ranking": self.a > 0,
+            **asdict(self),
+        }
         path.write_text(json.dumps(payload, indent=2))
 
     @classmethod
     def load(cls, path: str | Path) -> "PlattScaler":
         data = json.loads(Path(path).read_text())
-        return cls(a=float(data["a"]), b=float(data["b"]),
-                   fitted=bool(data["fitted"]),
-                   n_calibration=int(data.get("n_calibration", 0)))
+        return cls(
+            a=float(data["a"]),
+            b=float(data["b"]),
+            fitted=bool(data["fitted"]),
+            n_calibration=int(data.get("n_calibration", 0)),
+        )
 
 
 def load_shipped_calibrator(path: str | Path):
@@ -234,9 +257,10 @@ def apply_calibration(prob: float, artifact_path: str | Path) -> float:
 # Metrics (10-bin ECE + Brier, matching paper/analysis/codebert_eval.json)
 # ---------------------------------------------------------------------------
 
-def expected_calibration_error(probs: list[float], labels: list[int],
-                               n_bins: int = 10,
-                               threshold: float = 0.5) -> float:
+
+def expected_calibration_error(
+    probs: list[float], labels: list[int], n_bins: int = 10, threshold: float = 0.5
+) -> float:
     """Binned ECE in the same convention as ``scripts/paper_codebert_reeval.py``
     and ``paper/analysis/codebert_eval.json``: per equal-width bin,
     |mean confidence − accuracy of the hard prediction| weighted by bin mass.
@@ -247,8 +271,12 @@ def expected_calibration_error(probs: list[float], labels: list[int],
     for i in range(n_bins):
         lo = i / n_bins
         hi = lo + 1.0 / n_bins
-        members = [(p, y, yh) for p, y, yh in zip(probs, labels, preds)
-                   if (p >= lo if i == 0 else p > lo) and (p < hi if i < n_bins - 1 else p <= hi)]
+        members = [
+            (p, y, yh)
+            for p, y, yh in zip(probs, labels, preds)
+            if (p >= lo if i == 0 else p > lo)
+            and (p < hi if i < n_bins - 1 else p <= hi)
+        ]
         if not members:
             continue
         conf = sum(p for p, _, _ in members) / len(members)
@@ -261,14 +289,19 @@ def brier_score(probs: list[float], labels: list[int]) -> float:
     return sum((p - y) ** 2 for p, y in zip(probs, labels)) / len(probs)
 
 
-def cross_fitted_calibration(probs: list[float], labels: list[int],
-                             n_folds: int = 5, seed: int = 42,
-                             method: str = "platt") -> dict:
+def cross_fitted_calibration(
+    probs: list[float],
+    labels: list[int],
+    n_folds: int = 5,
+    seed: int = 42,
+    method: str = "platt",
+) -> dict:
     """K-fold cross-fitted calibration: per fold, fit on the other folds and
     calibrate this fold; metrics are computed once on the full cross-fitted
     vector (no leakage, no lucky split). ``method`` selects the calibrator
     family ("temperature" or "platt")."""
     import random
+
     if method not in ("temperature", "platt"):
         raise ValueError(f"unknown calibrator {method!r}")
     idx = list(range(len(probs)))
@@ -282,13 +315,15 @@ def cross_fitted_calibration(probs: list[float], labels: list[int],
         tr_idx = [i for j in range(n_folds) if j != k for i in folds[j]]
         if method == "temperature":
             sc = TemperatureScaler().fit(
-                [probs[i] for i in tr_idx], [labels[i] for i in tr_idx])
+                [probs[i] for i in tr_idx], [labels[i] for i in tr_idx]
+            )
             params.append({"temperature": sc.temperature})
             for i in test:
                 calibrated[i] = sc.transform(probs[i])
         else:
             sc = PlattScaler().fit(
-                [probs[i] for i in tr_idx], [labels[i] for i in tr_idx])
+                [probs[i] for i in tr_idx], [labels[i] for i in tr_idx]
+            )
             params.append({"a": sc.a, "b": sc.b})
             for i in test:
                 calibrated[i] = sc.transform(probs[i])

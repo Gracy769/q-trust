@@ -8,6 +8,7 @@ honestly-labeled classical Pollard's rho for small N. All quantum resource
 estimates come from published roadmaps via
 qtrust_planner.quantum_estimator.QuantumThreatEstimator.
 """
+
 import sys
 import time
 from pathlib import Path

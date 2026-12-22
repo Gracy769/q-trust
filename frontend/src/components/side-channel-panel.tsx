@@ -6,7 +6,8 @@ import { OperatorAccessInline } from "@/components/operator-access";
 import { StatusPill, type StatusTone } from "@/components/ui/status-pill";
 import { ErrorState } from "@/components/ui/state";
 
-type Verdict = "SIDE_CHANNEL_VERIFIED" | "SIDE_CHANNEL_LOW_RISK" | "SIDE_CHANNEL_HIGH_RISK";
+type Verdict =
+  "SIDE_CHANNEL_VERIFIED" | "SIDE_CHANNEL_LOW_RISK" | "SIDE_CHANNEL_HIGH_RISK";
 
 interface SideChannelResponse {
   implementation: string;
@@ -55,7 +56,10 @@ export default function SideChannelPanel() {
               n_traces: 10_000,
             };
       setResult(
-        await apiPostJson<SideChannelResponse>("/v1/gpu/side-channel/analyze", body),
+        await apiPostJson<SideChannelResponse>(
+          "/v1/gpu/side-channel/analyze",
+          body,
+        ),
       );
     } catch (e) {
       if (e instanceof OperatorKeyRequiredError) {
@@ -159,7 +163,10 @@ export default function SideChannelPanel() {
       )}
 
       {operatorEndpoint && (
-        <OperatorAccessInline endpoint={operatorEndpoint} onSaved={() => void run()} />
+        <OperatorAccessInline
+          endpoint={operatorEndpoint}
+          onSaved={() => void run()}
+        />
       )}
 
       {result && config && (

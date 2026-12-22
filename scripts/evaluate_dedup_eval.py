@@ -33,6 +33,7 @@ Run:
     python scripts/evaluate_dedup_eval.py --checkpoint qtrust_ai/artifacts/crypto_codebert_v4-dedup \
         --out qtrust_ai/artifacts/eval_dedup_v4_dedupmodel.json
 """
+
 from __future__ import annotations
 
 import argparse
@@ -70,7 +71,10 @@ def metrics(rows: list[dict]) -> dict:
     total = len(rows)
     return {
         "n": total,
-        "tp": tp, "fp": fp, "fn": fn, "tn": tn,
+        "tp": tp,
+        "fp": fp,
+        "fn": fn,
+        "tn": tn,
         "precision": round(precision, 4),
         "recall": round(recall, 4),
         "f1": round(f1, 4),
@@ -157,7 +161,9 @@ def main() -> int:
     conflicting_labels = sum(
         1 for v in duplicated.values() if len({bool(r["is_crypto"]) for r in v}) > 1
     )
-    differing_code = sum(1 for v in duplicated.values() if len({r["content_sha256"] for r in v}) > 1)
+    differing_code = sum(
+        1 for v in duplicated.values() if len({r["content_sha256"] for r in v}) > 1
+    )
 
     print(
         f"raw eval {len(raw)} records / {len(groups)} keys; "
@@ -205,7 +211,8 @@ def main() -> int:
 
     artifact = {
         "checkpoint": str(checkpoint.relative_to(REPO_ROOT))
-        if checkpoint.is_relative_to(REPO_ROOT) else str(checkpoint),
+        if checkpoint.is_relative_to(REPO_ROOT)
+        else str(checkpoint),
         "gate": args.gate,
         "corpus": str(CORPUS_V4),
         "split": "pinned digest split of corpus v3 (seed 42), repo-disjoint",

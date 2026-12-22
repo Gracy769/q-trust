@@ -245,7 +245,11 @@ function issuerSeed(): Uint8Array {
   return seed;
 }
 
-export function issuerKeyPair(): { privateKey: Uint8Array; publicKey: Uint8Array; did: string } {
+export function issuerKeyPair(): {
+  privateKey: Uint8Array;
+  publicKey: Uint8Array;
+  did: string;
+} {
   const privateKey = issuerSeed();
   const publicKey = ed25519.getPublicKey(privateKey);
   return { privateKey, publicKey, did: publicKeyToDidKey(publicKey) };
@@ -269,16 +273,21 @@ function publicKeyFromDidDocument(
   verificationMethod?: string,
 ): Uint8Array | null {
   if (doc.id !== issuerDid) {
-    throw new DidKeyBindingError("DID document id does not match the issuer DID");
+    throw new DidKeyBindingError(
+      "DID document id does not match the issuer DID",
+    );
   }
-  const methods = Array.isArray(doc.verificationMethod) ? doc.verificationMethod : [];
+  const methods = Array.isArray(doc.verificationMethod)
+    ? doc.verificationMethod
+    : [];
   for (const m of methods) {
     if (!m || typeof m !== "object") continue;
     const method = m as Record<string, unknown>;
     const methodId = method.id;
     const controller = method.controller;
     if (typeof methodId !== "string") continue;
-    if (verificationMethod !== undefined && methodId !== verificationMethod) continue;
+    if (verificationMethod !== undefined && methodId !== verificationMethod)
+      continue;
     if (typeof controller === "string" && controller !== issuerDid) continue;
     // publicKeyMultibase (base58btc, z-prefixed, multicodec)
     const mb = method.publicKeyMultibase;
@@ -297,7 +306,12 @@ function publicKeyFromDidDocument(
     }
     // publicKeyJwk (OKP / Ed25519)
     const jwk = method.publicKeyJwk as Record<string, unknown> | undefined;
-    if (jwk && jwk.kty === "OKP" && jwk.crv === "Ed25519" && typeof jwk.x === "string") {
+    if (
+      jwk &&
+      jwk.kty === "OKP" &&
+      jwk.crv === "Ed25519" &&
+      typeof jwk.x === "string"
+    ) {
       try {
         const x = jwk.x.replace(/-/g, "+").replace(/_/g, "/");
         const padded = x.padEnd(x.length + ((4 - (x.length % 4)) % 4), "=");
@@ -333,12 +347,19 @@ function assertSafeDidWebHost(host: string): void {
     host.includes("/") ||
     host.includes("?") ||
     host.includes("#") ||
-    !/^(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)*[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$/.test(host)
+    !/^(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)*[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$/.test(
+      host,
+    )
   ) {
     throw new Error("did:web host is malformed (SSRF guard)");
   }
   if (isDidWebHostAllowlisted(host)) return;
-  if ((isIP(host) > 0 && isPrivateIp(host)) || normalized === "localhost" || normalized.endsWith(".local") || normalized.endsWith(".internal")) {
+  if (
+    (isIP(host) > 0 && isPrivateIp(host)) ||
+    normalized === "localhost" ||
+    normalized.endsWith(".local") ||
+    normalized.endsWith(".internal")
+  ) {
     throw new Error("did:web host resolves to forbidden address (SSRF guard)");
   }
 }
@@ -364,7 +385,8 @@ async function fetchDidDocument(
         servername: url.hostname,
         // The socket connects to the pinned IP, but the certificate must still
         // authenticate the issuer's hostname rather than the numeric address.
-        checkServerIdentity: (_hostname, cert) => tls.checkServerIdentity(url.hostname, cert),
+        checkServerIdentity: (_hostname, cert) =>
+          tls.checkServerIdentity(url.hostname, cert),
         timeout: 10_000,
       },
       (resp) => {
@@ -372,10 +394,17 @@ async function fetchDidDocument(
         const declaredLength = Number(resp.headers["content-length"] ?? 0);
         if (status < 200 || status >= 300) {
           resp.resume();
-          reject(new Error(`did:web resolution failed: HTTP ${status} for ${url.href}`));
+          reject(
+            new Error(
+              `did:web resolution failed: HTTP ${status} for ${url.href}`,
+            ),
+          );
           return;
         }
-        if (Number.isFinite(declaredLength) && declaredLength > DID_WEB_MAX_BODY_BYTES) {
+        if (
+          Number.isFinite(declaredLength) &&
+          declaredLength > DID_WEB_MAX_BODY_BYTES
+        ) {
           resp.resume();
           reject(new Error("did:web document exceeds the response size limit"));
           return;
@@ -387,22 +416,32 @@ async function fetchDidDocument(
           received += chunk.length;
           if (received > DID_WEB_MAX_BODY_BYTES) {
             resp.destroy();
-            reject(new Error("did:web document exceeds the response size limit"));
+            reject(
+              new Error("did:web document exceeds the response size limit"),
+            );
             return;
           }
           chunks.push(chunk);
         });
         resp.on("end", () => {
           try {
-            resolve(JSON.parse(Buffer.concat(chunks).toString("utf8")) as { verificationMethod?: unknown[] });
+            resolve(
+              JSON.parse(Buffer.concat(chunks).toString("utf8")) as {
+                verificationMethod?: unknown[];
+              },
+            );
           } catch {
             reject(new Error("did:web resolution returned invalid JSON"));
           }
         });
-        resp.on("error", () => reject(new Error("did:web document read failed")));
+        resp.on("error", () =>
+          reject(new Error("did:web document read failed")),
+        );
       },
     );
-    req.on("timeout", () => req.destroy(new Error("did:web resolution timed out")));
+    req.on("timeout", () =>
+      req.destroy(new Error("did:web resolution timed out")),
+    );
     req.on("error", reject);
     req.end();
   });
@@ -422,7 +461,9 @@ export async function resolveIssuerKey(
       typeof verificationMethod !== "string" ||
       !verificationMethod.startsWith(`${issuerDid}#`)
     ) {
-      throw new DidKeyBindingError("proof verificationMethod is not bound to the issuer DID");
+      throw new DidKeyBindingError(
+        "proof verificationMethod is not bound to the issuer DID",
+      );
     }
     return didKeyToPublicKey(issuerDid);
   }
@@ -447,7 +488,10 @@ export async function resolveIssuerKey(
     ) {
       throw new Error("did:web path is malformed (SSRF guard)");
     }
-    const path = pathParts.length > 0 ? `${pathParts.join("/")}/did.json` : ".well-known/did.json";
+    const path =
+      pathParts.length > 0
+        ? `${pathParts.join("/")}/did.json`
+        : ".well-known/did.json";
     const url = new URL(`https://${host}/${path}`);
     if (url.hostname !== host.toLowerCase() || url.port) {
       throw new Error("did:web host is malformed (SSRF guard)");
@@ -465,7 +509,9 @@ export async function resolveIssuerKey(
     }
     return key;
   }
-  throw new Error(`Unsupported DID method: ${issuerDid.slice(0, issuerDid.indexOf(":"))}`);
+  throw new Error(
+    `Unsupported DID method: ${issuerDid.slice(0, issuerDid.indexOf(":"))}`,
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -473,7 +519,11 @@ export async function resolveIssuerKey(
 // ---------------------------------------------------------------------------
 
 /** Sign a VC payload with Ed25519, attaching an Ed25519Signature2020 proof. */
-export function signCredential(vc: VerifiableCredential, privateKey: Uint8Array, publicKey: Uint8Array): VerifiableCredential {
+export function signCredential(
+  vc: VerifiableCredential,
+  privateKey: Uint8Array,
+  publicKey: Uint8Array,
+): VerifiableCredential {
   const payload = { ...vc };
   delete payload.proof;
   const message = canonicalJson(payload);
@@ -537,7 +587,9 @@ function isExpired(vc: VerifiableCredential): boolean {
  * FAIL-CLOSED: valid only when the proof verifies against the issuer DID's
  * key AND the credential is not expired.
  */
-export async function verifyCredential(raw: Record<string, unknown>): Promise<VerifyResult> {
+export async function verifyCredential(
+  raw: Record<string, unknown>,
+): Promise<VerifyResult> {
   const timestamp = new Date().toISOString();
   const vc = raw as VerifiableCredential;
 
@@ -584,10 +636,10 @@ export async function verifyCredential(raw: Record<string, unknown>): Promise<Ve
   const proof = vc.proof as Proof | undefined;
   const hasProof = Boolean(
     proof &&
-      typeof proof.proofValue === "string" &&
-      proof.proofValue.length > 0 &&
-      typeof proof.verificationMethod === "string" &&
-      proof.verificationMethod.length > 0,
+    typeof proof.proofValue === "string" &&
+    proof.proofValue.length > 0 &&
+    typeof proof.verificationMethod === "string" &&
+    proof.verificationMethod.length > 0,
   );
   if (!hasProof) {
     return {
@@ -650,7 +702,9 @@ export async function verifyCredential(raw: Record<string, unknown>): Promise<Ve
 
   // 5. Verify signature over the canonical payload (without proof)
   try {
-    const signature = Uint8Array.from(Buffer.from((proof as Proof).proofValue as string, "hex"));
+    const signature = Uint8Array.from(
+      Buffer.from((proof as Proof).proofValue as string, "hex"),
+    );
     if (signature.length !== 64) {
       throw new Error("invalid signature length");
     }
@@ -690,7 +744,10 @@ export async function verifyCredential(raw: Record<string, unknown>): Promise<Ve
     valid: true,
     issuer_did: vc.issuer,
     subject_did: (vc.credentialSubject.id as string) ?? undefined,
-    schema_id: typeof vc.credentialSchema?.id === "string" ? vc.credentialSchema.id : null,
+    schema_id:
+      typeof vc.credentialSchema?.id === "string"
+        ? vc.credentialSchema.id
+        : null,
     has_proof: true,
     checked: { structure: true, expiration: true, signature: true },
     timestamp,

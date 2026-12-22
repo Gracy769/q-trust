@@ -51,7 +51,12 @@ interface RuleRecipe {
 
 function recipeForAlgorithm(algorithm: string): RuleRecipe {
   const up = algorithm.toUpperCase();
-  if (up.includes("ECDSA") || up.includes("SECP256") || up.includes("ECRECOVER") || up.includes("ED25519")) {
+  if (
+    up.includes("ECDSA") ||
+    up.includes("SECP256") ||
+    up.includes("ECRECOVER") ||
+    up.includes("ED25519")
+  ) {
     return {
       target: "ML-DSA-65 (NIST FIPS 204) + SLH-DSA backup",
       rationale:
@@ -63,10 +68,17 @@ function recipeForAlgorithm(algorithm: string): RuleRecipe {
       ],
       snippet:
         "import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js';\nconst sig = ml_dsa65.sign(payloadBytes, issuerSecretKey);\nconst ok = ml_dsa65.verify(sig, payloadBytes, issuerPublicKey);",
-      verify: "Verify ML-DSA-65 envelope verification and record transition proof in MigrationRegistry.",
+      verify:
+        "Verify ML-DSA-65 envelope verification and record transition proof in MigrationRegistry.",
     };
   }
-  if (up.includes("RSA") || up.includes("ECDH") || up.includes("DIFFIE") || up.includes("X25519") || up === "DH") {
+  if (
+    up.includes("RSA") ||
+    up.includes("ECDH") ||
+    up.includes("DIFFIE") ||
+    up.includes("X25519") ||
+    up === "DH"
+  ) {
     return {
       target: "ML-KEM-768 (NIST FIPS 203, hybrid X25519MLKEM768 for TLS 1.3)",
       rationale:
@@ -78,10 +90,17 @@ function recipeForAlgorithm(algorithm: string): RuleRecipe {
       ],
       snippet:
         "import { ml_kem768 } from '@noble/post-quantum/ml-kem.js';\nconst { cipherText, sharedSecret } = ml_kem768.encapsulate(peerPublicKey);\nconst recovered = ml_kem768.decapsulate(cipherText, localSecretKey);",
-      verify: "Run TLS cipher probe + test ML-KEM-768 decapsulation round-trip against tampered ciphertext.",
+      verify:
+        "Run TLS cipher probe + test ML-KEM-768 decapsulation round-trip against tampered ciphertext.",
     };
   }
-  if (up.includes("MD5") || up.includes("SHA-1") || up.includes("SHA1") || up.includes("DES") || up.includes("RC4")) {
+  if (
+    up.includes("MD5") ||
+    up.includes("SHA-1") ||
+    up.includes("SHA1") ||
+    up.includes("DES") ||
+    up.includes("RC4")
+  ) {
     return {
       target: "SHA-384 / SHA3-256 (integrity) & AES-256-GCM (symmetric)",
       rationale:
@@ -93,7 +112,8 @@ function recipeForAlgorithm(algorithm: string): RuleRecipe {
       ],
       snippet:
         "import { createHash } from 'node:crypto';\nconst digest = createHash('sha384').update(canonicalPayload).digest('hex');",
-      verify: "Re-scan target and confirm zero CRITICAL classical primitive findings remain.",
+      verify:
+        "Re-scan target and confirm zero CRITICAL classical primitive findings remain.",
     };
   }
   if (up.includes("AES-128") || up.includes("SHA-256")) {
@@ -105,13 +125,16 @@ function recipeForAlgorithm(algorithm: string): RuleRecipe {
         "Bump AES key length from 128-bit to 256-bit in KMS policies and cipher configurations.",
         "Where non-urgent, schedule in Wave 3 after Shor-vulnerable public-key primitives are resolved.",
       ],
-      snippet: "const cipher = createCipheriv('aes-256-gcm', key32Bytes, iv12Bytes);",
-      verify: "Validate NIST/CNSA compliance score reaches 100% after key-length upgrade.",
+      snippet:
+        "const cipher = createCipheriv('aes-256-gcm', key32Bytes, iv12Bytes);",
+      verify:
+        "Validate NIST/CNSA compliance score reaches 100% after key-length upgrade.",
     };
   }
   return {
     target: "Verify NIST FIPS 203/204/205 & CNSA 2.0 compliance",
-    rationale: "Asset was flagged during cryptographic inventory for manual policy confirmation.",
+    rationale:
+      "Asset was flagged during cryptographic inventory for manual policy confirmation.",
     steps: [
       "Inspect exact usage site and classify whether it provides confidentiality (use ML-KEM-768) or authenticity (use ML-DSA-65).",
       "Commit signed CBOM metadata to Q-Trust Evidence Ledger.",
@@ -128,7 +151,9 @@ async function queryAdaptionModel(
   const apiKey = process.env.ADAPTION_API_KEY?.trim();
   if (!apiKey) return null;
 
-  const baseUrl = (process.env.ADAPTION_BASE_URL ?? "https://api.adaption.ai/v1").replace(/\/$/, "");
+  const baseUrl = (
+    process.env.ADAPTION_BASE_URL ?? "https://api.adaption.ai/v1"
+  ).replace(/\/$/, "");
   const model = process.env.ADAPTION_MODEL ?? "adaption-pqc-advisor";
   try {
     const res = await fetch(`${baseUrl}/chat/completions`, {
@@ -185,7 +210,11 @@ export async function generateMigrationAdvice(input: {
   deps?: { edges?: Array<[number, number]> };
 }): Promise<MigrationAdviceResponse> {
   const normalizedAssets = input.assets.slice(0, 50).map((a, idx) => ({
-    asset_id: a.asset_id || (a.file ? `${a.file}:${a.line ?? idx + 1}` : `asset-${String(idx + 1).padStart(4, "0")}`),
+    asset_id:
+      a.asset_id ||
+      (a.file
+        ? `${a.file}:${a.line ?? idx + 1}`
+        : `asset-${String(idx + 1).padStart(4, "0")}`),
     algorithm: a.algorithm || "UNKNOWN",
     criticality: a.criticality || "High",
     pqc_ready: a.pqc_ready === true,
@@ -215,8 +244,12 @@ export async function generateMigrationAdvice(input: {
     }>;
   };
 
-  const optimalLane = rawPlan.plans.find((p) => p.strategy === "outcome_optimal") ?? rawPlan.plans[0];
-  const doctrineLane = rawPlan.plans.find((p) => p.strategy === "doctrine_formula");
+  const optimalLane =
+    rawPlan.plans.find((p) => p.strategy === "outcome_optimal") ??
+    rawPlan.plans[0];
+  const doctrineLane = rawPlan.plans.find(
+    (p) => p.strategy === "doctrine_formula",
+  );
   const schedule = optimalLane?.schedule ?? [];
 
   const remediations: FindingRemediation[] = schedule.map((step) => {
@@ -225,28 +258,44 @@ export async function generateMigrationAdvice(input: {
     if (step.why) {
       whyParts.push(`QRD share ${(step.why.qrd_share * 100).toFixed(1)}%`);
       whyParts.push(`Smith w/d ${step.why.smith_ratio.toFixed(2)}`);
-      if (step.why.unlocks > 0) whyParts.push(`unlocks ${step.why.unlocks} dependent asset(s)`);
+      if (step.why.unlocks > 0)
+        whyParts.push(`unlocks ${step.why.unlocks} dependent asset(s)`);
       if (step.why.neighbor_swap_delta_qrd !== null) {
-        whyParts.push(`swap Δ ${step.why.neighbor_swap_delta_qrd >= 0 ? "+" : ""}${step.why.neighbor_swap_delta_qrd} QRD`);
+        whyParts.push(
+          `swap Δ ${step.why.neighbor_swap_delta_qrd >= 0 ? "+" : ""}${step.why.neighbor_swap_delta_qrd} QRD`,
+        );
       }
     }
     return {
       rank: step.rank,
       asset_id: step.asset_id,
       algorithm: step.algorithm,
-      target_pqc: step.pqc_ready ? "Already PQC-capable / maintain verification" : recipe.target,
+      target_pqc: step.pqc_ready
+        ? "Already PQC-capable / maintain verification"
+        : recipe.target,
       priority_rationale: recipe.rationale,
-      why_first: whyParts.join(" · ") || "Ranked by outcome-optimal Quantum-Risk-Days objective",
+      why_first:
+        whyParts.join(" · ") ||
+        "Ranked by outcome-optimal Quantum-Risk-Days objective",
       developer_steps: recipe.steps,
       code_example: recipe.snippet,
       verification_step: recipe.verify,
     };
   });
 
-  const vulnerableCount = remediations.filter((r) => !r.target_pqc.startsWith("Already")).length;
+  const vulnerableCount = remediations.filter(
+    (r) => !r.target_pqc.startsWith("Already"),
+  ).length;
   const savedPct =
     doctrineLane && doctrineLane.total_qrd > 0
-      ? Math.max(0, Math.round(((doctrineLane.total_qrd - rawPlan.qrd_optimal) / doctrineLane.total_qrd) * 100))
+      ? Math.max(
+          0,
+          Math.round(
+            ((doctrineLane.total_qrd - rawPlan.qrd_optimal) /
+              doctrineLane.total_qrd) *
+              100,
+          ),
+        )
       : 0;
   const fallbackSummary =
     `Prioritized ${remediations.length} cryptographic assets (${vulnerableCount} requiring PQC transition) using ` +

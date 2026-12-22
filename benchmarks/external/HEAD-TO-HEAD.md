@@ -7,11 +7,11 @@ Measured 2026-09-18 with the deterministic scanner layers
 
 ## CryptoAPI-Bench (203 Java files: 187 misuse, 16 secure)
 
-| Metric | Value |
-|---|---|
-| Usage recall on misuse files | **164/187 = 0.877** |
-| Flag rate on secure (`*Corrected`) files | 12/16 = 0.750 |
-| File-level misuse precision | 164/176 = **0.932** |
+| Metric                                   | Value               |
+| ---------------------------------------- | ------------------- |
+| Usage recall on misuse files             | **164/187 = 0.877** |
+| Flag rate on secure (`*Corrected`) files | 12/16 = 0.750       |
+| File-level misuse precision              | 164/176 = **0.932** |
 
 Reading guide: this tool detects crypto **usage**, not misuse. Flagging a
 `*Corrected` file is correct behavior for a usage detector (the file uses
@@ -26,13 +26,13 @@ Only 71/121 cases map to files in the 8 shipped `-sources.jar`s; 50 case
 files are absent from this source subset and are **unevaluable here**
 (stated, not zero-filled).
 
-| Metric | Value |
-|---|---|
+| Metric                    | Value             |
+| ------------------------- | ----------------- |
 | Recall (TP cases flagged) | **33/34 = 0.971** |
-| File-level precision | 33/62 = **0.532** |
-| File-level F1 | **0.688** |
+| File-level precision      | 33/62 = **0.532** |
+| File-level F1             | **0.688**         |
 
-The 29 FPs are a file-level artifact: TN *lines* live in files that contain
+The 29 FPs are a file-level artifact: TN _lines_ live in files that contain
 real crypto elsewhere, which a usage detector correctly flags. Line-level
 scoring was attempted and **rejected**: ground-truth line numbers do not
 match the jar sources (e.g. GT-line 26 vs actual call at line 50 — version

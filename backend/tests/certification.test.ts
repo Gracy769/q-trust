@@ -1,7 +1,11 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { createHash } from "node:crypto";
 import type { Address } from "viem";
-import { canonicalJson, didKeyToPublicKey, issuerKeyPair } from "../src/services/vc.js";
+import {
+  canonicalJson,
+  didKeyToPublicKey,
+  issuerKeyPair,
+} from "../src/services/vc.js";
 import { ed25519 } from "@noble/curves/ed25519";
 import {
   BUNDLE_SCHEMA,
@@ -57,7 +61,9 @@ const ATTESTATION = {
   revoked: false,
 };
 
-function makeDeps(overrides: Partial<CertificationDeps> = {}): CertificationDeps {
+function makeDeps(
+  overrides: Partial<CertificationDeps> = {},
+): CertificationDeps {
   const anchor: BundleAnchor = {
     chain_id: 84532,
     chain_name: "Base Sepolia",
@@ -86,8 +92,18 @@ function makeDeps(overrides: Partial<CertificationDeps> = {}): CertificationDeps
       source: "indexer",
     }),
     assets: async () => ({ items: [ASSET], total: 1, offset: 0, limit: 200 }),
-    migrations: async () => ({ items: [MIGRATION], total: 1, offset: 0, limit: 200 }),
-    attestations: async () => ({ items: [ATTESTATION], total: 1, offset: 0, limit: 200 }),
+    migrations: async () => ({
+      items: [MIGRATION],
+      total: 1,
+      offset: 0,
+      limit: 200,
+    }),
+    attestations: async () => ({
+      items: [ATTESTATION],
+      total: 1,
+      offset: 0,
+      limit: 200,
+    }),
     audit: async () => ({
       org_address: ORG,
       exists: true,
@@ -133,7 +149,9 @@ describe("certification bundle issuance", () => {
 
   it("commits a digest over the full contents", async () => {
     const bundle = await issueCertification({ org: ORG, now: NOW }, makeDeps());
-    expect(bundle.digest).toBe(bundleDigest(bundle as unknown as Record<string, unknown>));
+    expect(bundle.digest).toBe(
+      bundleDigest(bundle as unknown as Record<string, unknown>),
+    );
     expect(bundle.evidence.merkle_root).toMatch(/^0x[0-9a-f]{64}$/);
   });
 
@@ -142,11 +160,19 @@ describe("certification bundle issuance", () => {
     // The bundle is meant to be self-contained evidence: what the indexer and
     // registry returned must appear verbatim, not a hash of an empty object.
     expect(
-      bundle.evidence.leaves.map((leaf) => ({ kind: leaf.kind, id: leaf.id, record: leaf.record })),
+      bundle.evidence.leaves.map((leaf) => ({
+        kind: leaf.kind,
+        id: leaf.id,
+        record: leaf.record,
+      })),
     ).toEqual([
       { kind: "asset", id: ASSET.asset_id, record: ASSET },
       { kind: "migration", id: MIGRATION.migration_id, record: MIGRATION },
-      { kind: "attestation", id: ATTESTATION.attestation_id, record: ATTESTATION },
+      {
+        kind: "attestation",
+        id: ATTESTATION.attestation_id,
+        record: ATTESTATION,
+      },
       {
         kind: "audit",
         id: `audit:${ORG.toLowerCase()}`,
@@ -160,7 +186,9 @@ describe("certification bundle issuance", () => {
     ]);
     for (const leaf of bundle.evidence.leaves) {
       expect(leaf.digest, leaf.id).toBe(
-        createHash("sha256").update(canonicalJson(leaf.record), "utf8").digest("hex"),
+        createHash("sha256")
+          .update(canonicalJson(leaf.record), "utf8")
+          .digest("hex"),
       );
     }
     expect(bundle.evidence.leaf_count).toBe(4);
@@ -198,16 +226,33 @@ describe("certification bundle issuance", () => {
       }),
       assets: async () => ({ items: [], total: 0, offset: 0, limit: 200 }),
       migrations: async () => ({ items: [], total: 0, offset: 0, limit: 200 }),
-      attestations: async () => ({ items: [], total: 0, offset: 0, limit: 200 }),
-      audit: async () => ({ org_address: ORG, exists: false, result: "None", result_code: 0, timestamp: 0 }),
+      attestations: async () => ({
+        items: [],
+        total: 0,
+        offset: 0,
+        limit: 200,
+      }),
+      audit: async () => ({
+        org_address: ORG,
+        exists: false,
+        result: "None",
+        result_code: 0,
+        timestamp: 0,
+      }),
       // Root present + checked so the assets gate is the only refusal (Phase 6
       // made a missing/unchecked root a refusal under every policy).
-      revocation: async () => ({ checked: true, root: `0x${"9".repeat(64)}`, configured: true }),
+      revocation: async () => ({
+        checked: true,
+        root: `0x${"9".repeat(64)}`,
+        configured: true,
+      }),
     });
-    await expect(issueCertification({ org: ORG, now: NOW }, deps)).rejects.toBeInstanceOf(
-      CertificationRefusedError,
-    );
-    await expect(issueCertification({ org: ORG, now: NOW }, deps)).rejects.toMatchObject({
+    await expect(
+      issueCertification({ org: ORG, now: NOW }, deps),
+    ).rejects.toBeInstanceOf(CertificationRefusedError);
+    await expect(
+      issueCertification({ org: ORG, now: NOW }, deps),
+    ).rejects.toMatchObject({
       reasons: [expect.stringContaining("no registered assets")],
     });
   });
@@ -222,7 +267,9 @@ describe("certification bundle issuance", () => {
         timestamp: Math.floor(NOW.getTime() / 1000) - 3600,
       }),
     });
-    await expect(issueCertification({ org: ORG, now: NOW }, deps)).rejects.toMatchObject({
+    await expect(
+      issueCertification({ org: ORG, now: NOW }, deps),
+    ).rejects.toMatchObject({
       reasons: [expect.stringContaining("audit failed")],
     });
   });
@@ -250,19 +297,29 @@ describe("certification bundle issuance", () => {
     // default policy too, so the CONDITIONAL path is exercised with a missing
     // audit only (revocation root present from makeDeps).
     const deps = makeDeps({
-      audit: async () => ({ org_address: ORG, exists: false, result: "None", result_code: 0, timestamp: 0 }),
+      audit: async () => ({
+        org_address: ORG,
+        exists: false,
+        result: "None",
+        result_code: 0,
+        timestamp: 0,
+      }),
     });
     const bundle = await issueCertification({ org: ORG, now: NOW }, deps);
     expect(bundle.verdict).toBe("CONDITIONAL");
     expect(bundle.caveats.join(" ")).toMatch(/no audit recorded/);
-    expect((await verifyCertificationBundle(bundle, { now: NOW })).valid).toBe(true);
+    expect((await verifyCertificationBundle(bundle, { now: NOW })).valid).toBe(
+      true,
+    );
   });
 
   it("refuses when no revocation root is published, even under the default policy", async () => {
     const deps = makeDeps({
       revocation: async () => ({ checked: true, root: null, configured: true }),
     });
-    await expect(issueCertification({ org: ORG, now: NOW }, deps)).rejects.toMatchObject({
+    await expect(
+      issueCertification({ org: ORG, now: NOW }, deps),
+    ).rejects.toMatchObject({
       reasons: expect.arrayContaining([
         expect.stringContaining("policy requires a published revocation root"),
       ]),
@@ -297,7 +354,10 @@ describe("certification bundle issuance", () => {
       issueCertification({ org: ORG, policy: "nope", now: NOW }, makeDeps()),
     ).rejects.toBeInstanceOf(CertificationPolicyError);
     await expect(
-      issueCertification({ org: ORG, validity_days: 400, now: NOW }, makeDeps()),
+      issueCertification(
+        { org: ORG, validity_days: 400, now: NOW },
+        makeDeps(),
+      ),
     ).rejects.toBeInstanceOf(CertificationPolicyError);
     expect(getCertificationPolicy("strict").max_validity_days).toBe(90);
   });
@@ -322,8 +382,19 @@ describe("certification bundle issuance", () => {
         limit,
       }),
       migrations: async () => ({ items: [], total: 0, offset: 0, limit: 200 }),
-      attestations: async () => ({ items: [], total: 0, offset: 0, limit: 200 }),
-      audit: async () => ({ org_address: ORG, exists: false, result: "None", result_code: 0, timestamp: 0 }),
+      attestations: async () => ({
+        items: [],
+        total: 0,
+        offset: 0,
+        limit: 200,
+      }),
+      audit: async () => ({
+        org_address: ORG,
+        exists: false,
+        result: "None",
+        result_code: 0,
+        timestamp: 0,
+      }),
     });
     const bundle = await issueCertification(
       { org: ORG, now: NOW, evidence_limit: 10, policy: "default" },
@@ -406,7 +477,10 @@ describe("certification bundle verification (fail-closed)", () => {
       { org: ORG, policy: "regulated", now: NOW },
       makeDeps(),
     );
-    const copy = JSON.parse(JSON.stringify(regulated)) as Record<string, unknown>;
+    const copy = JSON.parse(JSON.stringify(regulated)) as Record<
+      string,
+      unknown
+    >;
     const claims = copy.claims as Record<string, unknown>;
     const rev = claims.revocation as Record<string, unknown>;
     rev.root = null;
@@ -441,8 +515,12 @@ describe("certification bundle verification (fail-closed)", () => {
 
   it("rejects non-bundles and unsupported schemas", async () => {
     expect((await verifyCertificationBundle(null)).valid).toBe(false);
-    expect((await verifyCertificationBundle({ schema: "other" })).valid).toBe(false);
-    expect((await verifyCertificationBundle({ schema: BUNDLE_SCHEMA })).valid).toBe(false);
+    expect((await verifyCertificationBundle({ schema: "other" })).valid).toBe(
+      false,
+    );
+    expect(
+      (await verifyCertificationBundle({ schema: BUNDLE_SCHEMA })).valid,
+    ).toBe(false);
   });
 
   it("enforces a pinned issuer DID when one is supplied", async () => {
@@ -466,7 +544,10 @@ describe("certification bundle verification (fail-closed)", () => {
   it("reports a chain anchor mismatch when re-anchoring is requested", async () => {
     // check_chain touches the real RPC client; with no node reachable the
     // verifier must fail closed rather than silently pass.
-    const result = await verifyCertificationBundle(bundle, { now: NOW, check_chain: true });
+    const result = await verifyCertificationBundle(bundle, {
+      now: NOW,
+      check_chain: true,
+    });
     expect(result.valid).toBe(false);
     expect(["unavailable", "mismatch"]).toContain(result.chain_anchor);
   });
@@ -474,7 +555,8 @@ describe("certification bundle verification (fail-closed)", () => {
 
 describe("merkle commitment", () => {
   it("is order-independent and changes on any input change", () => {
-    const leaf = (id: string) => evidenceLeafHash({ kind: "asset", id, digest: "0".repeat(64) });
+    const leaf = (id: string) =>
+      evidenceLeafHash({ kind: "asset", id, digest: "0".repeat(64) });
     const a = leaf("a");
     const b = leaf("b");
     const c = leaf("c");
@@ -483,8 +565,16 @@ describe("merkle commitment", () => {
   });
 
   it("handles empty and odd-sized trees deterministically", () => {
-    const a = evidenceLeafHash({ kind: "asset", id: "a", digest: "0".repeat(64) });
-    const b = evidenceLeafHash({ kind: "asset", id: "b", digest: "1".repeat(64) });
+    const a = evidenceLeafHash({
+      kind: "asset",
+      id: "a",
+      digest: "0".repeat(64),
+    });
+    const b = evidenceLeafHash({
+      kind: "asset",
+      id: "b",
+      digest: "1".repeat(64),
+    });
     expect(merkleRoot([])).toMatch(/^0x[0-9a-f]{64}$/);
     expect(merkleRoot([])).toBe(merkleRoot([]));
     expect(merkleRoot([a])).toMatch(/^0x[0-9a-f]{64}$/);
@@ -514,10 +604,14 @@ describe("published issuer identity", () => {
     const identity = certificationIssuerIdentity();
     const publicKey = didKeyToPublicKey(identity.issuer);
     expect(publicKey).not.toBeNull();
-    expect(identity.public_key_multibase).toBe(identity.issuer.slice("did:key:".length));
+    expect(identity.public_key_multibase).toBe(
+      identity.issuer.slice("did:key:".length),
+    );
     expect(identity.key_fingerprint).toMatch(/^[0-9a-f]{64}$/);
     expect(identity.key_fingerprint).toBe(
-      createHash("sha256").update(publicKey as Uint8Array).digest("hex"),
+      createHash("sha256")
+        .update(publicKey as Uint8Array)
+        .digest("hex"),
     );
     // The seed under test; a leak here would be a key disclosure through an
     // unauthenticated endpoint.

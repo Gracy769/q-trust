@@ -1,4 +1,5 @@
 """Tests for the qtrust_inspector scanner package."""
+
 import base64
 import json
 import struct
@@ -34,9 +35,7 @@ def test_scan_result_properties():
             AssetFinding(
                 asset_type="tls_certificate", host="b.com", port=443, algorithm="ECC-P256"
             ),
-            AssetFinding(
-                asset_type="ssh_host_key", host="c.com", port=22, algorithm="ssh-ed25519"
-            ),
+            AssetFinding(asset_type="ssh_host_key", host="c.com", port=22, algorithm="ssh-ed25519"),
         ],
     )
     assert result.finding_count == 3
@@ -127,7 +126,9 @@ def test_read_ssh_packet_handles_fragmented_reads():
 
 
 def test_read_ssh_packet_rejects_oversized_and_invalid_lengths():
-    oversized = _FragmentedSocket([struct.pack(">I", scanner_module.MAX_SSH_PACKET_LENGTH + 1) + b"\\x04"])
+    oversized = _FragmentedSocket(
+        [struct.pack(">I", scanner_module.MAX_SSH_PACKET_LENGTH + 1) + b"\\x04"]
+    )
     assert CryptoScanner._read_ssh_packet(oversized) is None
 
     invalid_padding = _FragmentedSocket([struct.pack(">I", 5) + b"\\x05"])
@@ -233,7 +234,18 @@ def test_cli_still_scans_real_directory(tmp_path):
     pkg = tmp_path / "proj"
     pkg.mkdir()
     (pkg / "app.py").write_text("import rsa\nrsa.newkeys(2048)\n")
-    result = runner.invoke(app, ["scan", str(pkg), "--no-risk", "--no-source", "--no-manifests", "--no-binaries", "--no-ast"])
+    result = runner.invoke(
+        app,
+        [
+            "scan",
+            str(pkg),
+            "--no-risk",
+            "--no-source",
+            "--no-manifests",
+            "--no-binaries",
+            "--no-ast",
+        ],
+    )
     assert result.exit_code == 0, result.output
 
 
@@ -259,7 +271,16 @@ def test_cli_scan_ci_gate_fails_on_high_finding(tmp_path):
     pkg = _weak_crypto_project(tmp_path)
     result = runner.invoke(
         app,
-        ["scan", str(pkg), "--no-risk", "--no-source", "--no-manifests", "--no-binaries", "--ci-gate", "high"],
+        [
+            "scan",
+            str(pkg),
+            "--no-risk",
+            "--no-source",
+            "--no-manifests",
+            "--no-binaries",
+            "--ci-gate",
+            "high",
+        ],
     )
     assert result.exit_code == 1, result.output
     assert "CI gate failed" in " ".join(result.output.split())
@@ -274,7 +295,16 @@ def test_cli_scan_ci_gate_passes_below_threshold(tmp_path):
     pkg = _weak_crypto_project(tmp_path)
     result = runner.invoke(
         app,
-        ["scan", str(pkg), "--no-risk", "--no-source", "--no-manifests", "--no-binaries", "--ci-gate", "critical"],
+        [
+            "scan",
+            str(pkg),
+            "--no-risk",
+            "--no-source",
+            "--no-manifests",
+            "--no-binaries",
+            "--ci-gate",
+            "critical",
+        ],
     )
     assert result.exit_code == 0, result.output
     assert "CI gate passed" in " ".join(result.output.split())
@@ -289,7 +319,16 @@ def test_cli_scan_ci_gate_rejects_unknown_threshold(tmp_path):
     pkg = _weak_crypto_project(tmp_path)
     result = runner.invoke(
         app,
-        ["scan", str(pkg), "--no-risk", "--no-source", "--no-manifests", "--no-binaries", "--ci-gate", "severe"],
+        [
+            "scan",
+            str(pkg),
+            "--no-risk",
+            "--no-source",
+            "--no-manifests",
+            "--no-binaries",
+            "--ci-gate",
+            "severe",
+        ],
     )
     assert result.exit_code == 2, result.output
     assert "must be one of" in " ".join(result.output.split())
@@ -306,10 +345,16 @@ def test_cli_scan_writes_sarif_before_ci_gate_fails(tmp_path):
     result = runner.invoke(
         app,
         [
-            "scan", str(pkg),
-            "--no-risk", "--no-source", "--no-manifests", "--no-binaries",
-            "--sarif", str(sarif_path),
-            "--ci-gate", "high",
+            "scan",
+            str(pkg),
+            "--no-risk",
+            "--no-source",
+            "--no-manifests",
+            "--no-binaries",
+            "--sarif",
+            str(sarif_path),
+            "--ci-gate",
+            "high",
         ],
     )
     assert result.exit_code == 1, result.output

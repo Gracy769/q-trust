@@ -1,4 +1,5 @@
 """Smoke tests for QTrustClient."""
+
 import hashlib
 
 import pytest
@@ -90,10 +91,7 @@ def test_readonly_mode_constructor(monkeypatch):
         assert "private key" in str(e)
 
     client2 = QTrustClient(
-        private_key=(
-            "0xac0974bec39a17e36ba4a6b4d238ff944"
-            "bacb478cbed5efcae784d7bf4f2ff80"
-        ),
+        private_key=("0xac0974bec39a17e36ba4a6b4d238ff944" "bacb478cbed5efcae784d7bf4f2ff80"),
         rpc_url="http://127.0.0.1:8545",
         chain_id=84532,
     )

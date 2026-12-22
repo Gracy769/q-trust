@@ -40,7 +40,8 @@ vi.mock("next/navigation", () => ({ notFound: vi.fn() }));
 import VerificationPage from "../page";
 
 function textOf(node: ReactNode): string {
-  if (node === null || node === undefined || typeof node === "boolean") return "";
+  if (node === null || node === undefined || typeof node === "boolean")
+    return "";
   if (typeof node === "string") return node;
   if (typeof node === "number") return String(node);
   if (Array.isArray(node)) return node.map(textOf).join("");
@@ -56,7 +57,12 @@ function codeTextIn(root: ReactNode): string | null {
   const stack: ReactNode[] = [root];
   while (stack.length > 0) {
     const current = stack.pop();
-    if (current === null || current === undefined || typeof current === "boolean") continue;
+    if (
+      current === null ||
+      current === undefined ||
+      typeof current === "boolean"
+    )
+      continue;
     if (Array.isArray(current)) {
       stack.push(...current);
       continue;
@@ -65,10 +71,16 @@ function codeTextIn(root: ReactNode): string | null {
     if (typeof element !== "object" || !("type" in element)) continue;
     if (element.type === "code") return textOf(element.props.children);
     if (typeof element.type === "function") {
-      stack.push((element.type as (props: unknown) => ReactNode)(element.props));
+      stack.push(
+        (element.type as (props: unknown) => ReactNode)(element.props),
+      );
       continue;
     }
-    if (element.props && typeof element.props === "object" && "children" in element.props) {
+    if (
+      element.props &&
+      typeof element.props === "object" &&
+      "children" in element.props
+    ) {
       stack.push((element.props as { children?: ReactNode }).children);
     }
   }
@@ -89,7 +101,12 @@ function allTextIn(root: ReactNode): string {
   const stack: ReactNode[] = [root];
   while (stack.length > 0) {
     const current = stack.pop();
-    if (current === null || current === undefined || typeof current === "boolean") continue;
+    if (
+      current === null ||
+      current === undefined ||
+      typeof current === "boolean"
+    )
+      continue;
     if (typeof current === "string" || typeof current === "number") {
       parts.push(String(current));
       continue;
@@ -101,10 +118,16 @@ function allTextIn(root: ReactNode): string {
     const element = current as ReactElement<{ children?: ReactNode }>;
     if (typeof element !== "object" || !("type" in element)) continue;
     if (typeof element.type === "function") {
-      stack.push((element.type as (props: unknown) => ReactNode)(element.props));
+      stack.push(
+        (element.type as (props: unknown) => ReactNode)(element.props),
+      );
       continue;
     }
-    if (element.props && typeof element.props === "object" && "children" in element.props) {
+    if (
+      element.props &&
+      typeof element.props === "object" &&
+      "children" in element.props
+    ) {
       stack.push((element.props as { children?: ReactNode }).children);
     }
   }
@@ -117,12 +140,16 @@ describe("/v/[id] unreachable-branch CLI snippet (audit H-7)", () => {
     apiMocks.fetchAssetVerification.mockReset();
     // Non-404 failure drives the page into the unreachable branch.
     apiMocks.fetchAsset.mockRejectedValue(new Error("502 Bad Gateway"));
-    apiMocks.fetchAssetVerification.mockRejectedValue(new Error("502 Bad Gateway"));
+    apiMocks.fetchAssetVerification.mockRejectedValue(
+      new Error("502 Bad Gateway"),
+    );
   });
 
   it("renders the asset id verbatim for a well-formed id", async () => {
     const id = `0x${"ab".repeat(32)}`;
-    expect(await unavailableCliSnippet(id)).toBe(`crypto-inspector verify ${id}`);
+    expect(await unavailableCliSnippet(id)).toBe(
+      `crypto-inspector verify ${id}`,
+    );
   });
 
   it("substitutes a literal placeholder for a poisoned id", async () => {

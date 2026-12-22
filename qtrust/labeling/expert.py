@@ -7,6 +7,7 @@ Each sample: asset_a, asset_b, preference, expert_confidence, domain.
 
 Pairwise preference data beats predicting risk=87.
 """
+
 from __future__ import annotations
 
 import json

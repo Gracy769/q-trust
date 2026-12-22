@@ -19,9 +19,16 @@ export interface BentoGridProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
 }
 
-export function BentoGrid({ children, className = "", ...props }: BentoGridProps) {
+export function BentoGrid({
+  children,
+  className = "",
+  ...props
+}: BentoGridProps) {
   return (
-    <div className={`grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 ${className}`.trim()} {...props}>
+    <div
+      className={`grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 ${className}`.trim()}
+      {...props}
+    >
       {children}
     </div>
   );
@@ -44,7 +51,16 @@ export interface BentoCardProps {
   className?: string;
 }
 
-export function BentoCard({ eyebrow, icon: Icon, title, titleAs: Title = "h3", titleClassName = "", body, children, className = "" }: BentoCardProps) {
+export function BentoCard({
+  eyebrow,
+  icon: Icon,
+  title,
+  titleAs: Title = "h3",
+  titleClassName = "",
+  body,
+  children,
+  className = "",
+}: BentoCardProps) {
   return (
     <article
       className={`relative flex h-full flex-col rounded-2xl border border-night-edge bg-night-raised p-6 text-night-ink ${className}`.trim()}
@@ -65,8 +81,14 @@ export function BentoCard({ eyebrow, icon: Icon, title, titleAs: Title = "h3", t
           )}
         </div>
       )}
-      <Title className={`mt-5 text-2xl font-semibold tracking-[-0.04em] ${titleClassName}`.trim()}>{title}</Title>
-      {body && <p className="mt-3 text-sm leading-6 text-night-ink-soft">{body}</p>}
+      <Title
+        className={`mt-5 text-2xl font-semibold tracking-[-0.04em] ${titleClassName}`.trim()}
+      >
+        {title}
+      </Title>
+      {body && (
+        <p className="mt-3 text-sm leading-6 text-night-ink-soft">{body}</p>
+      )}
       {children && <div className="mt-auto pt-5">{children}</div>}
     </article>
   );

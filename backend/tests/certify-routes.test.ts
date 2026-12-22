@@ -4,7 +4,11 @@ import Fastify, { type FastifyInstance } from "fastify";
 vi.mock("../src/services/certification.js", () => {
   class CertificationPolicyError extends Error {}
   class CertificationRefusedError extends Error {
-    constructor(message: string, public reasons: string[], public policy: unknown) {
+    constructor(
+      message: string,
+      public reasons: string[],
+      public policy: unknown,
+    ) {
       super(message);
     }
   }
@@ -14,7 +18,12 @@ vi.mock("../src/services/certification.js", () => {
     issueCertification: vi.fn(),
     verifyCertificationBundle: vi.fn(),
     certificationPolicySummary: vi.fn(() => [
-      { id: "qtrust.certification.default", version: "1.0.0", description: "baseline", max_validity_days: 365 },
+      {
+        id: "qtrust.certification.default",
+        version: "1.0.0",
+        description: "baseline",
+        max_validity_days: 365,
+      },
     ]),
     certificationIssuerIdentity: vi.fn(() => ({
       schema: "qtrust.certification.v1",
@@ -65,14 +74,26 @@ describe("POST /v1/certify", () => {
     expect(res.statusCode).toBe(200);
     expect(res.json()).toMatchObject({ verdict: "CERTIFIED" });
     expect(issueCertification).toHaveBeenCalledWith(
-      expect.objectContaining({ org: ORG, policy: "default", validity_days: 14 }),
+      expect.objectContaining({
+        org: ORG,
+        policy: "default",
+        validity_days: 14,
+      }),
     );
   });
 
   it("rejects a missing or malformed org", async () => {
     const app = await buildApp();
-    const missing = await app.inject({ method: "POST", url: "/v1/certify", payload: {} });
-    const bad = await app.inject({ method: "POST", url: "/v1/certify", payload: { org: "0xnope" } });
+    const missing = await app.inject({
+      method: "POST",
+      url: "/v1/certify",
+      payload: {},
+    });
+    const bad = await app.inject({
+      method: "POST",
+      url: "/v1/certify",
+      payload: { org: "0xnope" },
+    });
     const nonInteger = await app.inject({
       method: "POST",
       url: "/v1/certify",
@@ -89,10 +110,16 @@ describe("POST /v1/certify", () => {
 
   it("maps a refused issuance to 409 with the policy reasons", async () => {
     vi.mocked(issueCertification).mockRejectedValue(
-      new CertificationRefusedError("refused", ["no registered assets"], { id: "p" }),
+      new CertificationRefusedError("refused", ["no registered assets"], {
+        id: "p",
+      }),
     );
     const app = await buildApp();
-    const res = await app.inject({ method: "POST", url: "/v1/certify", payload: { org: ORG } });
+    const res = await app.inject({
+      method: "POST",
+      url: "/v1/certify",
+      payload: { org: ORG },
+    });
     await app.close();
 
     expect(res.statusCode).toBe(409);
@@ -103,7 +130,9 @@ describe("POST /v1/certify", () => {
   });
 
   it("maps an invalid policy to 400 and an evidence outage to 503", async () => {
-    vi.mocked(issueCertification).mockRejectedValueOnce(new CertificationPolicyError("bad policy"));
+    vi.mocked(issueCertification).mockRejectedValueOnce(
+      new CertificationPolicyError("bad policy"),
+    );
     const app = await buildApp();
     const invalid = await app.inject({
       method: "POST",
@@ -112,7 +141,11 @@ describe("POST /v1/certify", () => {
     });
 
     vi.mocked(issueCertification).mockRejectedValueOnce(new Error("RPC down"));
-    const outage = await app.inject({ method: "POST", url: "/v1/certify", payload: { org: ORG } });
+    const outage = await app.inject({
+      method: "POST",
+      url: "/v1/certify",
+      payload: { org: ORG },
+    });
     await app.close();
 
     expect(invalid.statusCode).toBe(400);
@@ -124,7 +157,9 @@ describe("POST /v1/certify", () => {
 
 describe("POST /v1/certify/verify", () => {
   it("verifies offline by default and never allows silent chain checks", async () => {
-    vi.mocked(verifyCertificationBundle).mockResolvedValue({ valid: true } as never);
+    vi.mocked(verifyCertificationBundle).mockResolvedValue({
+      valid: true,
+    } as never);
     const app = await buildApp();
 
     const res = await app.inject({
@@ -136,33 +171,49 @@ describe("POST /v1/certify/verify", () => {
 
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual({ valid: true });
-    expect(verifyCertificationBundle).toHaveBeenCalledWith(expect.anything(), { check_chain: false });
+    expect(verifyCertificationBundle).toHaveBeenCalledWith(expect.anything(), {
+      check_chain: false,
+    });
   });
 
   it("passes check_chain through when explicitly requested", async () => {
-    vi.mocked(verifyCertificationBundle).mockResolvedValue({ valid: false, chain_anchor: "unavailable" } as never);
+    vi.mocked(verifyCertificationBundle).mockResolvedValue({
+      valid: false,
+      chain_anchor: "unavailable",
+    } as never);
     const app = await buildApp();
     const res = await app.inject({
       method: "POST",
       url: "/v1/certify/verify",
-      payload: { bundle: { schema: "qtrust.certification.v1" }, check_chain: true },
+      payload: {
+        bundle: { schema: "qtrust.certification.v1" },
+        check_chain: true,
+      },
     });
     await app.close();
 
-    expect(verifyCertificationBundle).toHaveBeenCalledWith(expect.anything(), { check_chain: true });
+    expect(verifyCertificationBundle).toHaveBeenCalledWith(expect.anything(), {
+      check_chain: true,
+    });
     expect(res.json().chain_anchor).toBe("unavailable");
   });
 
   it("rejects a missing bundle payload", async () => {
     const app = await buildApp();
-    const res = await app.inject({ method: "POST", url: "/v1/certify/verify", payload: {} });
+    const res = await app.inject({
+      method: "POST",
+      url: "/v1/certify/verify",
+      payload: {},
+    });
     await app.close();
     expect(res.statusCode).toBe(400);
     expect(res.json().code).toBe("invalid_bundle");
   });
 
   it("forwards a pinned trust anchor and rejects a non-string one", async () => {
-    vi.mocked(verifyCertificationBundle).mockResolvedValue({ valid: true } as never);
+    vi.mocked(verifyCertificationBundle).mockResolvedValue({
+      valid: true,
+    } as never);
     const app = await buildApp();
 
     const pinned = await app.inject({
@@ -182,12 +233,18 @@ describe("POST /v1/certify/verify", () => {
     const bad = await app.inject({
       method: "POST",
       url: "/v1/certify/verify",
-      payload: { bundle: { schema: "qtrust.certification.v1" }, trust_anchor_did: 42 },
+      payload: {
+        bundle: { schema: "qtrust.certification.v1" },
+        trust_anchor_did: 42,
+      },
     });
     const tooLong = await app.inject({
       method: "POST",
       url: "/v1/certify/verify",
-      payload: { bundle: { schema: "qtrust.certification.v1" }, trust_anchor_did: `did:key:${"z".repeat(600)}` },
+      payload: {
+        bundle: { schema: "qtrust.certification.v1" },
+        trust_anchor_did: `did:key:${"z".repeat(600)}`,
+      },
     });
     await app.close();
 
@@ -200,7 +257,10 @@ describe("POST /v1/certify/verify", () => {
 describe("GET /v1/certify/policies", () => {
   it("lists admission policies", async () => {
     const app = await buildApp();
-    const res = await app.inject({ method: "GET", url: "/v1/certify/policies" });
+    const res = await app.inject({
+      method: "GET",
+      url: "/v1/certify/policies",
+    });
     await app.close();
     expect(res.statusCode).toBe(200);
     expect(res.json().policies[0].id).toContain("qtrust.certification");
@@ -240,7 +300,9 @@ describe("GET /v1/certify/issuer", () => {
 
   it("fails closed when the configured issuer seed is unusable", async () => {
     vi.mocked(certificationIssuerIdentity).mockImplementationOnce(() => {
-      throw new Error("QTRUST_VC_ISSUER_KEY must be a 32-byte hex key in production");
+      throw new Error(
+        "QTRUST_VC_ISSUER_KEY must be a 32-byte hex key in production",
+      );
     });
     const app = await buildApp();
     const res = await app.inject({ method: "GET", url: "/v1/certify/issuer" });
@@ -248,6 +310,8 @@ describe("GET /v1/certify/issuer", () => {
 
     expect(res.statusCode).toBe(503);
     expect(res.json().code).toBe("issuer_unavailable");
-    expect(JSON.stringify(res.json())).not.toContain("QTRUST_VC_ISSUER_KEY=1111");
+    expect(JSON.stringify(res.json())).not.toContain(
+      "QTRUST_VC_ISSUER_KEY=1111",
+    );
   });
 });

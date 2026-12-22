@@ -8,19 +8,19 @@ Q-Trust is a post-quantum cryptography (PQC) migration assurance platform that r
 
 All eleven contracts are Solidity 0.8.24, UUPS-proxy upgradeable via OpenZeppelin `ERC1967Proxy`, and use `AccessControl` role-based permissions. Admin operations route through `QTrustGovernance` (7-day timelock, `DEFAULT_DELAY = 7 days`). Gasless meta-transactions use EIP-712 typed signatures with nonce tracking.
 
-| Contract | Description |
-|---|---|
-| **AssetRegistry** | Registers CBOM hashes (SHA-256) with IPFS metadata URIs; supports EIP-712 gasless registration. |
-| **VendorRegistry** | Vendors (DigiCert, Thales, AWS) post PQC-readiness attestations per product/version/algorithm. |
-| **MigrationRegistry** | Records each migration step (from-algo → to-algo) with evidence hashes; validates asset existence against AssetRegistry. |
-| **AuditRegistry** | Third-party auditors post attestation results (Passed/Failed/Conditional); binds to on-chain migration count. |
-| **EvidenceRegistry** | Stores verifiable evidence records (hashes + metadata) referenced by audits and migrations for tamper-evident traceability. |
-| **QTrustGovernance** | Timelock-gated wrapper around the four core registries for pausing, retiring, role grants, and upgrades. |
-| **RevocationAnchor** | Anchors off-chain Merkle roots for privacy-preserving credential revocation checks. |
-| **PolicyCommitment** | Versioned on-chain policy hash anchors for reproducible trust assessments. |
-| **ComplianceAttestation** | Records regulatory/compliance attestations (jurisdiction, standard, status) bound to assets and vendors. |
-| **SchemaRegistry** | Registers JSON Schema documents for CBOM/credential formats with cross-domain equivalence mappings. |
-| **TrustAnchorRegistry** | Accreditation of credential issuers by governance multisig; verifiers reject non-accredited issuers. |
+| Contract                  | Description                                                                                                                 |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| **AssetRegistry**         | Registers CBOM hashes (SHA-256) with IPFS metadata URIs; supports EIP-712 gasless registration.                             |
+| **VendorRegistry**        | Vendors (DigiCert, Thales, AWS) post PQC-readiness attestations per product/version/algorithm.                              |
+| **MigrationRegistry**     | Records each migration step (from-algo → to-algo) with evidence hashes; validates asset existence against AssetRegistry.    |
+| **AuditRegistry**         | Third-party auditors post attestation results (Passed/Failed/Conditional); binds to on-chain migration count.               |
+| **EvidenceRegistry**      | Stores verifiable evidence records (hashes + metadata) referenced by audits and migrations for tamper-evident traceability. |
+| **QTrustGovernance**      | Timelock-gated wrapper around the four core registries for pausing, retiring, role grants, and upgrades.                    |
+| **RevocationAnchor**      | Anchors off-chain Merkle roots for privacy-preserving credential revocation checks.                                         |
+| **PolicyCommitment**      | Versioned on-chain policy hash anchors for reproducible trust assessments.                                                  |
+| **ComplianceAttestation** | Records regulatory/compliance attestations (jurisdiction, standard, status) bound to assets and vendors.                    |
+| **SchemaRegistry**        | Registers JSON Schema documents for CBOM/credential formats with cross-domain equivalence mappings.                         |
+| **TrustAnchorRegistry**   | Accreditation of credential issuers by governance multisig; verifiers reject non-accredited issuers.                        |
 
 ## Backend API
 

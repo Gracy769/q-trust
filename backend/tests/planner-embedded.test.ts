@@ -15,13 +15,24 @@ import path from "node:path";
 process.env.QTRUST_PLANNER_MODE = "embedded";
 process.env.QTRUST_PLANNER_TODAY = "2026-10-28";
 
-const { planEmbedded, rlPlanEmbedded, plannerHealth, plannerErrorResponse, planObjectiveEmbedded, PlannerValidationError } =
-  await import("../src/services/planner-embedded.js");
+const {
+  planEmbedded,
+  rlPlanEmbedded,
+  plannerHealth,
+  plannerErrorResponse,
+  planObjectiveEmbedded,
+  PlannerValidationError,
+} = await import("../src/services/planner-embedded.js");
 const { registerReadRoutes } = await import("../src/routes/read.js");
 
-const CBOM_DIR = fileURLToPath(new URL("../../planner/data/real_cboms/", import.meta.url));
+const CBOM_DIR = fileURLToPath(
+  new URL("../../planner/data/real_cboms/", import.meta.url),
+);
 const PARITY = JSON.parse(
-  readFileSync(fileURLToPath(new URL("./fixtures/planner-parity.json", import.meta.url)), "utf8"),
+  readFileSync(
+    fileURLToPath(new URL("./fixtures/planner-parity.json", import.meta.url)),
+    "utf8",
+  ),
 ) as {
   plans: Record<
     string,
@@ -54,8 +65,13 @@ interface PlanItem {
   migrate_days: number;
 }
 
-function expectOrder(actual: PlanItem[], expected: Array<Record<string, unknown>>): void {
-  expect(actual.map((item) => item.asset_id)).toEqual(expected.map((item) => item.asset_id));
+function expectOrder(
+  actual: PlanItem[],
+  expected: Array<Record<string, unknown>>,
+): void {
+  expect(actual.map((item) => item.asset_id)).toEqual(
+    expected.map((item) => item.asset_id),
+  );
   expected.forEach((want, i) => {
     const got = actual[i]!;
     expect(got.algorithm).toBe(want.algorithm);
@@ -90,20 +106,25 @@ describe("embedded planner ↔ planner_core.py parity", () => {
     async (name, byDeadline) => {
       const cbom = loadCbom(name);
       for (const [deadline, expected] of Object.entries(byDeadline)) {
-        const result = (await planEmbedded({ cbom, deadline })) as { schedule: Record<string, unknown> };
+        const result = (await planEmbedded({ cbom, deadline })) as {
+          schedule: Record<string, unknown>;
+        };
         expect(result.schedule).toEqual(expected);
       }
     },
   );
 
-  it.each(Object.entries(PARITY.rl))("replays the RL rollout for %s", async (name, expected) => {
-    const result = (await rlPlanEmbedded({ cbom: loadCbom(name) })) as {
-      method: string;
-      migration_order: PlanItem[];
-    };
-    expect(result.method).toBe(expected.method);
-    expectOrder(result.migration_order, expected.order);
-  });
+  it.each(Object.entries(PARITY.rl))(
+    "replays the RL rollout for %s",
+    async (name, expected) => {
+      const result = (await rlPlanEmbedded({ cbom: loadCbom(name) })) as {
+        method: string;
+        migration_order: PlanItem[];
+      };
+      expect(result.method).toBe(expected.method);
+      expectOrder(result.migration_order, expected.order);
+    },
+  );
 
   it("serves a health report with an integrity-verified model", async () => {
     const health = (await plannerHealth()) as {
@@ -117,7 +138,9 @@ describe("embedded planner ↔ planner_core.py parity", () => {
   });
 
   it("maps failures to the Python planner's HTTP contract", () => {
-    expect(plannerErrorResponse(new Error("boom"))).toMatchObject({ status: 500 });
+    expect(plannerErrorResponse(new Error("boom"))).toMatchObject({
+      status: 500,
+    });
   });
 });
 
@@ -131,17 +154,35 @@ describe("POST /v1/plans (embedded mode)", () => {
 
   const cbom = {
     assets: [
-      { asset_id: "legacy-rsa", algorithm: "RSA-2048", key_size: 2048, criticality: "high", pqc_ready: false },
-      { asset_id: "modern", algorithm: "ML-KEM-768", key_size: 768, criticality: "medium", pqc_ready: true },
+      {
+        asset_id: "legacy-rsa",
+        algorithm: "RSA-2048",
+        key_size: 2048,
+        criticality: "high",
+        pqc_ready: false,
+      },
+      {
+        asset_id: "modern",
+        algorithm: "ML-KEM-768",
+        key_size: 768,
+        criticality: "medium",
+        pqc_ready: true,
+      },
     ],
   };
 
   it("plans in-process without dialing the remote planner", async () => {
-    const fetchSpy = vi.fn(() => Promise.reject(new Error("network disabled in test")));
+    const fetchSpy = vi.fn(() =>
+      Promise.reject(new Error("network disabled in test")),
+    );
     vi.stubGlobal("fetch", fetchSpy);
     const server = await app();
     try {
-      const res = await server.inject({ method: "POST", url: "/v1/plans", payload: { cbom } });
+      const res = await server.inject({
+        method: "POST",
+        url: "/v1/plans",
+        payload: { cbom },
+      });
       expect(res.statusCode).toBe(200);
       const body = res.json();
       expect(body.planner_mode).toBe("embedded-onnx");
@@ -156,7 +197,11 @@ describe("POST /v1/plans (embedded mode)", () => {
 
   it("rejects an empty asset list before planning", async () => {
     const server = await app();
-    const res = await server.inject({ method: "POST", url: "/v1/plans", payload: { cbom: { assets: [] } } });
+    const res = await server.inject({
+      method: "POST",
+      url: "/v1/plans",
+      payload: { cbom: { assets: [] } },
+    });
     expect(res.statusCode).toBe(400);
     await server.close();
   });
@@ -166,7 +211,9 @@ describe("POST /v1/plans (embedded mode)", () => {
     const res = await server.inject({
       method: "POST",
       url: "/v1/plans",
-      payload: { cbom: { assets: [{ algorithm: "RSA-2048", key_size: "big" }] } },
+      payload: {
+        cbom: { assets: [{ algorithm: "RSA-2048", key_size: "big" }] },
+      },
     });
     expect(res.statusCode).toBe(422);
     expect(res.json().detail).toContain("key_size");
@@ -187,7 +234,10 @@ describe("POST /v1/plans (embedded mode)", () => {
 
   it("reports planner health", async () => {
     const server = await app();
-    const res = await server.inject({ method: "GET", url: "/v1/planner/health" });
+    const res = await server.inject({
+      method: "GET",
+      url: "/v1/planner/health",
+    });
     expect(res.statusCode).toBe(200);
     expect(res.json()).toMatchObject({ mode: "embedded", status: "ok" });
     await server.close();
@@ -200,7 +250,6 @@ afterAll(() => {
 });
 
 describe("objective planner bounds (F3)", () => {
-
   function mkAssets(n: number): Array<Record<string, unknown>> {
     return Array.from({ length: n }, (_, i) => ({
       asset_id: `a-${i}`,

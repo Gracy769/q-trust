@@ -5,6 +5,7 @@ kendalltau was called on the two *order sequences* (node IDs per position)
 instead of on per-node ranks — silently understating tau for imperfect
 models (see CHANGELOG v2.1).
 """
+
 import torch
 
 from qtrust_planner.benchmark import score_order

@@ -97,7 +97,9 @@ export default function RiskGauge({ score, level, label }: RiskGaugeProps) {
           </span>
         </div>
       </div>
-      {label ? <span className="text-micro text-muted-foreground">{label}</span> : null}
+      {label ? (
+        <span className="text-micro text-muted-foreground">{label}</span>
+      ) : null}
       <span
         className={`inline-flex items-center rounded-full px-2.5 py-1 font-mono text-label font-semibold uppercase tracking-[0.16em] ring-1 ring-inset ring-current ${LEVEL_TEXT[level] ?? LEVEL_TEXT.NONE}`}
       >

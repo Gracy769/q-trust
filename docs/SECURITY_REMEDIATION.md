@@ -3,12 +3,14 @@
 ## Contracts (11 UUPS) — Production Trust Gap (QTRUST-010)
 
 **Current (honest README Reality Check):**
+
 - No independent audit
 - No Base Sepolia deployment (local anvil)
 - Deployer EOA governance
 - Backend-held relayer key
 
 **Fix:**
+
 ```
 Safe 2/3 → Timelock (7-day) → QTrustGovernance
 Relayer → KMS/HSM (AWS KMS, GCP HSM) with spend limits, rate limits, rotation, emergency revoke
@@ -16,11 +18,13 @@ Storage-layout CI, upgrade simulation, fork tests, timelocked upgrade announceme
 ```
 
 Grouping (QTRUST-011):
+
 ```
 CORE: Asset, Evidence, Migration
 TRUST: Vendor, TrustAnchor, Revocation, Governance
 COMPLIANCE: Audit, Compliance, Policy, Schema
 ```
+
 Keep separate contracts but centralize upgrade policy.
 
 **Next:** External audit (Trail of Bits / OpenZeppelin), Base Sepolia deploy, multisig + KMS relayer, then re-run `halmos` + `slither`.
@@ -32,7 +36,7 @@ Keep separate contracts but centralize upgrade policy.
 **Fix:** Store for every indexed event:
 
 ```ts
-block_number, block_hash, parent_hash, log_index, transaction_hash
+(block_number, block_hash, parent_hash, log_index, transaction_hash);
 ```
 
 Logic:

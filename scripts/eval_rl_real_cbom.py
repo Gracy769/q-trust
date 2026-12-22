@@ -32,6 +32,7 @@ Usage:
     python scripts/eval_rl_real_cbom.py --model planner/rl_agent_real.pt --out /tmp/rl_bench.json
     python scripts/eval_rl_real_cbom.py --n-envs 40 --pack-seed 99
 """
+
 from __future__ import annotations
 
 import argparse
@@ -83,14 +84,20 @@ def build_real_environments(n_envs: int, pack_seed: int) -> list[MigrationEnviro
     assets = [a for a in assets if a["algorithm"] != "Unknown" or a["key_size"]]
     packs = trm.pack_graph_cboms(assets, n_packs=n_envs, seed=pack_seed)
     from collections import Counter
+
     crit = Counter((a.get("criticality") or "medium") for a in assets)
     print(f"real-asset criticality (scan-derived): {dict(crit)}")
-    return [MigrationEnvironment.from_cbom(pack, seed=i) for i, pack in enumerate(packs)]
+    return [
+        MigrationEnvironment.from_cbom(pack, seed=i) for i, pack in enumerate(packs)
+    ]
+
 
 _CRIT_WEIGHT = {"low": 1, "medium": 2, "high": 3, "critical": 4}
 
 
-def _greedy_rollout(agent: MigrationAgent, env: MigrationEnvironment, device: str) -> tuple[float, int]:
+def _greedy_rollout(
+    agent: MigrationAgent, env: MigrationEnvironment, device: str
+) -> tuple[float, int]:
     state = env.reset()
     total_r = 0.0
     while state.available:
@@ -139,11 +146,19 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", type=str, default=str(DEFAULT_MODEL))
     parser.add_argument("--out", type=str, default=str(RESULT_PATH))
-    parser.add_argument("--seed", type=int, default=7, help="RNG seed for the random baseline")
+    parser.add_argument(
+        "--seed", type=int, default=7, help="RNG seed for the random baseline"
+    )
     parser.add_argument("--device", type=str, default=None)
-    parser.add_argument("--n-envs", type=int, default=40, help="number of packed real-CBOM envs")
-    parser.add_argument("--pack-seed", type=int, default=99,
-                        help="packing seed (99 = same packing as train_real_models.py)")
+    parser.add_argument(
+        "--n-envs", type=int, default=40, help="number of packed real-CBOM envs"
+    )
+    parser.add_argument(
+        "--pack-seed",
+        type=int,
+        default=99,
+        help="packing seed (99 = same packing as train_real_models.py)",
+    )
     args = parser.parse_args()
 
     device = str(resolve_device(args.device))
@@ -160,9 +175,13 @@ def main() -> None:
     agent_r, heur_r, rand_r = [], [], []
     agent_m, heur_m, rand_m, total = 0, 0, 0, 0
     agent_wins, ties = 0, 0
-    print(f"Device: {device} · {len(envs)} packed real-CBOM environments "
-          f"(pack_seed={args.pack_seed})\n")
-    print(f"{'env':>5} {'n':>4} {'agent':>8} {'heuristic':>9} {'random':>8}  delta_vs_heur")
+    print(
+        f"Device: {device} · {len(envs)} packed real-CBOM environments "
+        f"(pack_seed={args.pack_seed})\n"
+    )
+    print(
+        f"{'env':>5} {'n':>4} {'agent':>8} {'heuristic':>9} {'random':>8}  delta_vs_heur"
+    )
     for i, env in enumerate(envs):
         n = env.n_assets
         total += n
@@ -190,19 +209,24 @@ def main() -> None:
         "agent_std": round(statistics.stdev(agent_r), 3) if n > 1 else 0.0,
         "agent_min": round(min(agent_r), 3),
         "agent_max": round(max(agent_r), 3),
-        "packing": {"protocol": "pack_graph_cboms (train_real_models.py)",
-                     "n_packs": args.n_envs, "pack_seed": args.pack_seed,
-                     "env_sizes": sorted(len(e.assets) for e in envs)},
+        "packing": {
+            "protocol": "pack_graph_cboms (train_real_models.py)",
+            "n_packs": args.n_envs,
+            "pack_seed": args.pack_seed,
+            "env_sizes": sorted(len(e.assets) for e in envs),
+        },
         "criticality": "risk_criticality_from_scan (train_real_models.py): RSA-1024 -> critical, "
-                        "RSA<3072 -> high, expired/self-signed/near-expiry raise class; "
-                        "real TLS findings carry no explicit criticality (previous all-medium "
-                        "default made the benchmark degenerate)",
+        "RSA<3072 -> high, expired/self-signed/near-expiry raise class; "
+        "real TLS findings carry no explicit criticality (previous all-medium "
+        "default made the benchmark degenerate)",
         "agent_completion_rate": round(agent_m / total, 4),
         "heuristic_mean_reward": round(statistics.mean(heur_r), 3),
         "heuristic_completion_rate": round(heur_m / total, 4),
         "random_baseline_mean_reward": round(statistics.mean(rand_r), 3),
         "random_baseline_completion_rate": round(rand_m / total, 4),
-        "agent_vs_heuristic": round(statistics.mean(agent_r) - statistics.mean(heur_r), 3),
+        "agent_vs_heuristic": round(
+            statistics.mean(agent_r) - statistics.mean(heur_r), 3
+        ),
         "agent_vs_random": round(statistics.mean(agent_r) - statistics.mean(rand_r), 3),
         "agent_beats_heuristic_on": f"{agent_wins}/{n} envs (+{ties} ties, {losses} losses)",
         "device": device,
@@ -215,10 +239,12 @@ def main() -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=2))
     print(f"\nWrote {out}")
-    print(f"Agent {report['agent_mean_reward']} ± {report['agent_std']} vs heuristic "
-          f"{report['heuristic_mean_reward']} (Δ {report['agent_vs_heuristic']:+.2f}) vs "
-          f"random {report['random_baseline_mean_reward']} (Δ {report['agent_vs_random']:+.2f}) — "
-          f"beats heuristic on {agent_wins}/{n} envs")
+    print(
+        f"Agent {report['agent_mean_reward']} ± {report['agent_std']} vs heuristic "
+        f"{report['heuristic_mean_reward']} (Δ {report['agent_vs_heuristic']:+.2f}) vs "
+        f"random {report['random_baseline_mean_reward']} (Δ {report['agent_vs_random']:+.2f}) — "
+        f"beats heuristic on {agent_wins}/{n} envs"
+    )
 
 
 if __name__ == "__main__":

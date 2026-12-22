@@ -1,5 +1,6 @@
 # sdk/qtrust/did.py
 """W3C DID:web resolver and DID document handling."""
+
 from __future__ import annotations
 
 import ipaddress
@@ -17,6 +18,7 @@ ALLOWED_HOSTS_ENV_VAR = "QTRUST_DID_ALLOWED_HOSTS"
 
 class DIDDocument(BaseModel):
     """W3C DID Document."""
+
     id: str
     controller: str | None = None
     verificationMethod: list[dict[str, Any]] = Field(default_factory=list)
@@ -89,9 +91,7 @@ class DIDResolver:
     def _resolve_ips(self, domain: str) -> frozenset[str]:
         """Snapshot every address a domain currently resolves to."""
         try:
-            return frozenset(
-                str(info[4][0]) for info in socket.getaddrinfo(domain, None)
-            )
+            return frozenset(str(info[4][0]) for info in socket.getaddrinfo(domain, None))
         except socket.gaierror:
             return frozenset()
 
@@ -111,7 +111,7 @@ class DIDResolver:
 
         # did:web:example.com -> https://example.com/.well-known/did.json
         # did:web:example.com:custom-path -> https://example.com/custom-path/did.json
-        authority = did[len("did:web:"):]
+        authority = did[len("did:web:") :]
         # A fragment is not part of the document URL.
         authority = authority.split("#", 1)[0]
         parts = authority.split(":")

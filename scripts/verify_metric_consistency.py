@@ -24,6 +24,7 @@ simulator qualifier.
 Run: python scripts/verify_metric_consistency.py
 Exits non-zero on any contradiction.
 """
+
 import json
 import os
 import re
@@ -59,20 +60,30 @@ ALLOW_NOTE_FILES = {
 
 # Artifacts that must carry the canonical headline numbers.
 ARTIFACT_CHECKS = [
-    (os.path.join(ROOT, "qtrust_ai", "artifacts", "benchmark_comparison.json"),
-     {"comparisons[0].qtrust.f1": CANON_DISCOVERY_F1}),
-    (os.path.join(ROOT, "qtrust_ai", "artifacts", "training_report_real.json"),
-     {"results[0].train._eval.f1": CANON_DISCOVERY_F1}),
+    (
+        os.path.join(ROOT, "qtrust_ai", "artifacts", "benchmark_comparison.json"),
+        {"comparisons[0].qtrust.f1": CANON_DISCOVERY_F1},
+    ),
+    (
+        os.path.join(ROOT, "qtrust_ai", "artifacts", "training_report_real.json"),
+        {"results[0].train._eval.f1": CANON_DISCOVERY_F1},
+    ),
     # Clean v4 headline: the de-duplicated pinned view at the selected gate,
     # plus the raw view so a gate/dedupe regression is caught in CI.
-    (os.path.join(ROOT, "qtrust_ai", "artifacts", "eval_dedup_v4.json"),
-     {"gate": CLEAN_V4_GATE,
-      "policies.keep_longest.f1": CLEAN_V4_F1,
-      "policies.raw.f1": CLEAN_V4_RAW_F1}),
+    (
+        os.path.join(ROOT, "qtrust_ai", "artifacts", "eval_dedup_v4.json"),
+        {
+            "gate": CLEAN_V4_GATE,
+            "policies.keep_longest.f1": CLEAN_V4_F1,
+            "policies.raw.f1": CLEAN_V4_RAW_F1,
+        },
+    ),
     # E-09 outcome LOO canonical values (added 2026-10-24): the GNN attains
     # the QRD optimum out-of-sample; the heuristic leaves ~4.7% excess.
-    (os.path.join(ROOT, "planner", "results", "outcome_loo_42.json"),
-     {"aggregate_qrd_ratio.gnn.mean": 1.0}),
+    (
+        os.path.join(ROOT, "planner", "results", "outcome_loo_42.json"),
+        {"aggregate_qrd_ratio.gnn.mean": 1.0},
+    ),
 ]
 
 # Figures that are real ONLY under synthetic labels and must be qualified
@@ -90,9 +101,21 @@ DOC_SUFFIXES = (".md", ".html")
 # CI metadata, build output and caches. A Next.js build under frontend/.next
 # carries rendered HTML that must not be judged as published prose.
 SKIP_DIRS = {
-    "node_modules", ".git", ".github", ".next", "dist", "build", "out",
-    "coverage", "__pycache__", ".hypothesis", ".ruff_cache", ".venv", "venv",
-    "site", ".docusaurus",
+    "node_modules",
+    ".git",
+    ".github",
+    ".next",
+    "dist",
+    "build",
+    "out",
+    "coverage",
+    "__pycache__",
+    ".hypothesis",
+    ".ruff_cache",
+    ".venv",
+    "venv",
+    "site",
+    ".docusaurus",
 }
 
 # Headline surfaces: the files a reader meets first. Claims on them are
@@ -108,7 +131,10 @@ CONTRACT_COUNT_CLAIMS = [
     ("readme", r"\*\*(\d+)\*\*<br>contract test functions"),
     ("readme", r"\| Contract tests \| \*\*(\d+)\*\* test functions"),
     ("readme", r"Foundry — (\d+) test functions"),
-    ("showcase", r'<div class="num">(\d+)</div><div class="lbl">Contract test functions</div>'),
+    (
+        "showcase",
+        r'<div class="num">(\d+)</div><div class="lbl">Contract test functions</div>',
+    ),
     ("showcase", r"<td><b>(\d+)</b> test functions — unit"),
     ("showcase", r"governance \+ (\d+) test functions"),
 ]
@@ -154,8 +180,7 @@ def check_artifacts():
                 problems.append(f"{path}: cannot read {dotted} ({e})")
                 continue
             if abs(val - expected) > 1e-6:
-                problems.append(
-                    f"{path}: {dotted} = {val} but canonical is {expected}")
+                problems.append(f"{path}: {dotted} = {val} but canonical is {expected}")
     return problems
 
 
@@ -168,7 +193,7 @@ def context_window(text, pos, before=140, after=140):
     """Symmetric window around a figure — used by checks that qualify a
     figure with words that naturally FOLLOW it ("0.975 (synthetic)")."""
     start = max(0, pos - before)
-    return text[start:min(len(text), pos + after)]
+    return text[start : min(len(text), pos + after)]
 
 
 def check_docs():
@@ -194,12 +219,16 @@ def check_docs():
                         continue
                     if "no threshold reaches" in w:
                         continue
-                    if "correction" in w.lower() or "re-audit" in w.lower() \
-                            or "not reproduced" in w.lower():
+                    if (
+                        "correction" in w.lower()
+                        or "re-audit" in w.lower()
+                        or "not reproduced" in w.lower()
+                    ):
                         continue
                     problems.append(
                         f"{full}: stale F1 '{bad}' asserted as a result "
-                        f"(context: ...{w[-80:]})")
+                        f"(context: ...{w[-80:]})"
+                    )
             # (c) planner outperforms
             for phrase in FORBIDDEN_PHRASES:
                 for m in re.finditer(re.escape(phrase), text, re.IGNORECASE):
@@ -207,14 +236,19 @@ def check_docs():
                     # Same correction-context exemption as the F1 check above:
                     # an audit/scorecard note that *documents forbidding* an
                     # overclaim is not itself an overclaim.
-                    if "correction" in w.lower() or "re-audit" in w.lower() \
-                            or "not reproduced" in w.lower() \
-                            or "forbid" in w.lower() or "does not" in w.lower():
+                    if (
+                        "correction" in w.lower()
+                        or "re-audit" in w.lower()
+                        or "not reproduced" in w.lower()
+                        or "forbid" in w.lower()
+                        or "does not" in w.lower()
+                    ):
                         continue
                     problems.append(
                         f"{full}: planner claim '{phrase}' — planner TIES the "
                         f"doctrine (tau_b ~0.71 vs 0.72), it does not outperform "
-                        f"(context: ...{w[-60:]})")
+                        f"(context: ...{w[-60:]})"
+                    )
             # (d) synthetic-only figures must be qualified as such
             for figure, meaning in SYNTHETIC_ONLY_FIGURES.items():
                 for m in re.finditer(re.escape(figure), text):
@@ -227,7 +261,8 @@ def check_docs():
                             f"without a 'synthetic' qualifier in its context — "
                             f"real-estate LOO is tau_b 0.7168 (tie at the tie "
                             f"ceiling) and the outcome-based result is E-09 "
-                            f"(context: ...{w[-80:]})")
+                            f"(context: ...{w[-80:]})"
+                        )
     return problems
 
 
@@ -242,9 +277,14 @@ def count_contract_tests():
         for fn in files:
             if not fn.endswith(".sol"):
                 continue
-            with open(os.path.join(dirpath, fn), encoding="utf-8", errors="ignore") as f:
-                total += len(re.findall(
-                    r"^\s*function\s+(?:test\w*|invariant_\w*)\s*\(", f.read(), re.M))
+            with open(
+                os.path.join(dirpath, fn), encoding="utf-8", errors="ignore"
+            ) as f:
+                total += len(
+                    re.findall(
+                        r"^\s*function\s+(?:test\w*|invariant_\w*)\s*\(", f.read(), re.M
+                    )
+                )
     return total
 
 
@@ -263,20 +303,24 @@ def check_headline_claims():
     try:
         actual = count_contract_tests()
     except FileNotFoundError as e:
-        return [f"{e}: contracts/test not found — cannot verify the contract-test count claim"]
+        return [
+            f"{e}: contracts/test not found — cannot verify the contract-test count claim"
+        ]
     for surface, pattern in CONTRACT_COUNT_CLAIMS:
         path = HEADLINE_SURFACES[surface]
         found = re.findall(pattern, texts[surface])
         if not found:
             problems.append(
                 f"{path}: contract-test count claim {pattern!r} not found — "
-                f"the claim was moved or reworded; update this pin")
+                f"the claim was moved or reworded; update this pin"
+            )
             continue
         for value in found:
             if int(value) != actual:
                 problems.append(
                     f"{path}: claims {value} contract test functions but "
-                    f"contracts/test has {actual}")
+                    f"contracts/test has {actual}"
+                )
 
     for surface, text in texts.items():
         path = HEADLINE_SURFACES[surface]
@@ -289,7 +333,8 @@ def check_headline_claims():
                 if qualifier not in w.lower():
                     problems.append(
                         f"{path}: figure '{figure}' appears without a "
-                        f"'{qualifier}' qualifier in its context")
+                        f"'{qualifier}' qualifier in its context"
+                    )
     return problems
 
 
@@ -303,11 +348,13 @@ def main():
         for p in problems:
             print("  -", p)
         sys.exit(1)
-    print(f"METRIC CONSISTENCY: PASS "
-          f"(legacy v1 F1={CANON_DISCOVERY_F1}, P={CANON_DISCOVERY_P}, "
-          f"R={CANON_DISCOVERY_R}; clean v4 F1={CLEAN_V4_F1} at gate "
-          f"{CLEAN_V4_GATE}; {count_contract_tests()} contract test functions; "
-          f"no stale-F1 or 'outperform' claims)")
+    print(
+        f"METRIC CONSISTENCY: PASS "
+        f"(legacy v1 F1={CANON_DISCOVERY_F1}, P={CANON_DISCOVERY_P}, "
+        f"R={CANON_DISCOVERY_R}; clean v4 F1={CLEAN_V4_F1} at gate "
+        f"{CLEAN_V4_GATE}; {count_contract_tests()} contract test functions; "
+        f"no stale-F1 or 'outperform' claims)"
+    )
     sys.exit(0)
 
 

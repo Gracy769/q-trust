@@ -14,6 +14,7 @@ Writes:
 The planner service verifies the SHA-256 of each ONNX file against the
 manifest at cold start, mirroring the TM-PL-02 fail-closed checkpoint rule.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -140,7 +141,9 @@ def main() -> None:
             "bytes": rl_path.stat().st_size,
         },
     }
-    (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    (OUT / "manifest.json").write_text(
+        json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+    )
     print(json.dumps(manifest, indent=2))
 
 

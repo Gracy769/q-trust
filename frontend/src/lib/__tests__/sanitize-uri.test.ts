@@ -4,7 +4,7 @@ import { sanitizeUri } from "../sanitize-uri";
 describe("sanitizeUri", () => {
   it("allows https", () => {
     expect(sanitizeUri("https://example.com/report.pdf")).toBe(
-      "https://example.com/report.pdf"
+      "https://example.com/report.pdf",
     );
   });
 
@@ -14,12 +14,14 @@ describe("sanitizeUri", () => {
     expect(sanitizeUri("ipns://example.com")).toBe("ipns://example.com");
   });
 
-  it.each(["javascript:alert(1)", "data:text/html,<script>", "vbscript:x", "file:///etc/passwd"])(
-    "blocks %s",
-    (uri) => {
-      expect(sanitizeUri(uri)).toBeNull();
-    }
-  );
+  it.each([
+    "javascript:alert(1)",
+    "data:text/html,<script>",
+    "vbscript:x",
+    "file:///etc/passwd",
+  ])("blocks %s", (uri) => {
+    expect(sanitizeUri(uri)).toBeNull();
+  });
 
   it("blocks URIs with embedded credentials", () => {
     expect(sanitizeUri("https://evil.com@good.example.com")).toBeNull();

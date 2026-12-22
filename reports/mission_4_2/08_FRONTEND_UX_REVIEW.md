@@ -2,8 +2,9 @@
 
 **Date:** 2026-12-13
 **Method:** live browser audit via the preview server (dev build, :3031)
-+ container route sweep. Every screenshot below is a genuine capture of
-this session's build — nothing staged. Files in `screenshots/`.
+
+- container route sweep. Every screenshot below is a genuine capture of
+  this session's build — nothing staged. Files in `screenshots/`.
 
 ## Route sweep (container, all HTTP 200)
 
@@ -13,16 +14,16 @@ this session's build — nothing staged. Files in `screenshots/`.
 
 ## Captured surfaces and findings
 
-| Capture | Surface | Verdict |
-|---|---|---|
-| `scanner-desktop.jpg` | Scanner workspace | PASS — honest operator-key copy ("Web scans run against server-mounted demo directories, so they need an operator key… Verification … open to every visitor, no account, no wallet, no key") |
-| `scanner-mobile.jpg` | Scanner, 375px viewport | PASS — readable layout, operator pill visible, copy preserved |
-| `certify-desktop.jpg` | Certification verifier | PASS — "Nothing leaves this deployment", wallet-free wording, lifecycle state from M4 present deeper in page |
-| `passport-desktop.jpg` | Quantum Readiness Passport | PASS — "Run live PQC verification lab", "Verify Tx Hash or Asset ID" public paths |
-| `dashboard-wallet-gate.jpg` | Org dashboard | PASS (correct gate) — wallet required for PRIVATE org data; public verification surfaces do not gate (see below) |
-| `ledger-desktop.jpg` | Public Trust Ledger | PASS — "open to any auditor without a wallet or account" |
-| `pqc-lab-desktop.jpg` | PQC Lab | PASS — "Executes real @noble/post-quantum primitives server-side" (honest execution labeling) |
-| `home-midpage.jpg` | Homepage (mid-page) | PASS — "Preview · sample data" labels on workspace cards; race section uses real scanned-estate figures with alt text |
+| Capture                     | Surface                    | Verdict                                                                                                                                                                                      |
+| --------------------------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scanner-desktop.jpg`       | Scanner workspace          | PASS — honest operator-key copy ("Web scans run against server-mounted demo directories, so they need an operator key… Verification … open to every visitor, no account, no wallet, no key") |
+| `scanner-mobile.jpg`        | Scanner, 375px viewport    | PASS — readable layout, operator pill visible, copy preserved                                                                                                                                |
+| `certify-desktop.jpg`       | Certification verifier     | PASS — "Nothing leaves this deployment", wallet-free wording, lifecycle state from M4 present deeper in page                                                                                 |
+| `passport-desktop.jpg`      | Quantum Readiness Passport | PASS — "Run live PQC verification lab", "Verify Tx Hash or Asset ID" public paths                                                                                                            |
+| `dashboard-wallet-gate.jpg` | Org dashboard              | PASS (correct gate) — wallet required for PRIVATE org data; public verification surfaces do not gate (see below)                                                                             |
+| `ledger-desktop.jpg`        | Public Trust Ledger        | PASS — "open to any auditor without a wallet or account"                                                                                                                                     |
+| `pqc-lab-desktop.jpg`       | PQC Lab                    | PASS — "Executes real @noble/post-quantum primitives server-side" (honest execution labeling)                                                                                                |
+| `home-midpage.jpg`          | Homepage (mid-page)        | PASS — "Preview · sample data" labels on workspace cards; race section uses real scanned-estate figures with alt text                                                                        |
 
 ## Honesty checks (Phase Two requirements)
 

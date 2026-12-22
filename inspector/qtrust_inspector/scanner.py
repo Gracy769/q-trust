@@ -19,6 +19,7 @@ from .models import AssetFinding, ScanResult
 
 try:
     import nmap
+
     NMAP_AVAILABLE = True
 except ImportError:
     NMAP_AVAILABLE = False
@@ -85,29 +86,38 @@ def validate_scan_cidr(cidr: str, allow_private: bool = False) -> None:
         or network.is_reserved
         or network.is_multicast
         or network.is_unspecified
-        or (
-            network.version == 4
-            and ipaddress.ip_address(METADATA_IPV4) in network
-        )
+        or (network.version == 4 and ipaddress.ip_address(METADATA_IPV4) in network)
     ):
         raise ValueError(f"Scan target resolves to forbidden address: {cidr}")
 
+
 # Map of algorithms to their post-quantum readiness status.
 PQC_ALGORITHMS = {
-    "ML-KEM-512", "ML-KEM-768", "ML-KEM-1024",
-    "ML-DSA-44", "ML-DSA-65", "ML-DSA-87",
-    "SLH-DSA-SHA2-128s", "SLH-DSA-SHA2-128f", "SLH-DSA-SHA2-192s",
-    "SLH-DSA-SHA2-192f", "SLH-DSA-SHA2-256s", "SLH-DSA-SHA2-256f",
-    "HQC-128", "HQC-192", "HQC-256",
-    "FALCON-512", "FALCON-1024",
+    "ML-KEM-512",
+    "ML-KEM-768",
+    "ML-KEM-1024",
+    "ML-DSA-44",
+    "ML-DSA-65",
+    "ML-DSA-87",
+    "SLH-DSA-SHA2-128s",
+    "SLH-DSA-SHA2-128f",
+    "SLH-DSA-SHA2-192s",
+    "SLH-DSA-SHA2-192f",
+    "SLH-DSA-SHA2-256s",
+    "SLH-DSA-SHA2-256f",
+    "HQC-128",
+    "HQC-192",
+    "HQC-256",
+    "FALCON-512",
+    "FALCON-1024",
     "SPHINCS+",
 }
 
 # Criticality heuristic: shorter RSA keys and broken curves score higher.
 WEAK_KEY_THRESHOLDS = {
-    "RSA": 2048,   # <2048 = Critical, ==2048 = High, >2048 = Medium
+    "RSA": 2048,  # <2048 = Critical, ==2048 = High, >2048 = Medium
     "DSA": 2048,
-    "EC": 256,     # <256 = Critical
+    "EC": 256,  # <256 = Critical
 }
 
 
@@ -256,10 +266,11 @@ class CryptoScanner:
             expired=expired,
             fingerprint_sha256=fingerprint_sha256,
             cipher=cipher[0] if cipher else None,
-            metadata={"issuer": issuer, "subject": subject, "serial": str(cert.serial_number)}
+            metadata={"issuer": issuer, "subject": subject, "serial": str(cert.serial_number)},
         )
 
         # ------------------------------------------------------------------
+
     # SSH scanning
     # ------------------------------------------------------------------
     def scan_ssh(self, host: str, port: int = 22) -> AssetFinding | None:
@@ -348,15 +359,15 @@ class CryptoScanner:
         for i in range(7):
             if offset + 4 > len(kex_payload):
                 return []
-            length = int.from_bytes(kex_payload[offset:offset + 4], "big")
+            length = int.from_bytes(kex_payload[offset : offset + 4], "big")
             offset += 4 + length
         if offset + 4 > len(kex_payload):
             return []
-        length = int.from_bytes(kex_payload[offset:offset + 4], "big")
+        length = int.from_bytes(kex_payload[offset : offset + 4], "big")
         offset += 4
         if offset + length > len(kex_payload):
             return []
-        return kex_payload[offset:offset + length].decode("ascii", errors="replace").split(",")
+        return kex_payload[offset : offset + length].decode("ascii", errors="replace").split(",")
 
     @staticmethod
     def _ssh_keys_scan(
@@ -374,8 +385,7 @@ class CryptoScanner:
             return None
 
         lines = [
-            line for line in result.stdout.splitlines()
-            if line.strip() and not line.startswith("#")
+            line for line in result.stdout.splitlines() if line.strip() and not line.startswith("#")
         ]
         if not lines:
             return None
@@ -411,17 +421,20 @@ class CryptoScanner:
             # and reports every RSA key as zero bits.
             try:
                 offset = 0
-                name_len = int.from_bytes(key_bytes[offset:offset + 4], "big")
+                name_len = int.from_bytes(key_bytes[offset : offset + 4], "big")
                 offset += 4
-                if name_len != len("ssh-rsa") or key_bytes[offset:offset + name_len] != b"ssh-rsa":
+                if (
+                    name_len != len("ssh-rsa")
+                    or key_bytes[offset : offset + name_len] != b"ssh-rsa"
+                ):
                     raise ValueError("invalid ssh-rsa key name")
                 offset += name_len
-                e_len = int.from_bytes(key_bytes[offset:offset + 4], "big")
+                e_len = int.from_bytes(key_bytes[offset : offset + 4], "big")
                 offset += 4 + e_len
-                n_len = int.from_bytes(key_bytes[offset:offset + 4], "big")
+                n_len = int.from_bytes(key_bytes[offset : offset + 4], "big")
                 if n_len <= 0 or offset + 4 + n_len > len(key_bytes):
                     raise ValueError("invalid RSA modulus length")
-                modulus = key_bytes[offset + 4:offset + 4 + n_len]
+                modulus = key_bytes[offset + 4 : offset + 4 + n_len]
                 # SSH mpints may include a leading sign-protection zero byte.
                 key_size = (len(modulus) - (1 if modulus[:1] == b"\x00" else 0)) * 8
             except (IndexError, ValueError, OverflowError):
@@ -487,7 +500,9 @@ class CryptoScanner:
         # Common TLS ports. An explicit port list is used by network scans and
         # must not be silently ignored.
         requested_ports = [int(port) for port in ports] if ports is not None else None
-        tls_ports = requested_ports if requested_ports is not None else [443, 8443, 993, 995, 636, 465]
+        tls_ports = (
+            requested_ports if requested_ports is not None else [443, 8443, 993, 995, 636, 465]
+        )
         for port in tls_ports:
             if port == 22:
                 continue
@@ -583,7 +598,7 @@ class CryptoScanner:
                 "issuer": issuer,
                 "subject": tls.get("subject", ""),
                 "serial": tls.get("serial_number", ""),
-            }
+            },
         }
 
     @staticmethod
@@ -608,7 +623,7 @@ class CryptoScanner:
             "metadata": {
                 "banner": ssh.get("banner", ""),
                 "offered_algorithms": ssh.get("offered_algorithms", []),
-            }
+            },
         }
 
     @staticmethod
@@ -648,11 +663,13 @@ class CryptoScanner:
             json.dump(cbom, f, indent=2, sort_keys=True)
         return path
 
+
 def trust_findings_to_dict(finding: Any) -> dict:
     """Helper to convert an AssetFinding to a dict."""
     if hasattr(finding, "model_dump"):
         return finding.model_dump()
     return {}
+
 
 def scan_host(host: str, ports: list[int] | None = None) -> ScanResult:
     """Top-level function for scanning a host."""
@@ -679,8 +696,9 @@ def scan_host(host: str, ports: list[int] | None = None) -> ScanResult:
         scan_timestamp=datetime.now(timezone.utc).isoformat(),
         started_at=int(datetime.now(timezone.utc).timestamp()),
         completed_at=int(datetime.now(timezone.utc).timestamp()),
-        findings=findings
+        findings=findings,
     )
+
 
 def scan_directory(directory: str) -> ScanResult:
     """Top-level function for scanning a directory."""
@@ -698,8 +716,9 @@ def scan_directory(directory: str) -> ScanResult:
         scan_timestamp=datetime.now(timezone.utc).isoformat(),
         started_at=int(datetime.now(timezone.utc).timestamp()),
         completed_at=int(datetime.now(timezone.utc).timestamp()),
-        findings=findings
+        findings=findings,
     )
+
 
 def expand_scan_targets(targets: list[str], max_hosts: int = MAX_CIDR_HOSTS) -> list[str]:
     """Expand host and CIDR targets into concrete, validated scan targets."""
@@ -738,11 +757,13 @@ def scan_network(hosts: list[str], ports: list[int] | None = None) -> list[ScanR
         for f in res_dict.get("tls_findings", []) + res_dict.get("ssh_findings", []):
             findings.append(AssetFinding(**f))
 
-        results.append(ScanResult(
-            target=host,
-            scanner="qtrust-inspector",
-            started_at=int(datetime.now(timezone.utc).timestamp()),
-            completed_at=int(datetime.now(timezone.utc).timestamp()),
-            findings=findings
-        ))
+        results.append(
+            ScanResult(
+                target=host,
+                scanner="qtrust-inspector",
+                started_at=int(datetime.now(timezone.utc).timestamp()),
+                completed_at=int(datetime.now(timezone.utc).timestamp()),
+                findings=findings,
+            )
+        )
     return results

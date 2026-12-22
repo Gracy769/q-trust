@@ -4,6 +4,7 @@ Leakage-free splits — repository / organization / temporal (§29-31).
 Never split by random rows. Always split by repository, then organization, then time.
 This is the single most important guard against inflated metrics.
 """
+
 from __future__ import annotations
 
 import random
@@ -55,7 +56,12 @@ def organization_split(
         test_orgs = orgs[mid:]
     train = [it for it in items if str(it.get(org_key)) in train_orgs]
     test = [it for it in items if str(it.get(org_key)) in test_orgs]
-    return {"train": train, "test": test, "train_orgs": train_orgs, "test_orgs": test_orgs}
+    return {
+        "train": train,
+        "test": test,
+        "train_orgs": train_orgs,
+        "test_orgs": test_orgs,
+    }
 
 
 def temporal_split(

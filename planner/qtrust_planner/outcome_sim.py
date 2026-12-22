@@ -44,6 +44,7 @@ so the optimum there equals Smith's rule (w/d descending); synthetic estates
 add dependency DAGs where no closed-form optimum exists and the exact DP is
 required.
 """
+
 from __future__ import annotations
 
 import json
@@ -75,8 +76,16 @@ RISK_RATE_SAFE = 0.2
 RISK_RATE_PQC = 0.0
 
 _WEAKENED_PREFIXES = ("AES-128", "3DES", "DES", "RC4", "CHACHA20-128")
-_SAFE_PREFIXES = ("AES-256", "SHA-256", "SHA-384", "SHA-512", "SHA3", "SHA-3",
-                  "HMAC", "SHAKE256")
+_SAFE_PREFIXES = (
+    "AES-256",
+    "SHA-256",
+    "SHA-384",
+    "SHA-512",
+    "SHA3",
+    "SHA-3",
+    "HMAC",
+    "SHAKE256",
+)
 
 
 def risk_rate(algorithm: str) -> float:
@@ -88,14 +97,29 @@ def risk_rate(algorithm: str) -> float:
         return RISK_RATE_WEAKENED
     if any(alg.startswith(p) for p in _SAFE_PREFIXES):
         return RISK_RATE_SAFE
-    if any(f in alg for f in ("RSA", "DSA", "ECDSA", "ECDH", "DH", "ED25519",
-                              "ED448", "X25519", "X448", "ECC", "EC")):
+    if any(
+        f in alg
+        for f in (
+            "RSA",
+            "DSA",
+            "ECDSA",
+            "ECDH",
+            "DH",
+            "ED25519",
+            "ED448",
+            "X25519",
+            "X448",
+            "ECC",
+            "EC",
+        )
+    ):
         return RISK_RATE_BROKEN
     return RISK_RATE_WEAKENED  # unknown algorithms treated as weakened
 
 
-def migration_duration_days(algorithm: str, key_size: int,
-                            vendor_pqc_ready: bool) -> float:
+def migration_duration_days(
+    algorithm: str, key_size: int, vendor_pqc_ready: bool
+) -> float:
     """Deterministic migration effort in days (SIM_SPEC assumptions).
 
     - already-PQC asset: 3 days (validation/attestation paperwork only)
@@ -117,6 +141,7 @@ def migration_duration_days(algorithm: str, key_size: int,
 @dataclass
 class EstateAsset:
     """One migration work item derived from a CBOM asset."""
+
     idx: int
     algorithm: str
     key_size: int
@@ -136,6 +161,7 @@ class EstateAsset:
 @dataclass
 class MigrationEstate:
     """An estate: assets + dependency edges + estate-level deadline."""
+
     name: str
     assets: list[EstateAsset]
     # (dependency_idx, dependent_idx): dependency must migrate first.
@@ -169,6 +195,7 @@ class MigrationEstate:
 # ---------------------------------------------------------------------------
 # Estate construction from CBOMs
 # ---------------------------------------------------------------------------
+
 
 def _days_until_expiry(asset: dict, now: datetime | None = None) -> float:
     not_after = asset.get("not_after")
@@ -204,19 +231,22 @@ def estate_from_cbom(cbom: dict, name: str = "estate") -> MigrationEstate:
             key_size = _DEFAULT_KEY_SIZE.get(family, 2048)
         key_size = int(key_size)
         crit = CRITICALITY_WEIGHTS.get(
-            str(asset.get("criticality", "medium")).lower(), 2)
+            str(asset.get("criticality", "medium")).lower(), 2
+        )
         pqc_ready = bool(asset.get("pqc_ready", False)) or _is_pqc_algorithm(algorithm)
-        assets.append(EstateAsset(
-            idx=i,
-            algorithm=algorithm,
-            key_size=key_size,
-            criticality_weight=crit,
-            vendor_pqc_ready=pqc_ready,
-            risk_rate=risk_rate(algorithm),
-            duration_days=migration_duration_days(algorithm, key_size, pqc_ready),
-            host=str(asset.get("host") or asset.get("location") or ""),
-            days_to_expiry=_days_until_expiry(asset),
-        ))
+        assets.append(
+            EstateAsset(
+                idx=i,
+                algorithm=algorithm,
+                key_size=key_size,
+                criticality_weight=crit,
+                vendor_pqc_ready=pqc_ready,
+                risk_rate=risk_rate(algorithm),
+                duration_days=migration_duration_days(algorithm, key_size, pqc_ready),
+                host=str(asset.get("host") or asset.get("location") or ""),
+                days_to_expiry=_days_until_expiry(asset),
+            )
+        )
 
     dependencies: list[tuple[int, int]] = []
     has_explicit_deps = any(a.get("depends_on") for a in raw_assets)
@@ -251,6 +281,7 @@ def estate_from_cbom(cbom: dict, name: str = "estate") -> MigrationEstate:
 # Ordering methods
 # ---------------------------------------------------------------------------
 
+
 def heuristic_priority_scores(estate: MigrationEstate) -> list[float]:
     """The shipped static priority formula (benchmark.heuristic_order
     semantics), computed directly on the estate — the deployed baseline.
@@ -279,8 +310,7 @@ def heuristic_priority_scores(estate: MigrationEstate) -> list[float]:
     return scores
 
 
-def feasible_projection(scores: Sequence[float],
-                        estate: MigrationEstate) -> list[int]:
+def feasible_projection(scores: Sequence[float], estate: MigrationEstate) -> list[int]:
     """Project any score vector to a dependency-feasible order.
 
     List scheduling by descending score (deterministic tie-break on asset
@@ -310,9 +340,9 @@ def smith_rule_order(estate: MigrationEstate) -> list[int]:
     return feasible_projection(ratios, estate)
 
 
-def optimal_order(estate: MigrationEstate,
-                  exact_max_n: int = 14,
-                  beam_width: int = 64) -> list[int]:
+def optimal_order(
+    estate: MigrationEstate, exact_max_n: int = 14, beam_width: int = 64
+) -> list[int]:
     """Exact QRD-optimal feasible order.
 
     Exact DP over subsets for n ≤ exact_max_n (2^n × n transitions,
@@ -333,8 +363,7 @@ def optimal_order(estate: MigrationEstate,
             nxt: dict[tuple[int, ...], tuple[float, tuple[int, ...]]] = {}
             for cost, order in beam:
                 done = set(order)
-                ready = [i for i in range(n)
-                         if i not in done and preds[i] <= done]
+                ready = [i for i in range(n) if i not in done and preds[i] <= done]
                 elapsed = sum(durations[i] for i in order)
                 for i in ready:
                     c = cost + weights[i] * (elapsed + durations[i])
@@ -397,8 +426,7 @@ def brute_force_optimal_qrd(estate: MigrationEstate) -> float:
     return best
 
 
-def explain_order(estate: MigrationEstate,
-                  order: Sequence[int]) -> list[dict]:
+def explain_order(estate: MigrationEstate, order: Sequence[int]) -> list[dict]:
     """Per-asset attribution for a dependency-feasible order.
 
     Every field is computed from the estate and the order alone — no model,
@@ -439,19 +467,24 @@ def explain_order(estate: MigrationEstate,
             if idx not in preds[nxt]:
                 swapped = list(order)
                 swapped[pos], swapped[pos + 1] = swapped[pos + 1], swapped[pos]
-                swap_delta = (estate.total_quantum_risk_days(swapped)
-                              - estate.total_quantum_risk_days(order))
-        out.append({
-            "asset_idx": idx,
-            "qrd_share": round(asset.exposure_weight * completion / base_qrd, 4)
-            if base_qrd > 0 else 0.0,
-            "exposure_weight": round(asset.exposure_weight, 4),
-            "duration_days": round(asset.duration_days, 2),
-            "smith_ratio": round(asset.exposure_weight / asset.duration_days, 6),
-            "unlocks": len(successors[idx]),
-            "neighbor_swap_delta_qrd": (round(swap_delta, 2)
-                                        if swap_delta is not None else None),
-        })
+                swap_delta = estate.total_quantum_risk_days(
+                    swapped
+                ) - estate.total_quantum_risk_days(order)
+        out.append(
+            {
+                "asset_idx": idx,
+                "qrd_share": round(asset.exposure_weight * completion / base_qrd, 4)
+                if base_qrd > 0
+                else 0.0,
+                "exposure_weight": round(asset.exposure_weight, 4),
+                "duration_days": round(asset.duration_days, 2),
+                "smith_ratio": round(asset.exposure_weight / asset.duration_days, 6),
+                "unlocks": len(successors[idx]),
+                "neighbor_swap_delta_qrd": (
+                    round(swap_delta, 2) if swap_delta is not None else None
+                ),
+            }
+        )
         elapsed = completion
     return out
 
@@ -462,18 +495,29 @@ def explain_order(estate: MigrationEstate,
 
 # Algorithm pool mirroring the real CBOM corpus distribution.
 _SYNTH_ALGORITHMS = [
-    ("RSA-2048", 2048), ("RSA-4096", 4096), ("RSA-1024", 1024),
-    ("ECDSA-P256", 256), ("ECDSA-P384", 384), ("ECDSA-P521", 521),
-    ("ED25519", 256), ("X25519", 256), ("ECDH-P256", 256),
-    ("AES-128-GCM", 128), ("AES-256-GCM", 256), ("SHA-256", 256),
-    ("ML-KEM-768", 1184 // 8), ("ML-DSA-65", 1952 // 8),
-    ("SLH-DSA-SHA2-128s", 32), ("FALCON-512", 897 // 8),
+    ("RSA-2048", 2048),
+    ("RSA-4096", 4096),
+    ("RSA-1024", 1024),
+    ("ECDSA-P256", 256),
+    ("ECDSA-P384", 384),
+    ("ECDSA-P521", 521),
+    ("ED25519", 256),
+    ("X25519", 256),
+    ("ECDH-P256", 256),
+    ("AES-128-GCM", 128),
+    ("AES-256-GCM", 256),
+    ("SHA-256", 256),
+    ("ML-KEM-768", 1184 // 8),
+    ("ML-DSA-65", 1952 // 8),
+    ("SLH-DSA-SHA2-128s", 32),
+    ("FALCON-512", 897 // 8),
 ]
 _SYNTH_CRITICALITIES = ["low", "medium", "high", "critical"]
 
 
-def generate_synthetic_estate(n: int, seed: int,
-                              edge_prob: float = 0.18) -> MigrationEstate:
+def generate_synthetic_estate(
+    n: int, seed: int, edge_prob: float = 0.18
+) -> MigrationEstate:
     """Seeded synthetic estate with a dependency DAG (edges point forward).
 
     Mirrors real-estate structure: mixed algorithm families, criticality
@@ -481,20 +525,26 @@ def generate_synthetic_estate(n: int, seed: int,
     edges so precedence genuinely constrains the schedule.
     """
     import random
+
     rng = random.Random(seed)
     assets: list[EstateAsset] = []
     for i in range(n):
         alg, ks = _SYNTH_ALGORITHMS[rng.randrange(len(_SYNTH_ALGORITHMS))]
-        crit = CRITICALITY_WEIGHTS[
-            rng.choice(_SYNTH_CRITICALITIES)]
+        crit = CRITICALITY_WEIGHTS[rng.choice(_SYNTH_CRITICALITIES)]
         pqc = _is_pqc_algorithm(alg) or rng.random() < 0.15
-        assets.append(EstateAsset(
-            idx=i, algorithm=alg, key_size=ks, criticality_weight=crit,
-            vendor_pqc_ready=pqc, risk_rate=risk_rate(alg),
-            duration_days=migration_duration_days(alg, ks, pqc),
-            host=f"host-{i}",
-            days_to_expiry=rng.uniform(45, 720),
-        ))
+        assets.append(
+            EstateAsset(
+                idx=i,
+                algorithm=alg,
+                key_size=ks,
+                criticality_weight=crit,
+                vendor_pqc_ready=pqc,
+                risk_rate=risk_rate(alg),
+                duration_days=migration_duration_days(alg, ks, pqc),
+                host=f"host-{i}",
+                days_to_expiry=rng.uniform(45, 720),
+            )
+        )
     dependencies: list[tuple[int, int]] = []
     for i in range(1, n):
         if rng.random() < 0.45:
@@ -513,10 +563,14 @@ def generate_synthetic_estate(n: int, seed: int,
     )
 
 
-def generate_synthetic_estates(n_estates: int, seed: int,
-                               min_n: int = 3, max_n: int = 12,
-                               ) -> list[MigrationEstate]:
+def generate_synthetic_estates(
+    n_estates: int,
+    seed: int,
+    min_n: int = 3,
+    max_n: int = 12,
+) -> list[MigrationEstate]:
     import random
+
     rng = random.Random(seed)
     return [
         generate_synthetic_estate(rng.randint(min_n, max_n), seed * 10_000 + k)
@@ -527,6 +581,7 @@ def generate_synthetic_estates(n_estates: int, seed: int,
 # ---------------------------------------------------------------------------
 # PyG graph construction for model training
 # ---------------------------------------------------------------------------
+
 
 def build_outcome_graph(estate: MigrationEstate, order: Sequence[int] | None = None):
     """Convert an estate to a PyG Data object with 10-dim node features and
@@ -552,22 +607,24 @@ def build_outcome_graph(estate: MigrationEstate, order: Sequence[int] | None = N
     deadline_pressure = 2.0 if estate.days_to_deadline < 180 else 1.0
     features = torch.zeros((n, 10), dtype=torch.float32)
     for a in estate.assets:
-        required_rate = min(
-            deadline_pressure * a.criticality_weight / 5.0, 1.0)
+        required_rate = min(deadline_pressure * a.criticality_weight / 5.0, 1.0)
         in_deg = sum(1 for _, d in estate.dependencies if d == a.idx)
         out_deg = sum(1 for s, _ in estate.dependencies if s == a.idx)
-        features[a.idx] = torch.tensor([
-            encode_algorithm_type(a.algorithm) / 14.0,
-            min(a.key_size / 4096.0, 1.0),
-            1.0 if a.vendor_pqc_ready else 0.0,
-            a.criticality_weight / 5.0,
-            estate.days_to_deadline / 730.0,
-            required_rate,
-            a.risk_rate,
-            a.duration_days / 45.0,
-            in_deg / 5.0,
-            out_deg / 5.0,
-        ], dtype=torch.float32)
+        features[a.idx] = torch.tensor(
+            [
+                encode_algorithm_type(a.algorithm) / 14.0,
+                min(a.key_size / 4096.0, 1.0),
+                1.0 if a.vendor_pqc_ready else 0.0,
+                a.criticality_weight / 5.0,
+                estate.days_to_deadline / 730.0,
+                required_rate,
+                a.risk_rate,
+                a.duration_days / 45.0,
+                in_deg / 5.0,
+                out_deg / 5.0,
+            ],
+            dtype=torch.float32,
+        )
 
     y_order = torch.tensor([rank[i] for i in range(n)], dtype=torch.long)
     if n > 1:
@@ -576,16 +633,21 @@ def build_outcome_graph(estate: MigrationEstate, order: Sequence[int] | None = N
         y_priority = torch.ones(1)
     y_risk = torch.tensor(
         [a.risk_rate * a.criticality_weight / 4.0 for a in estate.assets],
-        dtype=torch.float32)
+        dtype=torch.float32,
+    )
 
     if estate.dependencies:
-        edge_index = torch.tensor(list(zip(*estate.dependencies)),
-                                  dtype=torch.long)
+        edge_index = torch.tensor(list(zip(*estate.dependencies)), dtype=torch.long)
     else:
         edge_index = torch.zeros((2, 0), dtype=torch.long)
 
-    data = Data(x=features, edge_index=edge_index, y_order=y_order,
-                y_risk=y_risk, y_priority=y_priority)
+    data = Data(
+        x=features,
+        edge_index=edge_index,
+        y_order=y_order,
+        y_risk=y_risk,
+        y_priority=y_priority,
+    )
     data.estate_name = estate.name  # type: ignore[attr-defined]
     data.n_assets = n  # type: ignore[attr-defined]
     return data

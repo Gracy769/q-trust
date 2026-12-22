@@ -4,6 +4,7 @@ Covers: B-6/B-7 (TLS registry), B-8 (evidence v2), B-9/B-10 (calibration),
 B-11 (dedupe), B-13 (timing traces), B-14 (gem extractfile), B-15 (pcap
 classification), and the dead auto-remediate flag removal.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -157,9 +158,7 @@ def test_b8_v1_ledger_loads_verifies_and_upgrades(tmp_path):
             }
         ],
     }
-    raw = (
-        f"0:abc:{'0' * 64}:2026-01-01T00:00:00+00:00:legacy"
-    )
+    raw = f"0:abc:{'0' * 64}:2026-01-01T00:00:00+00:00:legacy"
     legacy["entries"][0]["entry_hash"] = hashlib.sha256(raw.encode()).hexdigest()
 
     loaded = EvidenceLedger.from_dict(legacy)

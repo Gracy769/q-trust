@@ -45,6 +45,7 @@ from typing import Any, Dict, List, Optional, Tuple
 try:
     from sklearn.ensemble import RandomForestRegressor  # type: ignore
     from sklearn.linear_model import Ridge  # type: ignore
+
     HAS_SKLEARN = True
 except ImportError:
     HAS_SKLEARN = False
@@ -55,6 +56,7 @@ except ImportError:
 # ---------------------------------------------------------------------------
 # Dataclasses
 # ---------------------------------------------------------------------------
+
 
 @dataclass
 class MigrationCostFeatures:
@@ -95,6 +97,7 @@ class MigrationCostFeatures:
 
     def clamp(self) -> "MigrationCostFeatures":
         import copy
+
         c = copy.copy(self)
         c.dependency_count = max(0, min(200, int(c.dependency_count)))
         c.loc = max(1, min(10000, int(c.loc)))
@@ -157,26 +160,51 @@ _APP_TYPE_COEFF: Dict[str, Dict[str, float]] = {
 }
 
 _PROTOCOL_COEFF: Dict[str, float] = {
-    "TLS1.3": 1.0, "TLS1.2": 1.25, "mTLS": 1.35, "SSH": 1.15, "IPSec": 1.30,
-    "QUIC": 1.20, "custom": 1.50, "proprietary": 1.60,
+    "TLS1.3": 1.0,
+    "TLS1.2": 1.25,
+    "mTLS": 1.35,
+    "SSH": 1.15,
+    "IPSec": 1.30,
+    "QUIC": 1.20,
+    "custom": 1.50,
+    "proprietary": 1.60,
 }
 
 _LIBRARY_AGE_PENALTY: Dict[str, float] = {
     # version -> penalty (older majors cost more)
-    "openssl-1.1": 1.40, "openssl-1.0": 1.70, "openssl-3": 1.00,
-    "boringssl": 1.05, "libsodium": 1.10, "bouncy-castle": 1.15,
-    "mbedtls-2": 1.35, "mbedtls-3": 1.10, "proprietary": 1.50, "unknown": 1.30,
+    "openssl-1.1": 1.40,
+    "openssl-1.0": 1.70,
+    "openssl-3": 1.00,
+    "boringssl": 1.05,
+    "libsodium": 1.10,
+    "bouncy-castle": 1.15,
+    "mbedtls-2": 1.35,
+    "mbedtls-3": 1.10,
+    "proprietary": 1.50,
+    "unknown": 1.30,
 }
 
 _HARDWARE_UPGRADE_BASE: Dict[str, float] = {
-    "x86": 0.10, "arm": 0.18, "tpm": 0.35, "hsm": 0.65, "iot-mcu": 0.75,
-    "smartcard": 0.80, "fpga": 0.40, "unknown": 0.30,
+    "x86": 0.10,
+    "arm": 0.18,
+    "tpm": 0.35,
+    "hsm": 0.65,
+    "iot-mcu": 0.75,
+    "smartcard": 0.80,
+    "fpga": 0.40,
+    "unknown": 0.30,
 }
 
 # Anchor: legacy banking-api hybrid ML-KEM+ML-DSA → 84h eng, 31h test, 4% downtime, 17 deps, 12 days
 _ANCHOR = {
-    "app_type": "banking-api", "legacy": True, "target": "hybrid",
-    "deps": 17, "eng": 84.0, "test": 31.0, "downtime": 4.0, "duration": 12,
+    "app_type": "banking-api",
+    "legacy": True,
+    "target": "hybrid",
+    "deps": 17,
+    "eng": 84.0,
+    "test": 31.0,
+    "downtime": 4.0,
+    "duration": 12,
 }
 
 
@@ -209,7 +237,9 @@ def _deterministic_jitter(key: str, seed: int, scale: float = 1.0) -> float:
     return v * scale
 
 
-def _base_hours(features: MigrationCostFeatures, config: CostPredictorConfig) -> Tuple[float, float]:
+def _base_hours(
+    features: MigrationCostFeatures, config: CostPredictorConfig
+) -> Tuple[float, float]:
     """Compute base eng/test hours before jitter — anchored to the banking-API spec.
 
     The anchor is ``banking-api, legacy=True, hybrid, 17 deps, TLS1.3,
@@ -218,7 +248,9 @@ def _base_hours(features: MigrationCostFeatures, config: CostPredictorConfig) ->
     """
     c = features.clamp()
     app = c.app_type.lower().replace("_", "-")
-    coeff = _APP_TYPE_COEFF.get(app, {"eng": 0.70, "test": 0.85, "downtime": 0.8, "hardware": 0.25})
+    coeff = _APP_TYPE_COEFF.get(
+        app, {"eng": 0.70, "test": 0.85, "downtime": 0.8, "hardware": 0.25}
+    )
     # Anchor app is banking-api with coeff 1.0 — no division needed
     # but other app types scale relative
     anchor_proto = _PROTOCOL_COEFF["TLS1.3"]  # 1.0
@@ -230,12 +262,37 @@ def _base_hours(features: MigrationCostFeatures, config: CostPredictorConfig) ->
     dep_factor = max(0.5, dep_factor)
     # Anchor is legacy=True (baseline 1.0); non-legacy is cheaper (migration easier)
     legacy_factor = 1.0 if c.legacy else 0.80
-    target_factor = {"hybrid": 1.0, "full": 1.15, "pq-only": 1.35, "hf-hybrid": 1.05}.get(c.target_pqc.lower(), 1.10)
+    target_factor = {
+        "hybrid": 1.0,
+        "full": 1.15,
+        "pq-only": 1.35,
+        "hf-hybrid": 1.05,
+    }.get(c.target_pqc.lower(), 1.10)
     loc_factor = 1.0 + max(0, (c.loc - 10)) * 0.015  # each 1k LOC above 10 adds 1.5%
     compliance_factor = {"low": 0.85, "medium": 1.0, "high": 1.25}[c.compliance_level]
 
-    eng = _ANCHOR["eng"] * coeff["eng"] * dep_factor * legacy_factor * proto * lib_pen * target_factor * loc_factor * compliance_factor
-    test = _ANCHOR["test"] * coeff["test"] * dep_factor * legacy_factor * proto * lib_pen * target_factor * (0.7 + 0.3 * loc_factor) * compliance_factor
+    eng = (
+        _ANCHOR["eng"]
+        * coeff["eng"]
+        * dep_factor
+        * legacy_factor
+        * proto
+        * lib_pen
+        * target_factor
+        * loc_factor
+        * compliance_factor
+    )
+    test = (
+        _ANCHOR["test"]
+        * coeff["test"]
+        * dep_factor
+        * legacy_factor
+        * proto
+        * lib_pen
+        * target_factor
+        * (0.7 + 0.3 * loc_factor)
+        * compliance_factor
+    )
 
     return eng, test
 
@@ -243,7 +300,9 @@ def _base_hours(features: MigrationCostFeatures, config: CostPredictorConfig) ->
 def _downtime_prob(features: MigrationCostFeatures) -> float:
     c = features.clamp()
     app = c.app_type.lower().replace("_", "-")
-    coeff = _APP_TYPE_COEFF.get(app, {"eng": 0.70, "test": 0.85, "downtime": 0.8, "hardware": 0.25})
+    coeff = _APP_TYPE_COEFF.get(
+        app, {"eng": 0.70, "test": 0.85, "downtime": 0.8, "hardware": 0.25}
+    )
     # Anchor 4% for banking-api legacy hybrid TLS1.3 openssl3 (baseline 1.0)
     base = _ANCHOR["downtime"] * coeff["downtime"]
     # Legacy anchor is True → non-legacy cheaper
@@ -266,7 +325,7 @@ def _downtime_prob(features: MigrationCostFeatures) -> float:
         base *= 1.15
     # Dependency count relative to anchor 17 deps
     dep_delta = c.dependency_count - _ANCHOR["deps"]
-    base *= (1.0 + max(-0.3, min(0.5, dep_delta * 0.02)))
+    base *= 1.0 + max(-0.3, min(0.5, dep_delta * 0.02))
     return max(0.1, min(35.0, base))
 
 
@@ -279,7 +338,11 @@ def _hardware_prob(features: MigrationCostFeatures) -> float:
     if c.target_pqc.lower() in ("full", "pq-only"):
         base = min(0.95, base * 1.25)
     # Crypto agility: libs older than 3.x on HSM → near-certain upgrade
-    if c.hardware.lower() in ("hsm", "tpm", "smartcard") and c.library_version.startswith("1."):
+    if c.hardware.lower() in (
+        "hsm",
+        "tpm",
+        "smartcard",
+    ) and c.library_version.startswith("1."):
         base = min(0.95, base * 1.5)
     # Dependency count proxy: many dependents often means embedded
     base = min(0.95, base + min(0.2, c.dependency_count * 0.008))
@@ -298,7 +361,9 @@ def _cert_count(features: MigrationCostFeatures) -> int:
     return inferred
 
 
-def _rollback_prob(features: MigrationCostFeatures, downtime: float, hw_prob: float) -> float:
+def _rollback_prob(
+    features: MigrationCostFeatures, downtime: float, hw_prob: float
+) -> float:
     c = features.clamp()
     p = 0.04  # baseline
     if c.legacy:
@@ -318,12 +383,16 @@ def _rollback_prob(features: MigrationCostFeatures, downtime: float, hw_prob: fl
     return max(0.01, min(0.45, p))
 
 
-def _duration_days(eng_hours: float, team_size: int, downtime: float, hw_prob: float) -> int:
+def _duration_days(
+    eng_hours: float, team_size: int, downtime: float, hw_prob: float
+) -> int:
     # Assume 6h effective eng per day per person, parallelisation diminishing
     # Calibrated so the anchor (84h, team 3, 4% dt, hw 0.30) → 12 days (spec)
     parallel = max(1, team_size)
     serial_frac = 0.25
-    days_eng = (eng_hours * serial_frac) / 6 + (eng_hours * (1 - serial_frac)) / (6 * parallel)
+    days_eng = (eng_hours * serial_frac) / 6 + (eng_hours * (1 - serial_frac)) / (
+        6 * parallel
+    )
     # Hardware procurement — tuned to hit 12d for anchor
     hw_days = hw_prob * 5.5  # up to 5.5 days if near-certain upgrade
     # Downtime planning / cutover window
@@ -335,6 +404,7 @@ def _duration_days(eng_hours: float, team_size: int, downtime: float, hw_prob: f
 # ---------------------------------------------------------------------------
 # Predictor
 # ---------------------------------------------------------------------------
+
 
 class MigrationCostPredictor:
     """Migration cost / effort predictor.
@@ -363,7 +433,9 @@ class MigrationCostPredictor:
         True
     """
 
-    def __init__(self, config: Optional[CostPredictorConfig] = None, seed: int = 42) -> None:
+    def __init__(
+        self, config: Optional[CostPredictorConfig] = None, seed: int = 42
+    ) -> None:
         self.config = config or CostPredictorConfig(seed=seed)
         self.config.seed = seed
         random.seed(seed)
@@ -400,7 +472,13 @@ class MigrationCostPredictor:
             if isinstance(raw_f, dict) and "labels" in ex:
                 raw_f = ex["features"]
             if isinstance(raw_f, dict):
-                f = MigrationCostFeatures(**{k: v for k, v in raw_f.items() if k in MigrationCostFeatures.__dataclass_fields__})
+                f = MigrationCostFeatures(
+                    **{
+                        k: v
+                        for k, v in raw_f.items()
+                        if k in MigrationCostFeatures.__dataclass_fields__
+                    }
+                )
             else:
                 f = raw_f  # type: ignore
             labels = ex.get("labels", ex.get("label", {}))
@@ -413,7 +491,10 @@ class MigrationCostPredictor:
         best_mae = self._mae(pairs, best_w)
         rnd = random.Random(self.config.seed)
         for _ in range(epochs * 10):
-            cand = {k: max(0.85, min(1.15, v + rnd.uniform(-0.04, 0.04))) for k, v in best_w.items()}
+            cand = {
+                k: max(0.85, min(1.15, v + rnd.uniform(-0.04, 0.04)))
+                for k, v in best_w.items()
+            }
             mae = self._mae(pairs, cand)
             if mae < best_mae:
                 best_mae = mae
@@ -426,9 +507,12 @@ class MigrationCostPredictor:
                 X, y_eng, y_test = [], [], []
                 for f, lbl in pairs:
                     X.append(self._featurize(f))
-                    y_eng.append(float(lbl.get("eng", lbl.get("engineering_hours", 40))))
+                    y_eng.append(
+                        float(lbl.get("eng", lbl.get("engineering_hours", 40)))
+                    )
                     y_test.append(float(lbl.get("test", lbl.get("testing_hours", 20))))
                 import numpy as np  # type: ignore
+
                 Xn = np.array(X, dtype=float)
                 self._models["eng"] = Ridge(alpha=1.0)  # type: ignore
                 self._models["eng"].fit(Xn, np.array(y_eng))  # type: ignore
@@ -446,7 +530,9 @@ class MigrationCostPredictor:
             residuals.append(abs(pred_eng - float(lbl.get("eng", 40))))
         residuals.sort()
         alpha = self.config.conformal_alpha
-        idx = min(len(residuals) - 1, max(0, int(math.ceil((1 - alpha) * len(residuals))) - 1))
+        idx = min(
+            len(residuals) - 1, max(0, int(math.ceil((1 - alpha) * len(residuals))) - 1)
+        )
         margin = residuals[idx] if residuals else 12.0
         self.config.conformal_margin_hours = round(float(margin), 2)
 
@@ -463,8 +549,11 @@ class MigrationCostPredictor:
         app_key = c.app_type.lower()
         app_score = _APP_TYPE_COEFF.get(app_key, {"eng": 0.70})["eng"]
         return [
-            float(c.dependency_count), float(c.loc), float(c.team_size),
-            float(c.traffic_rps) / 1000.0, float(c.legacy),
+            float(c.dependency_count),
+            float(c.loc),
+            float(c.team_size),
+            float(c.traffic_rps) / 1000.0,
+            float(c.legacy),
             float(c.protocol.lower() in ("mtls", "custom", "ipsec")),
             float(_lib_penalty(c.library, c.library_version)),
             float(app_score),
@@ -472,7 +561,9 @@ class MigrationCostPredictor:
             float({"hybrid": 0, "full": 1, "pq-only": 2}.get(c.target_pqc.lower(), 1)),
         ]
 
-    def _predict_eng_with_weights(self, f: MigrationCostFeatures, weights: Dict[str, float]) -> float:
+    def _predict_eng_with_weights(
+        self, f: MigrationCostFeatures, weights: Dict[str, float]
+    ) -> float:
         old = self._weights
         self._weights = weights
         try:
@@ -480,7 +571,11 @@ class MigrationCostPredictor:
         finally:
             self._weights = old
 
-    def _mae(self, pairs: List[Tuple[MigrationCostFeatures, Dict[str, float]]], weights: Dict[str, float]) -> float:
+    def _mae(
+        self,
+        pairs: List[Tuple[MigrationCostFeatures, Dict[str, float]]],
+        weights: Dict[str, float],
+    ) -> float:
         if not pairs:
             return 0.0
         err = 0.0
@@ -504,14 +599,33 @@ class MigrationCostPredictor:
         rollback = _rollback_prob(c, downtime, hw_prob)
 
         # Deterministic jitter (±5% eng, ±5% test, ±0.35% downtime) — small to keep anchor stable
-        eng = eng_base * (1 + _deterministic_jitter(f"eng:{c.app_type}:{c.dependency_count}:{c.legacy}", self.config.seed, 0.05))
-        test = test_base * (1 + _deterministic_jitter(f"test:{c.app_type}:{c.loc}", self.config.seed + 1, 0.05))
-        downtime = max(0.1, downtime + _deterministic_jitter(f"dt:{c.app_type}:{c.traffic_rps}", self.config.seed + 2, 0.35))
+        eng = eng_base * (
+            1
+            + _deterministic_jitter(
+                f"eng:{c.app_type}:{c.dependency_count}:{c.legacy}",
+                self.config.seed,
+                0.05,
+            )
+        )
+        test = test_base * (
+            1
+            + _deterministic_jitter(
+                f"test:{c.app_type}:{c.loc}", self.config.seed + 1, 0.05
+            )
+        )
+        downtime = max(
+            0.1,
+            downtime
+            + _deterministic_jitter(
+                f"dt:{c.app_type}:{c.traffic_rps}", self.config.seed + 2, 0.35
+            ),
+        )
 
         # Optional sklearn residual correction (small) — clipped to avoid negatives
         if self._models.get("eng") is not None:
             try:
                 import numpy as np  # type: ignore
+
                 X = np.array([self._featurize(c)], dtype=float)
                 ml_eng = float(self._models["eng"].predict(X)[0])  # type: ignore
                 ml_eng = max(4.0, min(2000.0, ml_eng))
@@ -532,15 +646,21 @@ class MigrationCostPredictor:
         total_usd = (eng + test) * self.config.blended_hourly_rate_usd
 
         breakdown = {
-            "base_eng": round(eng_base, 1), "base_test": round(test_base, 1),
-            "dep_factor": round(1.0 + (c.dependency_count - _ANCHOR["deps"]) * 0.035, 3),
+            "base_eng": round(eng_base, 1),
+            "base_test": round(test_base, 1),
+            "dep_factor": round(
+                1.0 + (c.dependency_count - _ANCHOR["deps"]) * 0.035, 3
+            ),
             "legacy_factor": 1.0 if c.legacy else 0.80,
             "hw_prob_raw": round(hw_prob, 3),
         }
         interval = None
         if self.config.conformal_margin_hours is not None:
             m = self.config.conformal_margin_hours
-            interval = (max(1, duration - math.ceil(m / 10)), duration + math.ceil(m / 10))
+            interval = (
+                max(1, duration - math.ceil(m / 10)),
+                duration + math.ceil(m / 10),
+            )
 
         expl = (
             f"{c.app_type} legacy={c.legacy} {c.target_pqc} deps={c.dependency_count} "
@@ -578,7 +698,9 @@ class MigrationCostPredictor:
 
     # ---- evaluation -------------------------------------------------------
 
-    def evaluate(self, dataset: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+    def evaluate(
+        self, dataset: Optional[List[Dict[str, Any]]] = None
+    ) -> Dict[str, Any]:
         """Evaluate on a labelled dataset.
 
         Reports MAE for engineering hours / testing / downtime / duration.
@@ -592,14 +714,22 @@ class MigrationCostPredictor:
             ``rmse_eng``, ``n``.
         """
         if dataset is None:
-            dataset = self._generate_synthetic_dataset(n=200, seed=self.config.seed + 101)
+            dataset = self._generate_synthetic_dataset(
+                n=200, seed=self.config.seed + 101
+            )
         pairs: List[Tuple[MigrationCostFeatures, Dict[str, float]]] = []
         for ex in dataset:
             raw_f = ex.get("features", ex)
             if isinstance(raw_f, dict) and "labels" in ex:
                 raw_f = ex["features"]
             if isinstance(raw_f, dict):
-                f = MigrationCostFeatures(**{k: v for k, v in raw_f.items() if k in MigrationCostFeatures.__dataclass_fields__})
+                f = MigrationCostFeatures(
+                    **{
+                        k: v
+                        for k, v in raw_f.items()
+                        if k in MigrationCostFeatures.__dataclass_fields__
+                    }
+                )
             else:
                 f = raw_f  # type: ignore
             labels = ex.get("labels", {})
@@ -611,10 +741,18 @@ class MigrationCostPredictor:
         errs_dur: List[float] = []
         for f, lbl in pairs:
             pred = self.predict(f)
-            true_eng = float(lbl.get("eng", lbl.get("engineering_hours", pred.engineering_hours)))
-            true_test = float(lbl.get("test", lbl.get("testing_hours", pred.testing_hours)))
-            true_dt = float(lbl.get("downtime", lbl.get("downtime_percent", pred.downtime_percent)))
-            true_dur = float(lbl.get("duration", lbl.get("duration_days", pred.duration_days)))
+            true_eng = float(
+                lbl.get("eng", lbl.get("engineering_hours", pred.engineering_hours))
+            )
+            true_test = float(
+                lbl.get("test", lbl.get("testing_hours", pred.testing_hours))
+            )
+            true_dt = float(
+                lbl.get("downtime", lbl.get("downtime_percent", pred.downtime_percent))
+            )
+            true_dur = float(
+                lbl.get("duration", lbl.get("duration_days", pred.duration_days))
+            )
             errs_eng.append(abs(pred.engineering_hours - true_eng))
             errs_test.append(abs(pred.testing_hours - true_test))
             errs_dt.append(abs(pred.downtime_percent - true_dt))
@@ -638,11 +776,20 @@ class MigrationCostPredictor:
 
     # ---- synthetic dataset ------------------------------------------------
 
-    def _generate_synthetic_dataset(self, n: int = 400, seed: int = 42) -> List[Dict[str, Any]]:
+    def _generate_synthetic_dataset(
+        self, n: int = 400, seed: int = 42
+    ) -> List[Dict[str, Any]]:
         rnd = random.Random(seed)
         app_types = list(_APP_TYPE_COEFF.keys())
         protocols = list(_PROTOCOL_COEFF.keys())
-        libs = ["openssl", "boringssl", "libsodium", "bouncy-castle", "mbedtls", "proprietary"]
+        libs = [
+            "openssl",
+            "boringssl",
+            "libsodium",
+            "bouncy-castle",
+            "mbedtls",
+            "proprietary",
+        ]
         vers = ["3.0.8", "3.1.2", "1.1.1w", "2.28.0", "1.0.2u"]
         hws = list(_HARDWARE_UPGRADE_BASE.keys())
         targets = ["hybrid", "full", "pq-only"]
@@ -661,9 +808,18 @@ class MigrationCostPredictor:
             traffic = rnd.randint(10, 50000)
             compliance = rnd.choice(["low", "medium", "high"])
             f = MigrationCostFeatures(
-                app_type=app, protocol=proto, library=lib, library_version=ver,
-                hardware=hw, legacy=legacy, target_pqc=target, dependency_count=deps,
-                loc=loc, team_size=team, traffic_rps=traffic, compliance_level=compliance,
+                app_type=app,
+                protocol=proto,
+                library=lib,
+                library_version=ver,
+                hardware=hw,
+                legacy=legacy,
+                target_pqc=target,
+                dependency_count=deps,
+                loc=loc,
+                team_size=team,
+                traffic_rps=traffic,
+                compliance_level=compliance,
             )
             # Label = heuristic + noise (so training can recover weights)
             tmp_cfg = CostPredictorConfig(seed=seed)
@@ -676,17 +832,41 @@ class MigrationCostPredictor:
             test_label = max(2, test_base + rnd.gauss(0, test_base * 0.10))
             dt_label = max(0.1, dt + rnd.gauss(0, 0.6))
             dur_label = max(2, dur + rnd.randint(-1, 1))
-            data.append({
-                "features": asdict(f),
-                "labels": {"eng": round(float(eng_label), 1), "test": round(float(test_label), 1), "downtime": round(float(dt_label), 2), "duration": int(dur_label)},
-                "id": i,
-            })
+            data.append(
+                {
+                    "features": asdict(f),
+                    "labels": {
+                        "eng": round(float(eng_label), 1),
+                        "test": round(float(test_label), 1),
+                        "downtime": round(float(dt_label), 2),
+                        "duration": int(dur_label),
+                    },
+                    "id": i,
+                }
+            )
         # Ensure the exact anchor exists (spec example) — baseline features per spec
-        data.append({
-            "features": asdict(MigrationCostFeatures(app_type="banking-api", legacy=True, target_pqc="hybrid", dependency_count=17, loc=10, team_size=3, protocol="TLS1.3", library="openssl", library_version="3.0.8", hardware="x86", traffic_rps=500, compliance_level="medium")),
-            "labels": {"eng": 84.0, "test": 31.0, "downtime": 4.0, "duration": 12},
-            "id": n,
-        })
+        data.append(
+            {
+                "features": asdict(
+                    MigrationCostFeatures(
+                        app_type="banking-api",
+                        legacy=True,
+                        target_pqc="hybrid",
+                        dependency_count=17,
+                        loc=10,
+                        team_size=3,
+                        protocol="TLS1.3",
+                        library="openssl",
+                        library_version="3.0.8",
+                        hardware="x86",
+                        traffic_rps=500,
+                        compliance_level="medium",
+                    )
+                ),
+                "labels": {"eng": 84.0, "test": 31.0, "downtime": 4.0, "duration": 12},
+                "id": n,
+            }
+        )
         return data
 
 
@@ -701,23 +881,98 @@ if __name__ == "__main__":
     print(f"[train] {json.dumps(train_res, indent=2)}")
 
     cases = [
-        MigrationCostFeatures(app_type="banking-api", legacy=True, target_pqc="hybrid", dependency_count=17, loc=25, team_size=3, protocol="TLS1.2", library="openssl", library_version="1.1.1w", hardware="x86", traffic_rps=2000, compliance_level="high"),
-        MigrationCostFeatures(app_type="tls-gateway", legacy=False, target_pqc="hybrid", dependency_count=5, loc=10, team_size=2, protocol="TLS1.3", library="openssl", library_version="3.0.8", hardware="x86", traffic_rps=8000, compliance_level="medium"),
-        MigrationCostFeatures(app_type="iot-firmware", legacy=True, target_pqc="full", dependency_count=30, loc=60, team_size=2, protocol="custom", library="mbedtls", library_version="2.28.0", hardware="iot-mcu", traffic_rps=200, compliance_level="high"),
-        MigrationCostFeatures(app_type="web", legacy=False, target_pqc="hybrid", dependency_count=2, loc=8, team_size=4, protocol="TLS1.3", library="boringssl", library_version="3.1.2", hardware="x86", traffic_rps=10000, compliance_level="low"),
-        MigrationCostFeatures(app_type="hsm", legacy=True, target_pqc="pq-only", dependency_count=12, loc=15, team_size=2, protocol="mTLS", library="proprietary", library_version="1.0.2", hardware="hsm", traffic_rps=5000, compliance_level="high"),
+        MigrationCostFeatures(
+            app_type="banking-api",
+            legacy=True,
+            target_pqc="hybrid",
+            dependency_count=17,
+            loc=25,
+            team_size=3,
+            protocol="TLS1.2",
+            library="openssl",
+            library_version="1.1.1w",
+            hardware="x86",
+            traffic_rps=2000,
+            compliance_level="high",
+        ),
+        MigrationCostFeatures(
+            app_type="tls-gateway",
+            legacy=False,
+            target_pqc="hybrid",
+            dependency_count=5,
+            loc=10,
+            team_size=2,
+            protocol="TLS1.3",
+            library="openssl",
+            library_version="3.0.8",
+            hardware="x86",
+            traffic_rps=8000,
+            compliance_level="medium",
+        ),
+        MigrationCostFeatures(
+            app_type="iot-firmware",
+            legacy=True,
+            target_pqc="full",
+            dependency_count=30,
+            loc=60,
+            team_size=2,
+            protocol="custom",
+            library="mbedtls",
+            library_version="2.28.0",
+            hardware="iot-mcu",
+            traffic_rps=200,
+            compliance_level="high",
+        ),
+        MigrationCostFeatures(
+            app_type="web",
+            legacy=False,
+            target_pqc="hybrid",
+            dependency_count=2,
+            loc=8,
+            team_size=4,
+            protocol="TLS1.3",
+            library="boringssl",
+            library_version="3.1.2",
+            hardware="x86",
+            traffic_rps=10000,
+            compliance_level="low",
+        ),
+        MigrationCostFeatures(
+            app_type="hsm",
+            legacy=True,
+            target_pqc="pq-only",
+            dependency_count=12,
+            loc=15,
+            team_size=2,
+            protocol="mTLS",
+            library="proprietary",
+            library_version="1.0.2",
+            hardware="hsm",
+            traffic_rps=5000,
+            compliance_level="high",
+        ),
     ]
     for f in cases:
         r = m.predict(f)
-        print(f"\n{f.app_type:15s} legacy={str(f.legacy):5s} {f.target_pqc:8s} deps={f.dependency_count:2d} lib={f.library} {f.library_version} hw={f.hardware}")
-        print(f"  eng={r.engineering_hours:5.1f}h test={r.testing_hours:4.1f}h downtime={r.downtime_percent:4.1f}% hw_up={r.hardware_upgrade_prob:.0%} "
-              f"certs={r.cert_replacement_count} rollback={r.rollback_prob:.0%} duration={r.duration_days}d cost=${r.total_cost_usd:,.0f}")
+        print(
+            f"\n{f.app_type:15s} legacy={str(f.legacy):5s} {f.target_pqc:8s} deps={f.dependency_count:2d} lib={f.library} {f.library_version} hw={f.hardware}"
+        )
+        print(
+            f"  eng={r.engineering_hours:5.1f}h test={r.testing_hours:4.1f}h downtime={r.downtime_percent:4.1f}% hw_up={r.hardware_upgrade_prob:.0%} "
+            f"certs={r.cert_replacement_count} rollback={r.rollback_prob:.0%} duration={r.duration_days}d cost=${r.total_cost_usd:,.0f}"
+        )
         print(f"  {r.explanation}")
 
     eval_res = m.evaluate()
-    print(f"\n[evaluate] MAE eng={eval_res['mae_eng']}h test={eval_res['mae_test']}h downtime={eval_res['mae_downtime']}% duration={eval_res['mae_duration']}d n={eval_res['n']}")
+    print(
+        f"\n[evaluate] MAE eng={eval_res['mae_eng']}h test={eval_res['mae_test']}h downtime={eval_res['mae_downtime']}% duration={eval_res['mae_duration']}d n={eval_res['n']}"
+    )
 
     # Anchor check
-    anchor_f = MigrationCostFeatures(app_type="banking-api", legacy=True, target_pqc="hybrid", dependency_count=17)
+    anchor_f = MigrationCostFeatures(
+        app_type="banking-api", legacy=True, target_pqc="hybrid", dependency_count=17
+    )
     anchor_r = m.predict(anchor_f)
-    print(f"\n[anchor] banking-api hybrid 17 deps → eng={anchor_r.engineering_hours}h test={anchor_r.testing_hours}h downtime={anchor_r.downtime_percent}% duration={anchor_r.duration_days}d (expect ~84h/31h/4%/12d)")
+    print(
+        f"\n[anchor] banking-api hybrid 17 deps → eng={anchor_r.engineering_hours}h test={anchor_r.testing_hours}h downtime={anchor_r.downtime_percent}% duration={anchor_r.duration_days}d (expect ~84h/31h/4%/12d)"
+    )

@@ -1,6 +1,7 @@
 # sdk/tests/test_properties.py
 """Property-based tests (hypothesis): CBOM hash determinism, VC round-trip,
 DID parsing, risk-score monotonicity."""
+
 from __future__ import annotations
 
 import base64
@@ -59,14 +60,16 @@ summary_objects = st.dictionaries(
     max_size=6,
 )
 
-asset_entries = st.fixed_dictionaries({
-    "asset_type": st.sampled_from(["tls_cert", "ssh_key", "code_signing", "jwt"]),
-    "algorithm": st.sampled_from(["RSA-2048", "ECC-P256", "ML-KEM-768", "AES-256"]),
-    "location": st.text(
-        alphabet="abcdefghijklmnopqrstuvwxyz0123456789.:-", min_size=3, max_size=20
-    ),
-    "criticality": st.sampled_from(["low", "medium", "high", "critical"]),
-})
+asset_entries = st.fixed_dictionaries(
+    {
+        "asset_type": st.sampled_from(["tls_cert", "ssh_key", "code_signing", "jwt"]),
+        "algorithm": st.sampled_from(["RSA-2048", "ECC-P256", "ML-KEM-768", "AES-256"]),
+        "location": st.text(
+            alphabet="abcdefghijklmnopqrstuvwxyz0123456789.:-", min_size=3, max_size=20
+        ),
+        "criticality": st.sampled_from(["low", "medium", "high", "critical"]),
+    }
+)
 
 label = st.text(alphabet="abcdefghijklmnopqrstuvwxyz0123456789", min_size=1, max_size=6)
 
@@ -76,16 +79,19 @@ path_segments = st.lists(label, min_size=0, max_size=2)
 
 fragments = st.one_of(st.none(), st.text(alphabet="abcXYZ0123456789-", min_size=1, max_size=10))
 
-subject_dids = st.sampled_from([
-    "did:web:creditunion.com",
-    "did:web:example.com:users:alice",
-    "did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK",
-])
+subject_dids = st.sampled_from(
+    [
+        "did:web:creditunion.com",
+        "did:web:example.com:users:alice",
+        "did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK",
+    ]
+)
 
 
 # ---------------------------------------------------------------------------
 # CBOM hash / canonicalization determinism
 # ---------------------------------------------------------------------------
+
 
 def _reverse_nested(value):
     if isinstance(value, dict):
@@ -138,6 +144,7 @@ def test_hash_cbom_differs_on_different_payload(data):
 # VC issue -> verify round-trip and tamper detection
 # ---------------------------------------------------------------------------
 
+
 class _StaticResolver:
     """Offline DID resolver backed by a fixed document."""
 
@@ -163,12 +170,14 @@ def _resolver_for(signing_key: SigningKey) -> _StaticResolver:
     jwk = {"kty": "OKP", "crv": "Ed25519", "x": x}
     doc = DIDDocument(
         id=ISSUER_DID,
-        verificationMethod=[{
-            "id": f"{ISSUER_DID}#key-1",
-            "type": "Ed25519VerificationKey2020",
-            "controller": ISSUER_DID,
-            "publicKeyJwk": jwk,
-        }],
+        verificationMethod=[
+            {
+                "id": f"{ISSUER_DID}#key-1",
+                "type": "Ed25519VerificationKey2020",
+                "controller": ISSUER_DID,
+                "publicKeyJwk": jwk,
+            }
+        ],
         authentication=[f"{ISSUER_DID}#key-1"],
     )
     return _StaticResolver(doc)
@@ -263,9 +272,7 @@ def test_vc_modified_claim_with_original_proof_detected(data):
     value = data.draw(st.text(alphabet="abcdefghijklmnopqrstuvwxyz", min_size=1, max_size=8))
     other = value + "x"
     assume(other != value)
-    vc = _issue_signed_vc(
-        signing_key, "did:web:creditunion.com", {"pqc_readiness_level": value}
-    )
+    vc = _issue_signed_vc(signing_key, "did:web:creditunion.com", {"pqc_readiness_level": value})
 
     tampered = vc.model_copy(deep=True)
     tampered.credentialSubject["pqc_readiness_level"] = other
@@ -278,6 +285,7 @@ def test_vc_modified_claim_with_original_proof_detected(data):
 # ---------------------------------------------------------------------------
 # DID parsing grammar
 # ---------------------------------------------------------------------------
+
 
 @settings(max_examples=50)
 @given(domain=domains, path=path_segments, fragment=fragments)
@@ -316,14 +324,16 @@ def test_valid_did_key_parses(seed, fragment):
     assert parsed_fragment == fragment
 
 
-malformed_dids = st.sampled_from([
-    "",
-    "not-a-did",
-    "https://example.com",
-    "did",
-    "did:web",
-    "urn:uuid:123e4567-e89b",
-])
+malformed_dids = st.sampled_from(
+    [
+        "",
+        "not-a-did",
+        "https://example.com",
+        "did",
+        "did:web",
+        "urn:uuid:123e4567-e89b",
+    ]
+)
 
 
 @settings(max_examples=25)
@@ -392,13 +402,17 @@ def test_score_monotonic_in_hndl_exposure(hndl_low, hndl_high, algorithm):
 
 
 @settings(max_examples=25)
-@given(findings=st.lists(
-    st.fixed_dictionaries({
-        "algorithm": st.sampled_from([a for g in _BY_VULN_CLASS.values() for a in g]),
-        "hndl_exposure_score": st.floats(min_value=0.0, max_value=1.0),
-    }),
-    max_size=10,
-))
+@given(
+    findings=st.lists(
+        st.fixed_dictionaries(
+            {
+                "algorithm": st.sampled_from([a for g in _BY_VULN_CLASS.values() for a in g]),
+                "hndl_exposure_score": st.floats(min_value=0.0, max_value=1.0),
+            }
+        ),
+        max_size=10,
+    )
+)
 def test_batch_calculate_matches_individual(findings):
     engine = RiskScoringEngine()
     batch = engine.batch_calculate(findings)

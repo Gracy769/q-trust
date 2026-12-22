@@ -15,11 +15,11 @@ rotating under a suspected key compromise is the SEV1 variant at the bottom.
 
 Understand these three properties before changing anything.
 
-| Situation | After rotation | Why |
-|---|---|---|
-| Bundles issued with the **old** key | **Still verify** | A bundle carries `proof.verificationMethod` and a `did:key` issuer, which resolves offline without a registry. Nothing is looked up "live", so an old bundle keeps checking out until `valid_until`. |
-| Bundles issued with the **new** key, checked against a **pinned old anchor** | **Rejected** (`issuer does not match the pinned trust anchor`) | Pinning is the auditor's control against substituted bundles. It is deliberately brittle: a new key is exactly the case where an auditor must opt in. |
-| Continued trust in the **new** key | **Out of band** | Nothing in the bundle format links the old key to the new one. The handover is a governance act (this runbook), not a cryptographic one. Verification proves *which* key signed, never *who is allowed to sign next*. |
+| Situation                                                                    | After rotation                                                 | Why                                                                                                                                                                                                                   |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bundles issued with the **old** key                                          | **Still verify**                                               | A bundle carries `proof.verificationMethod` and a `did:key` issuer, which resolves offline without a registry. Nothing is looked up "live", so an old bundle keeps checking out until `valid_until`.                  |
+| Bundles issued with the **new** key, checked against a **pinned old anchor** | **Rejected** (`issuer does not match the pinned trust anchor`) | Pinning is the auditor's control against substituted bundles. It is deliberately brittle: a new key is exactly the case where an auditor must opt in.                                                                 |
+| Continued trust in the **new** key                                           | **Out of band**                                                | Nothing in the bundle format links the old key to the new one. The handover is a governance act (this runbook), not a cryptographic one. Verification proves _which_ key signed, never _who is allowed to sign next_. |
 
 > Third-party verifiers that rely on `did:web` issuer DIDs (organisation DIDs,
 > not the platform key) get continuity for free: rotate by publishing the new
@@ -32,7 +32,7 @@ Understand these three properties before changing anything.
 
 ## 2. Planned rotation (quarterly, or on operator change)
 
-### 2.1 Generate the new seed and learn its DID *before* deploying
+### 2.1 Generate the new seed and learn its DID _before_ deploying
 
 ```bash
 # 32-byte hex seed. Store it in the secrets manager first, then keep the value.
@@ -58,13 +58,13 @@ signed them.
 1. **Announce** the incoming `issuer` DID and fingerprint to every consumer
    that pins `trust_anchor_did` (see `sdk/README.md` and
    [Certification & Assurance](../CERTIFICATION_AND_ASSURANCE.md)). Give them
-   the overlap window in step 2.3 — they need to widen their pin set *before*
+   the overlap window in step 2.3 — they need to widen their pin set _before_
    the switch, not after.
 2. **Rotate the secret** where it is actually read:
    - Render: `deploy/deploy-render.ps1` maps `QTRUST_VC_ISSUER_KEY` from your
      local env; update the dashboard secret and deploy.
    - Docker/compose: set it in the environment file, restart the API.
-   Verify the process picked the new identity:
+     Verify the process picked the new identity:
 
    ```bash
    curl -sS "$QTRUST_API/v1/certify/issuer" | jq .issuer
@@ -133,6 +133,7 @@ verification cannot know about the leak. Treat this as an integrity incident:
    the RPC and reports `chain_anchor: "mismatch" | "unavailable"` instead of
    `skipped`. An attacker with the key cannot forge an on-chain anchor, so
    during a compromise window `skipped` is not enough assurance.
+
 3. **Enumerate exposure**: every bundle with the compromised
    `key_fingerprint` in the issuance window is suspect. Pull the issuer DID from
    `/v1/certify/issuer` history (or your issuance logs, which record
@@ -140,7 +141,7 @@ verification cannot know about the leak. Treat this as an integrity incident:
 4. **Revocation roots**: for orgs whose bundles claimed a revocation root
    (`regulated`, `strict`), re-check `/v1/revocation/:issuer` — the root is read
    from the `RevocationAnchor` contract at issuance time, so a stale root inside
-   a suspect bundle is detectable on chain but *not* offline.
+   a suspect bundle is detectable on chain but _not_ offline.
 5. File the incident in [Incident Response](incident-response.md) — a signing
    key leak is SEV1 by that matrix's definition (broken signature guarantees).
 
@@ -154,6 +155,6 @@ verification cannot know about the leak. Treat this as an integrity incident:
   admin key to it (see `frontend/src/lib/api-route-policy.ts`).
 - Verification is fail-closed: an unknown proof type, a wrong-length signature,
   a non-canonical bundle or an expired window all yield `valid: false`.
-- Rotation is *not* covered by the certification test suite's mutation gate on
+- Rotation is _not_ covered by the certification test suite's mutation gate on
   its own; the gate proves the verifier cannot be silently weakened, which is
   what makes pinning worth configuring. See `backend/stryker.config.json`.

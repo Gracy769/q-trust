@@ -26,10 +26,10 @@ Relay endpoints are rate-limited (10/min) to bound gas abuse.
 
 Consequences:
 
-* Vendors/orgs/auditors never need ETH; signature UX is wallet-friendly.
-* Nonce management moves to clients (fetch nonce → sign); stale nonces fail
+- Vendors/orgs/auditors never need ETH; signature UX is wallet-friendly.
+- Nonce management moves to clients (fetch nonce → sign); stale nonces fail
   fast with a clear error before any chain interaction.
-* Each registry carries its own domain name ("QTrustAssetRegistry", …), so
+- Each registry carries its own domain name ("QTrustAssetRegistry", …), so
   signatures are not replayable across registries or chains.
-* The relayer is a liveness dependency only — reads and direct role-gated
+- The relayer is a liveness dependency only — reads and direct role-gated
   writes keep working if it is down.

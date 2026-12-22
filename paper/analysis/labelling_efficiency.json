@@ -36,10 +36,7 @@
     {
       "m": 2,
       "optimal_delta_d": 1,
-      "optimal_split": [
-        1,
-        1
-      ],
+      "optimal_split": [1, 1],
       "balanced_delta_d": 1,
       "balanced_is_optimal": true,
       "efficiency": 0.5
@@ -47,10 +44,7 @@
     {
       "m": 3,
       "optimal_delta_d": 2,
-      "optimal_split": [
-        1,
-        2
-      ],
+      "optimal_split": [1, 2],
       "balanced_delta_d": 2,
       "balanced_is_optimal": true,
       "efficiency": 0.6666666666666666
@@ -58,10 +52,7 @@
     {
       "m": 4,
       "optimal_delta_d": 4,
-      "optimal_split": [
-        2,
-        2
-      ],
+      "optimal_split": [2, 2],
       "balanced_delta_d": 4,
       "balanced_is_optimal": true,
       "efficiency": 1.0
@@ -69,10 +60,7 @@
     {
       "m": 5,
       "optimal_delta_d": 6,
-      "optimal_split": [
-        2,
-        3
-      ],
+      "optimal_split": [2, 3],
       "balanced_delta_d": 6,
       "balanced_is_optimal": true,
       "efficiency": 1.2
@@ -80,10 +68,7 @@
     {
       "m": 6,
       "optimal_delta_d": 9,
-      "optimal_split": [
-        3,
-        3
-      ],
+      "optimal_split": [3, 3],
       "balanced_delta_d": 9,
       "balanced_is_optimal": true,
       "efficiency": 1.5
@@ -91,10 +76,7 @@
     {
       "m": 7,
       "optimal_delta_d": 12,
-      "optimal_split": [
-        3,
-        4
-      ],
+      "optimal_split": [3, 4],
       "balanced_delta_d": 12,
       "balanced_is_optimal": true,
       "efficiency": 1.7142857142857142
@@ -102,10 +84,7 @@
     {
       "m": 8,
       "optimal_delta_d": 16,
-      "optimal_split": [
-        4,
-        4
-      ],
+      "optimal_split": [4, 4],
       "balanced_delta_d": 16,
       "balanced_is_optimal": true,
       "efficiency": 2.0
@@ -113,10 +92,7 @@
     {
       "m": 9,
       "optimal_delta_d": 20,
-      "optimal_split": [
-        4,
-        5
-      ],
+      "optimal_split": [4, 5],
       "balanced_delta_d": 20,
       "balanced_is_optimal": true,
       "efficiency": 2.2222222222222223
@@ -124,10 +100,7 @@
     {
       "m": 10,
       "optimal_delta_d": 25,
-      "optimal_split": [
-        5,
-        5
-      ],
+      "optimal_split": [5, 5],
       "balanced_delta_d": 25,
       "balanced_is_optimal": true,
       "efficiency": 2.5
@@ -135,10 +108,7 @@
     {
       "m": 11,
       "optimal_delta_d": 30,
-      "optimal_split": [
-        5,
-        6
-      ],
+      "optimal_split": [5, 6],
       "balanced_delta_d": 30,
       "balanced_is_optimal": true,
       "efficiency": 2.727272727272727
@@ -146,10 +116,7 @@
     {
       "m": 12,
       "optimal_delta_d": 36,
-      "optimal_split": [
-        6,
-        6
-      ],
+      "optimal_split": [6, 6],
       "balanced_delta_d": 36,
       "balanced_is_optimal": true,
       "efficiency": 3.0
@@ -157,10 +124,7 @@
     {
       "m": 13,
       "optimal_delta_d": 42,
-      "optimal_split": [
-        6,
-        7
-      ],
+      "optimal_split": [6, 7],
       "balanced_delta_d": 42,
       "balanced_is_optimal": true,
       "efficiency": 3.230769230769231
@@ -168,10 +132,7 @@
     {
       "m": 14,
       "optimal_delta_d": 49,
-      "optimal_split": [
-        7,
-        7
-      ],
+      "optimal_split": [7, 7],
       "balanced_delta_d": 49,
       "balanced_is_optimal": true,
       "efficiency": 3.5
@@ -179,10 +140,7 @@
     {
       "m": 15,
       "optimal_delta_d": 56,
-      "optimal_split": [
-        7,
-        8
-      ],
+      "optimal_split": [7, 8],
       "balanced_delta_d": 56,
       "balanced_is_optimal": true,
       "efficiency": 3.7333333333333334
@@ -190,10 +148,7 @@
     {
       "m": 16,
       "optimal_delta_d": 64,
-      "optimal_split": [
-        8,
-        8
-      ],
+      "optimal_split": [8, 8],
       "balanced_delta_d": 64,
       "balanced_is_optimal": true,
       "efficiency": 4.0
@@ -201,10 +156,7 @@
     {
       "m": 17,
       "optimal_delta_d": 72,
-      "optimal_split": [
-        8,
-        9
-      ],
+      "optimal_split": [8, 9],
       "balanced_delta_d": 72,
       "balanced_is_optimal": true,
       "efficiency": 4.235294117647059
@@ -212,10 +164,7 @@
     {
       "m": 18,
       "optimal_delta_d": 81,
-      "optimal_split": [
-        9,
-        9
-      ],
+      "optimal_split": [9, 9],
       "balanced_delta_d": 81,
       "balanced_is_optimal": true,
       "efficiency": 4.5
@@ -223,10 +172,7 @@
     {
       "m": 19,
       "optimal_delta_d": 90,
-      "optimal_split": [
-        9,
-        10
-      ],
+      "optimal_split": [9, 10],
       "balanced_delta_d": 90,
       "balanced_is_optimal": true,
       "efficiency": 4.7368421052631575
@@ -234,10 +180,7 @@
     {
       "m": 20,
       "optimal_delta_d": 100,
-      "optimal_split": [
-        10,
-        10
-      ],
+      "optimal_split": [10, 10],
       "balanced_delta_d": 100,
       "balanced_is_optimal": true,
       "efficiency": 5.0
@@ -245,10 +188,7 @@
     {
       "m": 21,
       "optimal_delta_d": 110,
-      "optimal_split": [
-        10,
-        11
-      ],
+      "optimal_split": [10, 11],
       "balanced_delta_d": 110,
       "balanced_is_optimal": true,
       "efficiency": 5.238095238095238
@@ -256,10 +196,7 @@
     {
       "m": 22,
       "optimal_delta_d": 121,
-      "optimal_split": [
-        11,
-        11
-      ],
+      "optimal_split": [11, 11],
       "balanced_delta_d": 121,
       "balanced_is_optimal": true,
       "efficiency": 5.5
@@ -267,10 +204,7 @@
     {
       "m": 23,
       "optimal_delta_d": 132,
-      "optimal_split": [
-        11,
-        12
-      ],
+      "optimal_split": [11, 12],
       "balanced_delta_d": 132,
       "balanced_is_optimal": true,
       "efficiency": 5.739130434782608
@@ -278,10 +212,7 @@
     {
       "m": 24,
       "optimal_delta_d": 144,
-      "optimal_split": [
-        12,
-        12
-      ],
+      "optimal_split": [12, 12],
       "balanced_delta_d": 144,
       "balanced_is_optimal": true,
       "efficiency": 6.0

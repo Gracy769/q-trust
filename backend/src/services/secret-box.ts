@@ -24,7 +24,7 @@ export function getEncryptionKey(): Buffer | null {
     : Buffer.from(raw, "base64");
   if (key.length !== 32) {
     throw new Error(
-      `${KEY_ENV_VAR} must be 32 bytes (64 hex chars or base64) — got ${key.length}`
+      `${KEY_ENV_VAR} must be 32 bytes (64 hex chars or base64) — got ${key.length}`,
     );
   }
   return key;
@@ -36,7 +36,7 @@ export function encryptionConfigured(): boolean {
 
 export function encryptSecret(
   plaintext: string,
-  onPlaintextFallback?: () => void
+  onPlaintextFallback?: () => void,
 ): string {
   if (!plaintext) return "";
   const key = getEncryptionKey();
@@ -47,7 +47,7 @@ export function encryptSecret(
     // this service to every subscriber.
     if (process.env.NODE_ENV === "production") {
       throw new Error(
-        `${KEY_ENV_VAR} is not set — refusing to store webhook secrets unencrypted in production`
+        `${KEY_ENV_VAR} is not set — refusing to store webhook secrets unencrypted in production`,
       );
     }
     if (!warnedNoKey) {
@@ -75,12 +75,19 @@ export function decryptSecret(stored: string): string {
   }
   const key = getEncryptionKey();
   if (!key) {
-    throw new Error(`Cannot decrypt webhook secret: ${KEY_ENV_VAR} not configured`);
+    throw new Error(
+      `Cannot decrypt webhook secret: ${KEY_ENV_VAR} not configured`,
+    );
   }
   const [, , ivB64, tagB64, ctB64] = parts;
-  const decipher = createDecipheriv("aes-256-gcm", key, Buffer.from(ivB64, "base64url"), {
-    authTagLength: 16,
-  });
+  const decipher = createDecipheriv(
+    "aes-256-gcm",
+    key,
+    Buffer.from(ivB64, "base64url"),
+    {
+      authTagLength: 16,
+    },
+  );
   decipher.setAuthTag(Buffer.from(tagB64, "base64url"));
   const pt = Buffer.concat([
     decipher.update(Buffer.from(ctB64, "base64url")),

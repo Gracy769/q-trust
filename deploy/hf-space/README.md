@@ -9,9 +9,9 @@ pinned: false
 license: apache-2.0
 short_description: Find crypto usage in code, privately in your browser.
 models:
-- KRISHNAPURI/q-trust-crypto-detector
+  - KRISHNAPURI/q-trust-crypto-detector
 datasets:
-- KRISHNAPURI/q-trust-code-corpus-v4
+  - KRISHNAPURI/q-trust-code-corpus-v4
 ---
 
 # Q-Trust Crypto-Usage Scanner

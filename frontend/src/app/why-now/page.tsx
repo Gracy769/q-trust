@@ -94,13 +94,14 @@ export default function WhyNowPage() {
               id="why-heading"
               className="mt-6 max-w-4xl text-[clamp(2.6rem,6vw,5.6rem)] font-semibold leading-[0.9] tracking-[-0.06em] text-night-ink"
             >
-              Why now — and what <span className="text-quantum-soft">actually breaks.</span>
+              Why now — and what{" "}
+              <span className="text-quantum-soft">actually breaks.</span>
             </h1>
             <p className="mt-7 max-w-2xl text-base leading-7 text-night-ink-soft sm:text-lg sm:leading-8">
               The math is solved. The standards exist. The open problem is
-              coordination: finding cryptography you forgot you shipped, deciding
-              what to move first, and proving it happened. Here is the threat in
-              plain terms — and why a spreadsheet will not close it.
+              coordination: finding cryptography you forgot you shipped,
+              deciding what to move first, and proving it happened. Here is the
+              threat in plain terms — and why a spreadsheet will not close it.
             </p>
           </div>
         </section>
@@ -124,8 +125,8 @@ export default function WhyNowPage() {
                 title="The post-quantum threat, explained"
                 className="aspect-video"
               >
-                A short, non-technical explainer on harvest-now-decrypt-later and
-                the migration window.
+                A short, non-technical explainer on harvest-now-decrypt-later
+                and the migration window.
               </VideoFrame>
             </Reveal>
           </div>
@@ -155,17 +156,18 @@ export default function WhyNowPage() {
                     Your most sensitive data — health records, state secrets,
                     intellectual property, and long-lived financial agreements —
                     is encrypted today with algorithms a quantum computer would
-                    break. An adversary does not need a quantum computer to start.
-                    They only need to copy the ciphertext and wait.
+                    break. An adversary does not need a quantum computer to
+                    start. They only need to copy the ciphertext and wait.
                   </p>
                   <p>
                     That means the exposure clock started before the threat was
                     real. Any data encrypted now that must stay secret for a
-                    decade is already at risk, regardless of when a CRQC arrives.
+                    decade is already at risk, regardless of when a CRQC
+                    arrives.
                   </p>
                   <p className="rounded-xl border border-border bg-canvas-raised p-5 text-foreground">
-                    The defense is not “wait for the deadline.” It is to find the
-                    vulnerable cryptography, replace it with standardized
+                    The defense is not “wait for the deadline.” It is to find
+                    the vulnerable cryptography, replace it with standardized
                     post-quantum algorithms, and keep evidence that you did.
                   </p>
                 </div>
@@ -175,7 +177,10 @@ export default function WhyNowPage() {
         </section>
 
         {/* Timeline */}
-        <section className="bg-night text-night-ink" aria-labelledby="timeline-heading">
+        <section
+          className="bg-night text-night-ink"
+          aria-labelledby="timeline-heading"
+        >
           <div className="mx-auto max-w-[88rem] px-5 py-16 sm:px-8 lg:px-12 lg:py-20">
             <Reveal>
               <p className="text-micro font-semibold uppercase tracking-[0.28em] text-quantum-soft">
@@ -268,7 +273,10 @@ export default function WhyNowPage() {
         </section>
 
         {/* CTA */}
-        <section className="bg-night text-night-ink" aria-labelledby="why-cta-heading">
+        <section
+          className="bg-night text-night-ink"
+          aria-labelledby="why-cta-heading"
+        >
           <div className="mx-auto max-w-[88rem] px-5 py-16 sm:px-8 lg:px-12">
             <Reveal>
               <div className="flex flex-col justify-between gap-8 border-t border-white/15 pt-8 lg:flex-row lg:items-end">
@@ -276,7 +284,8 @@ export default function WhyNowPage() {
                   id="why-cta-heading"
                   className="max-w-3xl text-3xl font-semibold leading-[0.95] tracking-[-0.05em] sm:text-5xl"
                 >
-                  Start with what <span className="text-quantum-soft">you can prove.</span>
+                  Start with what{" "}
+                  <span className="text-quantum-soft">you can prove.</span>
                 </h2>
                 <div className="flex flex-wrap gap-3">
                   <Link

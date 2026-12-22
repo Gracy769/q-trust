@@ -25,7 +25,9 @@ describe("RLPlanViewer", () => {
     });
     vi.stubGlobal("fetch", fetchMock);
     render(<RLPlanViewer />);
-    fireEvent.click(screen.getByRole("button", { name: "Generate migration plan" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Generate migration plan" }),
+    );
     await waitFor(() =>
       expect(screen.getByText("rl_policy")).toBeInTheDocument(),
     );
@@ -37,7 +39,9 @@ describe("RLPlanViewer", () => {
   it("hints at starting the planner microservice on 503", async () => {
     vi.stubGlobal("fetch", mockFetch(503, { error: "rl_planner_unavailable" }));
     render(<RLPlanViewer />);
-    fireEvent.click(screen.getByRole("button", { name: "Generate migration plan" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Generate migration plan" }),
+    );
     await waitFor(() =>
       expect(screen.getByRole("alert").textContent).toContain(
         "planner microservice unreachable",
@@ -52,7 +56,9 @@ describe("RLPlanViewer", () => {
     fireEvent.change(screen.getByLabelText("CBOM JSON for planning"), {
       target: { value: "{not json" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Generate migration plan" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Generate migration plan" }),
+    );
     await waitFor(() =>
       expect(screen.getByRole("alert").textContent).toContain("not valid JSON"),
     );

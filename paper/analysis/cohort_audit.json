@@ -106,10 +106,7 @@
     "intersection": 275,
     "c42_only": 2,
     "c38_only": 0,
-    "c42_only_hosts": [
-      "esa.int",
-      "southwest.com"
-    ],
+    "c42_only_hosts": ["esa.int", "southwest.com"],
     "c38_only_hosts": []
   }
 }

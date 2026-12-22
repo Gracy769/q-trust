@@ -7,13 +7,13 @@ package.
 
 ## Verified live this session (read-only RPC, no key)
 
-| Check | Result |
-| --- | --- |
-| `eth_chainId` on https://sepolia.base.org | `0x14a34` = 84532 ✓ |
-| `eth_getCode(0x4200…0021)` (EAS predeploy) | bytecode present ✓ |
-| `eth_getCode(0x4200…0020)` (SchemaRegistry) | same OP-Stack predeploy namespace (Base protocol spec) |
-| Deployed EAS version | 1.4.1-beta.3 (Basescan); mainnet impl `0xb6288DE3…1Ad4` pinned in §03 |
-| Encoder shape | nested v1.4 tuple + `value=0` — matches deployed ABI (would revert if flat) |
+| Check                                       | Result                                                                      |
+| ------------------------------------------- | --------------------------------------------------------------------------- |
+| `eth_chainId` on https://sepolia.base.org   | `0x14a34` = 84532 ✓                                                         |
+| `eth_getCode(0x4200…0021)` (EAS predeploy)  | bytecode present ✓                                                          |
+| `eth_getCode(0x4200…0020)` (SchemaRegistry) | same OP-Stack predeploy namespace (Base protocol spec)                      |
+| Deployed EAS version                        | 1.4.1-beta.3 (Basescan); mainnet impl `0xb6288DE3…1Ad4` pinned in §03       |
+| Encoder shape                               | nested v1.4 tuple + `value=0` — matches deployed ABI (would revert if flat) |
 
 ## Prepared & ready (owner executes)
 

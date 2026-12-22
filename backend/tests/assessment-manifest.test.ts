@@ -71,7 +71,10 @@ describe("assessment manifest (R-1)", () => {
   it("rejects model_id on deterministic engines", () => {
     const m = buildManifest({
       ...BASE,
-      scanner: { ...BASE.scanner, model_id: "KRISHNAPURI/q-trust-crypto-detector" },
+      scanner: {
+        ...BASE.scanner,
+        model_id: "KRISHNAPURI/q-trust-crypto-detector",
+      },
     });
     const v = validateManifest(m);
     expect(v.valid).toBe(false);
@@ -99,15 +102,24 @@ describe("assessment manifest (R-1)", () => {
   });
 
   it("findings digest is order-insensitive to object key order, sensitive to content", () => {
-    const d1 = computeFindingsDigest([{ algorithm: "RSA-2048", severity: "high", file: "a.py", line: 3 }]);
-    const d2 = computeFindingsDigest([{ line: 3, file: "a.py", severity: "high", algorithm: "RSA-2048" }]);
-    const d3 = computeFindingsDigest([{ algorithm: "RSA-2048", severity: "critical", file: "a.py", line: 3 }]);
+    const d1 = computeFindingsDigest([
+      { algorithm: "RSA-2048", severity: "high", file: "a.py", line: 3 },
+    ]);
+    const d2 = computeFindingsDigest([
+      { line: 3, file: "a.py", severity: "high", algorithm: "RSA-2048" },
+    ]);
+    const d3 = computeFindingsDigest([
+      { algorithm: "RSA-2048", severity: "critical", file: "a.py", line: 3 },
+    ]);
     expect(d1).toBe(d2);
     expect(d1).not.toBe(d3);
   });
 
   it("computeAssessmentId excludes created_at (re-assessment reproduces id)", () => {
-    const id1 = computeAssessmentId({ ...BASE, created_at: "2026-01-01T00:00:00.000Z" } as never);
+    const id1 = computeAssessmentId({
+      ...BASE,
+      created_at: "2026-01-01T00:00:00.000Z",
+    } as never);
     const withId = buildManifest(BASE);
     expect(withId.assessment_id).toBe(id1);
   });

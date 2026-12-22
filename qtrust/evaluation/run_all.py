@@ -4,6 +4,7 @@ Unified evaluation — §31 5 levels, §63 report structure.
 Runs synthetic / open_source / expert / temporal / adversarial / migration_outcomes
 and writes results/discovery.md etc.
 """
+
 from __future__ import annotations
 
 import json
@@ -11,7 +12,14 @@ from pathlib import Path
 from typing import Any, Dict
 
 
-LEVELS = ["synthetic", "open_source", "expert", "temporal", "adversarial", "migration_outcomes"]
+LEVELS = [
+    "synthetic",
+    "open_source",
+    "expert",
+    "temporal",
+    "adversarial",
+    "migration_outcomes",
+]
 
 
 def run_all(splits_dir: Path, out_path: Path) -> Dict[str, Any]:
@@ -25,9 +33,17 @@ def run_all(splits_dir: Path, out_path: Path) -> Dict[str, Any]:
     if not splits_dir.exists() or not any(splits_dir.iterdir()):
         msg = f"splits_dir {splits_dir} missing — run `python -m qtrust.data.splits` first. No metrics fabricated."
         print(f"::warning::{msg}", file=sys.stderr)
-        report: Dict[str, Any] = {"levels": LEVELS, "results": {}, "is_demo": True, "warning": msg}
+        report: Dict[str, Any] = {
+            "levels": LEVELS,
+            "results": {},
+            "is_demo": True,
+            "warning": msg,
+        }
         for lvl in LEVELS:
-            report["results"][lvl] = {"status": "not_available", "note": "splits missing — see docs/TRUTH_AUDIT.md"}
+            report["results"][lvl] = {
+                "status": "not_available",
+                "note": "splits missing — see docs/TRUTH_AUDIT.md",
+            }
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(json.dumps(report, indent=2))
         return report
@@ -39,7 +55,10 @@ def run_all(splits_dir: Path, out_path: Path) -> Dict[str, Any]:
     # For this audit fix, we mark all as not_available until harnesses are wired,
     # rather than returning hardcoded tau 0.971/0.807 that README quoted as real.
     for lvl in LEVELS:
-        report["results"][lvl] = {"status": "not_available", "note": "harness not yet wired — see docs/TRUTH_AUDIT.md for real values"}
+        report["results"][lvl] = {
+            "status": "not_available",
+            "note": "harness not yet wired — see docs/TRUTH_AUDIT.md for real values",
+        }
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(report, indent=2))
     return report

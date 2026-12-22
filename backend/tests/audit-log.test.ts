@@ -47,9 +47,17 @@ async function appWith(stream: Writable): Promise<FastifyInstance> {
   const app = Fastify({ logger: { level: "info", stream } });
   registerAuditLog(app);
   app.get("/v1/_open", async () => ({ ok: true }));
-  app.get("/v1/_probe", { preHandler: requireApiKey }, async (request) => request.operatorAuth ?? null);
-  app.get("/v1/_items/:id", { preHandler: requireApiKey }, async () => ({ ok: true }));
-  app.post("/v1/_act", { preHandler: requireApiKey }, async () => ({ done: true }));
+  app.get(
+    "/v1/_probe",
+    { preHandler: requireApiKey },
+    async (request) => request.operatorAuth ?? null,
+  );
+  app.get("/v1/_items/:id", { preHandler: requireApiKey }, async () => ({
+    ok: true,
+  }));
+  app.post("/v1/_act", { preHandler: requireApiKey }, async () => ({
+    done: true,
+  }));
   app.post("/v1/_open-act", async () => ({ done: true }));
   await app.ready();
   return app;
@@ -105,13 +113,23 @@ describe("audit trail", () => {
     const log = capture();
     const app = await appWith(log.stream);
 
-    const res = await app.inject({ method: "POST", url: "/v1/_act", headers: { "x-api-key": "guessed-credential-value" }, payload: {} });
+    const res = await app.inject({
+      method: "POST",
+      url: "/v1/_act",
+      headers: { "x-api-key": "guessed-credential-value" },
+      payload: {},
+    });
     expect(res.statusCode).toBe(401);
     await settle();
 
     const events = log.audits();
     expect(events).toHaveLength(1);
-    expect(events[0]).toMatchObject({ method: "POST", route: "/v1/_act", status: 401, auth: "rejected" });
+    expect(events[0]).toMatchObject({
+      method: "POST",
+      route: "/v1/_act",
+      status: 401,
+      auth: "rejected",
+    });
     expect(events[0]).not.toHaveProperty("keyFingerprint");
     expect(JSON.stringify(events[0])).not.toContain("guessed-credential-value");
   });
@@ -120,7 +138,9 @@ describe("audit trail", () => {
     const log = capture();
     const app = await appWith(log.stream);
 
-    expect((await app.inject({ method: "GET", url: "/v1/_open" })).statusCode).toBe(200);
+    expect(
+      (await app.inject({ method: "GET", url: "/v1/_open" })).statusCode,
+    ).toBe(200);
     await settle();
     expect(log.audits()).toEqual([]);
   });
@@ -130,12 +150,21 @@ describe("audit trail", () => {
     const app = await appWith(log.stream);
     process.env.QTRUST_API_KEYS = "";
 
-    const res = await app.inject({ method: "POST", url: "/v1/_open-act", payload: {} });
+    const res = await app.inject({
+      method: "POST",
+      url: "/v1/_open-act",
+      payload: {},
+    });
     expect(res.statusCode).toBe(200);
     await settle();
 
     expect(log.audits()).toEqual([
-      expect.objectContaining({ method: "POST", route: "/v1/_open-act", status: 200, auth: "anonymous" }),
+      expect.objectContaining({
+        method: "POST",
+        route: "/v1/_open-act",
+        status: 200,
+        auth: "anonymous",
+      }),
     ]);
   });
 
@@ -143,7 +172,11 @@ describe("audit trail", () => {
     const log = capture();
     const app = await appWith(log.stream);
 
-    await app.inject({ method: "GET", url: "/v1/_items/0xSECRET_ASSET_ID", headers: { "x-api-key": TENANT_KEY } });
+    await app.inject({
+      method: "GET",
+      url: "/v1/_items/0xSECRET_ASSET_ID",
+      headers: { "x-api-key": TENANT_KEY },
+    });
     await settle();
 
     const events = log.audits();
@@ -164,7 +197,12 @@ describe("audit trail", () => {
     const log = capture();
     const app = await appWith(log.stream);
 
-    await app.inject({ method: "POST", url: "/v1/_act", headers: { "x-api-key": OPERATOR_KEY }, payload: {} });
+    await app.inject({
+      method: "POST",
+      url: "/v1/_act",
+      headers: { "x-api-key": OPERATOR_KEY },
+      payload: {},
+    });
     await settle();
     expect(log.audits()).toEqual([]);
   });
@@ -177,7 +215,10 @@ describe("audit trail", () => {
       ip: "203.0.113.9",
       headers: {},
     } as unknown as Parameters<typeof auditEventFor>[0];
-    const reply = { statusCode: 404, elapsedTime: 1.6 } as unknown as Parameters<typeof auditEventFor>[1];
+    const reply = {
+      statusCode: 404,
+      elapsedTime: 1.6,
+    } as unknown as Parameters<typeof auditEventFor>[1];
     expect(auditEventFor(request, reply)).toEqual({
       audit: true,
       requestId: "req-1",

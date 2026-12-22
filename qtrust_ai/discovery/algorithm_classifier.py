@@ -47,6 +47,7 @@ try:
     from sklearn.feature_extraction.text import TfidfVectorizer  # type: ignore
     from sklearn.linear_model import LogisticRegression  # type: ignore
     from sklearn.metrics import precision_recall_fscore_support  # type: ignore
+
     HAS_SKLEARN = True
 except ImportError:
     HAS_SKLEARN = False
@@ -56,6 +57,7 @@ except ImportError:
 # ---------------------------------------------------------------------------
 # Purpose taxonomy
 # ---------------------------------------------------------------------------
+
 
 class Purpose(str, Enum):
     """Cryptographic purpose — aligns with CBOM / NIST workstreams."""
@@ -74,7 +76,12 @@ class Purpose(str, Enum):
 
 # Map algorithm families → plausible purposes (for validation / fallback)
 _ALGORITHM_PURPOSE_PRIORS: Dict[str, List[Purpose]] = {
-    "RSA": [Purpose.SIGNATURE, Purpose.ENCRYPTION, Purpose.KEY_ESTABLISHMENT, Purpose.CERTIFICATE_HANDLING],
+    "RSA": [
+        Purpose.SIGNATURE,
+        Purpose.ENCRYPTION,
+        Purpose.KEY_ESTABLISHMENT,
+        Purpose.CERTIFICATE_HANDLING,
+    ],
     "ECDSA": [Purpose.SIGNATURE, Purpose.CERTIFICATE_HANDLING],
     "ECDH": [Purpose.KEY_ESTABLISHMENT],
     "DSA": [Purpose.SIGNATURE],
@@ -102,39 +109,71 @@ _ALGORITHM_PURPOSE_PRIORS: Dict[str, List[Purpose]] = {
 # Keyword → purpose vote (context window features)
 _KEYWORD_PURPOSE_MAP: Dict[str, Purpose] = {
     # signature
-    "sign": Purpose.SIGNATURE, "verify": Purpose.SIGNATURE, "signature": Purpose.SIGNATURE,
-    "ecdsa": Purpose.SIGNATURE, "dsa": Purpose.SIGNATURE, "ed25519": Purpose.SIGNATURE,
-    "pss": Purpose.SIGNATURE, "dilithium": Purpose.SIGNATURE, "falcon": Purpose.SIGNATURE,
-    "sphincs": Purpose.SIGNATURE, "slh-dsa": Purpose.SIGNATURE,
+    "sign": Purpose.SIGNATURE,
+    "verify": Purpose.SIGNATURE,
+    "signature": Purpose.SIGNATURE,
+    "ecdsa": Purpose.SIGNATURE,
+    "dsa": Purpose.SIGNATURE,
+    "ed25519": Purpose.SIGNATURE,
+    "pss": Purpose.SIGNATURE,
+    "dilithium": Purpose.SIGNATURE,
+    "falcon": Purpose.SIGNATURE,
+    "sphincs": Purpose.SIGNATURE,
+    "slh-dsa": Purpose.SIGNATURE,
     # kem / key-establishment
-    "kem": Purpose.KEY_ESTABLISHMENT, "encaps": Purpose.KEY_ESTABLISHMENT,
-    "decaps": Purpose.KEY_ESTABLISHMENT, "key_exchange": Purpose.KEY_ESTABLISHMENT,
-    "key_agreement": Purpose.KEY_ESTABLISHMENT, "ecdh": Purpose.KEY_ESTABLISHMENT,
-    "diffie": Purpose.KEY_ESTABLISHMENT, "kyber": Purpose.KEY_ESTABLISHMENT,
-    "ml-kem": Purpose.KEY_ESTABLISHMENT, "hqc": Purpose.KEY_ESTABLISHMENT,
-    "derive": Purpose.KEY_ESTABLISHMENT, "shared_secret": Purpose.KEY_ESTABLISHMENT,
+    "kem": Purpose.KEY_ESTABLISHMENT,
+    "encaps": Purpose.KEY_ESTABLISHMENT,
+    "decaps": Purpose.KEY_ESTABLISHMENT,
+    "key_exchange": Purpose.KEY_ESTABLISHMENT,
+    "key_agreement": Purpose.KEY_ESTABLISHMENT,
+    "ecdh": Purpose.KEY_ESTABLISHMENT,
+    "diffie": Purpose.KEY_ESTABLISHMENT,
+    "kyber": Purpose.KEY_ESTABLISHMENT,
+    "ml-kem": Purpose.KEY_ESTABLISHMENT,
+    "hqc": Purpose.KEY_ESTABLISHMENT,
+    "derive": Purpose.KEY_ESTABLISHMENT,
+    "shared_secret": Purpose.KEY_ESTABLISHMENT,
     # encryption
-    "encrypt": Purpose.ENCRYPTION, "decrypt": Purpose.ENCRYPTION, "cipher": Purpose.ENCRYPTION,
-    "aes": Purpose.ENCRYPTION, "chacha": Purpose.ENCRYPTION, "gcm": Purpose.ENCRYPTION,
-    "cbc": Purpose.ENCRYPTION, "oaep": Purpose.ENCRYPTION,
+    "encrypt": Purpose.ENCRYPTION,
+    "decrypt": Purpose.ENCRYPTION,
+    "cipher": Purpose.ENCRYPTION,
+    "aes": Purpose.ENCRYPTION,
+    "chacha": Purpose.ENCRYPTION,
+    "gcm": Purpose.ENCRYPTION,
+    "cbc": Purpose.ENCRYPTION,
+    "oaep": Purpose.ENCRYPTION,
     # hashing
-    "hash": Purpose.HASHING, "digest": Purpose.HASHING, "sha256": Purpose.HASHING,
-    "sha512": Purpose.HASHING, "hmac": Purpose.HASHING, "kdf": Purpose.HASHING,
-    "pbkdf": Purpose.HASHING, "hkdf": Purpose.HASHING,
+    "hash": Purpose.HASHING,
+    "digest": Purpose.HASHING,
+    "sha256": Purpose.HASHING,
+    "sha512": Purpose.HASHING,
+    "hmac": Purpose.HASHING,
+    "kdf": Purpose.HASHING,
+    "pbkdf": Purpose.HASHING,
+    "hkdf": Purpose.HASHING,
     # randomness
-    "random": Purpose.RANDOMNESS, "rand": Purpose.RANDOMNESS, "entropy": Purpose.RANDOMNESS,
-    "drbg": Purpose.RANDOMNESS, "urandom": Purpose.RANDOMNESS, "getrandom": Purpose.RANDOMNESS,
+    "random": Purpose.RANDOMNESS,
+    "rand": Purpose.RANDOMNESS,
+    "entropy": Purpose.RANDOMNESS,
+    "drbg": Purpose.RANDOMNESS,
+    "urandom": Purpose.RANDOMNESS,
+    "getrandom": Purpose.RANDOMNESS,
     "nonce": Purpose.RANDOMNESS,
     # cert handling
-    "certificate": Purpose.CERTIFICATE_HANDLING, "x509": Purpose.CERTIFICATE_HANDLING,
-    "pem": Purpose.CERTIFICATE_HANDLING, "chain": Purpose.CERTIFICATE_HANDLING,
-    "tls": Purpose.CERTIFICATE_HANDLING, "mtls": Purpose.CERTIFICATE_HANDLING,
-    "issuer": Purpose.CERTIFICATE_HANDLING, "subject": Purpose.CERTIFICATE_HANDLING,
+    "certificate": Purpose.CERTIFICATE_HANDLING,
+    "x509": Purpose.CERTIFICATE_HANDLING,
+    "pem": Purpose.CERTIFICATE_HANDLING,
+    "chain": Purpose.CERTIFICATE_HANDLING,
+    "tls": Purpose.CERTIFICATE_HANDLING,
+    "mtls": Purpose.CERTIFICATE_HANDLING,
+    "issuer": Purpose.CERTIFICATE_HANDLING,
+    "subject": Purpose.CERTIFICATE_HANDLING,
 }
 
 # ---------------------------------------------------------------------------
 # Dataclasses
 # ---------------------------------------------------------------------------
+
 
 @dataclass
 class PurposeResult:
@@ -163,6 +202,7 @@ class ClassifierConfig:
 # Feature helpers
 # ---------------------------------------------------------------------------
 
+
 def _normalize_algorithm(algorithm: str) -> str:
     return algorithm.upper().replace(" ", "").replace("_", "-")
 
@@ -170,8 +210,29 @@ def _normalize_algorithm(algorithm: str) -> str:
 def _algorithm_family(algorithm: str) -> str:
     upper = _normalize_algorithm(algorithm)
     # strip size suffixes like -2048, -P256, -128
-    for fam in ["ML-KEM", "ML-DSA", "SLH-DSA", "HQC", "FALCON", "ED25519", "ED448",
-                "X25519", "X448", "ECDSA", "ECDH", "CHACHA20", "AES", "SHA3", "SHA", "HMAC", "RSA", "DSA", "DH", "CERT", "X509"]:
+    for fam in [
+        "ML-KEM",
+        "ML-DSA",
+        "SLH-DSA",
+        "HQC",
+        "FALCON",
+        "ED25519",
+        "ED448",
+        "X25519",
+        "X448",
+        "ECDSA",
+        "ECDH",
+        "CHACHA20",
+        "AES",
+        "SHA3",
+        "SHA",
+        "HMAC",
+        "RSA",
+        "DSA",
+        "DH",
+        "CERT",
+        "X509",
+    ]:
         if fam in upper:
             return fam
     return upper.split("-")[0].split("_")[0]
@@ -206,11 +267,14 @@ def _deterministic_purpose_scores(
         # context vote
         raw[p.value] += ctx_scores.get(p.value, 0.0)
         # deterministic jitter from hash to break ties reproducibly
-        h = hashlib.sha256(f"{seed}:{algorithm}:{context}:{p.value}".encode()).hexdigest()
+        h = hashlib.sha256(
+            f"{seed}:{algorithm}:{context}:{p.value}".encode()
+        ).hexdigest()
         jitter = (int(h[:4], 16) % 100) / 500.0  # 0..0.2
         raw[p.value] += jitter
     # softmax
     import math
+
     max_v = max(raw.values()) if raw else 0
     exps = {k: math.exp(v - max_v) for k, v in raw.items()}
     total = sum(exps.values()) or 1.0
@@ -222,7 +286,11 @@ def _is_hndl_relevant(purpose: Purpose, algorithm: str) -> bool:
     if purpose in (Purpose.KEY_ESTABLISHMENT, Purpose.ENCRYPTION):
         return True
     # certificate handling with RSA/ECDSA also relevant (key establishment inside TLS)
-    if purpose == Purpose.CERTIFICATE_HANDLING and _algorithm_family(algorithm) in ("RSA", "ECDSA", "ECDH"):
+    if purpose == Purpose.CERTIFICATE_HANDLING and _algorithm_family(algorithm) in (
+        "RSA",
+        "ECDSA",
+        "ECDH",
+    ):
         return True
     return False
 
@@ -230,6 +298,7 @@ def _is_hndl_relevant(purpose: Purpose, algorithm: str) -> bool:
 # ---------------------------------------------------------------------------
 # Classifier
 # ---------------------------------------------------------------------------
+
 
 class AlgorithmPurposeClassifier:
     """Purpose classifier for crypto algorithms.
@@ -256,7 +325,9 @@ class AlgorithmPurposeClassifier:
         <Purpose.KEY_ESTABLISHMENT: 'key-establishment'>
     """
 
-    def __init__(self, config: Optional[ClassifierConfig] = None, seed: int = 42) -> None:
+    def __init__(
+        self, config: Optional[ClassifierConfig] = None, seed: int = 42
+    ) -> None:
         self.config = config or ClassifierConfig(seed=seed)
         self.config.seed = seed
         random.seed(seed)
@@ -281,19 +352,20 @@ class AlgorithmPurposeClassifier:
         feats.append(f"fam_{fam.lower()}")
         return " ".join(feats)
 
-    def _sklearn_train(
-        self, corpus: List[Dict[str, Any]]
-    ) -> None:
+    def _sklearn_train(self, corpus: List[Dict[str, Any]]) -> None:
         """Train TF-IDF + LogReg if sklearn is present."""
         if not HAS_SKLEARN or not self.config.use_sklearn:
             return
-        texts = [self._featurize(ex["algorithm"], ex.get("context", "")) for ex in corpus]
+        texts = [
+            self._featurize(ex["algorithm"], ex.get("context", "")) for ex in corpus
+        ]
         labels = [ex["purpose"] for ex in corpus]
         try:
             self._vectorizer = TfidfVectorizer(max_features=2048, ngram_range=(1, 2))  # type: ignore
             X = self._vectorizer.fit_transform(texts)  # type: ignore
             self._model = LogisticRegression(  # type: ignore
-                max_iter=500, random_state=self.config.seed,
+                max_iter=500,
+                random_state=self.config.seed,
                 class_weight="balanced",  # rare purposes (encryption/KEM) get fair gradients
             )
             self._model.fit(X, labels)  # type: ignore
@@ -301,13 +373,17 @@ class AlgorithmPurposeClassifier:
             # sklearn >= 1.9 removed the `multi_class` kwarg entirely; the
             # default lbfgs solver already trains a multinomial model.
             import logging
+
             logging.getLogger(__name__).warning(
-                "AlgorithmPurposeClassifier: sklearn path failed (%s) — using deterministic fallback", exc
+                "AlgorithmPurposeClassifier: sklearn path failed (%s) — using deterministic fallback",
+                exc,
             )
             self._vectorizer = None
             self._model = None
 
-    def _sklearn_predict(self, algorithm: str, context: str) -> Optional[Dict[str, float]]:
+    def _sklearn_predict(
+        self, algorithm: str, context: str
+    ) -> Optional[Dict[str, float]]:
         """Return per-purpose probabilities via sklearn, or None."""
         if self._vectorizer is None or self._model is None:
             return None
@@ -390,7 +466,9 @@ class AlgorithmPurposeClassifier:
         # Try sklearn first
         scores = self._sklearn_predict(algorithm, context)
         if scores is None:
-            scores = _deterministic_purpose_scores(algorithm, context, seed=self.config.seed)
+            scores = _deterministic_purpose_scores(
+                algorithm, context, seed=self.config.seed
+            )
         # Pick best
         best_purpose_str = max(scores, key=lambda k: scores[k])  # type: ignore
         best_conf = float(scores[best_purpose_str])
@@ -414,11 +492,12 @@ class AlgorithmPurposeClassifier:
             hndl_relevant=_is_hndl_relevant(best_purpose, algorithm),
         )
 
-    def predict_batch(
-        self, items: List[Dict[str, str]]
-    ) -> List[PurposeResult]:
+    def predict_batch(self, items: List[Dict[str, str]]) -> List[PurposeResult]:
         """Batch predict for ``[{"algorithm": ..., "context": ...}, ...]``."""
-        return [self.predict(it.get("algorithm", "UNKNOWN"), it.get("context", "")) for it in items]
+        return [
+            self.predict(it.get("algorithm", "UNKNOWN"), it.get("context", ""))
+            for it in items
+        ]
 
     def evaluate(
         self, dataset: Optional[List[Dict[str, Any]]] = None
@@ -437,7 +516,9 @@ class AlgorithmPurposeClassifier:
             dataset = self._generate_synthetic_corpus(n=200, seed=self.config.seed + 99)
         y_true: List[str] = []
         y_pred: List[str] = []
-        per_purpose: Dict[str, Dict[str, int]] = defaultdict(lambda: {"tp": 0, "fp": 0, "fn": 0})
+        per_purpose: Dict[str, Dict[str, int]] = defaultdict(
+            lambda: {"tp": 0, "fp": 0, "fn": 0}
+        )
         correct = 0
         for ex in dataset:
             true = ex["purpose"]
@@ -467,7 +548,12 @@ class AlgorithmPurposeClassifier:
                 "support": tp + fn,
             }
         accuracy = correct / len(dataset) if dataset else 0.0
-        macro_f1 = sum(m["f1"] for m in per_purpose_metrics.values()) / len(per_purpose_metrics) if per_purpose_metrics else 0.0
+        macro_f1 = (
+            sum(m["f1"] for m in per_purpose_metrics.values())
+            / len(per_purpose_metrics)
+            if per_purpose_metrics
+            else 0.0
+        )
         # Optional sklearn macro F1 for comparison
         sklearn_macro_f1: Optional[float] = None
         if HAS_SKLEARN:
@@ -481,7 +567,9 @@ class AlgorithmPurposeClassifier:
         return {
             "accuracy": round(accuracy, 4),
             "macro_f1": round(macro_f1, 4),
-            "sklearn_macro_f1": round(sklearn_macro_f1, 4) if sklearn_macro_f1 is not None else None,
+            "sklearn_macro_f1": round(sklearn_macro_f1, 4)
+            if sklearn_macro_f1 is not None
+            else None,
             "per_purpose": per_purpose_metrics,
             "n": len(dataset),
             "has_sklearn": HAS_SKLEARN and self._vectorizer is not None,
@@ -496,34 +584,106 @@ class AlgorithmPurposeClassifier:
         rnd = random.Random(seed)
         # (algorithm, context_template, purpose)
         templates: List[Tuple[str, str, str]] = [
-            ("RSA", "private_key.sign(data, padding=PSS, algorithm=SHA256)", Purpose.SIGNATURE.value),
-            ("RSA", "public_key.verify(signature, data, padding=PSS)", Purpose.SIGNATURE.value),
-            ("RSA", "public_key.encrypt(plaintext, padding=OAEP)", Purpose.ENCRYPTION.value),
+            (
+                "RSA",
+                "private_key.sign(data, padding=PSS, algorithm=SHA256)",
+                Purpose.SIGNATURE.value,
+            ),
+            (
+                "RSA",
+                "public_key.verify(signature, data, padding=PSS)",
+                Purpose.SIGNATURE.value,
+            ),
+            (
+                "RSA",
+                "public_key.encrypt(plaintext, padding=OAEP)",
+                Purpose.ENCRYPTION.value,
+            ),
             ("RSA", "private_key.decrypt(ciphertext)", Purpose.ENCRYPTION.value),
-            ("RSA", "rsa_kem.encaps(public_key) -> (ct, ss)", Purpose.KEY_ESTABLISHMENT.value),
+            (
+                "RSA",
+                "rsa_kem.encaps(public_key) -> (ct, ss)",
+                Purpose.KEY_ESTABLISHMENT.value,
+            ),
             ("ECDSA", "ecdsa.Sign(privateKey, hash)", Purpose.SIGNATURE.value),
             ("ECDSA", "ecdsa.Verify(publicKey, hash, sig)", Purpose.SIGNATURE.value),
-            ("ECDH", "ecdh.derive_shared_secret(privateKey, peerPublic)", Purpose.KEY_ESTABLISHMENT.value),
-            ("ECDH", "shared_secret = ECDH.compute(peer_pub)", Purpose.KEY_ESTABLISHMENT.value),
-            ("X25519", "x25519(keypair.private, peer_public)", Purpose.KEY_ESTABLISHMENT.value),
+            (
+                "ECDH",
+                "ecdh.derive_shared_secret(privateKey, peerPublic)",
+                Purpose.KEY_ESTABLISHMENT.value,
+            ),
+            (
+                "ECDH",
+                "shared_secret = ECDH.compute(peer_pub)",
+                Purpose.KEY_ESTABLISHMENT.value,
+            ),
+            (
+                "X25519",
+                "x25519(keypair.private, peer_public)",
+                Purpose.KEY_ESTABLISHMENT.value,
+            ),
             ("Ed25519", "ed25519.sign(message, private_key)", Purpose.SIGNATURE.value),
-            ("ML-KEM-768", "ml_kem.encaps(public_key)", Purpose.KEY_ESTABLISHMENT.value),
-            ("ML-KEM-768", "ml_kem.decaps(ciphertext, secret_key)", Purpose.KEY_ESTABLISHMENT.value),
+            (
+                "ML-KEM-768",
+                "ml_kem.encaps(public_key)",
+                Purpose.KEY_ESTABLISHMENT.value,
+            ),
+            (
+                "ML-KEM-768",
+                "ml_kem.decaps(ciphertext, secret_key)",
+                Purpose.KEY_ESTABLISHMENT.value,
+            ),
             ("ML-DSA-65", "ml_dsa.sign(message, signing_key)", Purpose.SIGNATURE.value),
             ("SLH-DSA-SHA2-128s", "slh_dsa.sign(msg, sk)", Purpose.SIGNATURE.value),
-            ("AES-256", "AES.new(key, AES.MODE_GCM).encrypt(plaintext)", Purpose.ENCRYPTION.value),
-            ("AES-256", "cipher = AESGCM(key).decrypt(nonce, ct, None)", Purpose.ENCRYPTION.value),
-            ("ChaCha20-Poly1305", "ChaCha20Poly1305(key).encrypt(nonce, pt, aad)", Purpose.ENCRYPTION.value),
+            (
+                "AES-256",
+                "AES.new(key, AES.MODE_GCM).encrypt(plaintext)",
+                Purpose.ENCRYPTION.value,
+            ),
+            (
+                "AES-256",
+                "cipher = AESGCM(key).decrypt(nonce, ct, None)",
+                Purpose.ENCRYPTION.value,
+            ),
+            (
+                "ChaCha20-Poly1305",
+                "ChaCha20Poly1305(key).encrypt(nonce, pt, aad)",
+                Purpose.ENCRYPTION.value,
+            ),
             ("SHA-256", "hashlib.sha256(data).hexdigest()", Purpose.HASHING.value),
-            ("SHA-256", "MessageDigest.getInstance('SHA-256').digest(data)", Purpose.HASHING.value),
-            ("HMAC-SHA256", "hmac.new(key, msg, hashlib.sha256)", Purpose.HASHING.value),
+            (
+                "SHA-256",
+                "MessageDigest.getInstance('SHA-256').digest(data)",
+                Purpose.HASHING.value,
+            ),
+            (
+                "HMAC-SHA256",
+                "hmac.new(key, msg, hashlib.sha256)",
+                Purpose.HASHING.value,
+            ),
             ("RANDOM", "os.urandom(32)", Purpose.RANDOMNESS.value),
             ("RANDOM", "getrandom(buf, 32, 0)", Purpose.RANDOMNESS.value),
-            ("X509", "x509.load_pem_x509_certificate(pem_data)", Purpose.CERTIFICATE_HANDLING.value),
-            ("CERT", "tls_cert.verify_chain(chain, root)", Purpose.CERTIFICATE_HANDLING.value),
+            (
+                "X509",
+                "x509.load_pem_x509_certificate(pem_data)",
+                Purpose.CERTIFICATE_HANDLING.value,
+            ),
+            (
+                "CERT",
+                "tls_cert.verify_chain(chain, root)",
+                Purpose.CERTIFICATE_HANDLING.value,
+            ),
             # adversarial: wrapped RSA sign hidden as encrypt
-            ("RSA", "wrapper.encrypt(data)  # actually rsa.sign behind wrapper", Purpose.SIGNATURE.value),
-            ("AES-256", "sdk.do_crypto(payload)  # proprietary wrapper for AES-GCM", Purpose.ENCRYPTION.value),
+            (
+                "RSA",
+                "wrapper.encrypt(data)  # actually rsa.sign behind wrapper",
+                Purpose.SIGNATURE.value,
+            ),
+            (
+                "AES-256",
+                "sdk.do_crypto(payload)  # proprietary wrapper for AES-GCM",
+                Purpose.ENCRYPTION.value,
+            ),
         ]
         corpus: List[Dict[str, Any]] = []
         for i in range(n):
@@ -561,11 +721,17 @@ if __name__ == "__main__":
     ]
     for algo, ctx in cases:
         r = clf.predict(algo, context=ctx)
-        print(f"\n{algo:20s} ctx={ctx[:55]:55s} -> {r.purpose.value:22s} "
-              f"conf={r.confidence:.2f} hndl={r.hndl_relevant}")
+        print(
+            f"\n{algo:20s} ctx={ctx[:55]:55s} -> {r.purpose.value:22s} "
+            f"conf={r.confidence:.2f} hndl={r.hndl_relevant}"
+        )
         print(f"  expl: {r.explanation}")
 
     eval_res = clf.evaluate()
-    print(f"\n[evaluate] accuracy={eval_res['accuracy']} macro_f1={eval_res['macro_f1']} n={eval_res['n']}")
+    print(
+        f"\n[evaluate] accuracy={eval_res['accuracy']} macro_f1={eval_res['macro_f1']} n={eval_res['n']}"
+    )
     for purp, m in eval_res["per_purpose"].items():
-        print(f"  {purp:22s} P={m['precision']:.2f} R={m['recall']:.2f} F1={m['f1']:.2f} support={m['support']}")
+        print(
+            f"  {purp:22s} P={m['precision']:.2f} R={m['recall']:.2f} F1={m['f1']:.2f} support={m['support']}"
+        )

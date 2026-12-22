@@ -1,6 +1,7 @@
 """
 Semgrep + dependency analysis — §4 complement to CodeQL.
 """
+
 from __future__ import annotations
 
 import subprocess
@@ -27,7 +28,13 @@ def semgrep_available() -> bool:
 def run_semgrep(repo_path: Path, out_path: Path) -> Dict[str, Any]:
     if semgrep_available():
         subprocess.run(
-            ["semgrep", "--config=auto", "--json", f"--output={out_path / 'semgrep.json'}", str(repo_path)],
+            [
+                "semgrep",
+                "--config=auto",
+                "--json",
+                f"--output={out_path / 'semgrep.json'}",
+                str(repo_path),
+            ],
             check=False,
         )
         return {"engine": "semgrep", "repo": str(repo_path)}

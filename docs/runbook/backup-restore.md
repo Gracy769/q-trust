@@ -8,12 +8,12 @@ re-derived from on-chain events (see the replay procedure in
 
 ## What to back up
 
-| Asset | Mechanism | Frequency | Notes |
-|---|---|---|---|
-| Postgres read model | `pg_dump` cron | Nightly | Small; fastest restore path |
-| Postgres volume | Docker volume snapshot | Weekly + pre-upgrade | Point-in-time, larger |
-| `.env` / secrets | Secrets manager export | On change | Contract addresses, API keys — never the raw repo file |
-| Grafana/Prometheus data | `grafana-data`, `prometheus-data` volumes | Optional | Dashboards are re-provisionable from `ops/` |
+| Asset                   | Mechanism                                 | Frequency            | Notes                                                  |
+| ----------------------- | ----------------------------------------- | -------------------- | ------------------------------------------------------ |
+| Postgres read model     | `pg_dump` cron                            | Nightly              | Small; fastest restore path                            |
+| Postgres volume         | Docker volume snapshot                    | Weekly + pre-upgrade | Point-in-time, larger                                  |
+| `.env` / secrets        | Secrets manager export                    | On change            | Contract addresses, API keys — never the raw repo file |
+| Grafana/Prometheus data | `grafana-data`, `prometheus-data` volumes | Optional             | Dashboards are re-provisionable from `ops/`            |
 
 On-chain state is **not** backed up — it lives on Base and is re-readable via
 RPC at any time.
@@ -59,11 +59,11 @@ Restore: stop the stack, swap the volume contents back, start.
 
 ## RPO / RTO targets
 
-| Metric | Target | Achieved by |
-|---|---|---|
-| **RPO** (max data loss) | 24 h with nightly dumps; ~0 for indexed data (replayable from chain) | Cron above; chain is source of truth |
-| **RTO** (max restore time) | < 1 h for full DB loss | `pg_restore` of a nightly dump (< minutes for current data sizes) + container restart + indexer catch-up |
-| Read-model staleness during rebuild | Minutes–hours depending on chain history | Backfill runs 2000-block batches until head |
+| Metric                              | Target                                                               | Achieved by                                                                                              |
+| ----------------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| **RPO** (max data loss)             | 24 h with nightly dumps; ~0 for indexed data (replayable from chain) | Cron above; chain is source of truth                                                                     |
+| **RTO** (max restore time)          | < 1 h for full DB loss                                               | `pg_restore` of a nightly dump (< minutes for current data sizes) + container restart + indexer catch-up |
+| Read-model staleness during rebuild | Minutes–hours depending on chain history                             | Backfill runs 2000-block batches until head                                                              |
 
 ## Restore drill — step by step
 

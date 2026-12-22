@@ -1,6 +1,7 @@
 """
 Bronze layer — raw ingestion from GitHub, packages, containers, TLS, etc. (§25)
 """
+
 from __future__ import annotations
 
 import json

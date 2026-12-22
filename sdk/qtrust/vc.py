@@ -9,6 +9,7 @@ Supports:
 Note: SD-JWT selective disclosure is NOT implemented. Field-stripping a
 signed credential is cryptographically unsound (see VCPresenter.present).
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -25,11 +26,16 @@ from .did import DIDDocument, DIDResolver
 # Models
 # ---------------------------------------------------------------------------
 
+
 class VerifiableCredential(BaseModel):
     """W3C Verifiable Credential v2.0."""
+
     context: list[str] = Field(
-        default=["https://www.w3.org/ns/credentials/v2", "https://www.w3.org/ns/credentials/credentials/v2"],
-        alias="@context"
+        default=[
+            "https://www.w3.org/ns/credentials/v2",
+            "https://www.w3.org/ns/credentials/credentials/v2",
+        ],
+        alias="@context",
     )
     id: str = Field(default_factory=lambda: f"urn:uuid:{uuid.uuid4()}")
     type: list[str] = Field(default=["VerifiableCredential"])
@@ -74,10 +80,8 @@ class VerifiableCredential(BaseModel):
 
 class VerifiablePresentation(BaseModel):
     """W3C Verifiable Presentation v2.0."""
-    context: list[str] = Field(
-        default=["https://www.w3.org/ns/credentials/v2"],
-        alias="@context"
-    )
+
+    context: list[str] = Field(default=["https://www.w3.org/ns/credentials/v2"], alias="@context")
     id: str = Field(default_factory=lambda: f"urn:uuid:{uuid.uuid4()}")
     type: list[str] = Field(default=["VerifiablePresentation"])
     holder: str | None = None
@@ -89,6 +93,7 @@ class VerifiablePresentation(BaseModel):
 
 class CredentialStatus(BaseModel):
     """Credential status for revocation checking."""
+
     id: str
     type: str = "RevocationList2020Status"
     revoked: bool = False
@@ -96,6 +101,7 @@ class CredentialStatus(BaseModel):
 
 class VCVerificationResult(BaseModel):
     """Result of verifying a Verifiable Credential."""
+
     valid: bool
     issuer_did: str | None = None
     subject_did: str | None = None
@@ -114,10 +120,12 @@ class VCVerificationResult(BaseModel):
 # Ed25519 helpers (using pynacl if available, fallback to Web3)
 # ---------------------------------------------------------------------------
 
+
 def _ed25519_sign(message: bytes, private_key: bytes) -> bytes:
     """Sign a message with Ed25519."""
     try:
         from nacl.signing import SigningKey
+
         signing_key = SigningKey(private_key)
         signed = signing_key.sign(message)
         return signed.signature
@@ -131,6 +139,7 @@ def _ed25519_verify(message: bytes, signature: bytes, public_key: bytes) -> bool
     try:
         from nacl.exceptions import BadSignatureError
         from nacl.signing import VerifyKey
+
         verify_key = VerifyKey(public_key)
         verify_key.verify(message, signature)
         return True
@@ -152,6 +161,7 @@ def _sha256_hex(data: str) -> str:
 # ---------------------------------------------------------------------------
 # VCIssuer
 # ---------------------------------------------------------------------------
+
 
 class VCIssuer:
     """Issues W3C Verifiable Credentials.
@@ -238,6 +248,7 @@ class VCIssuer:
 # VCPresenter
 # ---------------------------------------------------------------------------
 
+
 class VCPresenter:
     """Creates Verifiable Presentations from held VCs.
 
@@ -313,6 +324,7 @@ class VCPresenter:
 # VCVerifier
 # ---------------------------------------------------------------------------
 
+
 class VCVerifier:
     """Verifies W3C Verifiable Credentials and Presentations.
 
@@ -369,11 +381,12 @@ class VCVerifier:
         if mb and mb.startswith("z"):
             try:
                 import base58
+
                 raw = base58.b58decode(mb[1:])
             except Exception:
                 raw = b""
             # Strip multicodec prefix (0xed 0x01) for Ed25519 keys
-            if len(raw) >= 33 and raw[0] == 0xed and raw[1] == 0x01:
+            if len(raw) >= 33 and raw[0] == 0xED and raw[1] == 0x01:
                 public_key_bytes = raw[2:34]
             elif len(raw) == 32:
                 public_key_bytes = raw
@@ -382,6 +395,7 @@ class VCVerifier:
         jwk = auth_key.get("publicKeyJwk", {})
         if not public_key_bytes and jwk.get("kty") == "OKP" and jwk.get("crv") == "Ed25519":
             import base64
+
             try:
                 public_key_bytes = base64.urlsafe_b64decode(jwk["x"] + "==")
             except Exception:
@@ -518,9 +532,7 @@ class VCVerifier:
         try:
             issuer_doc = await self.resolver.resolve(vc.issuer)
         except Exception as e:
-            return self._result(
-                vc, valid=False, explanation=f"did_resolution_failed: {e}"
-            )
+            return self._result(vc, valid=False, explanation=f"did_resolution_failed: {e}")
 
         # 4. Signature must verify against a resolved issuer key.
         reason = self._verify_proof(vc, issuer_doc)
@@ -557,9 +569,7 @@ class VCVerifier:
         try:
             issuer_doc = self.resolver.resolve_sync(vc.issuer)
         except Exception as e:
-            return self._result(
-                vc, valid=False, explanation=f"did_resolution_failed: {e}"
-            )
+            return self._result(vc, valid=False, explanation=f"did_resolution_failed: {e}")
 
         # 4. Signature must verify against a resolved issuer key.
         reason = self._verify_proof(vc, issuer_doc)

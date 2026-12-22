@@ -64,7 +64,9 @@ describe("openapi coverage of the certification API", () => {
 
     const documented = Object.entries(spec.paths)
       .filter(([path]) => path.startsWith("/v1/certify"))
-      .flatMap(([path, ops]) => Object.keys(ops).map((method) => `${method.toUpperCase()} ${path}`));
+      .flatMap(([path, ops]) =>
+        Object.keys(ops).map((method) => `${method.toUpperCase()} ${path}`),
+      );
 
     // One assertion in both directions: an undocumented route is a broken
     // integration, and a documented route that no longer exists is worse,
@@ -78,7 +80,10 @@ describe("openapi coverage of the certification API", () => {
       for (const [method, op] of Object.entries(ops)) {
         if (!op?.operationId) continue;
         const key = `${method.toUpperCase()} ${path}`;
-        expect(seen.has(op.operationId), `${key} reuses operationId ${op.operationId}`).toBe(false);
+        expect(
+          seen.has(op.operationId),
+          `${key} reuses operationId ${op.operationId}`,
+        ).toBe(false);
         seen.set(op.operationId, key);
       }
     }
@@ -86,13 +91,17 @@ describe("openapi coverage of the certification API", () => {
   });
 
   it("resolves every component $ref", () => {
-    const components = spec.components as unknown as Record<string, Record<string, unknown>>;
+    const components = spec.components as unknown as Record<
+      string,
+      Record<string, unknown>
+    >;
     const collected: string[] = [];
     const walk = (node: unknown): void => {
       if (Array.isArray(node)) return node.forEach(walk);
       if (node && typeof node === "object") {
         for (const [key, value] of Object.entries(node)) {
-          if (key === "$ref" && typeof value === "string") collected.push(value);
+          if (key === "$ref" && typeof value === "string")
+            collected.push(value);
           else walk(value);
         }
       }
@@ -103,8 +112,14 @@ describe("openapi coverage of the certification API", () => {
       const match = /^#\/components\/(\w+)\/([\w.-]+)$/.exec(ref);
       expect(match, `unparseable $ref ${ref}`).not.toBeNull();
       const [, section, name] = match!;
-      expect(components[section], `$ref ${ref} names an unknown section`).toBeDefined();
-      expect(components[section][name], `$ref ${ref} points at nothing`).toBeDefined();
+      expect(
+        components[section],
+        `$ref ${ref} names an unknown section`,
+      ).toBeDefined();
+      expect(
+        components[section][name],
+        `$ref ${ref} points at nothing`,
+      ).toBeDefined();
     }
   });
 });

@@ -17,9 +17,13 @@ describe("WalletGate", () => {
       <WalletGate description="Sign in with your wallet to open the migration dashboard." />,
     );
 
-    expect(screen.getByRole("heading", { level: 1, name: "Connect your wallet" })).toBeInTheDocument();
     expect(
-      screen.getByText("Sign in with your wallet to open the migration dashboard."),
+      screen.getByRole("heading", { level: 1, name: "Connect your wallet" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Sign in with your wallet to open the migration dashboard.",
+      ),
     ).toBeInTheDocument();
   });
 

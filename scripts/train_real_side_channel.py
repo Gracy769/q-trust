@@ -16,6 +16,7 @@ leak-injected counterparts (expected risk).
 Usage:
     python scripts/train_real_side_channel.py --traces-dir /tmp/real_data
 """
+
 from __future__ import annotations
 
 import argparse
@@ -44,7 +45,9 @@ def load_trace_sets(traces_dir: Path) -> dict[str, np.ndarray]:
     return sets
 
 
-def window_from(trace_set: np.ndarray, rng: np.random.Generator, length: int = 1000) -> np.ndarray:
+def window_from(
+    trace_set: np.ndarray, rng: np.random.Generator, length: int = 1000
+) -> np.ndarray:
     """Bootstrap-resample a window from a real trace set."""
     idx = rng.integers(0, len(trace_set), size=length)
     return trace_set[idx].astype(np.float32)
@@ -70,7 +73,10 @@ def main() -> None:
     parser.add_argument("--n-leak", type=int, default=2000)
     parser.add_argument("--synthetic-fraction", type=float, default=0.3)
     parser.add_argument("--epochs", type=int, default=50)
-    parser.add_argument("--save-path", default=str(REPO_ROOT / "inspector" / "side_channel_model_real.pt"))
+    parser.add_argument(
+        "--save-path",
+        default=str(REPO_ROOT / "inspector" / "side_channel_model_real.pt"),
+    )
     args = parser.parse_args()
 
     trace_sets = load_trace_sets(args.traces_dir)
@@ -91,19 +97,27 @@ def main() -> None:
             if use_synthetic:
                 if leaking:
                     lp = rng.uniform(0.15, 1.0)
-                    traces = simulate_timing_traces(L, float(lp), seed=int(rng.integers(1 << 30)))
+                    traces = simulate_timing_traces(
+                        L, float(lp), seed=int(rng.integers(1 << 30))
+                    )
                 else:
-                    traces = simulate_timing_traces(L, 0.0, seed=int(rng.integers(1 << 30)))
+                    traces = simulate_timing_traces(
+                        L, 0.0, seed=int(rng.integers(1 << 30))
+                    )
             else:
                 name = names[int(rng.integers(0, len(names)))]
                 traces = window_from(trace_sets[name], rng, L)
                 if leaking:
-                    traces = inject_leak(traces, rng.uniform(0.15, 1.0), int(rng.integers(1 << 30)))
+                    traces = inject_leak(
+                        traces, rng.uniform(0.15, 1.0), int(rng.integers(1 << 30))
+                    )
             feats.append(traces_to_model_input(traces.astype(np.float64), L))
         return feats
 
     print(f"Building features: {args.n_clean} clean + {args.n_leak} leaking...")
-    X_np = np.stack(make_features(args.n_clean, False) + make_features(args.n_leak, True))
+    X_np = np.stack(
+        make_features(args.n_clean, False) + make_features(args.n_leak, True)
+    )
     y = torch.tensor([0.0] * args.n_clean + [1.0] * args.n_leak)
     X = torch.tensor(X_np, dtype=torch.float32)
 
@@ -112,7 +126,9 @@ def main() -> None:
     cal_idx, train_idx = perm[:cal_n], perm[cal_n:]
     X_train, y_train = X[train_idx].to(device), y[train_idx].to(device)
 
-    optimizer = torch.optim.AdamW(analyzer.model.parameters(), lr=1e-3, weight_decay=1e-4)
+    optimizer = torch.optim.AdamW(
+        analyzer.model.parameters(), lr=1e-3, weight_decay=1e-4
+    )
     criterion = torch.nn.BCELoss()
     batch_size = 64
 
@@ -121,7 +137,7 @@ def main() -> None:
         ep_perm = torch.randperm(len(X_train))
         total_loss, n_batches = 0.0, 0
         for i in range(0, len(X_train), batch_size):
-            sel = ep_perm[i:i + batch_size]
+            sel = ep_perm[i : i + batch_size]
             optimizer.zero_grad()
             out = analyzer.model(X_train[sel])
             loss = criterion(out, y_train[sel])
@@ -136,8 +152,12 @@ def main() -> None:
     with torch.no_grad():
         raw_cal = analyzer.model(X[cal_idx].to(device)).cpu()
         y_cal = y[cal_idx]
-        clean_anchor = float(raw_cal[y_cal == 0].median()) if (y_cal == 0).any() else 0.25
-        leak_anchor = float(raw_cal[y_cal == 1].median()) if (y_cal == 1).any() else 0.75
+        clean_anchor = (
+            float(raw_cal[y_cal == 0].median()) if (y_cal == 0).any() else 0.25
+        )
+        leak_anchor = (
+            float(raw_cal[y_cal == 1].median()) if (y_cal == 1).any() else 0.75
+        )
     analyzer._calibration = {"clean": clean_anchor, "leak": leak_anchor}
     analyzer._model_path_used = args.save_path
     analyzer.model_trained = True
@@ -162,7 +182,9 @@ def main() -> None:
         with torch.no_grad():
             raw = analyzer._forward_prob(x).item()
         prob = analyzer._calibrate(raw)
-        verdict = "VERIFIED" if prob < 0.1 else ("LOW_RISK" if prob < 0.5 else "HIGH_RISK")
+        verdict = (
+            "VERIFIED" if prob < 0.1 else ("LOW_RISK" if prob < 0.5 else "HIGH_RISK")
+        )
         print(f"  {name:>16}: leakage_prob={prob:.4f} -> {verdict}")
 
     print("\nValidation on leak-injected real traces (amp=0.5):")
@@ -173,7 +195,9 @@ def main() -> None:
         with torch.no_grad():
             raw = analyzer._forward_prob(x).item()
         prob = analyzer._calibrate(raw)
-        verdict = "VERIFIED" if prob < 0.1 else ("LOW_RISK" if prob < 0.5 else "HIGH_RISK")
+        verdict = (
+            "VERIFIED" if prob < 0.1 else ("LOW_RISK" if prob < 0.5 else "HIGH_RISK")
+        )
         print(f"  {name:>16}: leakage_prob={prob:.4f} -> {verdict}")
 
 

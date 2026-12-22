@@ -12,6 +12,7 @@ device is unusable we hide it via ``CUDA_VISIBLE_DEVICES`` *before* any torch
 import here, so the first in-process import sees CPU-only, exactly like CI.
 Healthy GPU machines are untouched (probe succeeds, env var not set).
 """
+
 import os
 import subprocess
 import sys

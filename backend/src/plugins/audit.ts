@@ -37,7 +37,10 @@ export interface AuditEvent {
 const READ_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
 /** The audit event for a finished request, or null when it is not auditable. */
-export function auditEventFor(request: FastifyRequest, reply: FastifyReply): AuditEvent | null {
+export function auditEventFor(
+  request: FastifyRequest,
+  reply: FastifyReply,
+): AuditEvent | null {
   const auth = request.operatorAuth;
   // Unauthenticated reads (the public verifier and ledgers) are traffic,
   // not auditable actions.
@@ -52,11 +55,13 @@ export function auditEventFor(request: FastifyRequest, reply: FastifyReply): Aud
     status: reply.statusCode,
     durationMs: Math.round(reply.elapsedTime),
     ip: request.ip,
-    auth: auth?.type ?? (request.headers["x-api-key"] ? "rejected" : "anonymous"),
+    auth:
+      auth?.type ?? (request.headers["x-api-key"] ? "rejected" : "anonymous"),
   };
   if (auth) {
     event.keyFingerprint = auth.keyFingerprint;
-    if (auth.org) event.org = auth.org.kind === "address" ? auth.org.address : auth.org.did;
+    if (auth.org)
+      event.org = auth.org.kind === "address" ? auth.org.address : auth.org.did;
   }
   return event;
 }

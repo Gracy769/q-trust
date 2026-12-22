@@ -55,7 +55,9 @@ export default function RLPlanViewer() {
         throw new Error("CBOM is not valid JSON");
       }
       try {
-        setResult(await apiPostJson<RLPlanResponse>("/v1/gpu/rl/plan", { cbom }));
+        setResult(
+          await apiPostJson<RLPlanResponse>("/v1/gpu/rl/plan", { cbom }),
+        );
       } catch (e) {
         if (e instanceof OperatorKeyRequiredError) throw e;
         if (e instanceof Error && e.message.startsWith("API 503")) {
@@ -114,14 +116,19 @@ export default function RLPlanViewer() {
       )}
 
       {operatorEndpoint && (
-        <OperatorAccessInline endpoint={operatorEndpoint} onSaved={() => void run()} />
+        <OperatorAccessInline
+          endpoint={operatorEndpoint}
+          onSaved={() => void run()}
+        />
       )}
 
       {result && (
         <div className="mt-4 rounded-md border border-border p-3">
           <p className="mb-2 flex items-center gap-2 text-micro text-muted-foreground">
             <span>Method:</span>
-            <StatusPill tone={result.method === "rl_policy" ? "info" : "warning"}>
+            <StatusPill
+              tone={result.method === "rl_policy" ? "info" : "warning"}
+            >
               {result.method}
             </StatusPill>
             <span>· {result.migration_order.length} steps</span>

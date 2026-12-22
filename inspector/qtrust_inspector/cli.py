@@ -35,11 +35,13 @@ app.add_typer(pqc_app, name="pqc")
 passport_app = typer.Typer(help="Quantum Readiness Passport: build, sign, verify")
 app.add_typer(passport_app, name="passport")
 
+
 def _load_sdk() -> tuple[object | None, object | None]:
     """Load the SDK without letting the repository ML package shadow it."""
     try:
         from qtrust import QTrustClient as client_class
         from qtrust.schema import CBOM as cbom_class
+
         return client_class, cbom_class
     except ImportError:
         sdk_root = Path(__file__).resolve().parents[2] / "sdk" / "qtrust"
@@ -77,6 +79,7 @@ def _root(
 ):
     if detectors:
         from .ast_scanner import DETECTOR_CAPABILITIES
+
         typer.echo(json.dumps(DETECTOR_CAPABILITIES))
         raise typer.Exit()
     if ctx.invoked_subcommand is None and ctx.params.get("detectors") is None:
@@ -86,8 +89,7 @@ def _root(
 def _get_client():
     if not SDK_AVAILABLE:
         console.print(
-            "[red]qtrust-sdk is not installed.[/red] Install with:\n"
-            "  pip install -e sdk/\n"
+            "[red]qtrust-sdk is not installed.[/red] Install with:\n" "  pip install -e sdk/\n"
         )
         raise typer.Exit(1)
     try:
@@ -103,7 +105,12 @@ def host(
     ports: str = typer.Option("443,8443,22", "--ports", "-p"),
     output: Optional[Path] = typer.Option(None, "--output", "-o"),
     risk: bool = typer.Option(True, "--risk/--no-risk", help="Include risk scoring"),
-    compliance: Optional[str] = typer.Option(None, "--compliance", "-c", help="Comma-separated frameworks: nist,cnsa,fips,nis2,fisma,fedramp,cmmc,pci,bsi,ncsc,asd,dora,hipaa (13 total)"),
+    compliance: Optional[str] = typer.Option(
+        None,
+        "--compliance",
+        "-c",
+        help="Comma-separated frameworks: nist,cnsa,fips,nis2,fisma,fedramp,cmmc,pci,bsi,ncsc,asd,dora,hipaa (13 total)",
+    ),
     cyclonedx: Optional[Path] = typer.Option(None, "--cyclonedx", help="Export CycloneDX 1.7 CBOM"),
     sarif_out: Optional[Path] = typer.Option(None, "--sarif", help="Export SARIF 2.1 for GitHub"),
     register: bool = typer.Option(False, "--register"),
@@ -114,7 +121,9 @@ def host(
     except ValueError as e:
         console.print(f"[red]Invalid port format: {e}[/red]")
         raise typer.Exit(1)
-    with Progress(SpinnerColumn(), TextColumn("[progress.description]{task.description}"), transient=True) as progress:
+    with Progress(
+        SpinnerColumn(), TextColumn("[progress.description]{task.description}"), transient=True
+    ) as progress:
         progress.add_task(description=f"Scanning {hostname}...", total=None)
         result = scan_host(hostname, port_list)
     _display(result)
@@ -125,33 +134,51 @@ def host(
 def directory(
     path: Path = typer.Argument(..., help="Directory to scan"),
     output: Optional[Path] = typer.Option(None, "--output", "-o"),
-    source: bool = typer.Option(True, "--source/--no-source", help="Scan source code for crypto APIs"),
-    manifests: bool = typer.Option(True, "--manifests/--no-manifests", help="Scan package manifests"),
-    binaries: bool = typer.Option(True, "--binaries/--no-binaries", help="Scan binaries/archives for embedded crypto artifacts"),
-    ast: bool = typer.Option(True, "--ast/--no-ast", help="Enable AST-based crypto API detection (merged with regex results)"),
+    source: bool = typer.Option(
+        True, "--source/--no-source", help="Scan source code for crypto APIs"
+    ),
+    manifests: bool = typer.Option(
+        True, "--manifests/--no-manifests", help="Scan package manifests"
+    ),
+    binaries: bool = typer.Option(
+        True,
+        "--binaries/--no-binaries",
+        help="Scan binaries/archives for embedded crypto artifacts",
+    ),
+    ast: bool = typer.Option(
+        True,
+        "--ast/--no-ast",
+        help="Enable AST-based crypto API detection (merged with regex results)",
+    ),
     risk: bool = typer.Option(True, "--risk/--no-risk", help="Include risk scoring"),
     compliance: Optional[str] = typer.Option(None, "--compliance", "-c"),
     cyclonedx: Optional[Path] = typer.Option(None, "--cyclonedx", help="Export CycloneDX 1.7 CBOM"),
     sarif_out: Optional[Path] = typer.Option(None, "--sarif", help="Export SARIF 2.1 for GitHub"),
 ):
     """Scan a directory for cryptographic assets (certs, keys, source, manifests)."""
-    with Progress(SpinnerColumn(), TextColumn("[progress.description]{task.description}"), transient=True) as progress:
+    with Progress(
+        SpinnerColumn(), TextColumn("[progress.description]{task.description}"), transient=True
+    ) as progress:
         progress.add_task(description=f"Scanning {path}...", total=None)
         result = scan_directory(str(path))
         if source:
             from .source_scanner import scan_source_directory
+
             for finding in scan_source_directory(str(path)):
                 result.findings.append(finding)
         if manifests:
             from .manifest_scanner import scan_manifest
+
             for finding in scan_manifest(str(path)):
                 result.findings.append(finding)
         if binaries:
             from .binary_scanner import scan_binaries_in_directory
+
             for finding in scan_binaries_in_directory(str(path)):
                 result.findings.append(finding)
         if ast:
             from .ast_scanner import merge_findings_dedupe, scan_source_directory_ast
+
             result.findings = merge_findings_dedupe(
                 result.findings,
                 scan_source_directory_ast(str(path)),
@@ -167,12 +194,18 @@ def scan(
     source: bool = typer.Option(True, "--source/--no-source"),
     manifests: bool = typer.Option(True, "--manifests/--no-manifests"),
     binaries: bool = typer.Option(True, "--binaries/--no-binaries"),
-    ast: bool = typer.Option(True, "--ast/--no-ast", help="Enable AST-based crypto API detection (merged with regex results)"),
+    ast: bool = typer.Option(
+        True,
+        "--ast/--no-ast",
+        help="Enable AST-based crypto API detection (merged with regex results)",
+    ),
     risk: bool = typer.Option(True, "--risk/--no-risk"),
     compliance: Optional[str] = typer.Option(None, "--compliance", "-c"),
     cyclonedx: Optional[Path] = typer.Option(None, "--cyclonedx"),
     sarif_out: Optional[Path] = typer.Option(None, "--sarif"),
-    evidence: Optional[Path] = typer.Option(None, "--evidence", help="Hash-chained evidence ledger path"),
+    evidence: Optional[Path] = typer.Option(
+        None, "--evidence", help="Hash-chained evidence ledger path"
+    ),
     roadmap_out: Optional[Path] = typer.Option(None, "--roadmap", help="Migration roadmap output"),
     daily_rate: float = typer.Option(1500.0, "--daily-rate", help="Daily rate for cost estimation"),
     ci_gate: Optional[str] = typer.Option(
@@ -186,43 +219,64 @@ def scan(
     # Fail loudly on a mistyped path: a directory-shaped target that does not
     # exist must not silently fall through to the network scanner and produce
     # a misleading "0 findings" clean report (exit 0 in CI pipelines).
-    if Path(target).exists() and not Path(target).is_dir() and not _is_cidr(target) and _looks_like_path(target):
-        console.print(f"[red]Error: target '{target}' is a file, not a directory, host, or CIDR range.[/red]")
-        console.print("[yellow]Hint: directories are scanned with `crypto-inspector scan <dir>`, hosts by hostname.[/yellow]")
+    if (
+        Path(target).exists()
+        and not Path(target).is_dir()
+        and not _is_cidr(target)
+        and _looks_like_path(target)
+    ):
+        console.print(
+            f"[red]Error: target '{target}' is a file, not a directory, host, or CIDR range.[/red]"
+        )
+        console.print(
+            "[yellow]Hint: directories are scanned with `crypto-inspector scan <dir>`, hosts by hostname.[/yellow]"
+        )
         raise typer.Exit(code=2)
     if not Path(target).exists() and _looks_like_path(target) and not _is_cidr(target):
         console.print(f"[red]Error: target path '{target}' does not exist.[/red]")
-        console.print("[yellow]Hint: typo in the path? A missing path must not scan as clean.[/yellow]")
+        console.print(
+            "[yellow]Hint: typo in the path? A missing path must not scan as clean.[/yellow]"
+        )
         raise typer.Exit(code=2)
     if Path(target).is_dir():
-        with Progress(SpinnerColumn(), TextColumn("[progress.description]{task.description}"), transient=True) as progress:
+        with Progress(
+            SpinnerColumn(), TextColumn("[progress.description]{task.description}"), transient=True
+        ) as progress:
             progress.add_task(description=f"Scanning directory {target}...", total=None)
             result = scan_directory(target)
             if source:
                 from .source_scanner import scan_source_directory
+
                 for finding in scan_source_directory(target):
                     result.findings.append(finding)
             if manifests:
                 from .manifest_scanner import scan_manifest
+
                 for finding in scan_manifest(target):
                     result.findings.append(finding)
             if binaries:
                 from .binary_scanner import scan_binaries_in_directory
+
                 for finding in scan_binaries_in_directory(target):
                     result.findings.append(finding)
             if ast:
                 from .ast_scanner import merge_findings_dedupe, scan_source_directory_ast
+
                 result.findings = merge_findings_dedupe(
                     result.findings,
                     scan_source_directory_ast(target),
                 )
             results.append(result)
     elif _is_cidr(target):
-        with Progress(SpinnerColumn(), TextColumn("[progress.description]{task.description}"), transient=True) as progress:
+        with Progress(
+            SpinnerColumn(), TextColumn("[progress.description]{task.description}"), transient=True
+        ) as progress:
             progress.add_task(description=f"Scanning network {target}...", total=None)
             results = scan_network([target])
     else:
-        with Progress(SpinnerColumn(), TextColumn("[progress.description]{task.description}"), transient=True) as progress:
+        with Progress(
+            SpinnerColumn(), TextColumn("[progress.description]{task.description}"), transient=True
+        ) as progress:
             progress.add_task(description=f"Scanning host {target}...", total=None)
             result = scan_host(target)
             results.append(result)
@@ -249,6 +303,7 @@ def risk_score(
     findings = data.get("findings", [])
     from .risk_engine import calculate_risk_score
     from .models import AssetFinding
+
     table = Table(title="Risk Scores")
     table.add_column("Type", style="cyan")
     table.add_column("Algorithm", style="yellow")
@@ -278,11 +333,14 @@ def risk_score(
 @app.command()
 def compliance_check(
     scan_file: Path = typer.Argument(..., help="Path to a scan result JSON file"),
-    framework: str = typer.Option("nist,cnsa,fips", "--framework", "-f", help="Comma-separated frameworks"),
+    framework: str = typer.Option(
+        "nist,cnsa,fips", "--framework", "-f", help="Comma-separated frameworks"
+    ),
 ):
     """Evaluate compliance against PQC frameworks."""
     from .compliance import ComplianceEngine, ComplianceFramework
     from .models import AssetFinding
+
     engine = ComplianceEngine()
     fw_map = {
         "nist": ComplianceFramework.NIST_SP_800_131A,
@@ -320,8 +378,12 @@ def compliance_check(
 @app.command()
 def assurance(
     scan_file: Path = typer.Argument(..., help="Path to a scan result JSON file"),
-    pack: Optional[str] = typer.Option(None, "--pack", "-p", help="Comma-separated pack ids (default: all)"),
-    output: Optional[Path] = typer.Option(None, "--output", "-o", help="Write the full pack report JSON"),
+    pack: Optional[str] = typer.Option(
+        None, "--pack", "-p", help="Comma-separated pack ids (default: all)"
+    ),
+    output: Optional[Path] = typer.Option(
+        None, "--output", "-o", help="Write the full pack report JSON"
+    ),
 ):
     """Evaluate machine-checkable sector assurance packs (CNSA 2.0, PCI DSS 4.0, DORA, HIPAA, FedRAMP)."""
     from .assurance_packs import PACKS, evaluate_all, evaluate_pack
@@ -333,7 +395,9 @@ def assurance(
         ids = [p.strip() for p in pack.split(",") if p.strip()]
         unknown = [p for p in ids if p not in PACKS]
         if unknown:
-            console.print(f"[red]Unknown pack(s): {', '.join(unknown)}. Available: {', '.join(sorted(PACKS))}[/red]")
+            console.print(
+                f"[red]Unknown pack(s): {', '.join(unknown)}. Available: {', '.join(sorted(PACKS))}[/red]"
+            )
             raise typer.Exit(1)
         reports = {pid: evaluate_pack(findings, pid) for pid in ids}
     else:
@@ -343,7 +407,11 @@ def assurance(
     for column in ("Pack", "Verdict", "Score", "Pass", "Fail", "Partial", "Manual", "N/A"):
         table.add_column(column)
     for report in reports.values():
-        colour = "green" if report.verdict == "READY" else ("yellow" if report.verdict == "CONDITIONAL" else "red")
+        colour = (
+            "green"
+            if report.verdict == "READY"
+            else ("yellow" if report.verdict == "CONDITIONAL" else "red")
+        )
         table.add_row(
             report.pack_id,
             f"[{colour}]{report.verdict}[/{colour}]",
@@ -359,13 +427,17 @@ def assurance(
     for report in reports.values():
         failures = [c for c in report.controls if c.status.value in ("FAIL", "PARTIAL")]
         for control in failures:
-            console.print(f"  [yellow]{report.pack_id}[/yellow] {control.control_id}: {control.evidence}")
+            console.print(
+                f"  [yellow]{report.pack_id}[/yellow] {control.control_id}: {control.evidence}"
+            )
 
     if output:
-        output.write_text(json.dumps(
-            {pid: report.model_dump(mode="json") for pid, report in reports.items()},
-            indent=2,
-        ))
+        output.write_text(
+            json.dumps(
+                {pid: report.model_dump(mode="json") for pid, report in reports.items()},
+                indent=2,
+            )
+        )
         console.print(f"[green]Assurance report written to {output}[/green]")
 
 
@@ -414,13 +486,19 @@ def agility(
 def crqc(
     scan_file: Path = typer.Argument(..., help="Path to a scan result JSON file"),
     output: Optional[Path] = typer.Option(None, "--output", "-o"),
-    median_arrival_year: float = typer.Option(2032.0, "--median-arrival", help="Median CRQC arrival year"),
+    median_arrival_year: float = typer.Option(
+        2032.0, "--median-arrival", help="Median CRQC arrival year"
+    ),
     sigma: float = typer.Option(0.35, "--sigma", help="Log-space uncertainty on arrival year"),
     trials: int = typer.Option(10_000, "--trials", help="Monte-Carlo trials"),
     seed: int = typer.Option(42, "--seed"),
     discount_rate: float = typer.Option(0.05, "--discount-rate"),
-    asset_value: float = typer.Option(1_000_000.0, "--asset-value", help="Baseline value per asset (scaled by criticality)"),
-    data_lifetime: float = typer.Option(10.0, "--data-lifetime", help="Default data lifetime in years"),
+    asset_value: float = typer.Option(
+        1_000_000.0, "--asset-value", help="Baseline value per asset (scaled by criticality)"
+    ),
+    data_lifetime: float = typer.Option(
+        10.0, "--data-lifetime", help="Default data lifetime in years"
+    ),
 ):
     """Monte-Carlo harvest-now-decrypt-later exposure in financial terms."""
     from .crqc import assess
@@ -474,6 +552,7 @@ def evidence_verify(
 ):
     """Verify the integrity of a hash-chained evidence ledger."""
     from .evidence import EvidenceLedger
+
     ledger = EvidenceLedger.load(str(ledger_path))
     valid = ledger.verify_chain()
     if valid:
@@ -490,7 +569,9 @@ def pqc_list():
 
     table = Table(title="Post-quantum algorithms (FIPS 203 / 204 / 205)")
     for column in ("Algorithm", "Standard", "Level", "Public key", "Ciphertext/sig", "Runnable"):
-        table.add_column(column, justify="right" if column not in ("Algorithm", "Standard") else "left")
+        table.add_column(
+            column, justify="right" if column not in ("Algorithm", "Standard") else "left"
+        )
     for row in list_algorithms():
         table.add_row(
             row["name"],
@@ -505,8 +586,15 @@ def pqc_list():
 
 def _render_measurements(rows: list[dict], title: str) -> None:
     table = Table(title=title)
-    for column in ("Algorithm", "Standard", "Keygen ms", "Sign / encaps ms", "Verify ms",
-                   "Signature / ciphertext", "Checks"):
+    for column in (
+        "Algorithm",
+        "Standard",
+        "Keygen ms",
+        "Sign / encaps ms",
+        "Verify ms",
+        "Signature / ciphertext",
+        "Checks",
+    ):
         table.add_column(
             column,
             justify="right" if "ms" in column or "Signature" in column else "left",
@@ -611,7 +699,11 @@ def pqc_demo(
         console.print(f"  Slowest operation: {slowest['algorithm']} at {slowest['ms']:.1f} ms")
 
     verdict = summary.get("verdict", "")
-    style = "bold green" if summary.get("all_conformant") and summary.get("all_reject_forgeries") else "bold red"
+    style = (
+        "bold green"
+        if summary.get("all_conformant") and summary.get("all_reject_forgeries")
+        else "bold red"
+    )
     console.print(f"[{style}]{verdict}[/{style}]")
     console.print(f"  Record hash: {record.record_hash}")
     console.print(f"  [dim]{record.scope}[/dim]")
@@ -672,7 +764,13 @@ def passport_build(
     revocation_url: str = typer.Option("", "--revocation-url"),
 ):
     """Build a signed Quantum Readiness Passport from a scan or CBOM."""
-    from .passport import PassportInputs, build_passport, generate_keypair, passport_summary, to_json
+    from .passport import (
+        PassportInputs,
+        build_passport,
+        generate_keypair,
+        passport_summary,
+        to_json,
+    )
 
     data = json.loads(scan_file.read_text())
     findings = _load_findings(data)
@@ -701,7 +799,9 @@ def passport_build(
             os.chmod(key_file, 0o600)
         except OSError:
             pass  # non-POSIX filesystems (e.g. Windows) may not support modes
-        console.print(f"[yellow]New signing key written to {key_file} (mode 0600) -- keep it private[/yellow]")
+        console.print(
+            f"[yellow]New signing key written to {key_file} (mode 0600) -- keep it private[/yellow]"
+        )
     elif key_file:
         private_key = key_file.read_text().strip()
     else:
@@ -729,7 +829,9 @@ def passport_build(
     console.print(f"[bold]{summary['project']}[/bold] -- Quantum Readiness Passport")
     console.print(f"  Score: [bold]{summary['score']}/100[/bold] ({summary['band']})")
     for name, value in readiness["components"].items():
-        console.print(f"    {name:<20} {value:>5.1f}  (weight {passport['methodology']['weights'][name]}%)")
+        console.print(
+            f"    {name:<20} {value:>5.1f}  (weight {passport['methodology']['weights'][name]}%)"
+        )
     console.print(
         f"  Assets discovered {summary['discovered']} | needs review "
         f"{summary['needs_review']} | migration candidates "
@@ -780,9 +882,7 @@ def passport_verify(
     console.print(f"  integrity   {'ok' if result['integrity_ok'] else 'FAILED'}")
     console.print(f"  signature   {'ok' if result['signature_valid'] else 'FAILED'}")
     if result["signature_trusted"] is not None:
-        console.print(
-            f"  trust anchor {'matches' if result['signature_trusted'] else 'MISMATCH'}"
-        )
+        console.print(f"  trust anchor {'matches' if result['signature_trusted'] else 'MISMATCH'}")
     else:
         console.print("  trust anchor not pinned -- signature proves integrity, not identity")
     console.print(f"  expired     {'yes' if result['expired'] else 'no'}")
@@ -808,9 +908,7 @@ def _load_findings(data: dict) -> list:
 def explain(
     scan_file: Path = typer.Argument(..., help="Scan result or CBOM JSON"),
     project: str = typer.Option("", "--project", "-p"),
-    provider: str = typer.Option(
-        "auto", "--provider", help="auto | deterministic | llm"
-    ),
+    provider: str = typer.Option("auto", "--provider", help="auto | deterministic | llm"),
     include_hosts: bool = typer.Option(
         False, "--include-hosts", help="Send hostnames to the model instead of redacting them"
     ),
@@ -838,7 +936,9 @@ def explain(
                 "key_size": finding.key_size,
                 "vulnerability": risk.quantum_vulnerability.value,
                 "risk_score": round(risk.overall_risk_score, 1),
-                "migration_priority": round(calculate_migration_priority(finding, risk_score=risk), 1),
+                "migration_priority": round(
+                    calculate_migration_priority(finding, risk_score=risk), 1
+                ),
                 "recommended_replacement": risk.recommended_replacement,
             }
         )
@@ -877,15 +977,18 @@ def export(
 ):
     """Export scan results in various formats."""
     from .models import ScanResult as SR
+
     data = json.loads(scan_file.read_text())
     result = SR(**data)
     if cyclonedx:
         from .cyclonedx import generate_cyclonedx, save_cyclonedx
+
         cdx = generate_cyclonedx(result)
         save_cyclonedx(cdx, str(cyclonedx))
         console.print(f"[green]CycloneDX 1.7 saved to {cyclonedx}[/green]")
     if sarif_out:
         from .sarif import generate_sarif, save_sarif
+
         sarif = generate_sarif([result])
         save_sarif(sarif, str(sarif_out))
         console.print(f"[green]SARIF 2.1 saved to {sarif_out}[/green]")
@@ -971,13 +1074,18 @@ def pcap_scan(
 ):
     """Analyze capture/log files for Harvest-Now-Decrypt-Later exposure scoring."""
     from .pcap_scanner import analyze_pcap
+
     if fmt not in ("auto", "pcap", "zeek", "suricata"):
         console.print(f"[red]Unknown format '{fmt}' (expected auto|pcap|zeek|suricata)[/red]")
         raise typer.Exit(1)
-    with Progress(SpinnerColumn(), TextColumn("[progress.description]{task.description}"), transient=True) as progress:
+    with Progress(
+        SpinnerColumn(), TextColumn("[progress.description]{task.description}"), transient=True
+    ) as progress:
         progress.add_task(description=f"Analyzing {path}...", total=None)
         result = analyze_pcap(str(path), deep_scan=deep, top_n=top_n, fmt=fmt)
-    console.print(f"\n[bold cyan]PCAP Analysis ({result.get('format', 'pcap')}): {result['summary'].get('total_flows', 0)} flows[/bold cyan]")
+    console.print(
+        f"\n[bold cyan]PCAP Analysis ({result.get('format', 'pcap')}): {result['summary'].get('total_flows', 0)} flows[/bold cyan]"
+    )
     console.print(f"  High-risk: {result['summary'].get('high_risk_flows', 0)}")
     console.print(f"  HNDL Score: {result['summary'].get('average_hndl_score', 0.0):.1f}/100")
     if output:
@@ -1001,7 +1109,20 @@ def auto_remediate(
     was written. Automated source rewriting remains out of scope by design.
     """
     from .remediation import generate_remediations
-    ext_map = {"python": ".py", "javascript": ".js", "go": ".go", "java": ".java", "rust": ".rs", "c": ".c", "csharp": ".cs", "php": ".php", "swift": ".swift", "ruby": ".rb", "kotlin": ".kt"}
+
+    ext_map = {
+        "python": ".py",
+        "javascript": ".js",
+        "go": ".go",
+        "java": ".java",
+        "rust": ".rs",
+        "c": ".c",
+        "csharp": ".cs",
+        "php": ".php",
+        "swift": ".swift",
+        "ruby": ".rb",
+        "kotlin": ".kt",
+    }
     ext = ext_map.get(language, ".py")
     findings = [{"algorithm": algorithm, "file_path": f"crypto_ref{ext}", "language": language}]
     results = generate_remediations(findings)
@@ -1020,7 +1141,17 @@ def auto_remediate(
         console.print(f"  No remediation patterns found for '{algorithm}'")
     if output:
         import json as _json
-        output_data = [{"algorithm": r.algorithm, "replacement": r.replacement_algorithm, "nist": r.nist_standard, "explanation": r.explanation, "diff": r.diff} for r in results]
+
+        output_data = [
+            {
+                "algorithm": r.algorithm,
+                "replacement": r.replacement_algorithm,
+                "nist": r.nist_standard,
+                "explanation": r.explanation,
+                "diff": r.diff,
+            }
+            for r in results
+        ]
         output.write_text(_json.dumps(output_data, indent=2))
         console.print(f"\n[green]Saved to {output}[/green]")
 
@@ -1028,8 +1159,12 @@ def auto_remediate(
 @app.command()
 def conformance(
     algorithm: str = typer.Argument(..., help="PQC algorithm: ML-KEM, ML-DSA, SLH-DSA"),
-    level: Optional[str] = typer.Option(None, "--level", help="Security level (512/768/1024 for ML-KEM)"),
-    test_vectors: Optional[Path] = typer.Option(None, "--test-vectors", help="Path to NIST test vectors"),
+    level: Optional[str] = typer.Option(
+        None, "--level", help="Security level (512/768/1024 for ML-KEM)"
+    ),
+    test_vectors: Optional[Path] = typer.Option(
+        None, "--test-vectors", help="Path to NIST test vectors"
+    ),
     output: Optional[Path] = typer.Option(None, "--output", "-o"),
 ):
     """Parameter-set validation: verify declared FIPS 203/204/205 parameter sizes and security levels.
@@ -1038,15 +1173,28 @@ def conformance(
     known-answer testing (ACVP) is reported as skipped.
     """
     from .conformance import run_conformance_tests
-    with Progress(SpinnerColumn(), TextColumn("[progress.description]{task.description}"), transient=True) as progress:
+
+    with Progress(
+        SpinnerColumn(), TextColumn("[progress.description]{task.description}"), transient=True
+    ) as progress:
         progress.add_task(description=f"Validating parameter sets for {algorithm}...", total=None)
-        result = run_conformance_tests(algorithm, level, str(test_vectors) if test_vectors else None)
+        result = run_conformance_tests(
+            algorithm, level, str(test_vectors) if test_vectors else None
+        )
     console.print(f"\n[bold cyan]Parameter-set validation: {result.algorithm.value}[/bold cyan]")
     console.print(f"  Score: {result.conformance_score:.0f}%")
-    console.print(f"  Checks: {result.passed} passed, {result.failed} failed, {result.skipped} skipped")
+    console.print(
+        f"  Checks: {result.passed} passed, {result.failed} failed, {result.skipped} skipped"
+    )
     console.print(f"  Parameter set valid: {'YES' if result.parameter_set_valid else 'NO'}")
     for test in result.tests:
-        status_color = "green" if test.status.value == "PASS" else "red" if test.status.value == "FAIL" else "yellow"
+        status_color = (
+            "green"
+            if test.status.value == "PASS"
+            else "red"
+            if test.status.value == "FAIL"
+            else "yellow"
+        )
         console.print(f"  [{status_color}]{test.status.value}[/{status_color}] {test.name}")
     if output:
         output.write_text(json.dumps(result.to_dict(), indent=2))
@@ -1055,11 +1203,19 @@ def conformance(
 
 @app.command()
 def k8s_policy(
-    engine: str = typer.Option("kyverno", "--engine", "-e", help="Policy engine: kyverno, gatekeeper, all"),
+    engine: str = typer.Option(
+        "kyverno", "--engine", "-e", help="Policy engine: kyverno, gatekeeper, all"
+    ),
     output: Optional[Path] = typer.Option(None, "--output", "-o"),
 ):
     """Generate Kubernetes PQC enforcement policies."""
-    from .k8s_policy import generate_kyverno_policies, generate_gatekeeper_policies, generate_policy_summary, format_policies_yaml
+    from .k8s_policy import (
+        generate_kyverno_policies,
+        generate_gatekeeper_policies,
+        generate_policy_summary,
+        format_policies_yaml,
+    )
+
     if engine == "all":
         policies = generate_kyverno_policies() + generate_gatekeeper_policies()
     elif engine == "kyverno":
@@ -1069,7 +1225,9 @@ def k8s_policy(
     summary = generate_policy_summary(policies)
     console.print(f"\n[bold cyan]Generated {summary['total_policies']} PQC policies[/bold cyan]")
     for eng, stats in summary["engines"].items():
-        console.print(f"  {eng}: {stats['count']} policies (enforce={stats.get('enforce', 0)}, audit={stats.get('audit', 0)}, warn={stats.get('warn', 0)})")
+        console.print(
+            f"  {eng}: {stats['count']} policies (enforce={stats.get('enforce', 0)}, audit={stats.get('audit', 0)}, warn={stats.get('warn', 0)})"
+        )
     console.print(f"  Protected resources: {', '.join(summary['protected_resources'])}")
     if output:
         yaml_content = format_policies_yaml(policies, engine if engine != "all" else None)
@@ -1083,14 +1241,27 @@ def deep_probe(
     port: int = typer.Option(443, "--port", "-p"),
     output: Optional[Path] = typer.Option(None, "--output", "-o"),
     groups: bool = typer.Option(True, "--groups/--no-groups", help="Enumerate TLS groups"),
-    sigalgs: bool = typer.Option(True, "--sigalgs/--no-sigalgs", help="Enumerate signature algorithms"),
-    preference: bool = typer.Option(True, "--preference/--no-preference", help="Detect server cipher preference"),
+    sigalgs: bool = typer.Option(
+        True, "--sigalgs/--no-sigalgs", help="Enumerate signature algorithms"
+    ),
+    preference: bool = typer.Option(
+        True, "--preference/--no-preference", help="Detect server cipher preference"
+    ),
 ):
     """Deep TLS endpoint probing with PQC codepoint detection."""
     from .tls_probe import probe_tls_endpoint
-    with Progress(SpinnerColumn(), TextColumn("[progress.description]{task.description}"), transient=True) as progress:
+
+    with Progress(
+        SpinnerColumn(), TextColumn("[progress.description]{task.description}"), transient=True
+    ) as progress:
         progress.add_task(description=f"Probing {host}:{port}...", total=None)
-        result = probe_tls_endpoint(host, port, enumerate_groups=groups, enumerate_sigalgs=sigalgs, detect_server_preference=preference)
+        result = probe_tls_endpoint(
+            host,
+            port,
+            enumerate_groups=groups,
+            enumerate_sigalgs=sigalgs,
+            detect_server_preference=preference,
+        )
     console.print(f"\n[bold cyan]TLS Probe: {host}:{port}[/bold cyan]")
     console.print(f"  TLS Version: {result.get('tls_version', 'unknown')}")
     console.print(f"  Cipher Suite: {result.get('cipher_suite', 'unknown')}")
@@ -1109,10 +1280,14 @@ def deep_probe(
 @app.command("scan-source")
 def scan_source(
     path: Path = typer.Argument(..., help="Directory containing source code"),
-    language: str = typer.Option(None, "--language", "-l", help="Filter by language (e.g. python, javascript, go)"),
+    language: str = typer.Option(
+        None, "--language", "-l", help="Filter by language (e.g. python, javascript, go)"
+    ),
     output: Optional[Path] = typer.Option(None, "--output", "-o"),
     fmt: str = typer.Option("json", "--format", "-f", help="Output format: json|sarif"),
-    cyclonedx_out: Optional[Path] = typer.Option(None, "--cyclonedx", help="CycloneDX 1.7 CBOM output"),
+    cyclonedx_out: Optional[Path] = typer.Option(
+        None, "--cyclonedx", help="CycloneDX 1.7 CBOM output"
+    ),
     risk: bool = typer.Option(False, "--risk/--no-risk"),
     compliance: Optional[str] = typer.Option(None, "--compliance", "-c"),
     ci_gate: Optional[str] = typer.Option(
@@ -1141,11 +1316,14 @@ def scan_source(
             console.print("[red]--format sarif requires --output[/red]")
             raise typer.Exit(1)
         from .sarif import generate_sarif, save_sarif
+
         save_sarif(generate_sarif([result]), str(output))
         console.print(f"[green]SARIF saved to {output} ({len(findings)} findings)[/green]")
     else:
         _display(result)
-    _apply_outputs(result, output if fmt != "sarif" else None, risk, compliance, cyclonedx_out, None, False)
+    _apply_outputs(
+        result, output if fmt != "sarif" else None, risk, compliance, cyclonedx_out, None, False
+    )
 
     if ci_gate:
         _run_ci_gate(result, ci_gate)
@@ -1162,14 +1340,15 @@ def _run_ci_gate(result: ScanResult, threshold: str):
         console.print(f"[red]--ci-gate must be one of: {', '.join(order)}[/red]")
         raise typer.Exit(2)
     min_index = order.index(threshold)
-    blocking = [
-        f for f in result.findings
-        if f.criticality in order[: min_index + 1]
-    ]
+    blocking = [f for f in result.findings if f.criticality in order[: min_index + 1]]
     if blocking:
-        console.print(f"[red]CI gate failed: {len(blocking)} finding(s) at or above '{threshold}'[/red]")
+        console.print(
+            f"[red]CI gate failed: {len(blocking)} finding(s) at or above '{threshold}'[/red]"
+        )
         for f in blocking[:20]:
-            console.print(f"  [{f.criticality.upper()}] {f.location}: {f.algorithm or f.asset_type}")
+            console.print(
+                f"  [{f.criticality.upper()}] {f.location}: {f.algorithm or f.asset_type}"
+            )
         raise typer.Exit(1)
     console.print(f"[green]CI gate passed: no findings at or above '{threshold}'[/green]")
 
@@ -1178,6 +1357,7 @@ def _run_ci_gate(result: ScanResult, threshold: str):
 def mcp_start():
     """Start the MCP server for AI coding agents (Claude, Copilot, Cursor)."""
     from .mcp_server import run_mcp_server
+
     console.print("[bold cyan]Starting Q-Trust MCP Server...[/bold cyan]")
     run_mcp_server()
 
@@ -1235,7 +1415,9 @@ def _display(result: ScanResult):
         table.add_column("Vendor", style="magenta")
         table.add_column("Criticality", style="red")
         for f in result.findings:
-            table.add_row(f.asset_type, f.algorithm or "-", f.location, f.vendor or "-", f.criticality)
+            table.add_row(
+                f.asset_type, f.algorithm or "-", f.location, f.vendor or "-", f.criticality
+            )
         console.print(table)
 
 
@@ -1245,12 +1427,16 @@ def _apply_outputs(result, output, risk, compliance, cyclonedx, sarif_out, regis
         console.print(f"\n[green]Saved to {output}[/green]")
     if risk:
         from .risk_engine import calculate_risk_score
+
         console.print("\n[bold cyan]Risk Assessment:[/bold cyan]")
         for f in result.findings:
             rs = calculate_risk_score(f)
-            console.print(f"  {f.location}: {rs.risk_level} (quantum={rs.quantum_vulnerability}, score={rs.overall_risk_score:.0f})")
+            console.print(
+                f"  {f.location}: {rs.risk_level} (quantum={rs.quantum_vulnerability}, score={rs.overall_risk_score:.0f})"
+            )
     if compliance:
         from .compliance import ComplianceEngine, ComplianceFramework
+
         engine = ComplianceEngine()
         fw_map = {
             "nist": ComplianceFramework.NIST_SP_800_131A,
@@ -1268,7 +1454,9 @@ def _apply_outputs(result, output, risk, compliance, cyclonedx, sarif_out, regis
             "hipaa": ComplianceFramework.HIPAA,
         }
         console.print("\n[bold cyan]Compliance:[/bold cyan]")
-        unknown = [f.strip() for f in compliance.split(",") if f.strip() and f.strip() not in fw_map]
+        unknown = [
+            f.strip() for f in compliance.split(",") if f.strip() and f.strip() not in fw_map
+        ]
         if unknown:
             # Silently ignoring a typo'd framework makes the scan look clean when
             # it simply never ran. Say so instead.
@@ -1282,14 +1470,18 @@ def _apply_outputs(result, output, risk, compliance, cyclonedx, sarif_out, regis
                 for f in result.findings:
                     cr = engine.evaluate(f, fw)
                     if cr.non_compliant_count > 0:
-                        console.print(f"  {f.location} [{fw.value}]: {cr.non_compliant_count} non-compliant rules (score: {cr.score:.0f}%)")
+                        console.print(
+                            f"  {f.location} [{fw.value}]: {cr.non_compliant_count} non-compliant rules (score: {cr.score:.0f}%)"
+                        )
     if cyclonedx:
         from .cyclonedx import generate_cyclonedx, save_cyclonedx
+
         cdx = generate_cyclonedx(result)
         save_cyclonedx(cdx, str(cyclonedx))
         console.print(f"\n[green]CycloneDX 1.7 CBOM saved to {cyclonedx}[/green]")
     if sarif_out:
         from .sarif import generate_sarif, save_sarif
+
         sarif = generate_sarif([result])
         save_sarif(sarif, str(sarif_out))
         console.print(f"\n[green]SARIF 2.1 saved to {sarif_out}[/green]")
@@ -1299,12 +1491,14 @@ def _apply_outputs(result, output, risk, compliance, cyclonedx, sarif_out, regis
 
 def _write_evidence(result: ScanResult, evidence_path: Path):
     from .evidence import EvidenceLedger
+
     cbom = result.to_cbom()
     batch_id = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
     ledger = EvidenceLedger(batch_id)
     risk_summary = {}
     for f in result.findings:
         from .risk_engine import calculate_risk_score
+
         rs = calculate_risk_score(f)
         risk_summary[f.location] = rs.risk_level
     ledger.append(
@@ -1321,6 +1515,7 @@ def _write_evidence(result: ScanResult, evidence_path: Path):
 
 def _write_roadmap(result: ScanResult, roadmap_path: Path, daily_rate: float):
     from .roadmap import generate_roadmap
+
     roadmap = generate_roadmap(
         [f.model_dump() for f in result.findings],
         daily_rate_usd=daily_rate,

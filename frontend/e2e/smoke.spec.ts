@@ -2,7 +2,9 @@ import { test, expect, type ConsoleMessage } from "@playwright/test";
 import { siteUrl } from "../src/lib/site";
 import { expectQTrustApp } from "./app-identity";
 
-test("home page renders the hero heading with no console errors", async ({ page }) => {
+test("home page renders the hero heading with no console errors", async ({
+  page,
+}) => {
   const consoleErrors: string[] = [];
   page.on("console", (message: ConsoleMessage) => {
     if (message.type() !== "error") return;
@@ -28,7 +30,9 @@ test("home page renders the hero heading with no console errors", async ({ page 
       /net::ERR_NETWORK_CHANGED/,
       /Cross-Origin-Opener-Policy/,
     ];
-    if (environmental.some((pattern) => pattern.test(url) || pattern.test(text))) {
+    if (
+      environmental.some((pattern) => pattern.test(url) || pattern.test(text))
+    ) {
       return;
     }
 
@@ -49,7 +53,9 @@ test("home page renders the hero heading with no console errors", async ({ page 
   expect(consoleErrors).toEqual([]);
 });
 
-test("home page CTAs remain visible and tappable at the project viewport", async ({ page }) => {
+test("home page CTAs remain visible and tappable at the project viewport", async ({
+  page,
+}) => {
   await page.goto("/");
 
   for (const name of ["Start a migration", "Verify an asset"]) {
@@ -62,7 +68,9 @@ test("home page CTAs remain visible and tappable at the project viewport", async
   }
 });
 
-test("/v performs the lookup instead of telling users to edit the URL bar", async ({ page }) => {
+test("/v performs the lookup instead of telling users to edit the URL bar", async ({
+  page,
+}) => {
   // Regression guard. /v is the target of the "Verify" item in the primary
   // navigation on every page, and it used to contain no input at all — it
   // instructed visitors to paste an asset ID into the browser address bar, so
@@ -139,7 +147,9 @@ test("every app route exposes navigation", async ({ page, isMobile }) => {
   }
 });
 
-test("/v/[id] does not 500 when the backend is unreachable", async ({ page }) => {
+test("/v/[id] does not 500 when the backend is unreachable", async ({
+  page,
+}) => {
   // `/v/[id]` is a server component. `lib/api.ts` built its request URL from
   // the relative `API_BASE_URL` ("/api"), and Node's `fetch` cannot parse a
   // relative URL — it throws `TypeError: Failed to parse URL`. Every server
@@ -179,7 +189,9 @@ test("routes have distinct, descriptive titles", async ({ page }) => {
     await page.goto(route);
     await expect(page, `${route} has the wrong title`).toHaveTitle(pattern);
     const title = await page.title();
-    expect(title, `${route} repeats the brand suffix`).not.toMatch(/Q-Trust.*Q-Trust/);
+    expect(title, `${route} repeats the brand suffix`).not.toMatch(
+      /Q-Trust.*Q-Trust/,
+    );
     expect(
       seen.has(title),
       `${route} shares its title with ${seen.get(title)}`,
@@ -235,15 +247,23 @@ test("public routes are self-canonical, and brand the title once", async ({
     const ogImage =
       html.match(/<meta[^>]*property="og:image"[^>]*content="([^"]+)"/)?.[1] ??
       "";
-    expect(ogImage, `${route} og:image is not absolute`).toMatch(/^https?:\/\//);
+    expect(ogImage, `${route} og:image is not absolute`).toMatch(
+      /^https?:\/\//,
+    );
   }
 });
 
-test("dashboard gates unauthenticated visitors behind wallet connection", async ({ page }) => {
+test("dashboard gates unauthenticated visitors behind wallet connection", async ({
+  page,
+}) => {
   await page.goto("/dashboard");
 
-  await expect(page.getByRole("heading", { name: "Connect your wallet" })).toBeVisible({
+  await expect(
+    page.getByRole("heading", { name: "Connect your wallet" }),
+  ).toBeVisible({
     timeout: 20_000,
   });
-  await expect(page.getByRole("heading", { name: /Org dashboard|Welcome to Q-Trust/ })).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { name: /Org dashboard|Welcome to Q-Trust/ }),
+  ).toHaveCount(0);
 });

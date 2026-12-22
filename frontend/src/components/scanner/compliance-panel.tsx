@@ -29,7 +29,10 @@ export function CompliancePanel({ state }: { state: ScannerState }) {
   } = state;
 
   return (
-    <Tabs.Content value="compliance" className="mt-5 focus-visible:outline-none">
+    <Tabs.Content
+      value="compliance"
+      className="mt-5 focus-visible:outline-none"
+    >
       <Panel
         index="03 / policy"
         title="Compliance Assessment"
@@ -75,12 +78,20 @@ export function CompliancePanel({ state }: { state: ScannerState }) {
         }
       >
         {!scanResult ? (
-          <p className="text-sm text-muted-foreground">Run a scan first to evaluate compliance.</p>
+          <p className="text-sm text-muted-foreground">
+            Run a scan first to evaluate compliance.
+          </p>
         ) : (
           <>
-            {complianceError && <p className="text-xs text-danger">{complianceError}</p>}
+            {complianceError && (
+              <p className="text-xs text-danger">{complianceError}</p>
+            )}
             {complianceLoading && (
-              <div aria-busy="true" aria-label="Evaluating compliance" className="mt-4 space-y-3">
+              <div
+                aria-busy="true"
+                aria-label="Evaluating compliance"
+                className="mt-4 space-y-3"
+              >
                 <Skeleton className="h-5 w-52" />
                 <Skeleton className="h-32 w-full" />
                 <Skeleton className="h-20 w-full" />
@@ -91,8 +102,19 @@ export function CompliancePanel({ state }: { state: ScannerState }) {
               <div>
                 <div className="flex flex-wrap items-center gap-x-8 gap-y-5">
                   <div className="relative h-28 w-28 shrink-0">
-                    <svg className="h-28 w-28 -rotate-90" viewBox="0 0 36 36" aria-hidden="true">
-                      <circle cx="18" cy="18" r="15.9155" fill="none" stroke="var(--color-border)" strokeWidth="2.5" />
+                    <svg
+                      className="h-28 w-28 -rotate-90"
+                      viewBox="0 0 36 36"
+                      aria-hidden="true"
+                    >
+                      <circle
+                        cx="18"
+                        cy="18"
+                        r="15.9155"
+                        fill="none"
+                        stroke="var(--color-border)"
+                        strokeWidth="2.5"
+                      />
                       <circle
                         cx="18"
                         cy="18"
@@ -131,12 +153,14 @@ export function CompliancePanel({ state }: { state: ScannerState }) {
                         <span className="font-mono text-xl font-semibold text-danger tabular-nums">
                           {complianceReport.nonCompliant}
                         </span>
-                        <span className="text-muted-foreground">non-compliant</span>
+                        <span className="text-muted-foreground">
+                          non-compliant
+                        </span>
                       </span>
                     </div>
                     <p className="mt-2 text-micro leading-5 text-muted-foreground">
-                      {complianceReport.total} findings evaluated. Percentage derived
-                      client-side from the server&rsquo;s counts.
+                      {complianceReport.total} findings evaluated. Percentage
+                      derived client-side from the server&rsquo;s counts.
                     </p>
                   </div>
                 </div>
@@ -146,10 +170,18 @@ export function CompliancePanel({ state }: { state: ScannerState }) {
                     <caption className="sr-only">Compliance findings</caption>
                     <thead>
                       <tr className="border-b border-border bg-canvas text-label uppercase tracking-[0.14em] text-muted-foreground">
-                        <th scope="col" className="px-4 py-2.5 font-semibold">File</th>
-                        <th scope="col" className="px-4 py-2.5 font-semibold">Algorithm</th>
-                        <th scope="col" className="px-4 py-2.5 font-semibold">Status</th>
-                        <th scope="col" className="px-4 py-2.5 font-semibold">Details</th>
+                        <th scope="col" className="px-4 py-2.5 font-semibold">
+                          File
+                        </th>
+                        <th scope="col" className="px-4 py-2.5 font-semibold">
+                          Algorithm
+                        </th>
+                        <th scope="col" className="px-4 py-2.5 font-semibold">
+                          Status
+                        </th>
+                        <th scope="col" className="px-4 py-2.5 font-semibold">
+                          Details
+                        </th>
                       </tr>
                     </thead>
                     <tbody>
@@ -161,10 +193,14 @@ export function CompliancePanel({ state }: { state: ScannerState }) {
                           <td className="max-w-[180px] truncate px-4 py-2.5 font-mono text-foreground">
                             {r.file}
                           </td>
-                          <td className="px-4 py-2.5 font-medium text-foreground">{r.algorithm}</td>
+                          <td className="px-4 py-2.5 font-medium text-foreground">
+                            {r.algorithm}
+                          </td>
                           <td className="px-4 py-2.5">
                             <StatusPill
-                              tone={complianceTone(r.compliance?.compliant ? "pass" : "fail")}
+                              tone={complianceTone(
+                                r.compliance?.compliant ? "pass" : "fail",
+                              )}
                             >
                               {r.compliance?.compliant ? "pass" : "fail"}
                             </StatusPill>
@@ -178,7 +214,11 @@ export function CompliancePanel({ state }: { state: ScannerState }) {
                   </table>
                 </div>
 
-                <div className="mt-4 space-y-2 md:hidden" role="list" aria-label="Compliance findings">
+                <div
+                  className="mt-4 space-y-2 md:hidden"
+                  role="list"
+                  aria-label="Compliance findings"
+                >
                   {complianceReport.results.map((r, i) => (
                     <div
                       key={i}
@@ -186,15 +226,23 @@ export function CompliancePanel({ state }: { state: ScannerState }) {
                       role="listitem"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="truncate font-mono text-xs text-foreground">{r.file}</span>
+                        <span className="truncate font-mono text-xs text-foreground">
+                          {r.file}
+                        </span>
                         <StatusPill
-                          tone={complianceTone(r.compliance?.compliant ? "pass" : "fail")}
+                          tone={complianceTone(
+                            r.compliance?.compliant ? "pass" : "fail",
+                          )}
                         >
                           {r.compliance?.compliant ? "pass" : "fail"}
                         </StatusPill>
                       </div>
-                      <div className="mt-1 text-xs font-medium text-foreground">{r.algorithm}</div>
-                      <div className="mt-1 text-xs text-muted-foreground">{r.compliance?.reason}</div>
+                      <div className="mt-1 text-xs font-medium text-foreground">
+                        {r.algorithm}
+                      </div>
+                      <div className="mt-1 text-xs text-muted-foreground">
+                        {r.compliance?.reason}
+                      </div>
                     </div>
                   ))}
                 </div>

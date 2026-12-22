@@ -46,12 +46,14 @@ blocker as item 1.
 
 Workflows are merged (`.github/workflows/publish-pypi.yml`,
 `publish-docker.yml`). One-time setup:
+
 - PyPI Trusted Publishing: add pending-publisher entries for `qtrust-sdk`
   and `qtrust-inspector` (workflow `publish-pypi.yml`, environment `pypi`).
 - GHCR images become public via package settings after first tag push.
 
 ## 7. Strategic tier — Gaps 20–22 (ZK CBOM proofs, TEE attestation,
-   vendor verification bot)
+
+vendor verification bot)
 
 Multi-week builds tracked in the internal gap report (archived privately —
 `docs/assessments/` is excluded from the public tree, see .gitignore)

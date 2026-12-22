@@ -14,6 +14,7 @@ Usage:
     python -m qtrust_planner.train_gpu
     python -m qtrust_planner.train_gpu --quick
 """
+
 from __future__ import annotations
 
 import argparse
@@ -222,7 +223,9 @@ def train_gpu(
 
     print(f"Device: {torch.cuda.get_device_name(0)}" if use_cuda else "Device: cpu")
     if use_cuda:
-        print(f"GPU memory: {torch.cuda.get_device_properties(0).total_memory / 1e9:.1f} GB")
+        print(
+            f"GPU memory: {torch.cuda.get_device_properties(0).total_memory / 1e9:.1f} GB"
+        )
     print(f"Generating {n_graphs:,} synthetic graphs...")
     gen_start = time.time()
     dataset = generate_dataset(n_graphs=n_graphs, seed=seed)
@@ -248,9 +251,16 @@ def train_gpu(
     # seed (independent of ambient global RNG state in the caller).
     loader_gen = torch.Generator().manual_seed(seed)
     loader_kwargs = {"num_workers": 4} if use_cuda else {"num_workers": 0}
-    train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True,
-                              generator=loader_gen, **loader_kwargs)
-    val_loader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False, **loader_kwargs)
+    train_loader = DataLoader(
+        train_dataset,
+        batch_size=batch_size,
+        shuffle=True,
+        generator=loader_gen,
+        **loader_kwargs,
+    )
+    val_loader = DataLoader(
+        val_dataset, batch_size=batch_size, shuffle=False, **loader_kwargs
+    )
 
     model = MigrationGNNv3(input_features=6, norm=norm).to(device)
 
@@ -276,10 +286,14 @@ def train_gpu(
         missing = set(load_result.missing_keys)
         unexpected = set(load_result.unexpected_keys)
         if missing or unexpected:
-            print(f"  init: missing={sorted(missing)[:5]} unexpected={sorted(unexpected)[:5]} "
-                  f"(continuing with {len(sd) - len(unexpected)}/{len(sd)} layers)")
-        print(f"Initialized from checkpoint: {init_path} "
-              f"(prior lineage: {init_epochs} epochs, {init_n_graphs:,} graphs)")
+            print(
+                f"  init: missing={sorted(missing)[:5]} unexpected={sorted(unexpected)[:5]} "
+                f"(continuing with {len(sd) - len(unexpected)}/{len(sd)} layers)"
+            )
+        print(
+            f"Initialized from checkpoint: {init_path} "
+            f"(prior lineage: {init_epochs} epochs, {init_n_graphs:,} graphs)"
+        )
 
     n_params = sum(p.numel() for p in model.parameters())
     print(f"Model parameters: {n_params:,} (norm={norm})")
@@ -295,25 +309,35 @@ def train_gpu(
     # change, which is both 10x slower (see the notebook/makefiles) and the
     # remaining source of same-seed run-to-run weight differences. Everything
     # else can opt out with QTRUST_DISABLE_COMPILE=1 as before.
-    if (use_cuda
-            and not os.environ.get("QTRUST_DISABLE_COMPILE", "0") == "1"
-            and not (torch.backends.cudnn.deterministic and torch.are_deterministic_algorithms_enabled())):
+    if (
+        use_cuda
+        and not os.environ.get("QTRUST_DISABLE_COMPILE", "0") == "1"
+        and not (
+            torch.backends.cudnn.deterministic
+            and torch.are_deterministic_algorithms_enabled()
+        )
+    ):
         try:
             model = torch.compile(model)  # type: ignore[attr-defined]
             print("Model compiled with torch.compile")
         except Exception as e:
             print(f"torch.compile unavailable: {e}")
 
-    optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate, weight_decay=weight_decay)
+    optimizer = torch.optim.AdamW(
+        model.parameters(), lr=learning_rate, weight_decay=weight_decay
+    )
     # P0/P2 fix: warmup-cosine schedule (fixes constant 1e-3) — 3% warmup per doctrine
     warmup_epochs = max(1, int(epochs * 0.03))
+
     def _lr_lambda(epoch: int) -> float:
         if epoch < warmup_epochs:
             return float(epoch + 1) / float(max(1, warmup_epochs))
         # cosine decay from 1 -> 0.1
         import math
+
         progress = (epoch - warmup_epochs) / max(1, epochs - warmup_epochs)
         return 0.1 + 0.9 * 0.5 * (1.0 + math.cos(math.pi * progress))
+
     scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, _lr_lambda)
     # P0/P2 fix: no GradScaler — it is an fp16-only tool; bf16 is numerically
     # stable without scaling (a scaler here would be a documented no-op + wasted memory).
@@ -324,7 +348,10 @@ def train_gpu(
 
     # Data provenance for registry (hash of generation params)
     import hashlib
-    data_hash = hashlib.sha256(f"{n_graphs}-{seed}-{batch_size}".encode()).hexdigest()[:16]
+
+    data_hash = hashlib.sha256(f"{n_graphs}-{seed}-{batch_size}".encode()).hexdigest()[
+        :16
+    ]
 
     best_val_kendall = -1.0
     train_start = time.time()
@@ -343,7 +370,9 @@ def train_gpu(
                 with torch.amp.autocast("cuda", dtype=torch.bfloat16):
                     order_logits, risk_logits = model(batch)
                     # P0-1: per-graph ListMLE (fixes cross-graph ranking bug)
-                    loss_order = per_graph_listMLE_loss(order_logits.float(), batch.y_order, batch_idx)
+                    loss_order = per_graph_listMLE_loss(
+                        order_logits.float(), batch.y_order, batch_idx
+                    )
                     loss_risk = F.mse_loss(risk_logits.float(), batch.y_risk)
                     loss = loss_order + 0.3 * loss_risk
                     # scale for grad accumulation
@@ -355,7 +384,9 @@ def train_gpu(
                     optimizer.zero_grad()
             else:
                 order_logits, risk_logits = model(batch)
-                loss_order = per_graph_listMLE_loss(order_logits, batch.y_order, batch_idx)
+                loss_order = per_graph_listMLE_loss(
+                    order_logits, batch.y_order, batch_idx
+                )
                 loss_risk = F.mse_loss(risk_logits, batch.y_risk)
                 loss = (loss_order + 0.3 * loss_risk) / grad_accum
                 loss.backward()
@@ -432,16 +463,29 @@ def train_gpu(
             best_val_kendall = avg_kendall
             # Save with lineage: config, seed, data_hash, metrics (fixes opaque checkpoints)
             payload = {
-                "model_state_dict": model.state_dict() if not hasattr(model, "_orig_mod") else model._orig_mod.state_dict(),  # type: ignore[attr-defined]
-                "state_dict": model.state_dict() if not hasattr(model, "_orig_mod") else model._orig_mod.state_dict(),  # compat
-                "model_config": {"input_features": 6, "hidden_dim": 256, "embedding_dim": 128,
-                                 "heads": 8, "dropout": 0.15, "variant": "hybrid", "norm": norm},
+                "model_state_dict": model.state_dict()
+                if not hasattr(model, "_orig_mod")
+                else model._orig_mod.state_dict(),  # type: ignore[attr-defined]
+                "state_dict": model.state_dict()
+                if not hasattr(model, "_orig_mod")
+                else model._orig_mod.state_dict(),  # compat
+                "model_config": {
+                    "input_features": 6,
+                    "hidden_dim": 256,
+                    "embedding_dim": 128,
+                    "heads": 8,
+                    "dropout": 0.15,
+                    "variant": "hybrid",
+                    "norm": norm,
+                },
                 "epochs": epoch + 1,
                 "total_epochs": init_epochs + epoch + 1,
                 "n_graphs": n_graphs,
                 "total_n_graphs": init_n_graphs + n_graphs,
                 "n_real_graphs": len(extra_graphs) if extra_graphs else 0,
-                "init_from": Path(init_path).name if init_path and Path(init_path).exists() else None,
+                "init_from": Path(init_path).name
+                if init_path and Path(init_path).exists()
+                else None,
                 "seed": seed,
                 "data_hash": data_hash,
                 "best_val_kendall": best_val_kendall,
@@ -474,19 +518,37 @@ if __name__ == "__main__":
     parser.add_argument("--batch-size", type=int, default=256)
     parser.add_argument("--lr", type=float, default=1e-3)
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--norm", choices=("batch", "layer", "graph"), default="layer",
-                        help="hidden normalization; 'layer' is the default (correct under "
-                             "PyG batching). 'batch' is retained only to reproduce legacy "
-                             "checkpoints and must not be used for new training (see "
-                             "model_v3 AUDIT NOTE)")
-    parser.add_argument("--quick", action="store_true", help="Quick test: 10K graphs, 20 epochs")
-    parser.add_argument("--init", type=str, default=None,
-                        help="Checkpoint to continue from (fine-tune on real data)")
-    parser.add_argument("--real-cboms", type=str, default=None,
-                        help="Directory of real CBOM JSONs to mix into training "
-                             "(default planner/data/real_cboms)")
-    parser.add_argument("--model-out", type=str, default=None,
-                        help="Output checkpoint path (default model_gpu_v3.pt)")
+    parser.add_argument(
+        "--norm",
+        choices=("batch", "layer", "graph"),
+        default="layer",
+        help="hidden normalization; 'layer' is the default (correct under "
+        "PyG batching). 'batch' is retained only to reproduce legacy "
+        "checkpoints and must not be used for new training (see "
+        "model_v3 AUDIT NOTE)",
+    )
+    parser.add_argument(
+        "--quick", action="store_true", help="Quick test: 10K graphs, 20 epochs"
+    )
+    parser.add_argument(
+        "--init",
+        type=str,
+        default=None,
+        help="Checkpoint to continue from (fine-tune on real data)",
+    )
+    parser.add_argument(
+        "--real-cboms",
+        type=str,
+        default=None,
+        help="Directory of real CBOM JSONs to mix into training "
+        "(default planner/data/real_cboms)",
+    )
+    parser.add_argument(
+        "--model-out",
+        type=str,
+        default=None,
+        help="Output checkpoint path (default model_gpu_v3.pt)",
+    )
     args = parser.parse_args()
 
     if args.quick:
@@ -494,9 +556,13 @@ if __name__ == "__main__":
         args.epochs = 20
 
     extra_graphs = None
-    real_dir = Path(args.real_cboms or (Path(__file__).resolve().parent.parent / "data" / "real_cboms"))
+    real_dir = Path(
+        args.real_cboms
+        or (Path(__file__).resolve().parent.parent / "data" / "real_cboms")
+    )
     if real_dir.is_dir():
         import json
+
         extra_graphs = []
         for p in sorted(real_dir.glob("*.json")):
             try:

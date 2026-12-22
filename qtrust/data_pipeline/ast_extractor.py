@@ -3,6 +3,7 @@ AST extraction — §3 Signal C + §42 (§44 evidence fusion).
 
 Combines static lexical (A), API calls (B), AST (C), dependency graph (D), dataflow (E).
 """
+
 from __future__ import annotations
 
 import ast
@@ -41,9 +42,17 @@ def extract_python_ast(code: str) -> List[Dict[str, Any]]:
             else:
                 names = [a.name for a in node.names] + [node.module or ""]
             blob = " ".join(names)
-            if any(kw in blob.lower() for kw in ("crypto", "hashlib", "rsa", "ecdsa", "nacl")):
+            if any(
+                kw in blob.lower()
+                for kw in ("crypto", "hashlib", "rsa", "ecdsa", "nacl")
+            ):
                 findings.append(
-                    {"type": "import", "line": getattr(node, "lineno", 1), "evidence": blob, "signal": "AST"}
+                    {
+                        "type": "import",
+                        "line": getattr(node, "lineno", 1),
+                        "evidence": blob,
+                        "signal": "AST",
+                    }
                 )
         if isinstance(node, ast.Call):
             func = ""
@@ -51,14 +60,34 @@ def extract_python_ast(code: str) -> List[Dict[str, Any]]:
                 func = node.func.attr
             elif isinstance(node.func, ast.Name):
                 func = node.func.id
-            if func.lower() in ("encrypt", "decrypt", "sign", "verify", "hash", "digest", "generate"):
+            if func.lower() in (
+                "encrypt",
+                "decrypt",
+                "sign",
+                "verify",
+                "hash",
+                "digest",
+                "generate",
+            ):
                 findings.append(
-                    {"type": "call", "line": getattr(node, "lineno", 1), "evidence": func, "signal": "API"}
+                    {
+                        "type": "call",
+                        "line": getattr(node, "lineno", 1),
+                        "evidence": func,
+                        "signal": "API",
+                    }
                 )
         if isinstance(node, ast.ClassDef):
-            if any(kw in node.name.lower() for kw in ("crypto", "cipher", "wrapper", "sdk")):
+            if any(
+                kw in node.name.lower() for kw in ("crypto", "cipher", "wrapper", "sdk")
+            ):
                 findings.append(
-                    {"type": "class", "line": getattr(node, "lineno", 1), "evidence": node.name, "signal": "AST"}
+                    {
+                        "type": "class",
+                        "line": getattr(node, "lineno", 1),
+                        "evidence": node.name,
+                        "signal": "AST",
+                    }
                 )
     return findings
 
@@ -71,7 +100,17 @@ def extract_signals(path: Path, code: str) -> Dict[str, Any]:
     lang = language_from_path(path)
     signals: Dict[str, Any] = {"language": lang, "lexical": [], "ast": [], "api": []}
     # Lexical (Signal A)
-    for kw in ("RSA", "ECDSA", "ECDH", "AES", "SHA256", "ML-KEM", "ML-DSA", "Ed25519", "X25519"):
+    for kw in (
+        "RSA",
+        "ECDSA",
+        "ECDH",
+        "AES",
+        "SHA256",
+        "ML-KEM",
+        "ML-DSA",
+        "Ed25519",
+        "X25519",
+    ):
         if kw.lower() in code.lower():
             signals["lexical"].append(kw)
     # AST (Signal C)

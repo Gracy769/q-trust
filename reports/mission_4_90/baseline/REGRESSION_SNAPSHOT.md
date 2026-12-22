@@ -6,25 +6,25 @@ acceptance-regression numbers, not historical re-use.
 
 ## Test suites (fresh runs)
 
-| Suite | Command (essence) | Result |
-| --- | --- | --- |
-| Backend (vitest) | `npm test` (backend/) | 466 passed, 2 skipped (468 total), 36 files |
-| Frontend (vitest) | `npm --prefix frontend test` | 339 passed, 46 files |
-| Contracts (forge) | `forge test --root contracts` | 232 passed, 0 failed, 20 suites |
-| SDK (pytest) | `/tmp/qt-venv/bin/python -m pytest sdk/tests` | 109 passed, 1 skipped |
-| Inspector (pytest) | `... inspector/tests` | 327 passed, 13 skipped |
-| qtrust_ai (pytest) | `... qtrust_ai/tests` | 67 passed, 1 skipped |
-| scanner-service (pytest) | `... scanner-service/tests` | 18 passed |
+| Suite                    | Command (essence)                             | Result                                      |
+| ------------------------ | --------------------------------------------- | ------------------------------------------- |
+| Backend (vitest)         | `npm test` (backend/)                         | 466 passed, 2 skipped (468 total), 36 files |
+| Frontend (vitest)        | `npm --prefix frontend test`                  | 339 passed, 46 files                        |
+| Contracts (forge)        | `forge test --root contracts`                 | 232 passed, 0 failed, 20 suites             |
+| SDK (pytest)             | `/tmp/qt-venv/bin/python -m pytest sdk/tests` | 109 passed, 1 skipped                       |
+| Inspector (pytest)       | `... inspector/tests`                         | 327 passed, 13 skipped                      |
+| qtrust_ai (pytest)       | `... qtrust_ai/tests`                         | 67 passed, 1 skipped                        |
+| scanner-service (pytest) | `... scanner-service/tests`                   | 18 passed                                   |
 
 ## Builds & gates
 
-| Check | Result |
-| --- | --- |
-| Backend `npm run build` (tsc) | rc=0 |
-| Frontend `npm run build` | PASS with `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID=demo NEXT_PUBLIC_QTRUST_ALLOW_DEMO_WALLETCONNECT=1` (documented demo opt-in; without it the build intentionally refuses — see wagmi.ts guard) |
-| ABI regeneration idempotence | `scripts/generate_abis.py` run twice → no diff on second run (10 TS + 10 PY contracts) |
-| Model checksums | `shasum -a 256 -c models.sha256` from repo root → 7/7 OK |
-| Metric consistency gate | `python scripts/verify_metric_consistency.py` → PASS (v4 F1=0.9205 @ gate 0.5; no stale-F1 claims) |
+| Check                         | Result                                                                                                                                                                                        |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Backend `npm run build` (tsc) | rc=0                                                                                                                                                                                          |
+| Frontend `npm run build`      | PASS with `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID=demo NEXT_PUBLIC_QTRUST_ALLOW_DEMO_WALLETCONNECT=1` (documented demo opt-in; without it the build intentionally refuses — see wagmi.ts guard) |
+| ABI regeneration idempotence  | `scripts/generate_abis.py` run twice → no diff on second run (10 TS + 10 PY contracts)                                                                                                        |
+| Model checksums               | `shasum -a 256 -c models.sha256` from repo root → 7/7 OK                                                                                                                                      |
+| Metric consistency gate       | `python scripts/verify_metric_consistency.py` → PASS (v4 F1=0.9205 @ gate 0.5; no stale-F1 claims)                                                                                            |
 
 ## Live tool runs (this session)
 
@@ -35,7 +35,7 @@ acceptance-regression numbers, not historical re-use.
   reported as **unavailable** by the multi-engine runner — the honest result.
 - **Multi-engine merge** (`backend/dist/scripts/multi-engine-scan.js` on the
   fixture): `multi_engine=false findings=2 run=[semgrep@1.187.0:2]
-  unavailable=[trivy] digest=981859ec…` — single-engine correctly NOT
+unavailable=[trivy] digest=981859ec…` — single-engine correctly NOT
   labeled multi-engine.
 - **Standalone verifier CLI smoke**: torn manifest fixture → verdict
   INCOMPLETE, exit code 2, as designed (never upgraded to a pass).

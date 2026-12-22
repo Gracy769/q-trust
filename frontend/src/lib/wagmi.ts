@@ -32,7 +32,8 @@ import { CHAIN } from "./config";
  * https://cloud.walletconnect.com) — or pass any non-'demo' value as
  * NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID on the build command.
  */
-const RAW_WALLETCONNECT_PROJECT_ID = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID;
+const RAW_WALLETCONNECT_PROJECT_ID =
+  process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID;
 
 // WalletConnect's public "demo" project ID works with aggressive rate limits.
 // It is acceptable for throwaway demos when the deployment explicitly opts in
@@ -44,7 +45,8 @@ const ALLOW_DEMO_WALLETCONNECT =
 // Explicit validation: undefined or "demo" is never valid in production,
 // unless the build explicitly opted in to the demo project ID above.
 if (!RAW_WALLETCONNECT_PROJECT_ID || RAW_WALLETCONNECT_PROJECT_ID === "demo") {
-  const isDemoOptIn = ALLOW_DEMO_WALLETCONNECT && RAW_WALLETCONNECT_PROJECT_ID === "demo";
+  const isDemoOptIn =
+    ALLOW_DEMO_WALLETCONNECT && RAW_WALLETCONNECT_PROJECT_ID === "demo";
   const msg =
     "[Q-Trust] NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID is not set or is 'demo' — wallet connections will be rate-limited. " +
     "Set a real project ID from https://cloud.walletconnect.com for production. " +
@@ -65,7 +67,9 @@ if (!RAW_WALLETCONNECT_PROJECT_ID || RAW_WALLETCONNECT_PROJECT_ID === "demo") {
 const WALLETCONNECT_PROJECT_ID = RAW_WALLETCONNECT_PROJECT_ID || "demo";
 
 if (!WALLETCONNECT_PROJECT_ID || typeof WALLETCONNECT_PROJECT_ID !== "string") {
-  throw new Error("[Q-Trust] WALLETCONNECT_PROJECT_ID resolved to empty — wagmi config cannot initialize.");
+  throw new Error(
+    "[Q-Trust] WALLETCONNECT_PROJECT_ID resolved to empty — wagmi config cannot initialize.",
+  );
 }
 
 /**
@@ -85,7 +89,8 @@ if (!WALLETCONNECT_PROJECT_ID || typeof WALLETCONNECT_PROJECT_ID !== "string") {
  *   - coinbaseWallet: Coinbase Wallet extension and mobile deep link
  */
 const HAS_REAL_WALLETCONNECT =
-  Boolean(RAW_WALLETCONNECT_PROJECT_ID) && RAW_WALLETCONNECT_PROJECT_ID !== "demo";
+  Boolean(RAW_WALLETCONNECT_PROJECT_ID) &&
+  RAW_WALLETCONNECT_PROJECT_ID !== "demo";
 
 /**
  * Explicit wallet list.

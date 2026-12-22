@@ -14,6 +14,7 @@ Environment (all optional — sensible local defaults):
   QTRUST_DEPLOYER_PRIVATE_KEY     default anvil dev key
   QTRUST_ASSET_REGISTRY_ADDRESS   etc. — required unless using defaults below
 """
+
 import hashlib
 import os
 import sys
@@ -53,9 +54,13 @@ BANNER = "=" * 70
 def step1_scan(target: str = "example.com") -> dict:
     print(f"\n{BANNER}\nSTEP 1: Scan {target} for cryptographic assets\n{BANNER}")
     result = scan_host(target, ports=[443, 22])
-    print(f"Findings: {result.finding_count} | by_algorithm: {result.by_algorithm} | by_type: {result.by_type}")
+    print(
+        f"Findings: {result.finding_count} | by_algorithm: {result.by_algorithm} | by_type: {result.by_type}"
+    )
     for f in result.findings:
-        print(f"  - [{f.asset_type}] {f.algorithm} at {f.location} (vendor: {f.vendor or 'unknown'})")
+        print(
+            f"  - [{f.asset_type}] {f.algorithm} at {f.location} (vendor: {f.vendor or 'unknown'})"
+        )
     if result.finding_count == 0:
         print("No findings from network scan — using synthetic bank CBOM for the demo.")
         cbom = CBOM(
@@ -63,21 +68,49 @@ def step1_scan(target: str = "example.com") -> dict:
             generated_at=int(time.time()),
             scanner_version="qtrust-inspector 0.1.0 (synthetic)",
             assets=[
-                CBOMEntry(asset_type="tls_cert", algorithm="RSA-2048",
-                          location="bank.example.com:443", vendor="DigiCert",
-                          criticality="critical"),
-                CBOMEntry(asset_type="ssh_key", algorithm="RSA-2048",
-                          location="bank.example.com:22", criticality="high"),
-                CBOMEntry(asset_type="tls_cert", algorithm="ECC-P256",
-                          location="api.bank.example.com:443", vendor="Let's Encrypt",
-                          criticality="medium"),
-                CBOMEntry(asset_type="code_signing", algorithm="RSA-4096",
-                          location="signing.hsm.bank.example.com", vendor="Thales",
-                          criticality="high"),
-                CBOMEntry(asset_type="jwt", algorithm="HS256",
-                          location="auth.bank.example.com", criticality="medium"),
+                CBOMEntry(
+                    asset_type="tls_cert",
+                    algorithm="RSA-2048",
+                    location="bank.example.com:443",
+                    vendor="DigiCert",
+                    criticality="critical",
+                ),
+                CBOMEntry(
+                    asset_type="ssh_key",
+                    algorithm="RSA-2048",
+                    location="bank.example.com:22",
+                    criticality="high",
+                ),
+                CBOMEntry(
+                    asset_type="tls_cert",
+                    algorithm="ECC-P256",
+                    location="api.bank.example.com:443",
+                    vendor="Let's Encrypt",
+                    criticality="medium",
+                ),
+                CBOMEntry(
+                    asset_type="code_signing",
+                    algorithm="RSA-4096",
+                    location="signing.hsm.bank.example.com",
+                    vendor="Thales",
+                    criticality="high",
+                ),
+                CBOMEntry(
+                    asset_type="jwt",
+                    algorithm="HS256",
+                    location="auth.bank.example.com",
+                    criticality="medium",
+                ),
             ],
-            summary={"total_assets": 5, "by_algorithm": {"RSA-2048": 2, "ECC-P256": 1, "RSA-4096": 1, "HS256": 1}},
+            summary={
+                "total_assets": 5,
+                "by_algorithm": {
+                    "RSA-2048": 2,
+                    "ECC-P256": 1,
+                    "RSA-4096": 1,
+                    "HS256": 1,
+                },
+            },
         )
         return {"cbom": cbom, "synthetic": True}
     cbom_json = result.to_cbom()
@@ -110,7 +143,9 @@ def step2_register(cbom: CBOM) -> str:
     try:
         asset_id, ipfs_cid = client.register_cbom(cbom, pin_to_ipfs=False)
         print(f"Asset ID:   {asset_id}")
-        cid_note = f"ipfs://{ipfs_cid}" if ipfs_cid else "(no IPFS configured — hash-only)"
+        cid_note = (
+            f"ipfs://{ipfs_cid}" if ipfs_cid else "(no IPFS configured — hash-only)"
+        )
         print(f"Metadata:   {cid_note}")
         return asset_id
     except RuntimeError as exc:
@@ -129,13 +164,14 @@ def step2_register(cbom: CBOM) -> str:
         raise
 
 
-def _existing_asset_id(client: 'QTrustClient', cbom: 'CBOM') -> str | None:
+def _existing_asset_id(client: "QTrustClient", cbom: "CBOM") -> str | None:
     """Compute the existing on-chain asset ID for a CBOM, if already registered.
 
     Mirrors AssetRegistry._registerCBOM: assetId = keccak256(abi.encode(orgDid,
     cbomHash)), where orgDid is the sender's address. Returns None if not found.
     """
     from eth_utils import keccak as keccak256
+
     cbom_hash = bytes.fromhex(client.hash_cbom(cbom)[2:])
     # abi.encode(address, bytes32): address padded to 32 bytes + 32-byte hash.
     enc = b"\x00" * 12 + bytes.fromhex(client.account.address[2:]) + cbom_hash
@@ -149,14 +185,25 @@ def _existing_asset_id(client: 'QTrustClient', cbom: 'CBOM') -> str | None:
 
 def step3_quantum() -> None:
     print(f"\n{BANNER}\nSTEP 3: Quantum threat analysis (Shor's algorithm)\n{BANNER}")
-    roadmap = [(2024, 1121), (2025, 4158), (2026, 10000), (2027, 20000),
-               (2028, 50000), (2029, 100000), (2030, 200000), (2031, 500000),
-               (2032, 1000000), (2033, 2000000)]
+    roadmap = [
+        (2024, 1121),
+        (2025, 4158),
+        (2026, 10000),
+        (2027, 20000),
+        (2028, 50000),
+        (2029, 100000),
+        (2030, 200000),
+        (2031, 500000),
+        (2032, 1000000),
+        (2033, 2000000),
+    ]
 
     def physical_qubits(n_bits: int) -> int:
         return (2 * n_bits + 3) * 1000
 
-    print(f"{'Key size':<10} {'Logical qubits':<16} {'Physical qubits':<18} {'Breakable by':<12}")
+    print(
+        f"{'Key size':<10} {'Logical qubits':<16} {'Physical qubits':<18} {'Breakable by':<12}"
+    )
     for n in (1024, 2048, 3072, 4096):
         required = physical_qubits(n)
         year = next((y for y, q in roadmap if q >= required), "after 2033")
@@ -167,14 +214,21 @@ def step3_quantum() -> None:
 def step4_plan(cbom: CBOM) -> dict:
     print(f"\n{BANNER}\nSTEP 4: GNN migration planner\n{BANNER}")
     from qtrust_planner.predict import predict_detailed
+
     cbom_path = REPO / "data" / "cbom_for_planner.json"
     cbom_path.parent.mkdir(parents=True, exist_ok=True)  # fresh clones have no data/
     cbom_path.write_text(cbom.model_dump_json(indent=2))
-    plan = predict_detailed(str(cbom_path), model_path=str(REPO / "planner" / "model.pt"))
-    print(f"Assets ranked: {plan['total_assets']} | model accuracy: {plan['model_accuracy']:.3f}")
+    plan = predict_detailed(
+        str(cbom_path), model_path=str(REPO / "planner" / "model.pt")
+    )
+    print(
+        f"Assets ranked: {plan['total_assets']} | model accuracy: {plan['model_accuracy']:.3f}"
+    )
     for entry in plan["migration_order"][:5]:
-        print(f"  #{entry['rank']:<3} {entry['algorithm']:<12} crit={entry['criticality']:<9} "
-              f"priority={entry['priority_score']:+.3f}  {entry['host']}")
+        print(
+            f"  #{entry['rank']:<3} {entry['algorithm']:<12} crit={entry['criticality']:<9} "
+            f"priority={entry['priority_score']:+.3f}  {entry['host']}"
+        )
     return plan
 
 
@@ -190,14 +244,18 @@ def step5_onchain(asset_id: str, plan: dict, cbom: CBOM) -> None:
             raise
     try:
         attestation_id = client.attest_product(
-            product_id="DigiCert-TLS", version="5.2.1",
-            algorithm="ML-DSA-44", supported=True,
+            product_id="DigiCert-TLS",
+            version="5.2.1",
+            algorithm="ML-DSA-44",
+            supported=True,
             evidence_uri="ipfs://QmMockEvidence",
         )
     except RuntimeError as e:
         if "reverted" not in str(e):
             raise
-        existing = client.get_attestations_by_product("DigiCert-TLS", "5.2.1", "ML-DSA-44")
+        existing = client.get_attestations_by_product(
+            "DigiCert-TLS", "5.2.1", "ML-DSA-44"
+        )
         if not existing:
             raise
         attestation_id = existing[0]
@@ -205,8 +263,12 @@ def step5_onchain(asset_id: str, plan: dict, cbom: CBOM) -> None:
 
     # Migration record: highest-risk classical asset -> PQC
     top = plan["migration_order"][0]
-    migration_id = "0x" + hashlib.sha256(
-        f"migration-{asset_id}-{int(time.time())}".encode()).hexdigest()
+    migration_id = (
+        "0x"
+        + hashlib.sha256(
+            f"migration-{asset_id}-{int(time.time())}".encode()
+        ).hexdigest()
+    )
     evidence_hash = "0x" + hashlib.sha256(b"mock-hsm-log-evidence").hexdigest()
     client.record_migration(
         migration_id=migration_id,
@@ -227,24 +289,36 @@ def step5_onchain(asset_id: str, plan: dict, cbom: CBOM) -> None:
     # (deployer pre-granted AUDITOR_ROLE via Deploy.s.sol timelock deployment)
     auditor = QTrustClient()
     role = auditor.audit_registry.functions.AUDITOR_ROLE().call()
-    has_role = auditor.audit_registry.functions.hasRole(role, auditor.account.address).call()
+    has_role = auditor.audit_registry.functions.hasRole(
+        role, auditor.account.address
+    ).call()
     if not has_role:
         try:
-            auditor.audit_registry.functions.grantRole(role, auditor.account.address).transact({
-                "from": auditor.account.address, "gas": 150_000,
-            })
+            auditor.audit_registry.functions.grantRole(
+                role, auditor.account.address
+            ).transact(
+                {
+                    "from": auditor.account.address,
+                    "gas": 150_000,
+                }
+            )
         except Exception as e:
             if "reverted" not in str(e).lower():
                 raise
-            has_role = auditor.audit_registry.functions.hasRole(role, auditor.account.address).call()
+            has_role = auditor.audit_registry.functions.hasRole(
+                role, auditor.account.address
+            ).call()
             if not has_role:
                 raise
     report_hash = "0x" + hashlib.sha256(b"mock-audit-report").hexdigest()
     try:
         audit_id = client.post_audit(
-            org_did=client.account.address, result=1,
-            assets_reviewed=len(cbom.assets), assets_migrated=1,
-            report_hash=report_hash, report_uri="ipfs://QmMockAuditReport",
+            org_did=client.account.address,
+            result=1,
+            assets_reviewed=len(cbom.assets),
+            assets_migrated=1,
+            report_hash=report_hash,
+            report_uri="ipfs://QmMockAuditReport",
         )
     except RuntimeError as e:
         # Idempotent demo: the bank-pilot notebook re-runs this step against
@@ -259,7 +333,9 @@ def step5_onchain(asset_id: str, plan: dict, cbom: CBOM) -> None:
         print(f"Audit:      already on-chain (result={result_code}) — reusing")
         return
     exists, result_code, ts = client.get_latest_audit(client.account.address)
-    print(f"Audit:      id={audit_id[:18]}… exists={exists} result={result_code} at {ts}")
+    print(
+        f"Audit:      id={audit_id[:18]}… exists={exists} result={result_code} at {ts}"
+    )
 
 
 def step6_verify(asset_id: str) -> None:
@@ -274,7 +350,9 @@ def step6_verify(asset_id: str) -> None:
     print(f"  verifyAsset -> exists={exists} active={active} org={org}")
     print(f"  Org assets: {client.get_assets_by_org(client.account.address)}")
     support = client.check_product_support("DigiCert-TLS", "5.2.1", "ML-DSA-44")
-    print(f"  checkProductSupport(ML-DSA-44) -> supported={support[0]} vendor={support[1]}")
+    print(
+        f"  checkProductSupport(ML-DSA-44) -> supported={support[0]} vendor={support[1]}"
+    )
     migrations = client.get_migrations_by_org(client.account.address)
     print(f"  Org migrations: {len(migrations)}")
 

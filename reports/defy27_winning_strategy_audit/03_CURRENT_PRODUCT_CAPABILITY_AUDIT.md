@@ -9,34 +9,34 @@ unit tests + CI only → NOT LIVE-VERIFIED at current commit.
 
 ## Verified capability inventory (condensed; full detail in evidence register)
 
-| # | Feature | Path (short) | Tests | Status |
-|---|---|---|---|---|
-| 1 | Local-dir scan | API-key route → Python inspector (34 modules) | BE + inspector suites | IMPLEMENTED AND VERIFIED (2026-10-21) |
-| 2 | GitHub repo scan | codeload tarball → scanner (hosted/local) | `repo-scan.test.ts` | IMPLEMENTED BUT NOT LIVE-VERIFIED |
-| 3 | Snippet scan | in-process regex (truthful identity since M3) | adversarial suite | IMPLEMENTED AND VERIFIED (2026-10-21 flow) |
-| 4 | Risk score/summary | `computeRiskFinding`, public-compute | BE+FE tests | IMPLEMENTED AND VERIFIED |
-| 5 | Compliance (NIST/CNSA) | stateless compute | BE+FE tests | IMPLEMENTED AND VERIFIED |
-| 6 | Roadmap + ML planner | embedded ONNX / remote planner | planner CI (LOO gate) | PARTIALLY (embedded NOT LIVE-VERIFIED) |
-| 7 | Evidence chain | SHA-256 linked, Postgres/JSONL | store tests + properties | IMPLEMENTED AND VERIFIED |
-| 8 | Certification bundles | Ed25519 + Merkle, policy-gated | 8 BE test files + mutation gate | IMPLEMENTED AND VERIFIED |
-| 9 | Public verify `/v/[id]` | on-chain read + IPFS meta | FE unit + badge API | IMPLEMENTED AND VERIFIED |
-| 10 | Org dashboard | wallet DID → reads | role e2e in audit:live | IMPLEMENTED AND VERIFIED (2026-10-21) |
-| 11 | Vendor portal + EIP-712 attest | relayer → VendorRegistry | relay/guard tests | IMPLEMENTED AND VERIFIED (demo txs) |
-| 12 | Relays (CBOM/migration/audit) | nonce-locked gasless writes | relay tests | IMPLEMENTED AND VERIFIED (real tx) |
-| 13 | Passport build/lookup | `read.ts` passport routes | indirect only | IMPLEMENTED BUT NOT LIVE-VERIFIED |
-| 14 | PQC lab | allowlisted ops | — | IMPLEMENTED BUT NOT LIVE-VERIFIED |
-| 15 | GPU panels | 5 auth-gated routes | `gpu.test.ts` | IMPLEMENTED BUT NOT LIVE-VERIFIED (current commit) |
-| 16 | Webhooks | Redis local / in-memory Vercel | `webhook.test.ts` | PARTIALLY (per-instance loss) |
-| 17 | Operator session auth | key→session, hash-only store | strong suites | IMPLEMENTED AND VERIFIED (tests) |
-| 18 | Assurance report | key-gated composite | test | IMPLEMENTED BUT NOT LIVE-VERIFIED |
-| 19 | Evaluate endpoint | public-compute | test | IMPLEMENTED AND VERIFIED |
-| 20 | On-chain write API | key-gated | — | IMPLEMENTED BUT NOT LIVE-VERIFIED |
-| 21 | VC issue/verify | certification svc | `vc.test.ts` | IMPLEMENTED BUT NOT LIVE-VERIFIED |
-| 22 | Trust ledger page | `/v1/trust-ledger` | audit:live route pass | IMPLEMENTED AND VERIFIED |
-| 23 | HF Space scanner | browser ONNX (real model) | external | IMPLEMENTED BUT NOT LIVE-VERIFIED (inference never exercised in audits) |
-| 24 | Inspector CLI | `crypto-inspector` entry | 19 test files + Hypothesis CI | IMPLEMENTED AND VERIFIED |
-| 25 | Python SDK | `QTrustClient` | 12 files + Anvil e2e (CI) | IMPLEMENTED BUT NOT LIVE-VERIFIED |
-| 26 | Marketing pages | static/light server | axe e2e | DOCUMENTATION ONLY as features — `/demo` renders static fixtures; `/evidence` quantitative claims are repo-experiment numbers, not live data |
+| #   | Feature                        | Path (short)                                  | Tests                           | Status                                                                                                                                       |
+| --- | ------------------------------ | --------------------------------------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Local-dir scan                 | API-key route → Python inspector (34 modules) | BE + inspector suites           | IMPLEMENTED AND VERIFIED (2026-10-21)                                                                                                        |
+| 2   | GitHub repo scan               | codeload tarball → scanner (hosted/local)     | `repo-scan.test.ts`             | IMPLEMENTED BUT NOT LIVE-VERIFIED                                                                                                            |
+| 3   | Snippet scan                   | in-process regex (truthful identity since M3) | adversarial suite               | IMPLEMENTED AND VERIFIED (2026-10-21 flow)                                                                                                   |
+| 4   | Risk score/summary             | `computeRiskFinding`, public-compute          | BE+FE tests                     | IMPLEMENTED AND VERIFIED                                                                                                                     |
+| 5   | Compliance (NIST/CNSA)         | stateless compute                             | BE+FE tests                     | IMPLEMENTED AND VERIFIED                                                                                                                     |
+| 6   | Roadmap + ML planner           | embedded ONNX / remote planner                | planner CI (LOO gate)           | PARTIALLY (embedded NOT LIVE-VERIFIED)                                                                                                       |
+| 7   | Evidence chain                 | SHA-256 linked, Postgres/JSONL                | store tests + properties        | IMPLEMENTED AND VERIFIED                                                                                                                     |
+| 8   | Certification bundles          | Ed25519 + Merkle, policy-gated                | 8 BE test files + mutation gate | IMPLEMENTED AND VERIFIED                                                                                                                     |
+| 9   | Public verify `/v/[id]`        | on-chain read + IPFS meta                     | FE unit + badge API             | IMPLEMENTED AND VERIFIED                                                                                                                     |
+| 10  | Org dashboard                  | wallet DID → reads                            | role e2e in audit:live          | IMPLEMENTED AND VERIFIED (2026-10-21)                                                                                                        |
+| 11  | Vendor portal + EIP-712 attest | relayer → VendorRegistry                      | relay/guard tests               | IMPLEMENTED AND VERIFIED (demo txs)                                                                                                          |
+| 12  | Relays (CBOM/migration/audit)  | nonce-locked gasless writes                   | relay tests                     | IMPLEMENTED AND VERIFIED (real tx)                                                                                                           |
+| 13  | Passport build/lookup          | `read.ts` passport routes                     | indirect only                   | IMPLEMENTED BUT NOT LIVE-VERIFIED                                                                                                            |
+| 14  | PQC lab                        | allowlisted ops                               | —                               | IMPLEMENTED BUT NOT LIVE-VERIFIED                                                                                                            |
+| 15  | GPU panels                     | 5 auth-gated routes                           | `gpu.test.ts`                   | IMPLEMENTED BUT NOT LIVE-VERIFIED (current commit)                                                                                           |
+| 16  | Webhooks                       | Redis local / in-memory Vercel                | `webhook.test.ts`               | PARTIALLY (per-instance loss)                                                                                                                |
+| 17  | Operator session auth          | key→session, hash-only store                  | strong suites                   | IMPLEMENTED AND VERIFIED (tests)                                                                                                             |
+| 18  | Assurance report               | key-gated composite                           | test                            | IMPLEMENTED BUT NOT LIVE-VERIFIED                                                                                                            |
+| 19  | Evaluate endpoint              | public-compute                                | test                            | IMPLEMENTED AND VERIFIED                                                                                                                     |
+| 20  | On-chain write API             | key-gated                                     | —                               | IMPLEMENTED BUT NOT LIVE-VERIFIED                                                                                                            |
+| 21  | VC issue/verify                | certification svc                             | `vc.test.ts`                    | IMPLEMENTED BUT NOT LIVE-VERIFIED                                                                                                            |
+| 22  | Trust ledger page              | `/v1/trust-ledger`                            | audit:live route pass           | IMPLEMENTED AND VERIFIED                                                                                                                     |
+| 23  | HF Space scanner               | browser ONNX (real model)                     | external                        | IMPLEMENTED BUT NOT LIVE-VERIFIED (inference never exercised in audits)                                                                      |
+| 24  | Inspector CLI                  | `crypto-inspector` entry                      | 19 test files + Hypothesis CI   | IMPLEMENTED AND VERIFIED                                                                                                                     |
+| 25  | Python SDK                     | `QTrustClient`                                | 12 files + Anvil e2e (CI)       | IMPLEMENTED BUT NOT LIVE-VERIFIED                                                                                                            |
+| 26  | Marketing pages                | static/light server                           | axe e2e                         | DOCUMENTATION ONLY as features — `/demo` renders static fixtures; `/evidence` quantitative claims are repo-experiment numbers, not live data |
 
 **Lead correction to Agent 1:** contracts = **11** `.sol` files
 (9 registries + `QTrustGovernance` + `RevocationAnchor`); the

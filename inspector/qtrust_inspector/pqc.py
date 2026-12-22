@@ -199,10 +199,14 @@ class _PqcryptoAdapter:
         # adapter runs — so this cannot import an attacker-chosen module.
         if algorithm in _PQCRYPTO_KEM:
             module = f"pqcrypto.kem.{_PQCRYPTO_KEM[algorithm]}"
-            return importlib.import_module(module)  # nosemgrep: python.lang.security.audit.non-literal-import.non-literal-import
+            return importlib.import_module(
+                module
+            )  # nosemgrep: python.lang.security.audit.non-literal-import.non-literal-import
         if algorithm in _PQCRYPTO_SIG:
             module = f"pqcrypto.sign.{_PQCRYPTO_SIG[algorithm]}"
-            return importlib.import_module(module)  # nosemgrep: python.lang.security.audit.non-literal-import.non-literal-import
+            return importlib.import_module(
+                module
+            )  # nosemgrep: python.lang.security.audit.non-literal-import.non-literal-import
         raise BackendUnavailable(f"pqcrypto does not expose {algorithm}")
 
     def keygen(self, algorithm: str) -> tuple[bytes, bytes]:
@@ -279,7 +283,9 @@ def detect_backend() -> BackendInfo:
             continue
         supported = adapter.supported()
         if supported:
-            return BackendInfo(name=adapter.name, version=str(adapter.version), algorithms=supported)
+            return BackendInfo(
+                name=adapter.name, version=str(adapter.version), algorithms=supported
+            )
     raise BackendUnavailable(
         "No post-quantum backend is installed. Install one with "
         "`pip install 'qtrust-inspector[pqc]'` (PQClean wheels) or `pip install liboqs-python`."
@@ -399,8 +405,9 @@ def _median(samples: Sequence[float]) -> float:
     return _percentile(samples, 0.5)
 
 
-def _check_conformance(spec: AlgorithmSpec, *, public_key: bytes, artifact: bytes,
-                       secret_key: bytes | None = None) -> tuple[bool, list[str]]:
+def _check_conformance(
+    spec: AlgorithmSpec, *, public_key: bytes, artifact: bytes, secret_key: bytes | None = None
+) -> tuple[bool, list[str]]:
     mismatches: list[str] = []
     if len(public_key) != spec.public_key_bytes:
         mismatches.append(f"public key {len(public_key)} != {spec.public_key_bytes}")
@@ -514,8 +521,9 @@ def benchmark_algorithm(
 # RSA-2048 spends today.
 
 
-def benchmark_classical(iterations: int = 20,
-                        message: bytes = b"q-trust migration evidence") -> list[Measurement]:
+def benchmark_classical(
+    iterations: int = 20, message: bytes = b"q-trust migration evidence"
+) -> list[Measurement]:
     """Measure RSA-2048 and ECDSA P-256 with ``cryptography`` as the baseline."""
     try:
         from cryptography.hazmat.primitives import hashes
@@ -528,11 +536,16 @@ def benchmark_classical(iterations: int = 20,
 
     # Baseline incumbent measurement: the ephemeral RSA-2048 key IS the
     # legacy algorithm being benchmarked against PQC — not a deployed key.
-    private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)  # nosemgrep: python.cryptography.security.insufficient-rsa-key-size.insufficient-rsa-key-size
+    private_key = rsa.generate_private_key(
+        public_exponent=65537, key_size=2048
+    )  # nosemgrep: python.cryptography.security.insufficient-rsa-key-size.insufficient-rsa-key-size
     public_key = private_key.public_key()
     public_bytes = public_key.public_bytes(Encoding.DER, PublicFormat.SubjectPublicKeyInfo)
     keygen_samples, _ = _timed(
-        lambda: rsa.generate_private_key(public_exponent=65537, key_size=2048), max(3, iterations // 4)  # nosemgrep: python.cryptography.security.insufficient-rsa-key-size.insufficient-rsa-key-size
+        lambda: rsa.generate_private_key(public_exponent=65537, key_size=2048),
+        max(
+            3, iterations // 4
+        ),  # nosemgrep: python.cryptography.security.insufficient-rsa-key-size.insufficient-rsa-key-size
     )
     sign_samples, signatures = _timed(
         lambda: private_key.sign(message, padding.PKCS1v15(), hashes.SHA256()), iterations
@@ -565,12 +578,17 @@ def benchmark_classical(iterations: int = 20,
     )
 
     # ECDSA P-256 is the classical baseline under measurement (see docstring).
-    ec_private = ec.generate_private_key(ec.SECP256R1())  # nosemgrep: python.cryptography.security.insufficient-ec-key-size.insufficient-ec-key-size
+    ec_private = ec.generate_private_key(
+        ec.SECP256R1()
+    )  # nosemgrep: python.cryptography.security.insufficient-ec-key-size.insufficient-ec-key-size
     ec_public = ec_private.public_key()
     ec_bytes = ec_public.public_bytes(Encoding.DER, PublicFormat.SubjectPublicKeyInfo)
-    ec_keygen, _ = _timed(lambda: ec.generate_private_key(ec.SECP256R1()), max(3, iterations // 4))  # nosemgrep: python.cryptography.security.insufficient-ec-key-size.insufficient-ec-key-size
-    ec_sign, ec_signatures = _timed(lambda: ec_private.sign(message, ec.ECDSA(hashes.SHA256())),
-                                    iterations)
+    ec_keygen, _ = _timed(
+        lambda: ec.generate_private_key(ec.SECP256R1()), max(3, iterations // 4)
+    )  # nosemgrep: python.cryptography.security.insufficient-ec-key-size.insufficient-ec-key-size
+    ec_sign, ec_signatures = _timed(
+        lambda: ec_private.sign(message, ec.ECDSA(hashes.SHA256())), iterations
+    )
     ec_signature = ec_signatures[-1]
     ec_verify, ec_verdicts = _timed(
         lambda: ec_public.verify(ec_signature, message, ec.ECDSA(hashes.SHA256())), iterations
@@ -600,8 +618,9 @@ def benchmark_classical(iterations: int = 20,
     return results
 
 
-def _rejects_rsa(public_key: Any, message: bytes, signature: bytes, padding: Any,
-                 hashes: Any) -> bool:
+def _rejects_rsa(
+    public_key: Any, message: bytes, signature: bytes, padding: Any, hashes: Any
+) -> bool:
     try:
         public_key.verify(_flip_byte(signature), message, padding.PKCS1v15(), hashes.SHA256())
     except Exception:  # noqa: BLE001
@@ -613,7 +632,9 @@ def _rejects_rsa_wrong_key(message: bytes, signature: bytes, padding: Any, hashe
     from cryptography.hazmat.primitives.asymmetric import rsa
 
     # Decoy wrong key for the forgery-rejection check; never signs anything trusted.
-    other = rsa.generate_private_key(public_exponent=65537, key_size=2048).public_key()  # nosemgrep: python.cryptography.security.insufficient-rsa-key-size.insufficient-rsa-key-size
+    other = (
+        rsa.generate_private_key(public_exponent=65537, key_size=2048).public_key()
+    )  # nosemgrep: python.cryptography.security.insufficient-rsa-key-size.insufficient-rsa-key-size
     try:
         other.verify(signature, message, padding.PKCS1v15(), hashes.SHA256())
     except Exception:  # noqa: BLE001
@@ -621,8 +642,7 @@ def _rejects_rsa_wrong_key(message: bytes, signature: bytes, padding: Any, hashe
     return False
 
 
-def _rejects_ecdsa(public_key: Any, message: bytes, signature: bytes, ec: Any,
-                   hashes: Any) -> bool:
+def _rejects_ecdsa(public_key: Any, message: bytes, signature: bytes, ec: Any, hashes: Any) -> bool:
     try:
         public_key.verify(_flip_byte(signature), message, ec.ECDSA(hashes.SHA256()))
     except Exception:  # noqa: BLE001
@@ -631,7 +651,9 @@ def _rejects_ecdsa(public_key: Any, message: bytes, signature: bytes, ec: Any,
 
 
 def _rejects_ecdsa_wrong_key(message: bytes, signature: bytes, ec: Any, hashes: Any) -> bool:
-    other = ec.generate_private_key(ec.SECP256R1()).public_key()  # nosemgrep: python.cryptography.security.insufficient-ec-key-size.insufficient-ec-key-size
+    other = (
+        ec.generate_private_key(ec.SECP256R1()).public_key()
+    )  # nosemgrep: python.cryptography.security.insufficient-ec-key-size.insufficient-ec-key-size
     try:
         other.verify(signature, message, ec.ECDSA(hashes.SHA256()))
     except Exception:  # noqa: BLE001
@@ -677,8 +699,9 @@ class TransitionRecord:
         return asdict(self)
 
 
-def _summarise(classical: Iterable[Measurement],
-               post_quantum: Iterable[Measurement]) -> dict[str, Any]:
+def _summarise(
+    classical: Iterable[Measurement], post_quantum: Iterable[Measurement]
+) -> dict[str, Any]:
     """Compare like with like.
 
     A KEM ciphertext and a signature are different protocol objects, so the

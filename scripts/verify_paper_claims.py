@@ -4,6 +4,7 @@ artifacts. Prints PASS/FAIL per claim and a final count.
 
 Run from q-trust/:  python scripts/verify_paper_claims.py
 """
+
 import json
 import math
 import os
@@ -74,7 +75,12 @@ def main():
     check("taxonomy tau_b mean", ts["mean_tau_b"], 0.721024, 1e-6)
     check("taxonomy tau_a mean", ts["mean_tau_a"], 0.532993, 1e-5)
     check("taxonomy rho mean", ts["mean_rho"], 0.806549, 1e-5)
-    check("identity tau_b = gamma*sqrt(d/n0) max err", ts["identity_max_abs_err"], 0.0, 1e-12)
+    check(
+        "identity tau_b = gamma*sqrt(d/n0) max err",
+        ts["identity_max_abs_err"],
+        0.0,
+        1e-12,
+    )
 
     check("clean warmstart tau", clean["metrics_clean"]["kendall"], 0.600887, 1e-5)
     check("clean warmstart delta", clean["paired_clean"]["mean"], -0.120136, 1e-5)
@@ -101,8 +107,12 @@ def main():
 
     # Theorem: balanced split is optimal for every m in [2, 24].
     tv = lab["theorem_verification"]
-    check("bisection optimal for all m<=24",
-          sum(1 for r in tv if r["balanced_is_optimal"]), len(tv), 0)
+    check(
+        "bisection optimal for all m<=24",
+        sum(1 for r in tv if r["balanced_is_optimal"]),
+        len(tv),
+        0,
+    )
 
     # Efficiency m/4 signature.
     ec = {r["group_size"]: r["efficiency"] for r in lab["efficiency_curve"]}
@@ -115,12 +125,24 @@ def main():
     check("ceiling n=100 dom=0.90", ds[(100, 0.90)]["ceiling"], 0.435, 0.001)
     check("ceiling n=1000 dom=0.90", ds[(1000, 0.90)]["ceiling"], 0.431, 0.001)
     check("ceiling n=5000 dom=0.90", ds[(5000, 0.90)]["ceiling"], 0.432, 0.001)
-    check("labels to 0.90 n=1000 dom=0.90",
-          ds[(1000, 0.90)]["target_0.9"]["greedy_labels"], 2025, 0)
-    check("labels to 0.90 n=5000 dom=0.90",
-          ds[(5000, 0.90)]["target_0.9"]["greedy_labels"], 10125, 0)
-    check("labels/asset n=1000 dom=0.90",
-          ds[(1000, 0.90)]["target_0.9"]["labels_per_asset"], 2.025, 1e-3)
+    check(
+        "labels to 0.90 n=1000 dom=0.90",
+        ds[(1000, 0.90)]["target_0.9"]["greedy_labels"],
+        2025,
+        0,
+    )
+    check(
+        "labels to 0.90 n=5000 dom=0.90",
+        ds[(5000, 0.90)]["target_0.9"]["greedy_labels"],
+        10125,
+        0,
+    )
+    check(
+        "labels/asset n=1000 dom=0.90",
+        ds[(1000, 0.90)]["target_0.9"]["labels_per_asset"],
+        2.025,
+        1e-3,
+    )
 
     n = len(results)
     ok = sum(1 for r in results if r[1])

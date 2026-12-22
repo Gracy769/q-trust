@@ -69,7 +69,10 @@ function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
 
-function toSeverity(level: unknown, ruleMeta: Record<string, unknown> | undefined): NormalizedFinding["severity"] {
+function toSeverity(
+  level: unknown,
+  ruleMeta: Record<string, unknown> | undefined,
+): NormalizedFinding["severity"] {
   // SARIF level on the result wins; fall back to the rule's defaultConfiguration.
   let lvl = typeof level === "string" ? level : undefined;
   if (!lvl && isRecord(ruleMeta?.defaultConfiguration)) {
@@ -98,7 +101,12 @@ function toSeverity(level: unknown, ruleMeta: Record<string, unknown> | undefine
 export function normalizeSarifRun(
   sarif: unknown,
   options: { expectedEngineId?: string } = {},
-): { engine_id: string; engine_version: string; findings: NormalizedFinding[]; identity_mismatch: boolean } {
+): {
+  engine_id: string;
+  engine_version: string;
+  findings: NormalizedFinding[];
+  identity_mismatch: boolean;
+} {
   if (!isRecord(sarif) || !Array.isArray(sarif.runs)) {
     throw new Error("not a SARIF document (missing runs array)");
   }
@@ -111,9 +119,16 @@ export function normalizeSarifRun(
     if (!isRecord(rawRun)) continue;
     const tool = isRecord(rawRun.tool) ? rawRun.tool : {};
     const driver = isRecord(tool.driver) ? tool.driver : {};
-    const name = typeof driver.name === "string" && driver.name ? driver.name : engineId;
-    const version = typeof driver.version === "string" && driver.version ? driver.version : "unknown";
-    if (options.expectedEngineId && name.toLowerCase() !== options.expectedEngineId.toLowerCase()) {
+    const name =
+      typeof driver.name === "string" && driver.name ? driver.name : engineId;
+    const version =
+      typeof driver.version === "string" && driver.version
+        ? driver.version
+        : "unknown";
+    if (
+      options.expectedEngineId &&
+      name.toLowerCase() !== options.expectedEngineId.toLowerCase()
+    ) {
       identityMismatch = true;
     }
     engineId = name;
@@ -126,19 +141,38 @@ export function normalizeSarifRun(
       }
     }
 
-    const results = Array.isArray(rawRun.results) ? (rawRun.results as unknown[]) : [];
+    const results = Array.isArray(rawRun.results)
+      ? (rawRun.results as unknown[])
+      : [];
     for (const rawResult of results) {
       if (!isRecord(rawResult)) continue;
-      const rawRuleId = typeof rawResult.ruleId === "string" ? rawResult.ruleId : "unknown-rule";
-      const locations = Array.isArray(rawResult.locations) ? rawResult.locations : [];
-      const loc0 = locations.length > 0 && isRecord(locations[0]) ? (locations[0] as Record<string, unknown>) : {};
-      const phys = isRecord(loc0.physicalLocation) ? (loc0.physicalLocation as Record<string, unknown>) : {};
-      const artifact = isRecord(phys.artifactLocation) ? (phys.artifactLocation as Record<string, unknown>) : {};
-      const region = isRecord(phys.region) ? (phys.region as Record<string, unknown>) : {};
+      const rawRuleId =
+        typeof rawResult.ruleId === "string"
+          ? rawResult.ruleId
+          : "unknown-rule";
+      const locations = Array.isArray(rawResult.locations)
+        ? rawResult.locations
+        : [];
+      const loc0 =
+        locations.length > 0 && isRecord(locations[0])
+          ? (locations[0] as Record<string, unknown>)
+          : {};
+      const phys = isRecord(loc0.physicalLocation)
+        ? (loc0.physicalLocation as Record<string, unknown>)
+        : {};
+      const artifact = isRecord(phys.artifactLocation)
+        ? (phys.artifactLocation as Record<string, unknown>)
+        : {};
+      const region = isRecord(phys.region)
+        ? (phys.region as Record<string, unknown>)
+        : {};
       const file = typeof artifact.uri === "string" ? artifact.uri : "";
       const line = typeof region.startLine === "number" ? region.startLine : 0;
       let message = "";
-      if (isRecord(rawResult.message) && typeof rawResult.message.text === "string") {
+      if (
+        isRecord(rawResult.message) &&
+        typeof rawResult.message.text === "string"
+      ) {
         message = rawResult.message.text;
       }
       findings.push({
@@ -153,7 +187,12 @@ export function normalizeSarifRun(
       });
     }
   }
-  return { engine_id: engineId, engine_version: engineVersion, findings, identity_mismatch: identityMismatch };
+  return {
+    engine_id: engineId,
+    engine_version: engineVersion,
+    findings,
+    identity_mismatch: identityMismatch,
+  };
 }
 
 export interface EngineInput {
@@ -170,7 +209,9 @@ export interface EngineInput {
  * multi/single-engine labeling. Invalid documents count as unavailable
  * (with the parse error), never as zero-finding clean runs.
  */
-export function mergeEngineEvidence(inputs: EngineInput[]): MergedSarifEvidence {
+export function mergeEngineEvidence(
+  inputs: EngineInput[],
+): MergedSarifEvidence {
   const engines_run: EngineRunSummary[] = [];
   const engines_unavailable: MergedSarifEvidence["engines_unavailable"] = [];
   const findings: NormalizedFinding[] = [];
@@ -184,7 +225,9 @@ export function mergeEngineEvidence(inputs: EngineInput[]): MergedSarifEvidence 
       continue;
     }
     try {
-      const normalized = normalizeSarifRun(input.sarif, { expectedEngineId: input.engine_id });
+      const normalized = normalizeSarifRun(input.sarif, {
+        expectedEngineId: input.engine_id,
+      });
       engines_run.push({
         engine_id: normalized.engine_id,
         engine_version: normalized.engine_version,
@@ -209,7 +252,8 @@ export function mergeEngineEvidence(inputs: EngineInput[]): MergedSarifEvidence 
   // Deterministic order: engine, rule, file, line. Code-unit comparison
   // (< >), NOT localeCompare — locale-sensitive ordering can differ across
   // environments and change findings_digest for identical findings.
-  const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+  const byCodeUnit = (a: string, b: string): number =>
+    a < b ? -1 : a > b ? 1 : 0;
   findings.sort(
     (a, b) =>
       byCodeUnit(a.engine_id, b.engine_id) ||
@@ -231,7 +275,9 @@ export function mergeEngineEvidence(inputs: EngineInput[]): MergedSarifEvidence 
 }
 
 /** Digest over the normalized projection (engine+rule+severity+file+line). */
-export function computeMergedFindingsDigest(findings: NormalizedFinding[]): string {
+export function computeMergedFindingsDigest(
+  findings: NormalizedFinding[],
+): string {
   const projection = findings.map((f) => ({
     engine_id: f.engine_id,
     rule_id: f.rule_id,
@@ -249,7 +295,8 @@ function stableStringify(value: unknown): string {
     const parts: string[] = [];
     for (const k of keys) {
       const v = (value as Record<string, unknown>)[k];
-      if (v !== undefined) parts.push(`${JSON.stringify(k)}:${stableStringify(v)}`);
+      if (v !== undefined)
+        parts.push(`${JSON.stringify(k)}:${stableStringify(v)}`);
     }
     return `{${parts.join(",")}}`;
   }

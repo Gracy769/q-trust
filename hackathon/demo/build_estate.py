@@ -12,6 +12,7 @@ because the demo has to fit on a projector, not because it is synthetic.
 Usage:
     python build_estate.py [--out ./estate]
 """
+
 from __future__ import annotations
 
 import argparse
@@ -30,14 +31,70 @@ CERTS = [
     # Deliberately weak fixture: the demo estate is a legacy payments estate,
     # and this certificate exists so the scanner has a sub-2048-bit RSA asset
     # to find. It signs nothing and the key never leaves out/estate/.
-    ("legacy-payments-rsa1024.pem", "payments.legacy.internal", lambda: rsa.generate_private_key(public_exponent=65537, key_size=1024), hashes.SHA256(), 400, "Bharat Payments Ltd"),  # nosemgrep: python.cryptography.security.insufficient-rsa-key-size.insufficient-rsa-key-size
-    ("api-gateway-rsa2048.pem", "api.bharatpay.in", lambda: rsa.generate_private_key(public_exponent=65537, key_size=2048), hashes.SHA256(), 300, "Bharat Payments Ltd"),  # nosemgrep: python.cryptography.security.insufficient-rsa-key-size.insufficient-rsa-key-size
-    ("core-banking-rsa2048.pem", "core.bharatpay.in", lambda: rsa.generate_private_key(public_exponent=65537, key_size=2048), hashes.SHA256(), 90, "Bharat Payments Ltd"),  # nosemgrep: python.cryptography.security.insufficient-rsa-key-size.insufficient-rsa-key-size
-    ("hsm-signing-rsa4096.pem", "sign.hsm.bharatpay.in", lambda: rsa.generate_private_key(public_exponent=65537, key_size=4096), hashes.SHA256(), 720, "Bharat Payments Ltd"),
-    ("mobile-tls-ec256.pem", "m.bharatpay.in", lambda: ec.generate_private_key(ec.SECP256R1()), hashes.SHA256(), 200, "Bharat Payments Ltd"),  # nosemgrep: python.cryptography.security.insufficient-ec-key-size.insufficient-ec-key-size
-    ("partner-mtls-ec384.pem", "mtls.partner.bharatpay.in", lambda: ec.generate_private_key(ec.SECP384R1()), hashes.SHA384(), 365, "Bharat Payments Ltd"),
-    ("modern-api-ed25519.pem", "modern-api.bharatpay.in", ed25519.Ed25519PrivateKey.generate, None, 365, "Bharat Payments Ltd"),
-    ("expiring-vendor-rsa2048.pem", "vendor.kyc-partner.in", lambda: rsa.generate_private_key(public_exponent=65537, key_size=2048), hashes.SHA256(), 12, "KYC Partner Pvt Ltd"),  # nosemgrep: python.cryptography.security.insufficient-rsa-key-size.insufficient-rsa-key-size
+    (
+        "legacy-payments-rsa1024.pem",
+        "payments.legacy.internal",
+        lambda: rsa.generate_private_key(public_exponent=65537, key_size=1024),
+        hashes.SHA256(),
+        400,
+        "Bharat Payments Ltd",
+    ),  # nosemgrep: python.cryptography.security.insufficient-rsa-key-size.insufficient-rsa-key-size
+    (
+        "api-gateway-rsa2048.pem",
+        "api.bharatpay.in",
+        lambda: rsa.generate_private_key(public_exponent=65537, key_size=2048),
+        hashes.SHA256(),
+        300,
+        "Bharat Payments Ltd",
+    ),  # nosemgrep: python.cryptography.security.insufficient-rsa-key-size.insufficient-rsa-key-size
+    (
+        "core-banking-rsa2048.pem",
+        "core.bharatpay.in",
+        lambda: rsa.generate_private_key(public_exponent=65537, key_size=2048),
+        hashes.SHA256(),
+        90,
+        "Bharat Payments Ltd",
+    ),  # nosemgrep: python.cryptography.security.insufficient-rsa-key-size.insufficient-rsa-key-size
+    (
+        "hsm-signing-rsa4096.pem",
+        "sign.hsm.bharatpay.in",
+        lambda: rsa.generate_private_key(public_exponent=65537, key_size=4096),
+        hashes.SHA256(),
+        720,
+        "Bharat Payments Ltd",
+    ),
+    (
+        "mobile-tls-ec256.pem",
+        "m.bharatpay.in",
+        lambda: ec.generate_private_key(ec.SECP256R1()),
+        hashes.SHA256(),
+        200,
+        "Bharat Payments Ltd",
+    ),  # nosemgrep: python.cryptography.security.insufficient-ec-key-size.insufficient-ec-key-size
+    (
+        "partner-mtls-ec384.pem",
+        "mtls.partner.bharatpay.in",
+        lambda: ec.generate_private_key(ec.SECP384R1()),
+        hashes.SHA384(),
+        365,
+        "Bharat Payments Ltd",
+    ),
+    (
+        "modern-api-ed25519.pem",
+        "modern-api.bharatpay.in",
+        ed25519.Ed25519PrivateKey.generate,
+        None,
+        365,
+        "Bharat Payments Ltd",
+    ),
+    (
+        "expiring-vendor-rsa2048.pem",
+        "vendor.kyc-partner.in",
+        lambda: rsa.generate_private_key(public_exponent=65537, key_size=2048),
+        hashes.SHA256(),
+        12,
+        "KYC Partner Pvt Ltd",
+    ),  # nosemgrep: python.cryptography.security.insufficient-rsa-key-size.insufficient-rsa-key-size
 ]
 
 
@@ -95,15 +152,15 @@ SETTLEMENT_KEY = ec.generate_private_key(ec.SECP256R1())
 def sign_batch(digest: bytes) -> bytes:
     return SETTLEMENT_KEY.sign(digest, ec.ECDSA(hashes.SHA256()))
 ''',
-    "services/kyc/handler.ts": '''// KYC document signing — Node crypto
+    "services/kyc/handler.ts": """// KYC document signing — Node crypto
 import crypto from "node:crypto";
 
 export function issueKycReceipt(payload: string) {
   const { privateKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 2048 });
   return crypto.createSign("SHA256").update(payload).sign(privateKey, "base64");
 }
-''',
-    "services/ledger/DoubleEntry.java": '''package in.bharatpay.ledger;
+""",
+    "services/ledger/DoubleEntry.java": """package in.bharatpay.ledger;
 
 import java.security.KeyPairGenerator;
 import java.security.Signature;
@@ -116,8 +173,8 @@ public class DoubleEntry {
         sig.initSign(kpg.generateKeyPair().getPrivate());
     }
 }
-''',
-    "services/notify/webhook.go": '''package notify
+""",
+    "services/notify/webhook.go": """package notify
 
 import (
 	"crypto/rsa"
@@ -130,7 +187,7 @@ func SignWebhook(priv *rsa.PrivateKey, body []byte) ([]byte, error) {
 	h.Write(body)
 	return rsa.SignPKCS1v15(rand.Reader, priv, crypto.SHA256, h.Sum(nil))
 }
-''',
+""",
     "services/vault/seal.py": '''"""Vault seal wrapping — AES-128, legacy."""
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
@@ -141,7 +198,7 @@ def seal(key: bytes, iv: bytes, data: bytes) -> bytes:
 }
 
 CONFIGS = {
-    "deploy/nginx/api-gateway.conf": '''server {
+    "deploy/nginx/api-gateway.conf": """server {
     listen 443 ssl;
     server_name api.bharatpay.in;
     ssl_certificate     /etc/ssl/api-gateway-rsa2048.pem;
@@ -150,8 +207,8 @@ CONFIGS = {
     ssl_ciphers         ECDHE-RSA-AES128-SHA:DES-CBC3-SHA:RC4-SHA;
     ssl_prefer_server_ciphers on;
 }
-''',
-    "deploy/k8s/payments.yaml": '''apiVersion: v1
+""",
+    "deploy/k8s/payments.yaml": """apiVersion: v1
 kind: ConfigMap
 metadata:
   name: payments-crypto
@@ -159,7 +216,7 @@ data:
   SIGNING_ALG: "RSA-2048"
   TLS_MIN_VERSION: "TLSv1.0"
   CIPHER_SUITE: "TLS_RSA_WITH_AES_128_CBC_SHA"
-''',
+""",
 }
 
 

@@ -11,6 +11,7 @@ envs teaches the agent to capture the criticality / vulnerability-first signal.
 Usage:
     python scripts/retrain_rl_feasible.py [episodes] [out.pt] [seed] [init.pt]
 """
+
 from __future__ import annotations
 
 import random
@@ -33,7 +34,9 @@ def make_feasible_factory(seed: int):
 
     def factory() -> MigrationEnvironment:
         n_assets = random.randint(FEASIBLE_MIN, FEASIBLE_MAX)
-        return MigrationEnvironment(n_assets=n_assets, seed=random.randint(0, 1_000_000))
+        return MigrationEnvironment(
+            n_assets=n_assets, seed=random.randint(0, 1_000_000)
+        )
 
     return factory
 

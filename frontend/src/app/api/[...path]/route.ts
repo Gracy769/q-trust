@@ -64,7 +64,11 @@ import {
 const DEFAULT_BACKEND_URL = "http://localhost:3001";
 
 function backendUrl(): string {
-  return (process.env.QTRUST_BACKEND_URL ?? process.env.NEXT_PUBLIC_QTRUST_API_URL ?? DEFAULT_BACKEND_URL).replace(/\/$/, "");
+  return (
+    process.env.QTRUST_BACKEND_URL ??
+    process.env.NEXT_PUBLIC_QTRUST_API_URL ??
+    DEFAULT_BACKEND_URL
+  ).replace(/\/$/, "");
 }
 
 /** The server-side admin key, or undefined when the deployment has none. */
@@ -108,7 +112,10 @@ function jsonError(error: string, status: number, code?: string): NextResponse {
   return NextResponse.json(code ? { error, code } : { error }, { status });
 }
 
-async function proxy(request: Request, context: { params: Promise<{ path: string[] }> }): Promise<Response> {
+async function proxy(
+  request: Request,
+  context: { params: Promise<{ path: string[] }> },
+): Promise<Response> {
   const { path } = await context.params;
   const pathName = `/${path.join("/")}`;
 
@@ -164,7 +171,8 @@ async function proxy(request: Request, context: { params: Promise<{ path: string
     // backend's verdict, not ours — it answers 401 and the UI re-prompts).
     // Whichever was presented is forwarded upstream as `x-api-key`; neither
     // caller header passes through under its own name.
-    const sessionToken = request.headers.get(OPERATOR_SESSION_HEADER)?.trim() ?? "";
+    const sessionToken =
+      request.headers.get(OPERATOR_SESSION_HEADER)?.trim() ?? "";
     const rawKey = request.headers.get(OPERATOR_KEY_HEADER)?.trim() ?? "";
     const presented = sessionToken || rawKey;
     if (presented) {
@@ -195,7 +203,10 @@ async function proxy(request: Request, context: { params: Promise<{ path: string
   }
 
   try {
-    const response = await fetch(`${backendUrl()}${upstreamPath}${new URL(request.url).search}`, init);
+    const response = await fetch(
+      `${backendUrl()}${upstreamPath}${new URL(request.url).search}`,
+      init,
+    );
     const responseHeaders = new Headers();
     const responseType = response.headers.get("content-type");
     if (responseType) responseHeaders.set("content-type", responseType);

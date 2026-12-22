@@ -5,6 +5,7 @@ scan, analyze, and remediate quantum-vulnerable cryptography.
 
 Run: python -m qtrust_inspector.mcp_server
 """
+
 from __future__ import annotations
 
 import json
@@ -43,7 +44,10 @@ TOOLS: list[dict[str, Any]] = [
             "type": "object",
             "properties": {
                 "path": {"type": "string", "description": "Path to file or directory to scan"},
-                "language": {"type": "string", "description": "Force language detection (optional)"},
+                "language": {
+                    "type": "string",
+                    "description": "Force language detection (optional)",
+                },
             },
             "required": ["path"],
         },
@@ -55,8 +59,16 @@ TOOLS: list[dict[str, Any]] = [
             "type": "object",
             "properties": {
                 "host": {"type": "string", "description": "Hostname or IP to scan"},
-                "port": {"type": "integer", "description": "Port number (default 443)", "default": 443},
-                "deep_probe": {"type": "boolean", "description": "Enable deep PQC codepoint probing", "default": False},
+                "port": {
+                    "type": "integer",
+                    "description": "Port number (default 443)",
+                    "default": 443,
+                },
+                "deep_probe": {
+                    "type": "boolean",
+                    "description": "Enable deep PQC codepoint probing",
+                    "default": False,
+                },
             },
             "required": ["host"],
         },
@@ -68,7 +80,11 @@ TOOLS: list[dict[str, Any]] = [
             "type": "object",
             "properties": {
                 "path": {"type": "string", "description": "Path to PCAP/PCAPNG/Zeek/Suricata file"},
-                "format": {"type": "string", "description": "Input format: auto, pcap, zeek, suricata", "default": "auto"},
+                "format": {
+                    "type": "string",
+                    "description": "Input format: auto, pcap, zeek, suricata",
+                    "default": "auto",
+                },
             },
             "required": ["path"],
         },
@@ -79,7 +95,10 @@ TOOLS: list[dict[str, Any]] = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "path": {"type": "string", "description": "Path to the binary/archive file or directory"},
+                "path": {
+                    "type": "string",
+                    "description": "Path to the binary/archive file or directory",
+                },
             },
             "required": ["path"],
         },
@@ -92,8 +111,16 @@ TOOLS: list[dict[str, Any]] = [
             "properties": {
                 "algorithm": {"type": "string", "description": "Algorithm name (e.g., RSA-2048)"},
                 "key_size": {"type": "integer", "description": "Key size in bits"},
-                "data_sensitivity": {"type": "integer", "description": "Data sensitivity 1-5", "default": 3},
-                "data_lifetime_years": {"type": "integer", "description": "Expected data lifetime", "default": 2},
+                "data_sensitivity": {
+                    "type": "integer",
+                    "description": "Data sensitivity 1-5",
+                    "default": 3,
+                },
+                "data_lifetime_years": {
+                    "type": "integer",
+                    "description": "Expected data lifetime",
+                    "default": 2,
+                },
             },
             "required": ["algorithm"],
         },
@@ -106,7 +133,11 @@ TOOLS: list[dict[str, Any]] = [
             "properties": {
                 "algorithm": {"type": "string", "description": "Algorithm name"},
                 "key_size": {"type": "integer", "description": "Key size in bits"},
-                "frameworks": {"type": "array", "items": {"type": "string"}, "description": "Frameworks to check (default: all)"},
+                "frameworks": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Frameworks to check (default: all)",
+                },
             },
             "required": ["algorithm"],
         },
@@ -117,7 +148,10 @@ TOOLS: list[dict[str, Any]] = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "algorithm": {"type": "string", "description": "Vulnerable algorithm (e.g., RSA, ECDSA)"},
+                "algorithm": {
+                    "type": "string",
+                    "description": "Vulnerable algorithm (e.g., RSA, ECDSA)",
+                },
                 "language": {"type": "string", "description": "Target language"},
                 "file_path": {"type": "string", "description": "Source file path for context"},
             },
@@ -131,7 +165,11 @@ TOOLS: list[dict[str, Any]] = [
             "type": "object",
             "properties": {
                 "algorithm": {"type": "string", "description": "Current algorithm"},
-                "use_case": {"type": "string", "description": "Use case: key_exchange, signature, encryption", "default": "key_exchange"},
+                "use_case": {
+                    "type": "string",
+                    "description": "Use case: key_exchange, signature, encryption",
+                    "default": "key_exchange",
+                },
             },
             "required": ["algorithm"],
         },
@@ -143,7 +181,11 @@ TOOLS: list[dict[str, Any]] = [
             "type": "object",
             "properties": {
                 "findings": {"type": "array", "description": "List of findings to migrate"},
-                "daily_rate_usd": {"type": "number", "description": "Daily consultant rate", "default": 1500.0},
+                "daily_rate_usd": {
+                    "type": "number",
+                    "description": "Daily consultant rate",
+                    "default": 1500.0,
+                },
             },
             "required": ["findings"],
         },
@@ -201,8 +243,15 @@ TOOLS: list[dict[str, Any]] = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "algorithm": {"type": "string", "description": "PQC algorithm: ML-KEM, ML-DSA, SLH-DSA"},
-                "level": {"type": "string", "description": "Security level (512, 768, 1024 for ML-KEM)", "default": "768"},
+                "algorithm": {
+                    "type": "string",
+                    "description": "PQC algorithm: ML-KEM, ML-DSA, SLH-DSA",
+                },
+                "level": {
+                    "type": "string",
+                    "description": "Security level (512, 768, 1024 for ML-KEM)",
+                    "default": "768",
+                },
             },
             "required": ["algorithm"],
         },
@@ -214,7 +263,10 @@ TOOLS: list[dict[str, Any]] = [
             "type": "object",
             "properties": {
                 "path": {"type": "string", "description": "Path to infrastructure files"},
-                "type": {"type": "string", "description": "Infrastructure type: terraform, kubernetes, docker"},
+                "type": {
+                    "type": "string",
+                    "description": "Infrastructure type: terraform, kubernetes, docker",
+                },
             },
             "required": ["path"],
         },
@@ -226,8 +278,15 @@ TOOLS: list[dict[str, Any]] = [
             "type": "object",
             "properties": {
                 "findings": {"type": "array", "description": "Scan findings"},
-                "threshold": {"type": "string", "description": "Severity threshold: critical, high, medium, low", "default": "high"},
-                "mandate": {"type": "string", "description": "Compliance mandate: cnsa-2.0, nist-ir-8547"},
+                "threshold": {
+                    "type": "string",
+                    "description": "Severity threshold: critical, high, medium, low",
+                    "default": "high",
+                },
+                "mandate": {
+                    "type": "string",
+                    "description": "Compliance mandate: cnsa-2.0, nist-ir-8547",
+                },
             },
             "required": ["findings"],
         },
@@ -364,11 +423,13 @@ def _handle_tool_call(name: str, args: dict[str, Any]) -> dict[str, Any]:
     if name == "scan_source":
         from .source_scanner import scan_source_file
         from pathlib import Path
+
         path = Path(args["path"])
         ast_extensions = {".py", ".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx"}
         if path.is_file():
             if path.suffix.lower() in ast_extensions:
                 from .ast_scanner import scan_file_ast
+
                 findings = scan_file_ast(path)
             else:
                 findings = scan_source_file(path, language=args.get("language"))
@@ -376,6 +437,7 @@ def _handle_tool_call(name: str, args: dict[str, Any]) -> dict[str, Any]:
         elif path.is_dir():
             from .ast_scanner import merge_findings_dedupe, scan_source_directory_ast
             from .source_scanner import scan_source_directory
+
             findings = merge_findings_dedupe(
                 scan_source_directory(str(path)),
                 scan_source_directory_ast(str(path)),
@@ -385,20 +447,24 @@ def _handle_tool_call(name: str, args: dict[str, Any]) -> dict[str, Any]:
 
     elif name == "get_detector_capabilities":
         from .ast_scanner import DETECTOR_CAPABILITIES
+
         return {"capabilities": DETECTOR_CAPABILITIES}
 
     elif name == "scan_tls":
         from .scanner import scan_host
+
         findings = scan_host(args["host"], args.get("port", 443))
         return {"findings": [f.model_dump() for f in findings], "count": len(findings)}
 
     elif name == "scan_pcap":
         from .pcap_scanner import analyze_pcap
+
         return analyze_pcap(args["path"], fmt=args.get("format", "auto"))
 
     elif name == "scan_binary":
         from .binary_scanner import scan_binary, scan_binaries_in_directory
         from pathlib import Path as _Path
+
         target = _Path(args["path"])
         if target.is_dir():
             findings_list = scan_binaries_in_directory(str(target))
@@ -409,18 +475,22 @@ def _handle_tool_call(name: str, args: dict[str, Any]) -> dict[str, Any]:
     elif name == "risk_score":
         from .risk_engine import calculate_risk_score
         from .models import AssetFinding
+
         finding = AssetFinding(
             asset_type="tls_certificate",
             host="manual",
             algorithm=args["algorithm"],
             key_size=args.get("key_size"),
         )
-        score = calculate_risk_score(finding, args.get("data_sensitivity", 3), args.get("data_lifetime_years", 2))
+        score = calculate_risk_score(
+            finding, args.get("data_sensitivity", 3), args.get("data_lifetime_years", 2)
+        )
         return score.model_dump()
 
     elif name == "compliance_check":
         from .compliance import ComplianceEngine, ComplianceFramework
         from .models import AssetFinding
+
         finding = AssetFinding(
             asset_type="tls_certificate",
             host="manual",
@@ -441,6 +511,7 @@ def _handle_tool_call(name: str, args: dict[str, Any]) -> dict[str, Any]:
 
     elif name == "remediate":
         from .remediation import REMEDIATION_DB
+
         lang_db = REMEDIATION_DB.get(args["language"], {})
         algo = args["algorithm"]
         for key, remed in lang_db.items():
@@ -495,11 +566,33 @@ def _handle_tool_call(name: str, args: dict[str, Any]) -> dict[str, Any]:
         total = len(findings)
         if total == 0:
             return {"score": 100, "grade": "A+", "description": "No findings — fully quantum-ready"}
-        pqc_ready = sum(1 for f in findings if f.get("algorithm", "").upper() in ("ML-KEM", "ML-DSA", "SLH-DSA", "HQC"))
+        pqc_ready = sum(
+            1
+            for f in findings
+            if f.get("algorithm", "").upper() in ("ML-KEM", "ML-DSA", "SLH-DSA", "HQC")
+        )
         broken = sum(1 for f in findings if f.get("severity", "").upper() in ("CRITICAL", "HIGH"))
         score = max(0, 100 - (broken * 10) + (pqc_ready * 5))
-        grade = "A+" if score >= 95 else "A" if score >= 90 else "B" if score >= 80 else "C" if score >= 70 else "D" if score >= 60 else "F"
-        return {"score": min(100, score), "grade": grade, "total_findings": total, "broken": broken, "pqc_ready": pqc_ready}
+        grade = (
+            "A+"
+            if score >= 95
+            else "A"
+            if score >= 90
+            else "B"
+            if score >= 80
+            else "C"
+            if score >= 70
+            else "D"
+            if score >= 60
+            else "F"
+        )
+        return {
+            "score": min(100, score),
+            "grade": grade,
+            "total_findings": total,
+            "broken": broken,
+            "pqc_ready": pqc_ready,
+        }
 
     elif name == "ci_gate":
         findings = args.get("findings", [])
@@ -513,7 +606,12 @@ def _handle_tool_call(name: str, args: dict[str, Any]) -> dict[str, Any]:
             if sev >= threshold_val:
                 violations.append(f)
         passed = len(violations) == 0
-        return {"passed": passed, "violations": violations, "threshold": threshold, "mandate": mandate}
+        return {
+            "passed": passed,
+            "violations": violations,
+            "threshold": threshold,
+            "mandate": mandate,
+        }
 
     return {"error": f"Unknown tool: {name}"}
 
@@ -530,48 +628,62 @@ def run_mcp_server() -> None:
         msg_id = msg.get("id")
 
         if method == "initialize":
-            _write_jsonrpc({
-                "jsonrpc": "2.0",
-                "id": msg_id,
-                "result": {
-                    "protocolVersion": MCP_VERSION,
-                    "capabilities": {"tools": {"listChanged": False}},
-                    "serverInfo": {"name": SERVER_NAME, "version": SERVER_VERSION},
-                },
-            })
+            _write_jsonrpc(
+                {
+                    "jsonrpc": "2.0",
+                    "id": msg_id,
+                    "result": {
+                        "protocolVersion": MCP_VERSION,
+                        "capabilities": {"tools": {"listChanged": False}},
+                        "serverInfo": {"name": SERVER_NAME, "version": SERVER_VERSION},
+                    },
+                }
+            )
         elif method == "tools/list":
-            _write_jsonrpc({
-                "jsonrpc": "2.0",
-                "id": msg_id,
-                "result": {"tools": TOOLS},
-            })
+            _write_jsonrpc(
+                {
+                    "jsonrpc": "2.0",
+                    "id": msg_id,
+                    "result": {"tools": TOOLS},
+                }
+            )
         elif method == "tools/call":
             tool_name = params.get("name", "")
             arguments = params.get("arguments", {})
             try:
                 result = _handle_tool_call(tool_name, arguments)
-                _write_jsonrpc({
-                    "jsonrpc": "2.0",
-                    "id": msg_id,
-                    "result": {"content": [{"type": "text", "text": json.dumps(result, indent=2)}]},
-                })
+                _write_jsonrpc(
+                    {
+                        "jsonrpc": "2.0",
+                        "id": msg_id,
+                        "result": {
+                            "content": [{"type": "text", "text": json.dumps(result, indent=2)}]
+                        },
+                    }
+                )
             except Exception as e:
-                _write_jsonrpc({
-                    "jsonrpc": "2.0",
-                    "id": msg_id,
-                    "result": {"content": [{"type": "text", "text": json.dumps({"error": str(e)})}]},
-                })
+                _write_jsonrpc(
+                    {
+                        "jsonrpc": "2.0",
+                        "id": msg_id,
+                        "result": {
+                            "content": [{"type": "text", "text": json.dumps({"error": str(e)})}]
+                        },
+                    }
+                )
         elif method == "ping":
             _write_jsonrpc({"jsonrpc": "2.0", "id": msg_id, "result": {}})
         elif method == "notifications/initialized":
             pass  # No response needed for notifications
         else:
             if msg_id is not None:
-                _write_jsonrpc({
-                    "jsonrpc": "2.0",
-                    "id": msg_id,
-                    "error": {"code": -32601, "message": f"Method not found: {method}"},
-                })
+                _write_jsonrpc(
+                    {
+                        "jsonrpc": "2.0",
+                        "id": msg_id,
+                        "error": {"code": -32601, "message": f"Method not found: {method}"},
+                    }
+                )
 
 
 if __name__ == "__main__":

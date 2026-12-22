@@ -1,5 +1,6 @@
 # sdk/tests/test_did.py
 """Tests for did:web resolver."""
+
 import pytest
 
 from qtrust.did import DIDDocument, DIDResolver
@@ -90,12 +91,14 @@ def test_parse_did_invalid():
 def test_did_document_model():
     doc = DIDDocument(
         id="did:web:example.com",
-        verificationMethod=[{
-            "id": "did:web:example.com#key-1",
-            "type": "Ed25519VerificationKey2020",
-            "controller": "did:web:example.com",
-            "publicKeyMultibase": "z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK",
-        }],
+        verificationMethod=[
+            {
+                "id": "did:web:example.com#key-1",
+                "type": "Ed25519VerificationKey2020",
+                "controller": "did:web:example.com",
+                "publicKeyMultibase": "z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK",
+            }
+        ],
         authentication=["did:web:example.com#key-1"],
     )
     assert doc.id == "did:web:example.com"
@@ -107,10 +110,12 @@ def test_get_verification_key():
     resolver = DIDResolver()
     doc = DIDDocument(
         id="did:web:example.com",
-        verificationMethod=[{
-            "id": "did:web:example.com#key-1",
-            "type": "Ed25519VerificationKey2020",
-        }],
+        verificationMethod=[
+            {
+                "id": "did:web:example.com#key-1",
+                "type": "Ed25519VerificationKey2020",
+            }
+        ],
     )
     key = resolver.get_verification_key(doc, "did:web:example.com#key-1")
     assert key["id"] == "did:web:example.com#key-1"
@@ -120,10 +125,12 @@ def test_get_verification_key_default():
     resolver = DIDResolver()
     doc = DIDDocument(
         id="did:web:example.com",
-        verificationMethod=[{
-            "id": "did:web:example.com#key-1",
-            "type": "Ed25519VerificationKey2020",
-        }],
+        verificationMethod=[
+            {
+                "id": "did:web:example.com#key-1",
+                "type": "Ed25519VerificationKey2020",
+            }
+        ],
     )
     key = resolver.get_verification_key(doc)
     assert key["type"] == "Ed25519VerificationKey2020"

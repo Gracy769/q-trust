@@ -4,6 +4,7 @@ Synthetic benchmark — Level 1 (§31).
 Uses data_generator synthetic graphs (heuristic labels allowed ONLY for Level 1).
 Higher levels must use real/expert labels.
 """
+
 from __future__ import annotations
 
 import sys

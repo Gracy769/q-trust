@@ -14,13 +14,21 @@ describe("TrustLedgerView", () => {
         ok: true,
         status: 200,
         json: async () => ({
-          chain: { id: 84532, name: "Base Sepolia", explorer_url: "https://sepolia.basescan.org" },
+          chain: {
+            id: 84532,
+            name: "Base Sepolia",
+            explorer_url: "https://sepolia.basescan.org",
+          },
           contracts: {
             total_protocol_contracts: 11,
             app_wired_contracts: 8,
             configured_count: 8,
             registries: [
-              { name: "assetRegistry", address: "0x98727508C2ca1dba85DbB10A1b1DBAc255c232BC", configured: true },
+              {
+                name: "assetRegistry",
+                address: "0x98727508C2ca1dba85DbB10A1b1DBAc255c232BC",
+                configured: true,
+              },
             ],
           },
           issuer: {
@@ -40,7 +48,13 @@ describe("TrustLedgerView", () => {
             ],
           },
           policies: [],
-          evidence_chain: { mode: "jsonl", length: 1, valid: true, reason: null, latest_entries: [] },
+          evidence_chain: {
+            mode: "jsonl",
+            length: 1,
+            valid: true,
+            reason: null,
+            latest_entries: [],
+          },
           scan_stats: { totalScans: 4, totalFindings: 12, persistent: false },
           timestamp: "2026-12-10T00:00:00.000Z",
         }),
@@ -57,7 +71,11 @@ describe("TrustLedgerView", () => {
           entries: [
             {
               version: "1.0",
-              data: { scanTarget: "snippet:Bridge.sol", findingsCount: 2, timestamp: "2026-12-10T00:00:00.000Z" },
+              data: {
+                scanTarget: "snippet:Bridge.sol",
+                findingsCount: 2,
+                timestamp: "2026-12-10T00:00:00.000Z",
+              },
               integrityHash: "deadbeef".repeat(8),
               previousHash: "0".repeat(64),
               chainIndex: 0,
@@ -70,9 +88,13 @@ describe("TrustLedgerView", () => {
     vi.stubGlobal("fetch", fetchMock);
     render(<TrustLedgerView />);
 
-    await waitFor(() => expect(screen.getByText("snippet:Bridge.sol")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText("snippet:Bridge.sol")).toBeInTheDocument(),
+    );
     expect(screen.getByText("intact")).toBeInTheDocument();
-    expect(screen.getAllByText("did:key:z6MkTestIssuer").length).toBeGreaterThanOrEqual(1);
+    expect(
+      screen.getAllByText("did:key:z6MkTestIssuer").length,
+    ).toBeGreaterThanOrEqual(1);
     expect(screen.getByText("assetRegistry")).toBeInTheDocument();
   });
 });

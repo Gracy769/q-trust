@@ -9,12 +9,12 @@ Re-prove every Mission 4.1 claim independently before polishing. Nothing from 4.
 
 ## Test suite results (fresh runs, 2026-12-13)
 
-| Suite | Command | Result | Notes |
-|---|---|---|---|
-| Backend (Fastify/Vitest) | `npm --prefix backend test` | **470 passed, 2 skipped (472)** | 466 (M4) + 4 new eas-verifier 4.1 tests. Count growth explained; no drift. |
-| Frontend (Next/Vitest) | `npm --prefix frontend test` | **339 passed** | Unchanged from 4.1. |
-| Contracts (Foundry) | `export PATH="$HOME/.foundry/bin:$PATH"; forge test --root contracts` | **233 / 233** | 232 + 1 invariant suite (4 properties, 256 runs each PASS). |
-| Python combined | `python -m pytest qtrust_ai scanner-service inspector sdk -q` (combined) | **521 passed, 15 skipped** | qtrust_ai 67p/1s subset incl. `test_ml_fallback_provenance.py` (7) + `test_extraction_limits.py` (8). |
+| Suite                    | Command                                                                  | Result                          | Notes                                                                                                 |
+| ------------------------ | ------------------------------------------------------------------------ | ------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Backend (Fastify/Vitest) | `npm --prefix backend test`                                              | **470 passed, 2 skipped (472)** | 466 (M4) + 4 new eas-verifier 4.1 tests. Count growth explained; no drift.                            |
+| Frontend (Next/Vitest)   | `npm --prefix frontend test`                                             | **339 passed**                  | Unchanged from 4.1.                                                                                   |
+| Contracts (Foundry)      | `export PATH="$HOME/.foundry/bin:$PATH"; forge test --root contracts`    | **233 / 233**                   | 232 + 1 invariant suite (4 properties, 256 runs each PASS).                                           |
+| Python combined          | `python -m pytest qtrust_ai scanner-service inspector sdk -q` (combined) | **521 passed, 15 skipped**      | qtrust_ai 67p/1s subset incl. `test_ml_fallback_provenance.py` (7) + `test_extraction_limits.py` (8). |
 
 All suites reproduce 4.1 numbers exactly (backend count delta fully accounted).
 
@@ -38,16 +38,16 @@ All suites reproduce 4.1 numbers exactly (backend count delta fully accounted).
 
 Genuine captures saved under `screenshots/` (8 files):
 
-| Capture | Finding |
-|---|---|
-| `scanner-desktop.jpg` | Correct operator-key copy: "Web scans run against server-mounted demo directories, so they need an operator key… Verification, risk scoring and compliance evaluation are open to every visitor, no account, no wallet, no key." Live/seeded distinction present. |
-| `certify-desktop.jpg` | "Verify a certification bundle" with "Nothing leaves this deployment" — wallet-free, account-free wording correct. |
-| `passport-desktop.jpg` | "Run live PQC verification lab", "Verify Tx Hash or Asset ID" — public verification without wallet. |
-| `dashboard-wallet-gate.jpg` | Wallet gate for org-private data — correct; public surfaces must not gate, and they don't. |
-| `ledger-desktop.jpg` | "open to any auditor without a wallet or account" — correct Public Goods copy. |
-| `pqc-lab-desktop.jpg` | "Executes real @noble/post-quantum primitives server-side" — honest execution labeling. |
-| `scanner-mobile.jpg` | Mobile layout readable; operator-access pill visible; honest copy preserved. |
-| `home-midpage.jpg` | Hero trust row: "Open verification — no wallet needed to verify" (from accessibility tree). |
+| Capture                     | Finding                                                                                                                                                                                                                                                           |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scanner-desktop.jpg`       | Correct operator-key copy: "Web scans run against server-mounted demo directories, so they need an operator key… Verification, risk scoring and compliance evaluation are open to every visitor, no account, no wallet, no key." Live/seeded distinction present. |
+| `certify-desktop.jpg`       | "Verify a certification bundle" with "Nothing leaves this deployment" — wallet-free, account-free wording correct.                                                                                                                                                |
+| `passport-desktop.jpg`      | "Run live PQC verification lab", "Verify Tx Hash or Asset ID" — public verification without wallet.                                                                                                                                                               |
+| `dashboard-wallet-gate.jpg` | Wallet gate for org-private data — correct; public surfaces must not gate, and they don't.                                                                                                                                                                        |
+| `ledger-desktop.jpg`        | "open to any auditor without a wallet or account" — correct Public Goods copy.                                                                                                                                                                                    |
+| `pqc-lab-desktop.jpg`       | "Executes real @noble/post-quantum primitives server-side" — honest execution labeling.                                                                                                                                                                           |
+| `scanner-mobile.jpg`        | Mobile layout readable; operator-access pill visible; honest copy preserved.                                                                                                                                                                                      |
+| `home-midpage.jpg`          | Hero trust row: "Open verification — no wallet needed to verify" (from accessibility tree).                                                                                                                                                                       |
 
 No dead-ends, fake metrics, or placeholder-as-real content found in the audited surfaces.
 Homepage preview cards are labeled "Preview · sample data" (correct).

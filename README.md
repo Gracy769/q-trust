@@ -55,13 +55,13 @@ crypto-inspector scan-source . --sarif qtrust.sarif
 
 ### 🎮 OPERATION: SILENT QUANTUM
 
-| | |
-|---|---|
-| 🎯 **OBJECTIVE** | Migrate a live cryptographic estate before Q-Day — and prove it happened |
-| 🧠 **INTEL** | CBOM scanning → NIST & CNSA 2.0 scoring → GNN migration planning → attestation on Base L2 |
-| 💣 **BOSS FIGHT** | Cryptographic amnesia — you can't migrate what you can't see |
-| 🏆 **LOOT** | 10 UUPS registries + governance on Base L2 · tamper-proof attestation flows · a plan a CISO can sign |
-| 🎮 **DIFFICULTY** | ★★★★★ · the threat has a countdown clock |
+|                   |                                                                                                      |
+| ----------------- | ---------------------------------------------------------------------------------------------------- |
+| 🎯 **OBJECTIVE**  | Migrate a live cryptographic estate before Q-Day — and prove it happened                             |
+| 🧠 **INTEL**      | CBOM scanning → NIST & CNSA 2.0 scoring → GNN migration planning → attestation on Base L2            |
+| 💣 **BOSS FIGHT** | Cryptographic amnesia — you can't migrate what you can't see                                         |
+| 🏆 **LOOT**       | 10 UUPS registries + governance on Base L2 · tamper-proof attestation flows · a plan a CISO can sign |
+| 🎮 **DIFFICULTY** | ★★★★★ · the threat has a countdown clock                                                             |
 
 <br/>
 
@@ -89,6 +89,7 @@ crypto-inspector scan-source . --sarif qtrust.sarif
 
 <!-- Packages are live on PyPI (qtrust-inspector 2.2.1, qtrust-sdk 2.3.1,
      published 2026-12-14 via publish-pypi.yml). -->
+
 <a href="https://pypi.org/project/qtrust-inspector/"><img src="https://img.shields.io/pypi/v/qtrust-inspector?style=flat-square&logo=pypi&logoColor=white&label=PyPI%20%7C%20qtrust-inspector" alt="PyPI qtrust-inspector"/></a>
 <a href="https://pypi.org/project/qtrust-sdk/"><img src="https://img.shields.io/pypi/v/qtrust-sdk?style=flat-square&logo=pypi&logoColor=white&label=PyPI%20%7C%20qtrust-sdk" alt="PyPI qtrust-sdk"/></a>
 <a href="https://huggingface.co/spaces/KRISHNAPURI/q-trust-scanner"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Try%20it-live%20demo-yellow?style=flat-square" alt="Live demo"/></a>
@@ -116,9 +117,9 @@ crypto-inspector scan-source . --sarif qtrust.sarif
 
 <br/>
 
-| ⛓ **8**<br>registries live on Base Sepolia (10 built, each behind a UUPS proxy, plus a timelocked governance contract) | 🔎 **10**<br>scanner modules | 🧠 **1.0000**<br>optimum ratio on simulator-labelled plans (42-estate LOO, p=1.7e-08; ties Smith's rule) | 🧪 **242**<br>contract test functions | 🛡 **13**<br>compliance frameworks |
-|:---:|:---:|:---:|:---:|:---:|
-| EIP-712 gasless · 7-day timelock | TLS · SSH · source · binary | PyTorch Geometric + RL agent | unit · invariant · fuzz · attack | NIST · CNSA 2.0 · FIPS · NIS2 · FISMA · FedRAMP · CMMC |
+| ⛓ **8**<br>registries live on Base Sepolia (10 built, each behind a UUPS proxy, plus a timelocked governance contract) | 🔎 **10**<br>scanner modules | 🧠 **1.0000**<br>optimum ratio on simulator-labelled plans (42-estate LOO, p=1.7e-08; ties Smith's rule) | 🧪 **242**<br>contract test functions |           🛡 **13**<br>compliance frameworks            |
+| :--------------------------------------------------------------------------------------------------------------------: | :--------------------------: | :------------------------------------------------------------------------------------------------------: | :-----------------------------------: | :----------------------------------------------------: |
+|                                            EIP-712 gasless · 7-day timelock                                            | TLS · SSH · source · binary  |                                       PyTorch Geometric + RL agent                                       |   unit · invariant · fuzz · attack    | NIST · CNSA 2.0 · FIPS · NIS2 · FISMA · FedRAMP · CMMC |
 
 ---
 
@@ -149,6 +150,7 @@ crypto-inspector scan-source . --sarif qtrust.sarif
 ---
 
 <a name="threat"></a>
+
 ## ⚠️ The Threat
 
 <div align="center">
@@ -162,7 +164,7 @@ crypto-inspector scan-source . --sarif qtrust.sarif
 **The migration deadline is set by standards bodies, not by attackers.**
 
 - **NIST IR 8547** disallows RSA and ECC signatures on US federal systems after **2030–2035**, and CNSA 2.0 pulls National Security Systems to ML-KEM / ML-DSA on an overlapping schedule.
-- **Harvest-now-decrypt-later** makes the effective deadline for long-lived secrets *today*: traffic captured now gets decrypted the day a cryptographically-relevant quantum computer arrives.
+- **Harvest-now-decrypt-later** makes the effective deadline for long-lived secrets _today_: traffic captured now gets decrypted the day a cryptographically-relevant quantum computer arrives.
 - **EU NIS2, FISMA and FedRAMP** increasingly expect a Cryptographic Bill of Materials (CBOM) — you cannot migrate what you have not inventoried.
 
 Every enterprise faces the same wall: cryptography is scattered across TLS endpoints, source code, package manifests, binaries and configs — owned by different teams, with **no shared evidence layer** between vendors, auditors and customers. Q-Trust closes that loop.
@@ -176,6 +178,7 @@ Every enterprise faces the same wall: cryptography is scattered across TLS endpo
 ---
 
 <a name="pipeline"></a>
+
 ## ⚙️ Pipeline
 
 ```mermaid
@@ -209,6 +212,7 @@ flowchart TB
 ---
 
 <a name="demo"></a>
+
 ## 🎬 Demo
 
 <div align="center">
@@ -243,6 +247,7 @@ cd sdk && python -m qtrust.bundle ../hackathon/demo/out/bundle.json   # exit 0 =
 ---
 
 <a name="capabilities"></a>
+
 ## ✨ Capabilities
 
 <table>
@@ -272,16 +277,16 @@ Hash-chained evidence ledger anchored to Base L2 via EIP-712 gasless relays — 
 <summary><b>🔬 Scanner modules — full matrix</b></summary>
 <br/>
 
-| Module | Target | Detects |
-|---|---|---|
-| TLS scanner | Network endpoints | Certificate algorithms, key sizes, expiry |
-| SSH scanner | Network endpoints | Host key algorithms, key types |
-| Source scanner | 15 languages | Crypto API usage, hardcoded keys |
-| Manifest scanner | 10+ formats | Crypto library dependencies |
-| Binary scanner | Compiled artifacts | Algorithm strings, OIDs |
-| Config scanner | YAML / TOML / JSON | Cipher suites, crypto settings |
-| PCAP / netlog | Packet captures | HNDL exposure analysis |
-| Evidence ledger | All findings | Hash-chained, tamper-evident audit trail |
+| Module           | Target             | Detects                                   |
+| ---------------- | ------------------ | ----------------------------------------- |
+| TLS scanner      | Network endpoints  | Certificate algorithms, key sizes, expiry |
+| SSH scanner      | Network endpoints  | Host key algorithms, key types            |
+| Source scanner   | 15 languages       | Crypto API usage, hardcoded keys          |
+| Manifest scanner | 10+ formats        | Crypto library dependencies               |
+| Binary scanner   | Compiled artifacts | Algorithm strings, OIDs                   |
+| Config scanner   | YAML / TOML / JSON | Cipher suites, crypto settings            |
+| PCAP / netlog    | Packet captures    | HNDL exposure analysis                    |
+| Evidence ledger  | All findings       | Hash-chained, tamper-evident audit trail  |
 
 **Output formats** — CycloneDX 1.7 CBOM · SARIF 2.1 (GitHub Advanced Security) · JSON risk/compliance reports · migration roadmap.
 
@@ -291,21 +296,21 @@ Hash-chained evidence ledger anchored to Base L2 via EIP-712 gasless relays — 
 <summary><b>🧮 Compliance frameworks — 13 rule sets</b></summary>
 <br/>
 
-| Framework | Scope | Sample rules |
-|---|---|---|
-| NIST SP 800-131A | Algorithm deprecation | RSA key sizes, ECDSA curves, hash algorithms |
-| CNSA 2.0 | NSA-approved algorithms | ML-KEM-1024, ML-DSA-87, AES-256, SHA-384+ |
-| FIPS 140-3 | Module validation | Approved algorithms, key sizes, modes |
-| EU NIS2 | EU cybersecurity | Crypto measures, quantum risk, incident reporting |
-| FISMA | Federal systems | FIPS modules, NIST algorithms, key management |
-| FedRAMP | Cloud services | CNSA Suite, TLS 1.2+, validated modules |
-| CMMC | DoD supply chain | CUI protection, key management, audit trails |
-| PCI DSS 4.0 | Payment card data | Req 12.3.3 cryptographic inventory, key strength |
-| DORA | EU financial resilience | Art 9(3) state-of-the-art cryptographic controls |
-| HIPAA | US healthcare (ePHI) | §164.312 encryption at rest / in transit, integrity, key management |
-| BSI TR-02102 | German BSI technical guideline | RSA ≥ 2048, approved algorithms and modes |
-| NCSC UK | UK national guidance | NIST PQC algorithms approved (ML-KEM, ML-DSA, SLH-DSA) |
-| ASD ISM | Australian ISM (strictest) | ML-KEM-1024 required for key exchange |
+| Framework        | Scope                          | Sample rules                                                        |
+| ---------------- | ------------------------------ | ------------------------------------------------------------------- |
+| NIST SP 800-131A | Algorithm deprecation          | RSA key sizes, ECDSA curves, hash algorithms                        |
+| CNSA 2.0         | NSA-approved algorithms        | ML-KEM-1024, ML-DSA-87, AES-256, SHA-384+                           |
+| FIPS 140-3       | Module validation              | Approved algorithms, key sizes, modes                               |
+| EU NIS2          | EU cybersecurity               | Crypto measures, quantum risk, incident reporting                   |
+| FISMA            | Federal systems                | FIPS modules, NIST algorithms, key management                       |
+| FedRAMP          | Cloud services                 | CNSA Suite, TLS 1.2+, validated modules                             |
+| CMMC             | DoD supply chain               | CUI protection, key management, audit trails                        |
+| PCI DSS 4.0      | Payment card data              | Req 12.3.3 cryptographic inventory, key strength                    |
+| DORA             | EU financial resilience        | Art 9(3) state-of-the-art cryptographic controls                    |
+| HIPAA            | US healthcare (ePHI)           | §164.312 encryption at rest / in transit, integrity, key management |
+| BSI TR-02102     | German BSI technical guideline | RSA ≥ 2048, approved algorithms and modes                           |
+| NCSC UK          | UK national guidance           | NIST PQC algorithms approved (ML-KEM, ML-DSA, SLH-DSA)              |
+| ASD ISM          | Australian ISM (strictest)     | ML-KEM-1024 required for key exchange                               |
 
 </details>
 
@@ -319,11 +324,11 @@ runs offline: record digests → sorted-pair Merkle root → signature → valid
 window. The same bundle verifies byte-for-byte in TypeScript and Python, and CI
 diffs the committed fixture so the two implementations cannot drift.
 
-| Policy | Audit required | Revocation root | Min verified migrations | Max validity |
-|---|---|---|---|---|
-| `default` | no | no | 0 | 365 d |
-| `regulated` | yes | yes | 0 | 180 d |
-| `strict` | yes | yes | ≥ 90% | 90 d |
+| Policy      | Audit required | Revocation root | Min verified migrations | Max validity |
+| ----------- | -------------- | --------------- | ----------------------- | ------------ |
+| `default`   | no             | no              | 0                       | 365 d        |
+| `regulated` | yes            | yes             | 0                       | 180 d        |
+| `strict`    | yes            | yes             | ≥ 90%                   | 90 d         |
 
 When the evidence cannot support the requested claim the service **refuses to
 sign** (409 with per-reason failures) instead of issuing a misleading bundle.
@@ -366,6 +371,7 @@ See [docs/CERTIFICATION_AND_ASSURANCE.md](docs/CERTIFICATION_AND_ASSURANCE.md).
 ---
 
 <a name="architecture"></a>
+
 ## 🏗 Architecture
 
 <div align="center">
@@ -374,14 +380,14 @@ See [docs/CERTIFICATION_AND_ASSURANCE.md](docs/CERTIFICATION_AND_ASSURANCE.md).
 
 **Six independently deployable subsystems:**
 
-| Subsystem | Stack | Role |
-|---|---|---|
-| `contracts/` | Solidity · Foundry | 10 UUPS registries, governance, timelock |
-| `inspector/` | Python | Multi-language PQC scanner + risk engine |
-| `planner/` | Python · PyTorch Geometric | GNN migration planner + RL agent |
-| `backend/` | TypeScript · Fastify 5 · viem | API, indexer, gasless relayer, webhooks |
-| `frontend/` | Next.js 16 | Scanner dashboard, risk gauge, roadmap UI |
-| `sdk/` | Python | `QTrustClient`, risk, compliance, W3C VCs, DID |
+| Subsystem    | Stack                         | Role                                           |
+| ------------ | ----------------------------- | ---------------------------------------------- |
+| `contracts/` | Solidity · Foundry            | 10 UUPS registries, governance, timelock       |
+| `inspector/` | Python                        | Multi-language PQC scanner + risk engine       |
+| `planner/`   | Python · PyTorch Geometric    | GNN migration planner + RL agent               |
+| `backend/`   | TypeScript · Fastify 5 · viem | API, indexer, gasless relayer, webhooks        |
+| `frontend/`  | Next.js 16                    | Scanner dashboard, risk gauge, roadmap UI      |
+| `sdk/`       | Python                        | `QTrustClient`, risk, compliance, W3C VCs, DID |
 
 <details>
 <summary><b>📡 Deep dive — attestation lifecycle (sequence)</b></summary>
@@ -449,23 +455,24 @@ flowchart LR
 ---
 
 <a name="results"></a>
+
 ## 📊 Measured Results
 
-| Capability | Result | Source |
-|---|---|---|
-| Migration ranking | Kendall **τ 0.9637** vs heuristic optimum (synthetic benchmark, held-out, 3-seed mean ± 0.0002) | [`planner/results/benchmark.json`](planner/results/benchmark.json) |
-| GNN v3 @ scale (synthetic) | 100K graphs · BF16 · per-graph ListMLE — held-out **τ 0.975** | [`planner/results/benchmark_v3.json`](planner/results/benchmark_v3.json) |
-| **GNN v3 + real data (LOO)** | in-dist **τ 0.9710** · **out-of-sample 40-fold LOO** on host-disjoint real TLS CBOMs (280 hosts, re-run 2026-09-02 on the deterministic-kernel harness, 30-epoch fine-tune, folds sharded across **4 A100s**): **τ-b 0.7263** vs doctrine heuristic **0.7450** (Δ **−0.0188**) — **reproduces the doctrine on 38/40** held-out real CBOMs (0 wins / 38 ties / 2 losses, both small heavily-tied n≤8 graphs) · **+0.503 vs random** | [`planner/results/real_cbom_loo_40.json`](planner/results/real_cbom_loo_40.json) · in-sample suite [`benchmark_real_v3.json`](planner/results/benchmark_real_v3.json) |
-| **GNN v3 + real data (42-fold LOO)** | Same protocol, re-run 2026-09-18 on the **42-CBOM / 277-host disjoint corpus** (30-epoch fine-tune, 2 A100 shards): **τ-b 0.7168** vs doctrine heuristic **0.7210** (Δ **−0.0042**, medians identical 0.7237) — **0 wins / 41 ties / 1 loss**, model top-10 **1.0** on every fold · **+0.687 vs random (0.0301)** | [`planner/results/real_cbom_loo_42.json`](planner/results/real_cbom_loo_42.json) |
-| RL migration agent | **100%** completion on 40 packed real-CBOM estates (risk labels derived from the real scan fields: RSA-1024 → critical, RSA-2048 → high, expired/near-expiry raise the class) · mean reward **140.34** ± 8.13 vs doctrine heuristic **140.62** (Δ **−0.28** — **statistical tie**) vs random **136.84** (+**3.50**, +**2.6%**) — learns real risk-priority and matches the doctrine on real estates ([bit-reproducible](docs/TRUTH_AUDIT.md): 2/40 wins · 27 ties · 11 losses) | [`planner/results/rl_benchmark_real_cbom.json`](planner/results/rl_benchmark_real_cbom.json) |
-| Code discovery model | CodeBERTa v4 fine-tuned on **17,171 real code files / 58 sources** incl. SolidiFI/SmartBugs/EIPs/WebAuthn blockchain contracts (seed-pinned, deterministic) — clean repo-disjoint held-out (**0 % train overlap**): **F1 0.9205** on the de-duplicated digest eval (canonical result E-CANON-V4-DET-2026-10-26 — see [`reports/mission_3/metric-registry.json`](reports/mission_3/metric-registry.json); 1,779 files; P 0.9264 / R 0.9146, gate 0.50) and **0.9235** native at gate 0.50 (2,566 files; selection split, not the headline), beating the TF-IDF+LogReg baseline (0.6675) by +0.25 F1. The legacy v1 0.9395 row is retained as a record, but `audit_eval_leakage.py` shows 87.6 % of that eval set was paths v1 trained on (E-14/E-15/E-16) | [`training_report_v4.json`](qtrust_ai/artifacts/training_report_v4.json) · [`eval_dedup_v4.json`](qtrust_ai/artifacts/eval_dedup_v4.json) · [`ensemble_scores_v4_pinned.json`](qtrust_ai/artifacts/ensemble_scores_v4_pinned.json) |
-| Real-data corpus | **13,973** real code files (incl. SolidiFI/SmartBugs/EIPs/WebAuthn) · **277** live TLS hosts · **401** NVD CVEs · **54** real liboqs timing trace sets | [`scripts/build_real_datasets.py`](scripts/build_real_datasets.py) + [`scripts/expand_real_corpus.py`](scripts/expand_real_corpus.py) |
-| API throughput | **147.8 req/s** @ 100 VUs · p95 **11.3 ms** (anvil, 24-core / A100) | [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) |
-| Contract tests | **242** test functions in [`contracts/test`](contracts/test) — unit + invariant (1000 runs) + fuzz + attack; the count is recomputed by `scripts/verify_metric_consistency.py` | [`contracts/test`](contracts/test) |
-| Scanner coverage | **12+** source languages · **10+** manifest formats | [`inspector/`](inspector/) |
-| Side-channel detector | **54/54 clean traces → VERIFIED/LOW_RISK (0 false alarms)** · **51/54 leak-injected → HIGH_RISK** (3 misses, all low-sample keygen ops) — trained on 54 real liboqs trace sets (PQC + RSA/ECC baselines), loss 0.178→0.080, calibration anchors 0.000/1.000 | [`inspector/side_channel_model_real.pt`](inspector/) · `scripts/train_real_side_channel.py` |
-| Crypto discovery head-to-head | CryptoAPI-Bench: usage recall **164/187 = 0.877**, file-level misuse precision **0.932** · ApacheCryptoAPI-Bench (71/121 mapped): **R 0.971 / P 0.532 / F1 0.688** — usage discovery, not misuse detection; no superiority claim over misuse SOTA | [`benchmarks/external/HEAD-TO-HEAD.md`](benchmarks/external/HEAD-TO-HEAD.md) |
-| ACVP known-answer vectors | ECDSA-SigVer **196/196** · RSA-SigVer **126** (+144 oracle-skipped XOF) · EdDSA **10** (+10 preHash skipped) · SHA2-256 **516** (+1 MCT skipped) · HMAC **150** — verified against independent stack; liboqs KATs **6/6 PQC match** published hashes | [`inspector/tests/test_acvp_vectors.py`](inspector/tests/test_acvp_vectors.py) · [`inspector/data/acvp/`](inspector/data/acvp/) |
+| Capability                           | Result                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Source                                                                                                                                                                                                                             |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Migration ranking                    | Kendall **τ 0.9637** vs heuristic optimum (synthetic benchmark, held-out, 3-seed mean ± 0.0002)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | [`planner/results/benchmark.json`](planner/results/benchmark.json)                                                                                                                                                                 |
+| GNN v3 @ scale (synthetic)           | 100K graphs · BF16 · per-graph ListMLE — held-out **τ 0.975**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | [`planner/results/benchmark_v3.json`](planner/results/benchmark_v3.json)                                                                                                                                                           |
+| **GNN v3 + real data (LOO)**         | in-dist **τ 0.9710** · **out-of-sample 40-fold LOO** on host-disjoint real TLS CBOMs (280 hosts, re-run 2026-09-02 on the deterministic-kernel harness, 30-epoch fine-tune, folds sharded across **4 A100s**): **τ-b 0.7263** vs doctrine heuristic **0.7450** (Δ **−0.0188**) — **reproduces the doctrine on 38/40** held-out real CBOMs (0 wins / 38 ties / 2 losses, both small heavily-tied n≤8 graphs) · **+0.503 vs random**                                                                                                                                                                                                                                                                                                                       | [`planner/results/real_cbom_loo_40.json`](planner/results/real_cbom_loo_40.json) · in-sample suite [`benchmark_real_v3.json`](planner/results/benchmark_real_v3.json)                                                              |
+| **GNN v3 + real data (42-fold LOO)** | Same protocol, re-run 2026-09-18 on the **42-CBOM / 277-host disjoint corpus** (30-epoch fine-tune, 2 A100 shards): **τ-b 0.7168** vs doctrine heuristic **0.7210** (Δ **−0.0042**, medians identical 0.7237) — **0 wins / 41 ties / 1 loss**, model top-10 **1.0** on every fold · **+0.687 vs random (0.0301)**                                                                                                                                                                                                                                                                                                                                                                                                                                        | [`planner/results/real_cbom_loo_42.json`](planner/results/real_cbom_loo_42.json)                                                                                                                                                   |
+| RL migration agent                   | **100%** completion on 40 packed real-CBOM estates (risk labels derived from the real scan fields: RSA-1024 → critical, RSA-2048 → high, expired/near-expiry raise the class) · mean reward **140.34** ± 8.13 vs doctrine heuristic **140.62** (Δ **−0.28** — **statistical tie**) vs random **136.84** (+**3.50**, +**2.6%**) — learns real risk-priority and matches the doctrine on real estates ([bit-reproducible](docs/TRUTH_AUDIT.md): 2/40 wins · 27 ties · 11 losses)                                                                                                                                                                                                                                                                           | [`planner/results/rl_benchmark_real_cbom.json`](planner/results/rl_benchmark_real_cbom.json)                                                                                                                                       |
+| Code discovery model                 | CodeBERTa v4 fine-tuned on **17,171 real code files / 58 sources** incl. SolidiFI/SmartBugs/EIPs/WebAuthn blockchain contracts (seed-pinned, deterministic) — clean repo-disjoint held-out (**0 % train overlap**): **F1 0.9205** on the de-duplicated digest eval (canonical result E-CANON-V4-DET-2026-10-26 — see [`reports/mission_3/metric-registry.json`](reports/mission_3/metric-registry.json); 1,779 files; P 0.9264 / R 0.9146, gate 0.50) and **0.9235** native at gate 0.50 (2,566 files; selection split, not the headline), beating the TF-IDF+LogReg baseline (0.6675) by +0.25 F1. The legacy v1 0.9395 row is retained as a record, but `audit_eval_leakage.py` shows 87.6 % of that eval set was paths v1 trained on (E-14/E-15/E-16) | [`training_report_v4.json`](qtrust_ai/artifacts/training_report_v4.json) · [`eval_dedup_v4.json`](qtrust_ai/artifacts/eval_dedup_v4.json) · [`ensemble_scores_v4_pinned.json`](qtrust_ai/artifacts/ensemble_scores_v4_pinned.json) |
+| Real-data corpus                     | **13,973** real code files (incl. SolidiFI/SmartBugs/EIPs/WebAuthn) · **277** live TLS hosts · **401** NVD CVEs · **54** real liboqs timing trace sets                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | [`scripts/build_real_datasets.py`](scripts/build_real_datasets.py) + [`scripts/expand_real_corpus.py`](scripts/expand_real_corpus.py)                                                                                              |
+| API throughput                       | **147.8 req/s** @ 100 VUs · p95 **11.3 ms** (anvil, 24-core / A100)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md)                                                                                                                                                                                       |
+| Contract tests                       | **242** test functions in [`contracts/test`](contracts/test) — unit + invariant (1000 runs) + fuzz + attack; the count is recomputed by `scripts/verify_metric_consistency.py`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | [`contracts/test`](contracts/test)                                                                                                                                                                                                 |
+| Scanner coverage                     | **12+** source languages · **10+** manifest formats                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | [`inspector/`](inspector/)                                                                                                                                                                                                         |
+| Side-channel detector                | **54/54 clean traces → VERIFIED/LOW_RISK (0 false alarms)** · **51/54 leak-injected → HIGH_RISK** (3 misses, all low-sample keygen ops) — trained on 54 real liboqs trace sets (PQC + RSA/ECC baselines), loss 0.178→0.080, calibration anchors 0.000/1.000                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | [`inspector/side_channel_model_real.pt`](inspector/) · `scripts/train_real_side_channel.py`                                                                                                                                        |
+| Crypto discovery head-to-head        | CryptoAPI-Bench: usage recall **164/187 = 0.877**, file-level misuse precision **0.932** · ApacheCryptoAPI-Bench (71/121 mapped): **R 0.971 / P 0.532 / F1 0.688** — usage discovery, not misuse detection; no superiority claim over misuse SOTA                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | [`benchmarks/external/HEAD-TO-HEAD.md`](benchmarks/external/HEAD-TO-HEAD.md)                                                                                                                                                       |
+| ACVP known-answer vectors            | ECDSA-SigVer **196/196** · RSA-SigVer **126** (+144 oracle-skipped XOF) · EdDSA **10** (+10 preHash skipped) · SHA2-256 **516** (+1 MCT skipped) · HMAC **150** — verified against independent stack; liboqs KATs **6/6 PQC match** published hashes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | [`inspector/tests/test_acvp_vectors.py`](inspector/tests/test_acvp_vectors.py) · [`inspector/data/acvp/`](inspector/data/acvp/)                                                                                                    |
 
 > **Validation status (honest scope):** the **flagship planner is now trained and
 > evaluated on real data**: a **real code corpus of 13,973 files** (incl. 915
@@ -493,7 +500,7 @@ flowchart LR
 > (Identical assets — e.g. eight RSA-2048 certs — are genuinely
 > indistinguishable, so τ-b only rewards ranking the distinguishable groups;
 > dense-rank τ would be meaningless here. The older **τ-b 0.807** figure in
-> `benchmark_real_v3.json` is the *in-sample* fine-tune, kept only as a ceiling
+> `benchmark_real_v3.json` is the _in-sample_ fine-tune, kept only as a ceiling
 > reference.)
 > A serious encoder bug was fixed along the way: X.509 signature names like
 > `sha256WithRSAEncryption` were being encoded as `SHA` instead of `RSA`,
@@ -516,7 +523,7 @@ flowchart LR
 > deriving risk labels from the real certificates (RSA-1024 → critical,
 > RSA-2048 → high, expired/near-expiry raise the class), the honest benchmark
 > is: agent **140.34** vs doctrine heuristic **140.62** (tie, Δ −0.28) vs
-> random **136.84** (+2.6%) — the agent *learns* real risk-priority and
+> random **136.84** (+2.6%) — the agent _learns_ real risk-priority and
 > reproduces the doctrine, like the GNN planner. Breaking the ceiling on
 > either model needs expert pairwise labels (`QTrust-RiskBench`), per
 > [`docs/DEVELOPER_ROADMAP.md`](docs/DEVELOPER_ROADMAP.md).
@@ -526,6 +533,7 @@ flowchart LR
 ---
 
 <a name="quickstart"></a>
+
 ## 🚀 Quick Start
 
 ### ⏱ 60 seconds — scan something real (no clone needed)
@@ -636,6 +644,7 @@ print(score.risk_level, score.overall_risk_score)
 ---
 
 <a name="onchain"></a>
+
 ## ⛓ On-Chain Layer (Base L2)
 
 Ten UUPS-upgradeable registries behind a **7-day timelock**, governed through a separate governance contract, with **EIP-712 gasless submission** paths for all write types. Design decisions are recorded as [ADRs](docs/adr/).
@@ -644,19 +653,19 @@ Ten UUPS-upgradeable registries behind a **7-day timelock**, governed through a 
 <summary><b>📋 The 10 registries and the governance contract</b></summary>
 <br/>
 
-| Contract | Purpose |
-|---|---|
-| `AssetRegistry` | CBOM hash registration & verification |
-| `VendorRegistry` | PQC-readiness attestations |
-| `MigrationRegistry` | Migration step recording |
-| `AuditRegistry` | Third-party audit attestations |
-| `EvidenceRegistry` | Evidence ledger root anchoring |
-| `ComplianceAttestation` | Compliance score attestation |
-| `TrustAnchorRegistry` | Issuer accreditation |
-| `RevocationAnchor` | Merkle-root revocation |
-| `PolicyCommitment` | Versioned policy hashes |
-| `SchemaRegistry` | Schema registration |
-| `QTrustGovernance` | Timelock-controlled admin |
+| Contract                | Purpose                               |
+| ----------------------- | ------------------------------------- |
+| `AssetRegistry`         | CBOM hash registration & verification |
+| `VendorRegistry`        | PQC-readiness attestations            |
+| `MigrationRegistry`     | Migration step recording              |
+| `AuditRegistry`         | Third-party audit attestations        |
+| `EvidenceRegistry`      | Evidence ledger root anchoring        |
+| `ComplianceAttestation` | Compliance score attestation          |
+| `TrustAnchorRegistry`   | Issuer accreditation                  |
+| `RevocationAnchor`      | Merkle-root revocation                |
+| `PolicyCommitment`      | Versioned policy hashes               |
+| `SchemaRegistry`        | Schema registration                   |
+| `QTrustGovernance`      | Timelock-controlled admin             |
 
 Key ADRs: [ADR-0002 — EIP-712 gasless relay](docs/adr/0002-eip712-gasless-relay-all-writes.md) · [ADR-0003 — UUPS + timelock](docs/adr/0003-uups-timelock-governance.md) · [ADR-0001 — Base L2 selection](docs/adr/0001-base-l2-selection.md)
 
@@ -665,24 +674,26 @@ Key ADRs: [ADR-0002 — EIP-712 gasless relay](docs/adr/0002-eip712-gasless-rela
 ---
 
 <a name="gpu"></a>
+
 ## 🧠 GPU-Accelerated Analytics (optional)
 
 On CUDA hardware (`QTRUST_GPU_ENABLED=true`), Q-Trust unlocks **six GPU features**:
 
-| # | Feature | Hardware |
-|---|---|---|
-| 1 | 100K-graph BF16 GNN training | A100-class |
-| 2 | Timing side-channel analysis of PQC implementations (liboqs traces) | A100-class |
-| 3 | Shor quantum-threat estimation & simulation | A100-class |
-| 4 | RL migration agent training (vectorized PPO, 4K×64 env rollouts) | A100-class |
-| 5 | GPU-batch risk scoring for enterprise scans | any CUDA |
-| 6 | CBOM anomaly detection | any CUDA |
+| #   | Feature                                                             | Hardware   |
+| --- | ------------------------------------------------------------------- | ---------- |
+| 1   | 100K-graph BF16 GNN training                                        | A100-class |
+| 2   | Timing side-channel analysis of PQC implementations (liboqs traces) | A100-class |
+| 3   | Shor quantum-threat estimation & simulation                         | A100-class |
+| 4   | RL migration agent training (vectorized PPO, 4K×64 env rollouts)    | A100-class |
+| 5   | GPU-batch risk scoring for enterprise scans                         | any CUDA   |
+| 6   | CBOM anomaly detection                                              | any CUDA   |
 
 Exposed via REST (`/v1/gpu/*`) and surfaced in the dashboard's **Side Channel** tab. Methodology & checkpoints: [docs/GPU_FEATURES.md](docs/GPU_FEATURES.md).
 
 ---
 
 <a name="ecosystem"></a>
+
 ## 🧩 Ecosystem & Packages
 
 Q-Trust ships as an installable repo plus two published PyPI packages. Both are live — `qtrust-inspector` **2.2.1** and `qtrust-sdk` **2.3.1**, re-checked against the PyPI API on 2026-12-14 — so `pip install` is enough to use the scanner or the SDK. Clone the monorepo when you want to change Q-Trust itself; the backend and planner services run as containers, and the full protocol lives on the docs site. Take the piece you need:
@@ -725,12 +736,12 @@ pip install qtrust-inspector
 crypto-inspector scan example.com --risk --compliance nist,cnsa
 ```
 
-| Package | What it does | PyPI | Docs |
-|---|---|---|---|
-| `qtrust-sdk` | Python client — CBOM registration, EIP-712 gasless signing, risk & compliance engines, W3C VCs + DIDs | [2.3.1](https://pypi.org/project/qtrust-sdk/) | [sdk/README.md](sdk/README.md) |
-| `qtrust-inspector` | `crypto-inspector` CLI — 10 scanner modules → risk report, CycloneDX 1.7 CBOM, SARIF 2.1 | [2.2.1](https://pypi.org/project/qtrust-inspector/) | [inspector/README.md](inspector/README.md) |
-| Docker images | Fastify API + relayer and GNN planner microservices — `ghcr.io/humoge7502/qtrust-backend` · `qtrust-planner` | GHCR — built by [publish-docker.yml](.github/workflows/publish-docker.yml) on `vX` tags | [docker-compose.yml](docker-compose.yml) |
-| Docs site | Whitepaper, ADRs, deployment guides, runbooks, performance methodology | — | [humoge7502.github.io/q-trust](https://humoge7502.github.io/q-trust) |
+| Package            | What it does                                                                                                 | PyPI                                                                                    | Docs                                                                 |
+| ------------------ | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `qtrust-sdk`       | Python client — CBOM registration, EIP-712 gasless signing, risk & compliance engines, W3C VCs + DIDs        | [2.3.1](https://pypi.org/project/qtrust-sdk/)                                           | [sdk/README.md](sdk/README.md)                                       |
+| `qtrust-inspector` | `crypto-inspector` CLI — 10 scanner modules → risk report, CycloneDX 1.7 CBOM, SARIF 2.1                     | [2.2.1](https://pypi.org/project/qtrust-inspector/)                                     | [inspector/README.md](inspector/README.md)                           |
+| Docker images      | Fastify API + relayer and GNN planner microservices — `ghcr.io/humoge7502/qtrust-backend` · `qtrust-planner` | GHCR — built by [publish-docker.yml](.github/workflows/publish-docker.yml) on `vX` tags | [docker-compose.yml](docker-compose.yml)                             |
+| Docs site          | Whitepaper, ADRs, deployment guides, runbooks, performance methodology                                       | —                                                                                       | [humoge7502.github.io/q-trust](https://humoge7502.github.io/q-trust) |
 
 > 📦 PyPI releases flow through [`publish-pypi.yml`](.github/workflows/publish-pypi.yml) (trusted publishing) · GHCR images through [`publish-docker.yml`](.github/workflows/publish-docker.yml) on `vX` tags.
 >
@@ -739,6 +750,7 @@ crypto-inspector scan example.com --risk --compliance nist,cnsa
 ---
 
 <a name="roadmap"></a>
+
 ## 🗺 Roadmap
 
 ```mermaid
@@ -763,19 +775,20 @@ gantt
     Enterprise pilot expansion       :2027-03, 2027-09
 ```
 
-| Status | Milestone |
-|:---:|---|
-| ✅ | v2.0 — 10-module scanner, 13 compliance frameworks, CycloneDX 1.7 + SARIF 2.1 |
-| ✅ | GNN planner (synthetic τ 0.975; real-estate optimum E-09) + RL migration agent |
-| ✅ | Bank pilot end-to-end demo (`pilot/`) |
-| ✅ | Base Sepolia deployment (8 of 10 registries live; 4 assets anchored) + public verification page at `/v` |
-| 🔄 | Independent security audit |
-| ⬜ | Multi-chain anchoring beyond Base |
-| ⬜ | ZK compliance proofs (private attestations) |
+| Status | Milestone                                                                                               |
+| :----: | ------------------------------------------------------------------------------------------------------- |
+|   ✅   | v2.0 — 10-module scanner, 13 compliance frameworks, CycloneDX 1.7 + SARIF 2.1                           |
+|   ✅   | GNN planner (synthetic τ 0.975; real-estate optimum E-09) + RL migration agent                          |
+|   ✅   | Bank pilot end-to-end demo (`pilot/`)                                                                   |
+|   ✅   | Base Sepolia deployment (8 of 10 registries live; 4 assets anchored) + public verification page at `/v` |
+|   🔄   | Independent security audit                                                                              |
+|   ⬜   | Multi-chain anchoring beyond Base                                                                       |
+|   ⬜   | ZK compliance proofs (private attestations)                                                             |
 
 ---
 
 <a name="reality"></a>
+
 ## 🧪 Reality Check
 
 Read this before trusting the stack with anything real:
@@ -791,6 +804,7 @@ Found a security issue? Follow the [responsible-disclosure policy](SECURITY.md) 
 ---
 
 <a name="docs"></a>
+
 ## 📚 Documentation
 
 <div align="center">
@@ -799,22 +813,23 @@ Found a security issue? Follow the [responsible-disclosure policy](SECURITY.md) 
 
 </div>
 
-| Doc | What it covers |
-|---|---|
-| [Whitepaper](docs/WHITEPAPER.md) | Protocol specification and threat model |
-| [Architecture](docs/ARCHITECTURE.md) | System design, data flow, trust model |
-| [ADRs](docs/adr/) | All 7 architecture decision records |
-| [Deployment guides](docs/deployment/) | Base Sepolia, multi-chain, go-live checklist |
-| [Runbooks](docs/runbook/) | Incident response, backup & restore |
-| [Performance](docs/PERFORMANCE.md) | k6 load tests, GPU latencies |
-| [Case study](docs/case-studies/) | `example.com` — TLS → CBOM → on-chain → verify |
-| [Bank pilot](pilot/) | End-to-end PQC migration demo |
+| Doc                                   | What it covers                                 |
+| ------------------------------------- | ---------------------------------------------- |
+| [Whitepaper](docs/WHITEPAPER.md)      | Protocol specification and threat model        |
+| [Architecture](docs/ARCHITECTURE.md)  | System design, data flow, trust model          |
+| [ADRs](docs/adr/)                     | All 7 architecture decision records            |
+| [Deployment guides](docs/deployment/) | Base Sepolia, multi-chain, go-live checklist   |
+| [Runbooks](docs/runbook/)             | Incident response, backup & restore            |
+| [Performance](docs/PERFORMANCE.md)    | k6 load tests, GPU latencies                   |
+| [Case study](docs/case-studies/)      | `example.com` — TLS → CBOM → on-chain → verify |
+| [Bank pilot](pilot/)                  | End-to-end PQC migration demo                  |
 
 > 🚧 **VitePress v2 site** — staged in [`docs-v2/`](docs-v2/), migration-ready (brand-dark, Mermaid-native).
 
 ---
 
 <a name="factory"></a>
+
 ## 🏭 ML Factory — Labelled Data Pipeline for Migration Decisions
 
 > **Stop thinking "How do I train my GNN on more data?" → Start thinking "How do I build a trustworthy labeled dataset?"**
@@ -832,15 +847,16 @@ Q-Trust's **64-section ML strategy** is laid out in `README_FACTORY.md` and `qtr
 
 **Factory pipeline `qtrust/` + `qtrust_bench/` + `dvc.yaml`:**
 
-* **Data:** `qtrust_data/raw → bronze → silver → gold → splits` (GitHub/packages/CodeQL/Semgrep/AST/runtime → weak labeling → human gold 7 dims: algorithm/primitive/role/location/reachability/sensitivity/criticality) — DVC versioned, hash-anchored → Merkle → on-chain (`qtrust/data/lineage.py:16`).
-* **Labeling:** Weak LFs → training, gold → validation (never mix, `qtrust/labeling/weak.py:76`), active learning uncertain → human → retrain (`qtrust/labeling/active_learning.py:27`).
-* **Anti-circular:** Risk NOT trained on own risk formula (`qtrust/models/risk/model.py:10`) — designed for expert pairwise preferences (`QTrust-RiskBench` schema, §12) → LambdaMART/GNN → Kendall τ vs experts, not heuristic. **Not yet collected:** the only preference data in the repo is a labelled synthetic demo (`qtrust_data/gold/riskbench-v1`, 10,000 pairs), not human annotation.
-* **Progressive GNN:** synthetic → open-source → real → expert → temporal (`qtrust/models/graph/model.py:25`), Temporal predicts future crypto debt (§46, `qtrust/models/temporal/model.py:18`).
-* **Benchmarks:** 5 levels (§31, `qtrust/benchmarks/`): synthetic (heuristic allowed), open-source (unseen repos), expert (pairwise), temporal (2026), adversarial (obfuscation §40) + migration outcomes (git-history mining §17). Report ranking metrics with their sample sizes (critical recall, NDCG@50), not "Accuracy 97%" (`qtrust/evaluation/metrics.py:33`). The figures in `qtrust_bench/README.md` are targets to reach, not measurements.
-* **What-If Engine** (`qtrust/models/what_if.py:13`): "If I replace RSA-2048 with ML-DSA-65 → Risk 87→12, Cost 43h, Failure 8.2% → Recommended? 94%".
-* **MLOps:** Versioned `risk-v3.2 + dataset hash` → Merkle → chain (`qtrust/mlops/registry.py:29`), shadow mode `rule→prod, ML→shadow 30-60d` (§53), gates `Critical Recall≥97%, ECE≤0.05` (`qtrust/mlops/registry.py:36`).
+- **Data:** `qtrust_data/raw → bronze → silver → gold → splits` (GitHub/packages/CodeQL/Semgrep/AST/runtime → weak labeling → human gold 7 dims: algorithm/primitive/role/location/reachability/sensitivity/criticality) — DVC versioned, hash-anchored → Merkle → on-chain (`qtrust/data/lineage.py:16`).
+- **Labeling:** Weak LFs → training, gold → validation (never mix, `qtrust/labeling/weak.py:76`), active learning uncertain → human → retrain (`qtrust/labeling/active_learning.py:27`).
+- **Anti-circular:** Risk NOT trained on own risk formula (`qtrust/models/risk/model.py:10`) — designed for expert pairwise preferences (`QTrust-RiskBench` schema, §12) → LambdaMART/GNN → Kendall τ vs experts, not heuristic. **Not yet collected:** the only preference data in the repo is a labelled synthetic demo (`qtrust_data/gold/riskbench-v1`, 10,000 pairs), not human annotation.
+- **Progressive GNN:** synthetic → open-source → real → expert → temporal (`qtrust/models/graph/model.py:25`), Temporal predicts future crypto debt (§46, `qtrust/models/temporal/model.py:18`).
+- **Benchmarks:** 5 levels (§31, `qtrust/benchmarks/`): synthetic (heuristic allowed), open-source (unseen repos), expert (pairwise), temporal (2026), adversarial (obfuscation §40) + migration outcomes (git-history mining §17). Report ranking metrics with their sample sizes (critical recall, NDCG@50), not "Accuracy 97%" (`qtrust/evaluation/metrics.py:33`). The figures in `qtrust_bench/README.md` are targets to reach, not measurements.
+- **What-If Engine** (`qtrust/models/what_if.py:13`): "If I replace RSA-2048 with ML-DSA-65 → Risk 87→12, Cost 43h, Failure 8.2% → Recommended? 94%".
+- **MLOps:** Versioned `risk-v3.2 + dataset hash` → Merkle → chain (`qtrust/mlops/registry.py:29`), shadow mode `rule→prod, ML→shadow 30-60d` (§53), gates `Critical Recall≥97%, ECE≤0.05` (`qtrust/mlops/registry.py:36`).
 
 **Run factory:**
+
 ```bash
 dvc repro
 python scripts/train_factory.py --phase all
@@ -854,35 +870,38 @@ See `qtrust/README.md` and `README_FACTORY.md` for the full 64-section plan and 
 ---
 
 <a name="contributing"></a>
+
 ## 🤝 Contributing
 
 PRs are welcome — read [CONTRIBUTING.md](CONTRIBUTING.md) for dev setup, pre-commit hooks and PR conventions.
 
 **CI runs on every push & PR:**
 
-| Pipeline | Checks |
-|---|---|
-| `ci.yml` | Foundry unit/invariant/fuzz/attack · pytest · vitest · Playwright · Hypothesis |
-| `security.yml` | npm audit · pip-audit · secret scanning |
-| `halmos.yml` | EVM symbolic execution (blocking) |
-| `pqc-scan.yml` | Weekly post-quantum self-scan of this repo |
-| `publish-*.yml` | Docker (GHCR) · PyPI (`qtrust-sdk`, `qtrust-inspector`) |
-| `docs.yml` | MkDocs Material → GitHub Pages |
+| Pipeline        | Checks                                                                         |
+| --------------- | ------------------------------------------------------------------------------ |
+| `ci.yml`        | Foundry unit/invariant/fuzz/attack · pytest · vitest · Playwright · Hypothesis |
+| `security.yml`  | npm audit · pip-audit · secret scanning                                        |
+| `halmos.yml`    | EVM symbolic execution (blocking)                                              |
+| `pqc-scan.yml`  | Weekly post-quantum self-scan of this repo                                     |
+| `publish-*.yml` | Docker (GHCR) · PyPI (`qtrust-sdk`, `qtrust-inspector`)                        |
+| `docs.yml`      | MkDocs Material → GitHub Pages                                                 |
 
 Good first issues: [`good first issue`](https://github.com/humoge7502/q-trust/labels/good%20first%20issue) · Discussions: [Q&A](https://github.com/humoge7502/q-trust/discussions)
 
 ---
 
 <a name="community"></a>
+
 ## 🌟 Community
 
 Maintainer: [@humoge7502](https://github.com/humoge7502) · contributions welcome via [CONTRIBUTING.md](CONTRIBUTING.md).
 
-📝 Essays: [*Why we published a benchmark we tied*](docs/essays/why-we-published-a-tie.md) — our evaluation philosophy.
+📝 Essays: [_Why we published a benchmark we tied_](docs/essays/why-we-published-a-tie.md) — our evaluation philosophy.
 
 ---
 
 <a name="license"></a>
+
 ## 📜 License
 
 MIT — see [LICENSE](LICENSE). © Q-Trust Contributors.
@@ -901,4 +920,3 @@ MIT — see [LICENSE](LICENSE). © Q-Trust Contributors.
 <sub>Built with ❤️ and an unreasonable love for cryptographic inventory.</sub>
 
 </div>
-

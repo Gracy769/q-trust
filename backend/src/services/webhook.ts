@@ -39,7 +39,8 @@ export function isPublicHttpsUrl(url: string): boolean {
     // names are NOT IP literals: isPrivateIp fails closed on unparseable
     // input, which is correct for addresses but would block every hostname;
     // names are validated later against their resolved addresses.
-    const isIpLiteral = host.includes(":") || /^\d{1,3}(\.\d{1,3}){3}$/.test(host);
+    const isIpLiteral =
+      host.includes(":") || /^\d{1,3}(\.\d{1,3}){3}$/.test(host);
     if (
       host === "localhost" ||
       host.endsWith(".local") ||
@@ -59,7 +60,11 @@ export function isPublicHttpsUrl(url: string): boolean {
 // ------------------------------------------------------------------
 
 function ipv4ToLong(ip: string): number {
-  return ip.split(".").reduce((acc, octet) => (acc * 256 + Number(octet)) >>> 0, 0) >>> 0;
+  return (
+    ip
+      .split(".")
+      .reduce((acc, octet) => (acc * 256 + Number(octet)) >>> 0, 0) >>> 0
+  );
 }
 
 function ipv4InCidr(ip: string, cidr: string): boolean {
@@ -93,7 +98,8 @@ function expandIpv6(address: string): string[] | null {
   const halves = lower.split("::");
   if (halves.length > 2) return null;
   const head = halves[0] ? halves[0].split(":") : [];
-  const tail = halves.length === 2 ? (halves[1] ? halves[1].split(":") : []) : [];
+  const tail =
+    halves.length === 2 ? (halves[1] ? halves[1].split(":") : []) : [];
   // Embedded IPv4 in the final group, e.g. ::ffff:127.0.0.1
   const last = tail.length ? tail : head;
   if (last.length && last[last.length - 1].includes(".")) {
@@ -108,7 +114,8 @@ function expandIpv6(address: string): string[] | null {
   if (halves.length === 1 && missing !== 0) return null;
   if (missing < 0) return null;
   const groups = [...head, ...Array(Math.max(missing, 0)).fill("0"), ...tail];
-  if (groups.length !== 8 || groups.some((g) => !/^[0-9a-f]{1,4}$/.test(g))) return null;
+  if (groups.length !== 8 || groups.some((g) => !/^[0-9a-f]{1,4}$/.test(g)))
+    return null;
   return groups.map((g) => g.padStart(4, "0"));
 }
 
@@ -120,7 +127,9 @@ export function isPrivateIp(address: string): boolean {
     // ::ffff:a.b.c.d — judge by the embedded IPv4 (includes the URL parser's
     // compressed hex form ::ffff:7f00:1).
     if (g.slice(0, 5).every((x) => x === 0) && g[5] === 0xffff) {
-      return isPrivateIp(`${g[6] >> 8}.${g[6] & 255}.${g[7] >> 8}.${g[7] & 255}`);
+      return isPrivateIp(
+        `${g[6] >> 8}.${g[6] & 255}.${g[7] >> 8}.${g[7] & 255}`,
+      );
     }
     if (g.every((x) => x === 0)) return true; // :: unspecified
     if (g.slice(0, 7).every((x) => x === 0) && g[7] === 1) return true; // ::1 loopback
@@ -131,8 +140,14 @@ export function isPrivateIp(address: string): boolean {
     if (g[0] === 0x0100 && g.slice(1, 4).every((x) => x === 0)) return true; // 100::/64 discard
     if (g[0] === 0x2001 && g[1] === 0x0db8) return true; // 2001:db8::/32 documentation
     // 64:ff9b::/96 NAT64 well-known prefix: embedded v4 in the low 32 bits.
-    if (g[0] === 0x0064 && g[1] === 0xff9b && g.slice(2, 6).every((x) => x === 0)) {
-      return isPrivateIp(`${g[6] >> 8}.${g[6] & 255}.${g[7] >> 8}.${g[7] & 255}`);
+    if (
+      g[0] === 0x0064 &&
+      g[1] === 0xff9b &&
+      g.slice(2, 6).every((x) => x === 0)
+    ) {
+      return isPrivateIp(
+        `${g[6] >> 8}.${g[6] & 255}.${g[7] >> 8}.${g[7] & 255}`,
+      );
     }
     return false;
   }
@@ -157,7 +172,9 @@ export async function resolvePublicAddress(
   }
   for (const { address } of results) {
     if (!allowPrivate && isPrivateIp(address)) {
-      throw new Error(`Hostname ${hostname} resolves to a blocked (private/reserved) address`);
+      throw new Error(
+        `Hostname ${hostname} resolves to a blocked (private/reserved) address`,
+      );
     }
   }
   return results[0];
@@ -170,7 +187,11 @@ function signPayload(body: string, secret: string): string {
 // Audit I-2: the unused verifySignature helper was removed (recipients verify
 // signatures; this service only signs).
 
-function deliverOnce(url: string, event: WebhookEvent, secret?: string): Promise<boolean> {
+function deliverOnce(
+  url: string,
+  event: WebhookEvent,
+  secret?: string,
+): Promise<boolean> {
   // Audit M-9: include freshness metadata — HMAC protects integrity but not
   // replay. Recipients SHOULD reject deliveries whose timestamp is older
   // than expires_at.
@@ -247,7 +268,11 @@ function deliverOnce(url: string, event: WebhookEvent, secret?: string): Promise
   });
 }
 
-export async function deliverWebhook(url: string, event: WebhookEvent, secret?: string): Promise<boolean> {
+export async function deliverWebhook(
+  url: string,
+  event: WebhookEvent,
+  secret?: string,
+): Promise<boolean> {
   if (!isPublicHttpsUrl(url)) {
     console.warn(`Webhook delivery blocked: non-HTTPS or private URL (${url})`);
     return false;
@@ -256,11 +281,16 @@ export async function deliverWebhook(url: string, event: WebhookEvent, secret?: 
     if (await deliverOnce(url, event, secret)) return true;
     if (attempt < MAX_ATTEMPTS - 1) {
       const jitter = Math.random() * 250;
-      const delay = Math.min(BASE_BACKOFF_MS * 2 ** attempt + jitter, MAX_BACKOFF_MS);
+      const delay = Math.min(
+        BASE_BACKOFF_MS * 2 ** attempt + jitter,
+        MAX_BACKOFF_MS,
+      );
       await new Promise((r) => setTimeout(r, delay));
     }
   }
-  console.warn(`Webhook delivery failed after ${MAX_ATTEMPTS} attempts: ${url}`);
+  console.warn(
+    `Webhook delivery failed after ${MAX_ATTEMPTS} attempts: ${url}`,
+  );
   return false;
 }
 
@@ -279,7 +309,10 @@ export interface StoredSubscriber {
  * `orgDid` is the organisation the event belongs to, so a resolver can keep
  * dynamic subscriptions to that organisation's own endpoints.
  */
-export type SubscriberResolver = (eventType: string, orgDid?: string) => Promise<StoredSubscriber[]>;
+export type SubscriberResolver = (
+  eventType: string,
+  orgDid?: string,
+) => Promise<StoredSubscriber[]>;
 
 let subscriberResolver: SubscriberResolver | null = null;
 
@@ -312,11 +345,16 @@ export function staticWebhookSecret(): string | undefined {
   return undefined;
 }
 
-export function setSubscriberResolver(resolver: SubscriberResolver | null): void {
+export function setSubscriberResolver(
+  resolver: SubscriberResolver | null,
+): void {
   subscriberResolver = resolver;
 }
 
-async function resolveSubscribers(eventType: string, orgDid?: string): Promise<StoredSubscriber[]> {
+async function resolveSubscribers(
+  eventType: string,
+  orgDid?: string,
+): Promise<StoredSubscriber[]> {
   if (!subscriberResolver) return [];
   try {
     return await subscriberResolver(eventType, orgDid);
@@ -330,7 +368,11 @@ async function resolveSubscribers(eventType: string, orgDid?: string): Promise<S
  * Fan out one event to every statically configured endpoint and to the
  * subscriptions belonging to the event's organisation.
  */
-export async function fanOut(orgDid: string, type: string, payload: Record<string, unknown>): Promise<void> {
+export async function fanOut(
+  orgDid: string,
+  type: string,
+  payload: Record<string, unknown>,
+): Promise<void> {
   const staticUrls = (process.env.QTRUST_WEBHOOKS ?? "")
     .split(",")
     .map((s) => s.trim())
@@ -352,6 +394,8 @@ export async function fanOut(orgDid: string, type: string, payload: Record<strin
 
   const event: WebhookEvent = { type, orgDid, payload };
   await Promise.all(
-    Array.from(byUrl.values()).map(({ url, secret }) => deliverWebhook(url, event, secret))
+    Array.from(byUrl.values()).map(({ url, secret }) =>
+      deliverWebhook(url, event, secret),
+    ),
   );
 }

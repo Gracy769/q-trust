@@ -22,7 +22,11 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("wagmi", () => ({
-  useAccount: () => ({ address: mocks.address, isConnected: true, chainId: mocks.chainId }),
+  useAccount: () => ({
+    address: mocks.address,
+    isConnected: true,
+    chainId: mocks.chainId,
+  }),
   useSwitchChain: () => ({ switchChainAsync: mocks.switchChainAsync }),
   useSignTypedData: () => ({ signTypedDataAsync: mocks.signTypedDataAsync }),
 }));

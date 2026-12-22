@@ -8,7 +8,10 @@ from pydantic import BaseModel, Field
 
 class AssetFinding(BaseModel):
     """A single cryptographic asset finding."""
-    asset_type: str = Field(..., description="e.g., tls_certificate, ssh_host_key, file_key")
+
+    asset_type: str = Field(
+        ..., description="e.g., tls_certificate, ssh_host_key, file_key"
+    )
     host: str = Field(..., description="The host or path of the asset")
     port: int | None = None
     algorithm: str | None = None
@@ -38,6 +41,7 @@ class AssetFinding(BaseModel):
 
 class ScanResult(BaseModel):
     """The result of a scan."""
+
     target: str
     scanner: str = "qtrust-inspector"
     scan_timestamp: str = Field(
@@ -71,20 +75,22 @@ class ScanResult(BaseModel):
         """Convert this scan result into a CBOM-style JSON document."""
         assets = []
         for f in self.findings:
-            assets.append({
-                "type": f.asset_type,
-                "host": f.host,
-                "port": f.port,
-                "algorithm": f.algorithm,
-                "key_type": f.key_type,
-                "key_size": f.key_size,
-                "vendor": f.vendor,
-                "criticality": f.criticality,
-                "fingerprint_sha256": f.fingerprint_sha256,
-                "expired": f.expired,
-                "not_after": f.not_after,
-                "metadata": f.metadata,
-            })
+            assets.append(
+                {
+                    "type": f.asset_type,
+                    "host": f.host,
+                    "port": f.port,
+                    "algorithm": f.algorithm,
+                    "key_type": f.key_type,
+                    "key_size": f.key_size,
+                    "vendor": f.vendor,
+                    "criticality": f.criticality,
+                    "fingerprint_sha256": f.fingerprint_sha256,
+                    "expired": f.expired,
+                    "not_after": f.not_after,
+                    "metadata": f.metadata,
+                }
+            )
         return {
             "schema_version": "qtrust.cbom.v1",
             "scan_timestamp": self.scan_timestamp,

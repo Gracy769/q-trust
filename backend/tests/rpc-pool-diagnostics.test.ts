@@ -21,7 +21,9 @@ describe("rpc endpoint diagnostics", () => {
       "not a url",
     ]);
 
-    expect(described).toBe("eth.example.com, rpc.example.org:8545, invalid-url");
+    expect(described).toBe(
+      "eth.example.com, rpc.example.org:8545, invalid-url",
+    );
     for (const secret of ["PATHKEYVALUE", "QUERYKEYVALUE", "USERINFO"]) {
       expect(described).not.toContain(secret);
     }

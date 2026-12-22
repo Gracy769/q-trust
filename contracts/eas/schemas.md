@@ -20,14 +20,14 @@ bytes32 cbomHash,string framework,uint8 score,bool compliant,uint64 validUntil,s
   compliance score for self-assessment workflows.
 - **Mapping from Q-Trust registries:**
 
-| Field         | Source                                                        |
-| ------------- | ------------------------------------------------------------- |
-| `cbomHash`    | `AssetRegistry` asset `cbomHash` (keccak256 of CycloneDX CBOM) |
+| Field         | Source                                                                                               |
+| ------------- | ---------------------------------------------------------------------------------------------------- |
+| `cbomHash`    | `AssetRegistry` asset `cbomHash` (keccak256 of CycloneDX CBOM)                                       |
 | `framework`   | Compliance framework name from SDK `ComplianceEngine` result (`"CNSA-2.0"`, `"NIST-SP-800-131A"`, …) |
-| `score`       | `ComplianceEngine` score (0–100) for that framework            |
-| `compliant`   | `AuditRegistry.AuditAttestation.result ∈ {Passed}` or engine pass flag |
-| `validUntil`  | Issuer-chosen validity window (uint64 unix seconds)           |
-| `evidenceURI` | `AuditAttestation.reportURI` (IPFS/HTTPS evidence bundle)      |
+| `score`       | `ComplianceEngine` score (0–100) for that framework                                                  |
+| `compliant`   | `AuditRegistry.AuditAttestation.result ∈ {Passed}` or engine pass flag                               |
+| `validUntil`  | Issuer-chosen validity window (uint64 unix seconds)                                                  |
+| `evidenceURI` | `AuditAttestation.reportURI` (IPFS/HTTPS evidence bundle)                                            |
 
 ---
 
@@ -45,13 +45,13 @@ address vendor,string productId,string[] algorithms,bool pqReady,uint64 attested
   third-party assessors may issue their own variant under a distinct UID.
 - **Mapping from Q-Trust registries:**
 
-| Field        | Source                                                              |
-| ------------ | -------------------------------------------------------------------- |
-| `vendor`     | `VendorRegistry.ProductAttestation.vendorDid` (address)               |
-| `productId`  | `ProductAttestation.productId`                                       |
-| `algorithms` | Aggregated `ProductAttestation.algorithm` values across the product   |
+| Field        | Source                                                                                                        |
+| ------------ | ------------------------------------------------------------------------------------------------------------- |
+| `vendor`     | `VendorRegistry.ProductAttestation.vendorDid` (address)                                                       |
+| `productId`  | `ProductAttestation.productId`                                                                                |
+| `algorithms` | Aggregated `ProductAttestation.algorithm` values across the product                                           |
 | `pqReady`    | Derived: all listed algorithms are NIST PQC (`ML-KEM-*`, `ML-DSA-*`, `SLH-DSA-*`, HQC) and `supported = true` |
-| `attestedAt` | `ProductAttestation.timestamp`                                        |
+| `attestedAt` | `ProductAttestation.timestamp`                                                                                |
 
 ---
 
@@ -69,12 +69,12 @@ bytes32 evidenceRoot,uint8 phase,uint256 assetsTotal,uint256 assetsMigrated
   (`AUDITOR_ROLE`) via `AuditAttestation`.
 - **Mapping from Q-Trust registries:**
 
-| Field             | Source                                                                 |
-| ----------------- | ----------------------------------------------------------------------- |
-| `evidenceRoot`    | Merkle root over `Migration.evidenceHash` batch for the milestone window (single-step migrations may use the lone `Migration.evidenceHash`) |
-| `phase`           | Migration roadmap phase (SDK `MigrationPhase`, 1–5)                     |
-| `assetsTotal`     | `AssetRegistry` total active assets in scope (or `AuditAttestation.assetsReviewed`) |
-| `assetsMigrated`  | `MigrationRegistry` verified migrations in scope (`AuditAttestation.assetsMigrated`) |
+| Field            | Source                                                                                                                                      |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `evidenceRoot`   | Merkle root over `Migration.evidenceHash` batch for the milestone window (single-step migrations may use the lone `Migration.evidenceHash`) |
+| `phase`          | Migration roadmap phase (SDK `MigrationPhase`, 1–5)                                                                                         |
+| `assetsTotal`    | `AssetRegistry` total active assets in scope (or `AuditAttestation.assetsReviewed`)                                                         |
+| `assetsMigrated` | `MigrationRegistry` verified migrations in scope (`AuditAttestation.assetsMigrated`)                                                        |
 
 ---
 
@@ -85,8 +85,8 @@ deterministic given `(schema string, resolver, revocable)` — but only the
 chain's registry is authoritative. Run `script/RegisterSchemas.s.sol` and
 record returned UIDs here after first deployment:
 
-| Schema                    | Base Sepolia UID | Base mainnet UID |
-| ------------------------- | ---------------- | ---------------- |
+| Schema                     | Base Sepolia UID | Base mainnet UID |
+| -------------------------- | ---------------- | ---------------- |
 | PQC Compliance Attestation | _pending_        | _pending_        |
 | Vendor PQC Readiness       | _pending_        | _pending_        |
 | Migration Milestone        | _pending_        | _pending_        |

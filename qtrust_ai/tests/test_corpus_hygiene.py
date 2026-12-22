@@ -1,4 +1,5 @@
 """Unit tests for deterministic corpus de-duplication."""
+
 from __future__ import annotations
 
 import sys

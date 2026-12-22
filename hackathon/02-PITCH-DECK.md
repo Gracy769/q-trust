@@ -10,9 +10,10 @@ needs two breaths to explain, it is two slides.
 ## Slide 1 — Title
 
 > # Q-Trust
+>
 > ### Certificate Transparency for the post-quantum transition
 >
-> *Discover the cryptography you forgot you had. Prove you fixed it.*
+> _Discover the cryptography you forgot you had. Prove you fixed it._
 
 **Speaker:** "Every bank in this room is running cryptography that a quantum
 computer will break. None of them can prove what they're running today. We fix
@@ -22,16 +23,16 @@ the second problem, because you can't fix the first one without it."
 
 ## Slide 2 — The clock is set by regulators, not attackers
 
-| | |
-|---|---|
-| **2030–2035** | NIST IR 8547 disallows RSA and ECC signatures on US federal systems |
-| **Jan 2027** | CNSA 2.0 binds national-security acquisitions — that's **next month** |
-| **Today** | Harvest-now-decrypt-later: your traffic is already being stored |
+|               |                                                                       |
+| ------------- | --------------------------------------------------------------------- |
+| **2030–2035** | NIST IR 8547 disallows RSA and ECC signatures on US federal systems   |
+| **Jan 2027**  | CNSA 2.0 binds national-security acquisitions — that's **next month** |
+| **Today**     | Harvest-now-decrypt-later: your traffic is already being stored       |
 
 **Speaker:** "The deadline isn't when the quantum computer arrives. It's when the
 standard says you can't use RSA any more. That's 2030 for signatures, and CNSA
 2.0 starts binding acquisitions in January — next month. And the effective
-deadline for long-lived secrets is *already past*, because anything captured
+deadline for long-lived secrets is _already past_, because anything captured
 today gets decrypted the day the machine exists."
 
 ---
@@ -108,7 +109,7 @@ PyTorch Geometric model. The on-chain layer is ten UUPS registries and a governa
 codebase — eight already deployed and verifiable on Base Sepolia — behind a
 seven-day timelock, with two hundred and twenty-seven contract test functions."
 
-*If asked why only eight are live:* "The remaining three are the governance
+_If asked why only eight are live:_ "The remaining three are the governance
 contract and two registries that only matter once an issuer is accredited.
 Deploying them before there is anything to anchor would be a theatre of
 bytecode. The eight that hold data are all live."
@@ -121,11 +122,11 @@ bytecode. The eight that hold data are all live."
 
 **What the chain gives you:**
 
-| Property | Why it cannot be reproduced off-chain |
-|---|---|
-| **Neutral trust root** | No party in the transaction controls it |
-| **Non-retractable revocation** | A Merkle root makes "we un-revoked it" impossible |
-| **Composability** | A smart contract can *read* the attestation and gate on it |
+| Property                       | Why it cannot be reproduced off-chain                      |
+| ------------------------------ | ---------------------------------------------------------- |
+| **Neutral trust root**         | No party in the transaction controls it                    |
+| **Non-retractable revocation** | A Merkle root makes "we un-revoked it" impossible          |
+| **Composability**              | A smart contract can _read_ the attestation and gate on it |
 
 > A database cannot be read by a smart contract.
 > That is the difference between a report and a primitive.
@@ -144,15 +145,15 @@ read it and price it. A Postgres row can't do either."
 
 ## Slide 7 — This is not a weekend prototype
 
-| Metric | Number |
-|---|---|
-| Contract tests | **242** test functions — unit, invariant, fuzz, adversarial |
-| Real TLS hosts scanned → estates | **277** → **42** host-disjoint CBOMs |
-| Real code corpus | **17,171** files, 58 sources |
-| Code detector, clean held-out | **F1 0.9205** (0% train overlap) |
-| Compliance frameworks | **13** (NIST, CNSA 2.0, FIPS 140-3, PCI DSS 4.0, NIS2, DORA, HIPAA, FISMA, FedRAMP, CMMC, BSI, NCSC, ASD ISM) — 59 rules |
-| API throughput | **147.8 req/s**, p95 **11.3 ms** |
-| Deployed | Base Sepolia (84532) + Vercel |
+| Metric                           | Number                                                                                                                   |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Contract tests                   | **242** test functions — unit, invariant, fuzz, adversarial                                                              |
+| Real TLS hosts scanned → estates | **277** → **42** host-disjoint CBOMs                                                                                     |
+| Real code corpus                 | **17,171** files, 58 sources                                                                                             |
+| Code detector, clean held-out    | **F1 0.9205** (0% train overlap)                                                                                         |
+| Compliance frameworks            | **13** (NIST, CNSA 2.0, FIPS 140-3, PCI DSS 4.0, NIS2, DORA, HIPAA, FISMA, FedRAMP, CMMC, BSI, NCSC, ASD ISM) — 59 rules |
+| API throughput                   | **147.8 req/s**, p95 **11.3 ms**                                                                                         |
+| Deployed                         | Base Sepolia (84532) + Vercel                                                                                            |
 
 **Speaker:** "I want to be careful here, because judges should be suspicious of
 hackathon metrics. These are out-of-sample numbers with the train/eval split
@@ -184,14 +185,14 @@ inventory. Everything after this slide is depth on something already shipped.
 
 ## Slide 9 — Business model
 
-| Layer | Who pays | Price |
-|---|---|---|
-| **Open** | Nobody — MIT, free forever | $0 |
-| **Validity report** | Security lead whose board wants a number | $15k–40k / engagement |
-| **Certification** | Organisation needing annual proof | $60k–250k / yr by estate |
-| **OEM licence** | Scanner vendors needing the validity gate | from $250k / yr |
+| Layer               | Who pays                                  | Price                    |
+| ------------------- | ----------------------------------------- | ------------------------ |
+| **Open**            | Nobody — MIT, free forever                | $0                       |
+| **Validity report** | Security lead whose board wants a number  | $15k–40k / engagement    |
+| **Certification**   | Organisation needing annual proof         | $60k–250k / yr by estate |
+| **OEM licence**     | Scanner vendors needing the validity gate | from $250k / yr          |
 
-**Why annual, not per-seat:** assurance is a property of an *estate*, not a
+**Why annual, not per-seat:** assurance is a property of an _estate_, not a
 login. And the on-chain record is **not portable** — switching means abandoning
 verified history.
 
@@ -208,7 +209,7 @@ starting your audit trail from zero."
 - **No incumbent publishes pricing at any tier** — IBM is consulting-locked,
   SandboxAQ sells unit-billed enterprise contracts
 - **Regulatory forcing function**, not a growth bet: OMB M-26-15 requires
-  agencies to maintain cryptographic inventories *with evidence*
+  agencies to maintain cryptographic inventories _with evidence_
 
 **Wedge:** free one-command scan → CI gate → first validity report → annual
 certification → OEM.
@@ -221,12 +222,12 @@ who supplies the evidence format."
 
 ## Slide 11 — Unit economics
 
-| Metric | Value |
-|---|---|
-| Gross margin | 85% (12% expert labelling + 3% anchoring) |
-| CAC payback | 1.9 months at one deal per SE-month |
-| At 4× worse sales | 5.3 months, LTV/CAC 6.8× |
-| $1M ARR | **6 logos** |
+| Metric            | Value                                     |
+| ----------------- | ----------------------------------------- |
+| Gross margin      | 85% (12% expert labelling + 3% anchoring) |
+| CAC payback       | 1.9 months at one deal per SE-month       |
+| At 4× worse sales | 5.3 months, LTV/CAC 6.8×                  |
+| $1M ARR           | **6 logos**                               |
 
 **The stress test is the point.** 19× LTV/CAC looks like a pitch, so show the
 row a sceptic would ask for: at a quarter of the sales productivity the business
@@ -266,7 +267,9 @@ found problems in our own code we published them."
 ## Slide 13 — Close
 
 > ## The migration is mandatory.
+>
 > ## The deadline is fixed.
+>
 > ## Right now, only organisations that can afford Big Four consulting can execute it.
 >
 > **Q-Trust makes the inventory free, the ranking honest, and the proof checkable

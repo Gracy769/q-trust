@@ -8,6 +8,7 @@ Output: CRITICAL etc.
 
 NIST frames PQC migration around protecting data from future quantum attacks.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -36,5 +37,17 @@ def hndl_risk(f: HNDLFeatures) -> Dict[str, Any]:
     if f.network_exposed:
         score += 10
     score = min(100, score + f.attacker_attractiveness * 3)
-    level = "CRITICAL" if score >= 80 else "HIGH" if score >= 60 else "MEDIUM" if score >= 40 else "LOW"
-    return {"hndl_score": score, "level": level, "reason": f"{f.algorithm} + {f.data_lifetime_years}y lifetime + {f.data_classification}"}
+    level = (
+        "CRITICAL"
+        if score >= 80
+        else "HIGH"
+        if score >= 60
+        else "MEDIUM"
+        if score >= 40
+        else "LOW"
+    )
+    return {
+        "hndl_score": score,
+        "level": level,
+        "reason": f"{f.algorithm} + {f.data_lifetime_years}y lifetime + {f.data_classification}",
+    }

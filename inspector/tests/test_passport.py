@@ -29,12 +29,23 @@ from qtrust_inspector.passport import (
 
 def _estate() -> list[AssetFinding]:
     return [
-        AssetFinding(asset_type="tls_certificate", host="api.demo.io", port=443,
-                     algorithm="RSA", key_size=2048),
-        AssetFinding(asset_type="tls_certificate", host="legacy.demo.io", port=443,
-                     algorithm="RSA", key_size=1024),
-        AssetFinding(asset_type="ssh_host_key", host="bastion.demo.io", port=22,
-                     algorithm="Ed25519"),
+        AssetFinding(
+            asset_type="tls_certificate",
+            host="api.demo.io",
+            port=443,
+            algorithm="RSA",
+            key_size=2048,
+        ),
+        AssetFinding(
+            asset_type="tls_certificate",
+            host="legacy.demo.io",
+            port=443,
+            algorithm="RSA",
+            key_size=1024,
+        ),
+        AssetFinding(
+            asset_type="ssh_host_key", host="bastion.demo.io", port=22, algorithm="Ed25519"
+        ),
         AssetFinding(asset_type="signing_key", host="release", algorithm="ML-DSA-65"),
         AssetFinding(asset_type="file_key", host="backup.enc", algorithm="AES-256"),
     ]
@@ -195,7 +206,9 @@ def test_resigning_after_an_edit_produces_a_valid_but_different_document():
     resigned = sign_passport(passport, private_key)
 
     assert verify_passport(resigned)["valid"] is True
-    assert verify_passport(resigned, trust_anchor_public_key=public_key)["signature_trusted"] is True
+    assert (
+        verify_passport(resigned, trust_anchor_public_key=public_key)["signature_trusted"] is True
+    )
 
     _, other_key = generate_keypair()
     pinned = verify_passport(resigned, trust_anchor_public_key=other_key)
@@ -284,8 +297,11 @@ def test_reads_a_real_cyclonedx_cbom():
                 "name": "tls_certificate:pki/api-gateway-rsa2048.pem",
                 "cryptoProperties": {
                     "assetType": "certificate",
-                    "algorithmProperties": {"name": "RSA-2048", "scheme": "RSA-2048",
-                                            "strength": "2048"},
+                    "algorithmProperties": {
+                        "name": "RSA-2048",
+                        "scheme": "RSA-2048",
+                        "strength": "2048",
+                    },
                     "quantumSafe": False,
                     "certificates": [
                         {

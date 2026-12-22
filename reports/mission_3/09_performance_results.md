@@ -8,21 +8,21 @@ stays deterministic.
 
 ## Environment
 
-| Item | Value |
-|---|---|
-| Machine | Apple M5 Pro, 18 cores |
-| OS | macOS 26.3 |
-| Runtime | Node v23.9.0, vitest 4.1.12 |
-| Method | `performance.now()` medians over 9 warm runs; cold = first call in process; HTTP = Fastify `inject` (in-process, no sockets) |
+| Item    | Value                                                                                                                        |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Machine | Apple M5 Pro, 18 cores                                                                                                       |
+| OS      | macOS 26.3                                                                                                                   |
+| Runtime | Node v23.9.0, vitest 4.1.12                                                                                                  |
+| Method  | `performance.now()` medians over 9 warm runs; cold = first call in process; HTTP = Fastify `inject` (in-process, no sockets) |
 
 ## Snippet scan (regex engine, `scanCodeSnippet` direct)
 
-| Lines | Bytes | Cold ms | Warm median ms | Warm min ms |
-|---|---|---|---|---|
-| 10 | 207 | 1.59 | 0.01 | 0.01 |
-| 200 | 4,544 | 0.14 | 0.08 | 0.06 |
-| 1,000 | 23,920 | 0.36 | 0.24 | 0.21 |
-| 4,000 | 105,509 | 0.89 | 0.91 | 0.88 |
+| Lines | Bytes   | Cold ms | Warm median ms | Warm min ms |
+| ----- | ------- | ------- | -------------- | ----------- |
+| 10    | 207     | 1.59    | 0.01           | 0.01        |
+| 200   | 4,544   | 0.14    | 0.08           | 0.06        |
+| 1,000 | 23,920  | 0.36    | 0.24           | 0.21        |
+| 4,000 | 105,509 | 0.89    | 0.91           | 0.88        |
 
 Raw: `evidence/perf-snippet-scan.txt`. Scaling is linear in input size
 (single pass, 14 regexes/line) — no quadratic blowup at the 64 KiB cap

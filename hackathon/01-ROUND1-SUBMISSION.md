@@ -2,7 +2,7 @@
 
 **Project:** Q-Trust — Decentralised Post-Quantum Trust Infrastructure
 **Track:** **TRK-02 Public Goods — frozen 2026-12-12.** The rules lock the track for Round 2, so this is a decision, not a preference: submit the Public Goods answers below and ignore every other framing in this repository. The Open Innovation and DeFi sections further down are archive only.
-**One line:** *Certificate Transparency for the post-quantum transition — a neutral, verifiable public record of which systems are still quantum-vulnerable.*
+**One line:** _Certificate Transparency for the post-quantum transition — a neutral, verifiable public record of which systems are still quantum-vulnerable._
 **Deadline:** **24 December 2026, 23:59 IST** — the organiser extended registrations and Round 1 submissions; re-verified on defy.daocommunity.in and Unstop on 2026-12-14. **Submit by 22 Dec anyway**; two days of margin costs nothing and a day late voids the entry.
 **Repo:** https://github.com/humoge7502/q-trust
 **Live:** https://q-trust-nu.vercel.app · contracts on Base Sepolia (84532)
@@ -11,30 +11,30 @@
 
 ### Re-verified 2026-12-11 — every number here is checked, not remembered
 
-| Claim made in this submission | Status |
-|---|---|
-| 10 UUPS registries + a governance contract in code, 7-day timelock | **true** — 11 `.sol` files in `contracts/src` (10 registries + `QTrustGovernance`) |
-| 8 registries live on Base Sepolia (84532) | **true** — all 8 return bytecode via `eth_getCode` |
-| `assetCount()` = 4 assets anchored | **true** — via a public RPC, no key (`hackathon/demo/prove_composability.py`) |
-| 13 compliance frameworks / 59 rules | **true** — counted per evaluator: 6·6·5·4·3·3·3·5·6·5·5·4·4 |
-| Offline demo: scan → attest → verify → tamper | **true** — `hackathon/demo/run_demo.py` passes in ~4 s with no network |
-| CycloneDX 1.7 CBOM | **true** — `specVersion: "1.7"` |
-| `qtrust-inspector` on PyPI | **true** — 2.2.1 live (the README said “pending” until this check) |
-| `qtrust-sdk` on PyPI | **true** — 2.3.1 live |
-| Live routes `/`, `/scanner`, `/v`, `/certify`, `/pricing`, `/research` | **200** |
-| `/ledger`, `/passport`, `/pqc-lab` | **404 on the live site** — merged to `main` (PR #175) but the site has not been rebuilt since. Call them “in this repository”, and redeploy before linking them. |
+| Claim made in this submission                                          | Status                                                                                                                                                           |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 10 UUPS registries + a governance contract in code, 7-day timelock     | **true** — 11 `.sol` files in `contracts/src` (10 registries + `QTrustGovernance`)                                                                               |
+| 8 registries live on Base Sepolia (84532)                              | **true** — all 8 return bytecode via `eth_getCode`                                                                                                               |
+| `assetCount()` = 4 assets anchored                                     | **true** — via a public RPC, no key (`hackathon/demo/prove_composability.py`)                                                                                    |
+| 13 compliance frameworks / 59 rules                                    | **true** — counted per evaluator: 6·6·5·4·3·3·3·5·6·5·5·4·4                                                                                                      |
+| Offline demo: scan → attest → verify → tamper                          | **true** — `hackathon/demo/run_demo.py` passes in ~4 s with no network                                                                                           |
+| CycloneDX 1.7 CBOM                                                     | **true** — `specVersion: "1.7"`                                                                                                                                  |
+| `qtrust-inspector` on PyPI                                             | **true** — 2.2.1 live (the README said “pending” until this check)                                                                                               |
+| `qtrust-sdk` on PyPI                                                   | **true** — 2.3.1 live                                                                                                                                            |
+| Live routes `/`, `/scanner`, `/v`, `/certify`, `/pricing`, `/research` | **200**                                                                                                                                                          |
+| `/ledger`, `/passport`, `/pqc-lab`                                     | **404 on the live site** — merged to `main` (PR #175) but the site has not been rebuilt since. Call them “in this repository”, and redeploy before linking them. |
 
 ### Model of record — one set of numbers, checked against the artifacts
 
 Judges comparing the repo, the Hugging Face model card and the deck have found three different F1 values. This table is the reconciliation, and it is the only version to quote.
 
-| Item | Value |
-|---|---|
-| Detector of record | CodeBERTa v4, fine-tuned on corpus v4 (17,171 files / 58 sources) |
-| Public checkpoint | `KRISHNAPURI/q-trust-crypto-detector` — `deploy/hf-space/index.html` loads that repo in the browser (`transformers.js`, gate 0.50, 256 tokens); the legacy `KRISHNAPURI/q-trust-codebert` is kept for lineage only |
-| Evaluation split | repo-disjoint v4 split, pinned digest, **0 % train/eval path overlap**; 1,779 unique paths after de-duplication |
-| Clean result | **F1 0.9205** de-duplicated (P 0.9264 / R 0.9146) · **0.9235** native · 0.9167–0.9223 across de-dup policies |
-| Artifacts | `qtrust_ai/artifacts/training_report_v4.json` · `eval_dedup_v4.json` · `ensemble_scores_v4_{pinned,native}.json` (E-14/E-15/E-16) |
+| Item                    | Value                                                                                                                                                                                                                                                           |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Detector of record      | CodeBERTa v4, fine-tuned on corpus v4 (17,171 files / 58 sources)                                                                                                                                                                                               |
+| Public checkpoint       | `KRISHNAPURI/q-trust-crypto-detector` — `deploy/hf-space/index.html` loads that repo in the browser (`transformers.js`, gate 0.50, 256 tokens); the legacy `KRISHNAPURI/q-trust-codebert` is kept for lineage only                                              |
+| Evaluation split        | repo-disjoint v4 split, pinned digest, **0 % train/eval path overlap**; 1,779 unique paths after de-duplication                                                                                                                                                 |
+| Clean result            | **F1 0.9205** de-duplicated (P 0.9264 / R 0.9146) · **0.9235** native · 0.9167–0.9223 across de-dup policies                                                                                                                                                    |
+| Artifacts               | `qtrust_ai/artifacts/training_report_v4.json` · `eval_dedup_v4.json` · `ensemble_scores_v4_{pinned,native}.json` (E-14/E-15/E-16)                                                                                                                               |
 | **Not quoted anywhere** | Not reproduced, so never a result: **F1 0.9525** (no threshold on the shipped weights reaches it). Also retracted: **F1 0.9395** — v1, whose eval set was 87.6 % paths it had trained on. Both survive only as history in `paper/REANALYSIS.md` and `/research` |
 
 The planner is a separate claim and stays separate: τ_b **0.7168** against the doctrine's **0.7210** is a **tie, not an improvement** (0 wins / 41 ties / 1 loss), while the outcome-objective re-baseline (ratio 1.0000 vs 1.0473, p = 1.7e-08, on simulator-derived labels; Smith's rule ties it) is the planner claim that does hold. Do not merge the two into one "performance" line.
@@ -93,9 +93,9 @@ The base layer is a public good in the strict sense: the scanner is MIT-licensed
 Two properties are load-bearing and cannot be reproduced off-chain:
 
 - **Non-retractable revocation.** If an attestation is withdrawn because a key was compromised, that withdrawal must be globally visible and must not be quietly reversible by the issuer. A Merkle-rooted revocation anchor makes "we un-revoked it" impossible.
-- **Composability.** Because the attestation is a public on-chain record, *other protocols can read it*. A lending market can require a valid PQC attestation before extending credit; an exchange can gate listing on it. A database cannot be read by a smart contract. This is the difference between a report and a primitive.
+- **Composability.** Because the attestation is a public on-chain record, _other protocols can read it_. A lending market can require a valid PQC attestation before extending credit; an exchange can gate listing on it. A database cannot be read by a smart contract. This is the difference between a report and a primitive.
 
-**What stays off-chain, deliberately:** source code, the full CBOM, AI analysis and migration recommendations never go on-chain. The chain carries only the evidence root, issuer, timestamp, revocation status and policy commitments — integrity, provenance and revocation that anyone can check without trusting our database or seeing anyone's source. The public face of that record is the **Quantum Readiness Passport**: a minimal, signed, expiring statement of what was found, what still needs migrating, and what has been *verified* migrated (built and tested in this repository; it ships on the live site with the next deployment — see the route table above). A passport is evidence-backed assessment of specified controls, not a certification that a protocol is safe, and we word it that way.
+**What stays off-chain, deliberately:** source code, the full CBOM, AI analysis and migration recommendations never go on-chain. The chain carries only the evidence root, issuer, timestamp, revocation status and policy commitments — integrity, provenance and revocation that anyone can check without trusting our database or seeing anyone's source. The public face of that record is the **Quantum Readiness Passport**: a minimal, signed, expiring statement of what was found, what still needs migrating, and what has been _verified_ migrated (built and tested in this repository; it ships on the live site with the next deployment — see the route table above). A passport is evidence-backed assessment of specified controls, not a certification that a protocol is safe, and we word it that way.
 
 This is not a hypothetical. Anyone can verify it right now with a public RPC and no permission from us — the identical four bytes of calldata a Solidity contract would emit:
 
@@ -115,7 +115,7 @@ There is nothing to authorise and no API key to request. That is what "composabl
 
 **How it keeps running:** open core plus assurance engagements. The scanner drives adoption, the certification drives revenue, and the on-chain record drives retention — a certified organisation cannot port its verified history to a competitor, so renewal compounds. Cost of goods is dominated by expert review, which the protocol's own labelling scheduler reduces by 24–42%.
 
-**The economics of a single customer.** At the published mid-band price of $155k for annual certification, gross margin is 85% — cost of goods is expert labelling (12%) plus anchoring and verification (3%). Modelled against one closed deal per solutions-engineer month, that is a 19× lifetime-to-acquisition ratio and a two-month payback. Those ratios are flattering, so we stress-tested them: at a *quarter* of that sales productivity the payback is still five months and the ratio still 7×. **Six customers is $1M ARR.** The business does not need a large market — it needs six organisations with an audit deadline.
+**The economics of a single customer.** At the published mid-band price of $155k for annual certification, gross margin is 85% — cost of goods is expert labelling (12%) plus anchoring and verification (3%). Modelled against one closed deal per solutions-engineer month, that is a 19× lifetime-to-acquisition ratio and a two-month payback. Those ratios are flattering, so we stress-tested them: at a _quarter_ of that sales productivity the payback is still five months and the ratio still 7×. **Six customers is $1M ARR.** The business does not need a large market — it needs six organisations with an audit deadline.
 
 We are explicit that these are modelled figures, not measured ones: the published price is a hypothesis until someone pays it, and no organisation pays for Q-Trust yet. What the model does establish is that the constraint on this business is demand, not margin — and demand is created by a regulatory deadline that has already passed for some agencies.
 
@@ -149,32 +149,32 @@ for 24 hours rather than promised and half-delivered.
 
 These are merged into `main` with their tests and are worth naming when a judge asks how deep the build goes. The deployed site has **not** been rebuilt since the merge, so describe them as "in the repository", never as live demo links:
 
-| Capability | Where | Status |
-|---|---|---|
-| NIST **OSCAL 1.1.2** assessment export alongside CycloneDX + SARIF | `backend/src/routes/scanner.ts` | built, tested — merged to `main` |
-| **Outcome-optimal planner**: exact subset-DP over quantum-risk-days with a Risk/Speed/Budget Pareto frontier (`POST /v1/plan/objective`) | `backend/src/services/planner-embedded.ts` | built, tested — merged to `main` |
-| **Quantum Readiness Passport**: separates discovered / needs-review / planned / independently verified, and never counts a plan as a completed migration | `inspector/qtrust_inspector/passport.py`, `/passport` page | built, tested — merged to `main` |
-| **Live FIPS 203/204/205 probe lab**: ML-KEM, ML-DSA, SLH-DSA keygen / encapsulate / sign, plus a 1-byte tamper rejection | `backend/src/services/pqc-lab.ts`, `/pqc-lab` | built, tested — merged to `main` |
-| **Public Trust Ledger** + Base Sepolia transaction-hash verifier | `frontend/src/app/ledger`, `backend/src/services/verify.ts` | built, tested — merged to `main` |
-| **AI remediation advisor** with a deterministic NIST/CNSA fallback (`POST /v1/advise`) | `backend/src/services/advisor.ts` | built; runs with no key via the fallback |
+| Capability                                                                                                                                               | Where                                                       | Status                                   |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------- |
+| NIST **OSCAL 1.1.2** assessment export alongside CycloneDX + SARIF                                                                                       | `backend/src/routes/scanner.ts`                             | built, tested — merged to `main`         |
+| **Outcome-optimal planner**: exact subset-DP over quantum-risk-days with a Risk/Speed/Budget Pareto frontier (`POST /v1/plan/objective`)                 | `backend/src/services/planner-embedded.ts`                  | built, tested — merged to `main`         |
+| **Quantum Readiness Passport**: separates discovered / needs-review / planned / independently verified, and never counts a plan as a completed migration | `inspector/qtrust_inspector/passport.py`, `/passport` page  | built, tested — merged to `main`         |
+| **Live FIPS 203/204/205 probe lab**: ML-KEM, ML-DSA, SLH-DSA keygen / encapsulate / sign, plus a 1-byte tamper rejection                                 | `backend/src/services/pqc-lab.ts`, `/pqc-lab`               | built, tested — merged to `main`         |
+| **Public Trust Ledger** + Base Sepolia transaction-hash verifier                                                                                         | `frontend/src/app/ledger`, `backend/src/services/verify.ts` | built, tested — merged to `main`         |
+| **AI remediation advisor** with a deterministic NIST/CNSA fallback (`POST /v1/advise`)                                                                   | `backend/src/services/advisor.ts`                           | built; runs with no key via the fallback |
 
-The honest sentence for the pitch: *"The scanner, the planner, the attestation and the offline verifier are live today. The Passport, the PQC lab and the Trust Ledger are merged into `main` and ship with the next deployment."*
+The honest sentence for the pitch: _"The scanner, the planner, the attestation and the offline verifier are live today. The Passport, the PQC lab and the Trust Ledger are merged into `main` and ship with the next deployment."_
 
 ---
 
 ## Public artifacts a judge can verify in ten seconds
 
-Not claims — links. Every one of these resolves today, and the two quantitative ones are deliberately stated at their *audited* value rather than their best value.
+Not claims — links. Every one of these resolves today, and the two quantitative ones are deliberately stated at their _audited_ value rather than their best value.
 
-| What | Where | How to check it |
-|---|---|---|
-| Live product | https://q-trust-nu.vercel.app | Loads the production build (18 routes). |
-| Eight registries on Base Sepolia | `0x9872…32BC` and seven others (listed in Q4) | Any BaseScan query on chain 84532 returns bytecode for all eight. |
-| Offline verification | `cd sdk && python -m qtrust.bundle ../bundle.json` | Verifies a signed bundle with no network, no account, no web3 dependency. Run it from `sdk/` — at the repo root the ML-factory `qtrust/` package shadows the SDK (fixed in the README and checked 2026-12-11). |
-| Published packages | `pip install qtrust-inspector` · `pip install qtrust-sdk` | Both resolve on PyPI (2.2.1 / 2.3.1); no clone needed to run the scanner. |
-| Discovery model | https://huggingface.co/KRISHNAPURI/q-trust-crypto-detector | v4, clean held-out **F1 0.9205** at **0 % train/eval path overlap**. |
-| Training corpus | https://huggingface.co/datasets/KRISHNAPURI/q-trust-datasets | Public, ~940 downloads. |
-| Browser scanner | https://huggingface.co/spaces/KRISHNAPURI/q-trust-scanner | Runs the quantised ONNX model client-side; nothing is uploaded. |
+| What                             | Where                                                        | How to check it                                                                                                                                                                                                |
+| -------------------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Live product                     | https://q-trust-nu.vercel.app                                | Loads the production build (18 routes).                                                                                                                                                                        |
+| Eight registries on Base Sepolia | `0x9872…32BC` and seven others (listed in Q4)                | Any BaseScan query on chain 84532 returns bytecode for all eight.                                                                                                                                              |
+| Offline verification             | `cd sdk && python -m qtrust.bundle ../bundle.json`           | Verifies a signed bundle with no network, no account, no web3 dependency. Run it from `sdk/` — at the repo root the ML-factory `qtrust/` package shadows the SDK (fixed in the README and checked 2026-12-11). |
+| Published packages               | `pip install qtrust-inspector` · `pip install qtrust-sdk`    | Both resolve on PyPI (2.2.1 / 2.3.1); no clone needed to run the scanner.                                                                                                                                      |
+| Discovery model                  | https://huggingface.co/KRISHNAPURI/q-trust-crypto-detector   | v4, clean held-out **F1 0.9205** at **0 % train/eval path overlap**.                                                                                                                                           |
+| Training corpus                  | https://huggingface.co/datasets/KRISHNAPURI/q-trust-datasets | Public, ~940 downloads.                                                                                                                                                                                        |
+| Browser scanner                  | https://huggingface.co/spaces/KRISHNAPURI/q-trust-scanner    | Runs the quantised ONNX model client-side; nothing is uploaded.                                                                                                                                                |
 
 **Why the model number matters:** the first version of this classifier reported F1 0.9395. Our own leakage audit then found 87.6 % of its evaluation paths were inside its training set. We retrained on a repo-disjoint split, published the audit, and now quote the lower, honest number — the retired checkpoint's model card says so in its first line. We would rather show a judge the audit than a better-looking number that would not survive one.
 
@@ -207,7 +207,7 @@ being confined to identity/governance infrastructure. That is a fair point and
 the two framings are close — but they are not the same submission, and the rules
 lock the track for Round 2.
 
-**What actually changes:** the *product* is identical. The *justification* shifts
+**What actually changes:** the _product_ is identical. The _justification_ shifts
 from "this record should be neutral public infrastructure" to "this is a new
 security layer for decentralised systems, and no existing tool covers the
 discovery-to-attestation path." Open Innovation asks you to be ambitious; Public
@@ -244,7 +244,7 @@ evidence record hashed into a sorted-pair Merkle root, signed with Ed25519, and
 anchored on Base L2 — verifiable offline by anyone holding the issuer key.
 
 The output is a **Quantum Readiness Passport**: a signed statement of what was
-found, how much needs migrating, and how much has been *verified* as migrated.
+found, how much needs migrating, and how much has been _verified_ as migrated.
 The score is arithmetic a reader can recompute from the counts in the same
 document, and a migration only counts once it carries a transaction hash.
 
@@ -308,7 +308,7 @@ bigger claim with the same 24 hours.
 
 **The reframe:** stop selling compliance, sell a DeFi risk input. Add a `qFactor` — a collateral haircut derived from an on-chain-verified PQC attestation. A lending market reads the borrower's attestation, sees RSA-2048 keys on their signing infrastructure, and prices the loan accordingly, exactly as it prices oracle risk today.
 
-**What changes in the answers:** Q3 becomes "quantum risk is unpriced collateral risk; DeFi already prices oracle, smart-contract and liquidation risk, but not the cryptographic assumption underneath every signature." Q4 becomes much stronger — the attestation is only useful to a lending protocol *because* it is on-chain and readable by a contract, which is a cleaner Web3 justification than the compliance framing. Q5 changes from certification fees to protocol fees on collateral.
+**What changes in the answers:** Q3 becomes "quantum risk is unpriced collateral risk; DeFi already prices oracle, smart-contract and liquidation risk, but not the cryptographic assumption underneath every signature." Q4 becomes much stronger — the attestation is only useful to a lending protocol _because_ it is on-chain and readable by a contract, which is a cleaner Web3 justification than the compliance framing. Q5 changes from certification fees to protocol fees on collateral.
 
 **What it costs:** you must ship a working `qFactor` consumer in 24 hours. The registries and the attestation already exist, so it is a new contract plus a demo UI — feasible, but it is the whole ballgame if you pick it.
 

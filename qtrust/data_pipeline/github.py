@@ -4,6 +4,7 @@ GitHub/GitLab ingestion — §2/§25/§60 Phase 1.
 Fetches real repositories, extracts build/dependency metadata, AST-ready file tree.
 Uses GitHub tarball API (no token needed for public repos; rate-limited).
 """
+
 from __future__ import annotations
 
 import shutil

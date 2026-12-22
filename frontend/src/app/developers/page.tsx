@@ -13,7 +13,8 @@ export const metadata: Metadata = {
 };
 
 const API_BASE = "https://qtrust-backend.vercel.app/api";
-const EXAMPLE_ASSET = "0x125fad1d7f435ea1dfeb014bdcbbbe0636fe7043b1e4e4ac90975768e3d1a349";
+const EXAMPLE_ASSET =
+  "0x125fad1d7f435ea1dfeb014bdcbbbe0636fe7043b1e4e4ac90975768e3d1a349";
 const EXAMPLE_ORG = "0xE610569aE0352DC3262419bb051a86145f52875c";
 
 const QUICKSTART = `# 1. Is the service healthy? (no key required)
@@ -69,14 +70,18 @@ export default function DevelopersPage() {
           className="relative overflow-hidden border-b border-white/10"
           aria-labelledby="dev-heading"
         >
-          <div className="hero-grid pointer-events-none absolute inset-0" aria-hidden="true" />
+          <div
+            className="hero-grid pointer-events-none absolute inset-0"
+            aria-hidden="true"
+          />
           <div className="relative mx-auto max-w-[88rem] px-5 pb-16 pt-16 sm:px-8 sm:pt-24 lg:px-12 lg:pb-24 lg:pt-28">
             <Eyebrow>For developers</Eyebrow>
             <h1
               id="dev-heading"
               className="mt-6 max-w-4xl text-[clamp(2.6rem,6vw,5.6rem)] font-semibold leading-[0.9] tracking-[-0.06em] text-night-ink"
             >
-              Build on a <span className="text-quantum-soft">verifiable</span> migration layer.
+              Build on a <span className="text-quantum-soft">verifiable</span>{" "}
+              migration layer.
             </h1>
             <p className="mt-7 max-w-2xl text-base leading-7 text-night-ink-soft sm:text-lg sm:leading-8">
               Q-Trust exposes a public API for the parts that should be open —
@@ -115,7 +120,10 @@ export default function DevelopersPage() {
                 className="inline-flex items-center gap-1 text-quantum-soft transition hover:text-night-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft"
               >
                 Full API reference
-                <ArrowTopRightOnSquareIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                <ArrowTopRightOnSquareIcon
+                  className="h-3.5 w-3.5"
+                  aria-hidden="true"
+                />
               </a>
             </p>
           </div>
@@ -161,7 +169,10 @@ export default function DevelopersPage() {
           </div>
         </section>
 
-        <section className="bg-night text-night-ink" aria-labelledby="dev-cta-heading">
+        <section
+          className="bg-night text-night-ink"
+          aria-labelledby="dev-cta-heading"
+        >
           <div className="mx-auto max-w-[88rem] px-5 py-16 sm:px-8 lg:px-12">
             <Reveal>
               <div className="flex flex-col justify-between gap-8 border-t border-white/15 pt-8 lg:flex-row lg:items-end">
@@ -169,7 +180,8 @@ export default function DevelopersPage() {
                   id="dev-cta-heading"
                   className="max-w-3xl text-3xl font-semibold leading-[0.95] tracking-[-0.05em] sm:text-5xl"
                 >
-                  Verify it. <span className="text-quantum-soft">Then build on it.</span>
+                  Verify it.{" "}
+                  <span className="text-quantum-soft">Then build on it.</span>
                 </h2>
                 <div className="flex flex-wrap gap-3">
                   <Link

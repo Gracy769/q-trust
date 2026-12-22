@@ -39,4 +39,4 @@ curl -s http://localhost:3001/v1/relay/cbom-nonce/0xYourAddr | jq
 
 The indexer backfills from the chain; reorgs are detected and replayed automatically.
 
-*Last verified: 2026-08-27 · against commit f02d106 · verifier: ./scripts/verify_all.sh*
+_Last verified: 2026-08-27 · against commit f02d106 · verifier: ./scripts/verify_all.sh_

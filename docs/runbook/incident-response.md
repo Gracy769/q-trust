@@ -6,11 +6,11 @@ matrix and follow the linked playbook.
 
 ## Severity matrix
 
-| Severity | Definition | Examples | Response target |
-|---|---|---|---|
+| Severity | Definition                                                         | Examples                                                                                                                  | Response target                                                       |
+| -------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | **SEV1** | Contract exploit, fund/data integrity loss, active attack on-chain | Exploit draining a registry, malicious upgrade, broken signature verification, reorg deep enough to rewrite settled state | Page immediately, respond 24/7, public disclosure decision within 24h |
-| **SEV2** | Core service down, writes blocked | Relayer down (`/health` reports no relayer), all RPC endpoints unhealthy, Postgres lost, API process crash-looping | Respond within 1h business hours / 4h otherwise |
-| **SEV3** | Degraded but functional | Elevated 5xx ratio, p99 latency > 1s, indexer lag > 50 blocks, relay rate-limit surges | Next business day |
+| **SEV2** | Core service down, writes blocked                                  | Relayer down (`/health` reports no relayer), all RPC endpoints unhealthy, Postgres lost, API process crash-looping        | Respond within 1h business hours / 4h otherwise                       |
+| **SEV3** | Degraded but functional                                            | Elevated 5xx ratio, p99 latency > 1s, indexer lag > 50 blocks, relay rate-limit surges                                    | Next business day                                                     |
 
 Escalation: see [Escalation contacts](#escalation-contacts).
 
@@ -62,26 +62,27 @@ targeting `DEFAULT_ADMIN_ROLE` are rejected by governance by design.
 
 ### 2. Freeze the perimeter
 
-* Set `NODE_ENV=production` API keys are already enforced — rotate
+- Set `NODE_ENV=production` API keys are already enforced — rotate
   `QTRUST_API_KEYS` in `.env` and `docker compose up -d api webhook` if write
   abuse is suspected.
-* Stop relaying entirely by stopping the containers:
+- Stop relaying entirely by stopping the containers:
   `docker compose stop api webhook` — users' signed payloads simply fail;
   nothing on-chain is affected because every write requires a user signature.
 
 ### 3. Assess and preserve evidence
 
-* Export recent events for the affected contract:
+- Export recent events for the affected contract:
 
   ```bash
   cast logs --from-block <START> --to-block latest \
     --address $QTRUST_ASSET_REGISTRY_ADDRESS --rpc-url $RPC_URL > incident-logs.json
   ```
-* Snapshot the database before touching anything:
+
+- Snapshot the database before touching anything:
   `docker exec qtrust-postgres pg_dump -U qtrust qtrust > incident-$(date +%F).sql`
-* Preserve the deployed bytecode + compiler metadata for later diffing
+- Preserve the deployed bytecode + compiler metadata for later diffing
   (`cast code <proxy>`), plus the `broadcast/` directory of the last deploy.
-* Do **not** propose an upgrade until the root cause is understood — a hasty
+- Do **not** propose an upgrade until the root cause is understood — a hasty
   UUPS upgrade can destroy evidence stored in storage slots.
 
 ### 4. Coordinate disclosure
@@ -109,10 +110,10 @@ approved by the escalation contacts below.
 gasless flow (`postAuditSigned`, `attestProductSigned`, `registerCBOMSigned`,
 `recordMigrationSigned`) verifies an **EIP-712 signature made by the user**
 (vendor/org/auditor) against the contract's domain separator, checks the
-user's per-address nonce, and records *the signer* as the actor. The relayer
+user's per-address nonce, and records _the signer_ as the actor. The relayer
 only pays gas and submits calldata — **it cannot forge submissions**, even
 when its key is stolen. Worst case exposure is: attacker spends the relayer's
-gas submitting arbitrary *valid, previously user-signed* payloads, or spams
+gas submitting arbitrary _valid, previously user-signed_ payloads, or spams
 the mempool with reverting calls (users lose nothing but the relayer burns
 gas).
 
@@ -129,7 +130,7 @@ gas).
    `AuditPosted`/`ProductAttested`/`CBOMRegistered` logs since the suspected
    compromise window and confirm each event's signer matches an expected
    vendor/org/auditor. Because signatures are user-signed, any unexpected
-   entry implies a *user* key problem, not a relayer problem — escalate that
+   entry implies a _user_ key problem, not a relayer problem — escalate that
    user separately.
 5. Record the rotation in the incident log; consider whether the old key ever
    had on-chain roles (it should not — roles belong to governance/deployer,
@@ -190,13 +191,13 @@ cast logs --address $QTRUST_AUDIT_REGISTRY_ADDRESS \
 > disclosures follow [SECURITY.md](https://github.com/humoge7502/q-trust/blob/main/SECURITY.md)
 > (GitHub private vulnerability reporting).
 
-| Role | Name (fill at deployment) | Contact (fill at deployment) | Hours |
-|---|---|---|---|
-| Incident commander | — | — | 24/7 |
-| Contracts lead (SEV1 owner) | — | — | 24/7 |
-| Backend/infra on-call | — | — | Business hours |
-| Security disclosures | SECURITY.md | GitHub private vulnerability reporting | 24/7 |
-| Comms/PR (SEV1 only) | — | — | Business hours |
+| Role                        | Name (fill at deployment) | Contact (fill at deployment)           | Hours          |
+| --------------------------- | ------------------------- | -------------------------------------- | -------------- |
+| Incident commander          | —                         | —                                      | 24/7           |
+| Contracts lead (SEV1 owner) | —                         | —                                      | 24/7           |
+| Backend/infra on-call       | —                         | —                                      | Business hours |
+| Security disclosures        | SECURITY.md               | GitHub private vulnerability reporting | 24/7           |
+| Comms/PR (SEV1 only)        | —                         | —                                      | Business hours |
 
 Pager integration: point `QTRUST_ALERT_WEBHOOK` (Alertmanager receiver) at
 your paging provider and map `severity=critical` routes to SEV1/SEV2 paging.

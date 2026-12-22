@@ -123,9 +123,7 @@ CNSA2_ALLOWED_ALGORITHMS: set[str] = {
 
 # Case-normalized view of CNSA2_ALLOWED_ALGORITHMS so lookups are uppercase-safe
 # regardless of how the caller spells the algorithm.
-_CNSA2_ALLOWED_UPPER: frozenset[str] = frozenset(
-    algo.upper() for algo in CNSA2_ALLOWED_ALGORITHMS
-)
+_CNSA2_ALLOWED_UPPER: frozenset[str] = frozenset(algo.upper() for algo in CNSA2_ALLOWED_ALGORITHMS)
 
 # Algorithm families that are broken by Shor's algorithm regardless of key size.
 _ASYMMETRIC_FAMILY_MARKERS: tuple[str, ...] = (
@@ -213,7 +211,9 @@ def _lookup_vulnerability(algorithm: str, key_size: int | None = None) -> Quantu
     return _apply_symmetric_key_size(vuln, algo_upper, key_size)
 
 
-def _check_nist_800_131a(algorithm: str, key_size: Optional[int] = None) -> Tuple[bool, Optional[int]]:
+def _check_nist_800_131a(
+    algorithm: str, key_size: Optional[int] = None
+) -> Tuple[bool, Optional[int]]:
     algo_upper = algorithm.upper().replace(" ", "")
     current_year = date.today().year
     if algo_upper in NIST_800_131A_DEPRECATION:
@@ -291,7 +291,12 @@ def _get_recommended_replacement(algorithm: str, vulnerability: QuantumVulnerabi
     if vulnerability == QuantumVulnerability.BROKEN:
         if "RSA" in algo_upper or "DSA" in algo_upper:
             return "ML-DSA-87 or ML-KEM-1024"
-        if "ECDSA" in algo_upper or "ECDH" in algo_upper or "X25519" in algo_upper or "X448" in algo_upper:
+        if (
+            "ECDSA" in algo_upper
+            or "ECDH" in algo_upper
+            or "X25519" in algo_upper
+            or "X448" in algo_upper
+        ):
             return "ML-KEM-1024 for key exchange, ML-DSA-87 for signatures"
         if "ED25519" in algo_upper or "ED448" in algo_upper:
             return "ML-DSA-87"
@@ -343,7 +348,9 @@ def calculate_risk_score(
     overall_score = min(100.0, hndl_score + penalty)
 
     risk_level = _determine_risk_level(overall_score)
-    recommended_action = _get_recommended_action(vulnerability, nist_compliant, cnsa2_compliant, risk_level)
+    recommended_action = _get_recommended_action(
+        vulnerability, nist_compliant, cnsa2_compliant, risk_level
+    )
     recommended_replacement = _get_recommended_replacement(algorithm, vulnerability)
 
     return RiskScore(
@@ -375,10 +382,9 @@ def calculate_risk_score(
 # and by how much data sits behind it. The two numbers are kept separate on
 # purpose so neither is quietly doing the other's job.
 
+
 #: Classical (pre-quantum) weakness of a key, 0-100. 100 = already broken today.
-def _classical_weakness(
-    algorithm: str, key_size: int | None, expired: bool
-) -> float:
+def _classical_weakness(algorithm: str, key_size: int | None, expired: bool) -> float:
     if expired:
         return 100.0
     algo = _normalize_algorithm_name(algorithm or "")
@@ -459,14 +465,11 @@ def calculate_migration_priority(
         return 0.0
 
     exposure = rs.overall_risk_score
-    classical = _classical_weakness(finding.algorithm or "", finding.key_size, bool(finding.expired))
+    classical = _classical_weakness(
+        finding.algorithm or "", finding.key_size, bool(finding.expired)
+    )
     blast = _BLAST_RADIUS.get(finding.asset_type, 50.0)
     data_exposure = min(100.0, max(0, data_sensitivity) * max(0, data_lifetime_years) * 4.0)
 
-    score = (
-        0.35 * exposure
-        + 0.25 * classical
-        + 0.20 * blast
-        + 0.20 * data_exposure
-    )
+    score = 0.35 * exposure + 0.25 * classical + 0.20 * blast + 0.20 * data_exposure
     return round(min(100.0, score), 2)

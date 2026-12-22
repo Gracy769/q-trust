@@ -1,25 +1,25 @@
 # Q-Trust — Developer's Roadmap (measured, not aspirational)
 
-*Written 2026-08-30. Every number below was reproduced in this session on the
-real corpus — none are estimates.*
+_Written 2026-08-30. Every number below was reproduced in this session on the
+real corpus — none are estimates._
 
-*Update 2026-10-26: the CodeBERTa figures below are the **legacy v1 record**.
+_Update 2026-10-26: the CodeBERTa figures below are the **legacy v1 record**.
 A later leakage audit found 87.6 % of its held-out eval paths already present in
 training; the current clean model of record is **v4 on repo-disjoint splits —
 F1 0.9205 de-duplicated (keep_longest, gate 0.50) / 0.9235 native**
 (`qtrust_ai/artifacts/eval_dedup_v4.json`, EXPERIMENTS.md E-14/E-15/E-16).
-Cite v1's 0.9395 only as history, never as the clean result.*
+Cite v1's 0.9395 only as history, never as the clean result._
 
 ## 1. Where the models actually stand (measured today)
 
-| Model | Protocol | Measured result | Interpretation |
-|---|---|---|---|
-| GNN planner v3 | Full **40-fold LOO**, host-disjoint real CBOMs (280 hosts, re-run 2026-09-02 on the deterministic-kernel harness, **30-epoch fine-tune, 2,000 synthetic per fold**, folds sharded across **4 A100s** via `eval_real_cbom_loo.py --fold-start/--fold-end`, merged with `--merge-shards`; 3-fold repro bit-identical) | τ-b **0.7263** vs heuristic **0.7450** (Δ **−0.0188**); random 0.2234 (**+0.503**); **reproduces the doctrine on 38/40 folds** (0 wins / 38 ties / 2 losses — small heavily-tied graphs, n≤8 and n≤13) | Model *reproduces* the doctrine heuristic on essentially every held-out real estate (38/40, Δ≈0); the honest ceiling break requires expert pairwise labels. 60-epoch fine-tunes overfit the synthetic mix (Δ −0.055) — 30 epochs is the operating point. The pre-fix τ-b 0.7377 (39/40) is superseded: deterministic kernels (seeded shuffles, cudnn deterministic, no torch.compile) changed per-fold fine-tune outcomes |
-| RL agent | PPO, 64 vectorized envs, trained on packed real-CBOM estates with **scan-derived risk labels** (RSA-1024 → critical, RSA-2048 → high, expired/near-expiry raise the class), evaluated on 40 packed real-CBOM environments | mean reward **140.34** ± 8.13 vs heuristic **140.62** (Δ −0.28 — **tie**) vs random **136.84** (+**2.6%**); 100% completion, 2/40 wins · 27 ties · 11 losses | **Learns real risk-priority and matches the doctrine on real estates** (archived “beats heuristic 130.20 vs 112.40” was NOT reproducible — the CBOM builder stamped every asset `criticality: medium`, so real environments had zero reward signal; fixed + re-measured 2026-09-02; `pack_graph_cboms` host-set ordering was hash-randomized per process — sorted + re-run, identical across processes) |
-| Anomaly detector | Real CBOMs (277 hosts → 276 assets), 120 epochs, 80% train | **100% detection** (162/162), FPR **2/54** (3.7%) | Strong — real-data trained, improved FPR |
-| CodeBERTa detector (clean, shipped) | Corpus v4: 17,171 files / 58 sources; repo-disjoint eval split (2,238 records → 1,779 unique paths), gate 0.50 | **P 0.9264 / R 0.9146 / F1 0.9205** de-duplicated (keep_longest); **F1 0.9235** on the native split; sensitivity 0.9167–0.9223 across policies (2026-10-25/26, E-14/E-16) | **The current claim** — leakage-audited, de-dup-robust, artifact-pinned by the metric gate; 8,814 crypto files vs v1's 4,431 |
-| CodeBERTa detector v1 (legacy) | Real code corpus (13,973 files incl. SolidiFI/EIPs/WebAuthn), CodeBERTa fine-tune, held-out | Historical P 0.9279 / R 0.9514 / F1 0.9395 (2026-09-01) | **Superseded — do not cite as clean:** 87.6 % of its eval paths overlap training; 0.9395 is the leak-inflated number, kept only as the pre-audit record |
-| Risk / purpose / vendor models | Real corpora (277 hosts / 820 uses / 16 vendors) | trained + anchor-verified (committed report) | Solid |
+| Model                               | Protocol                                                                                                                                                                                                                                                                                                            | Measured result                                                                                                                                                                                        | Interpretation                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GNN planner v3                      | Full **40-fold LOO**, host-disjoint real CBOMs (280 hosts, re-run 2026-09-02 on the deterministic-kernel harness, **30-epoch fine-tune, 2,000 synthetic per fold**, folds sharded across **4 A100s** via `eval_real_cbom_loo.py --fold-start/--fold-end`, merged with `--merge-shards`; 3-fold repro bit-identical) | τ-b **0.7263** vs heuristic **0.7450** (Δ **−0.0188**); random 0.2234 (**+0.503**); **reproduces the doctrine on 38/40 folds** (0 wins / 38 ties / 2 losses — small heavily-tied graphs, n≤8 and n≤13) | Model _reproduces_ the doctrine heuristic on essentially every held-out real estate (38/40, Δ≈0); the honest ceiling break requires expert pairwise labels. 60-epoch fine-tunes overfit the synthetic mix (Δ −0.055) — 30 epochs is the operating point. The pre-fix τ-b 0.7377 (39/40) is superseded: deterministic kernels (seeded shuffles, cudnn deterministic, no torch.compile) changed per-fold fine-tune outcomes |
+| RL agent                            | PPO, 64 vectorized envs, trained on packed real-CBOM estates with **scan-derived risk labels** (RSA-1024 → critical, RSA-2048 → high, expired/near-expiry raise the class), evaluated on 40 packed real-CBOM environments                                                                                           | mean reward **140.34** ± 8.13 vs heuristic **140.62** (Δ −0.28 — **tie**) vs random **136.84** (+**2.6%**); 100% completion, 2/40 wins · 27 ties · 11 losses                                           | **Learns real risk-priority and matches the doctrine on real estates** (archived “beats heuristic 130.20 vs 112.40” was NOT reproducible — the CBOM builder stamped every asset `criticality: medium`, so real environments had zero reward signal; fixed + re-measured 2026-09-02; `pack_graph_cboms` host-set ordering was hash-randomized per process — sorted + re-run, identical across processes)                   |
+| Anomaly detector                    | Real CBOMs (277 hosts → 276 assets), 120 epochs, 80% train                                                                                                                                                                                                                                                          | **100% detection** (162/162), FPR **2/54** (3.7%)                                                                                                                                                      | Strong — real-data trained, improved FPR                                                                                                                                                                                                                                                                                                                                                                                  |
+| CodeBERTa detector (clean, shipped) | Corpus v4: 17,171 files / 58 sources; repo-disjoint eval split (2,238 records → 1,779 unique paths), gate 0.50                                                                                                                                                                                                      | **P 0.9264 / R 0.9146 / F1 0.9205** de-duplicated (keep_longest); **F1 0.9235** on the native split; sensitivity 0.9167–0.9223 across policies (2026-10-25/26, E-14/E-16)                              | **The current claim** — leakage-audited, de-dup-robust, artifact-pinned by the metric gate; 8,814 crypto files vs v1's 4,431                                                                                                                                                                                                                                                                                              |
+| CodeBERTa detector v1 (legacy)      | Real code corpus (13,973 files incl. SolidiFI/EIPs/WebAuthn), CodeBERTa fine-tune, held-out                                                                                                                                                                                                                         | Historical P 0.9279 / R 0.9514 / F1 0.9395 (2026-09-01)                                                                                                                                                | **Superseded — do not cite as clean:** 87.6 % of its eval paths overlap training; 0.9395 is the leak-inflated number, kept only as the pre-audit record                                                                                                                                                                                                                                                                   |
+| Risk / purpose / vendor models      | Real corpora (277 hosts / 820 uses / 16 vendors)                                                                                                                                                                                                                                                                    | trained + anchor-verified (committed report)                                                                                                                                                           | Solid                                                                                                                                                                                                                                                                                                                                                                                                                     |
 
 **The honest headline (2026-09-02):** the **40-fold LOO** completed on the
 **deterministic-kernel harness** with the **30-epoch operating point** (2,000
@@ -37,7 +37,7 @@ and retained only as history; the RL agent, retrained after a 2026-09-02 integri
 assets now carry scan-derived risk instead of the builder's blanket
 `criticality: medium`, which had zeroed the reward signal), scores **140.34**
 vs heuristic **140.62** (tie) and **136.84** random (+2.6%) on 40 packed
-real-CBOM estates — it *learns* real risk-priority and matches the doctrine;
+real-CBOM estates — it _learns_ real risk-priority and matches the doctrine;
 side-channel detector **5/5 clean → VERIFIED (0.05), 5/5 leak-injected →
 HIGH_RISK (0.95)** on real liboqs traces; anomaly detector **100% detection,
 FPR 3.7%**. Neither model beats the doctrine on real estates — and cannot,
@@ -79,8 +79,8 @@ What would actually move the needle (in order of leverage):
      repo already ingests 401 real CVEs).
    - **GitHub code search** for crypto API usage across public repos (the
      repo already caches 64 repos; scale the collector).
-   Each source must keep the **host-disjoint** invariant or the LOO protocol
-   silently leaks — that invariant is the repo's credibility.
+     Each source must keep the **host-disjoint** invariant or the LOO protocol
+     silently leaks — that invariant is the repo's credibility.
 3. **Tie-aware metrics only.** Dense-rank τ on estates full of identical
    RSA-2048 certs is meaningless; the repo's switch to τ-b was right. Keep it.
 4. **Calibrate, don't chase.** The honest benchmark discipline (LOO,
@@ -90,6 +90,7 @@ What would actually move the needle (in order of leverage):
 ## 3. What to build next (as the developer)
 
 **0–30 days — make the numbers defensible:**
+
 - Re-run the full 40-fold LOO and the RL benchmark on a dedicated A100;
   publish the artifact with wall-clock, device and deterministic-kernel
   config. (Done for the LOO on 2026-09-02 with the 30-epoch real fine-tune
@@ -97,7 +98,7 @@ What would actually move the needle (in order of leverage):
   τ-b **0.7263** vs heuristic 0.7450 (Δ −0.0188), reproducing the doctrine on
   **38/40** folds — a 3-fold repro is bit-identical, and the artifact records
   the probe-verified device and full config.)
-- Train the anomaly detector and CodeBERTa on the *full* real corpus with the
+- Train the anomaly detector and CodeBERTa on the _full_ real corpus with the
   GPU properly reserved; commit the reports (models stay gitignored). (Done
   2026-09-02 for v1 — F1 0.9395, later found leak-inflated — and superseded
   2026-10-25/26 by clean v4: **F1 0.9205 de-duplicated / 0.9235 native** on
@@ -106,6 +107,7 @@ What would actually move the needle (in order of leverage):
   `pqc-scan.yml`) so the artifacts can't rot.
 
 **30–90 days — the moat:**
+
 - Scale the real corpus (Project Sonar + CT logs + the repo collector) to
   1,000+ host-disjoint CBOMs; publish the dataset with a hash-anchored
   manifest (the DVC + on-chain lineage work in `qtrust/` already scaffolds
@@ -115,6 +117,7 @@ What would actually move the needle (in order of leverage):
   of the heuristic. This is the only honest path to "beats the heuristic."
 
 **90 days+ — product:**
+
 - Multi-chain anchoring (README roadmap), ZK compliance proofs, and the
   enterprise pilot are already scoped in the README roadmap; they are product
   bets, not ML bets — fund them only if the discovery/anomaly differentiators
@@ -127,7 +130,7 @@ What would actually move the needle (in order of leverage):
   expert-label loop actually exists (it is currently a 64-section plan, not a
   pipeline).
 - **Do not** chase microservices for the backend — the single Fastify service
-  + planner service is the right size.
+  - planner service is the right size.
 
 ## 5. Competitive reality (honest)
 
@@ -137,7 +140,7 @@ What would actually move the needle (in order of leverage):
   SolidiFI/SmartBugs/EIPs/WebAuthn blockchain code), the side-channel
   detector (real liboqs traces), the on-chain attestation layer, and the
   honest benchmark reports. SandboxAQ/IBM/PQShield can copy any single
-  feature; a *publishable, reproducible, host-disjoint, de-dup-robust* real
+  feature; a _publishable, reproducible, host-disjoint, de-dup-robust_ real
   benchmark at F1 0.9205 on 17k real code files is the thing they cannot fake.
   (The older 13,973-file / F1 0.9395 v1 figure is retained only as history:
   87.6 % of its eval paths overlapped training.)
@@ -145,10 +148,10 @@ What would actually move the needle (in order of leverage):
   matches the doctrine heuristic on real estates** — reward 140.34 vs
   heuristic 140.62 (Δ −0.28, tie) vs random 136.84 (+2.6%), 100% completion,
   with risk labels derived from the real scan fields. (An archived claim that
-  it *beat* the heuristic (+15.8%) was not reproducible — the CBOM builder
+  it _beat_ the heuristic (+15.8%) was not reproducible — the CBOM builder
   stamped every asset `criticality: medium`, zeroing the reward signal; it
   was fixed and re-measured on 2026-09-02.) The honest RL differentiator is
-  a *reproducible real-estate benchmark with documented reward semantics*,
+  a _reproducible real-estate benchmark with documented reward semantics_,
   not a victory margin over the doctrine.
 - The competitive edge is the **data + honesty + reproducible real-data
   discipline**, not the architecture. Competitors can build a GNN or an RL

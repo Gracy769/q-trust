@@ -19,6 +19,7 @@ Usage:
     python scripts/expand_real_corpus.py                     # default paths
     python scripts/expand_real_corpus.py --in corpus.json --out corpus.json
 """
+
 from __future__ import annotations
 
 import argparse
@@ -32,7 +33,9 @@ sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(REPO_ROOT / "inspector"))
 
 DEFAULT_COLLECTION = REPO_ROOT / "Q-Trust_Dataset_Collection"
-DEFAULT_CORPUS = REPO_ROOT / "qtrust_ai" / "artifacts" / "real_datasets" / "code_corpus.json"
+DEFAULT_CORPUS = (
+    REPO_ROOT / "qtrust_ai" / "artifacts" / "real_datasets" / "code_corpus.json"
+)
 
 # (collection subdir, source label) — order matters, first match wins.
 SOURCES: list[tuple[str, str]] = [
@@ -42,10 +45,23 @@ SOURCES: list[tuple[str, str]] = [
     ("webauthn-main", "w3c-webauthn"),
 ]
 
-_SUPPORTED_EXT = {".sol": "solidity", ".js": "javascript", ".ts": "typescript",
-                  ".py": "python", ".rs": "rust", ".go": "go", ".c": "c",
-                  ".h": "c", ".cpp": "cpp", ".java": "java", ".cs": "csharp",
-                  ".php": "php", ".swift": "swift", ".sh": "shell", ".kt": "kotlin"}
+_SUPPORTED_EXT = {
+    ".sol": "solidity",
+    ".js": "javascript",
+    ".ts": "typescript",
+    ".py": "python",
+    ".rs": "rust",
+    ".go": "go",
+    ".c": "c",
+    ".h": "c",
+    ".cpp": "cpp",
+    ".java": "java",
+    ".cs": "csharp",
+    ".php": "php",
+    ".swift": "swift",
+    ".sh": "shell",
+    ".kt": "kotlin",
+}
 
 
 def _norm(text: str) -> str:
@@ -84,8 +100,18 @@ def main() -> None:
             if not p.is_file() or p.suffix.lower() not in _SUPPORTED_EXT:
                 continue
             rel = p.relative_to(root).as_posix().lower()
-            if any(part in rel for part in ("/test", "/tests", "/node_modules",
-                                            "/build", "/.git", "/docs", "/examples")):
+            if any(
+                part in rel
+                for part in (
+                    "/test",
+                    "/tests",
+                    "/node_modules",
+                    "/build",
+                    "/.git",
+                    "/docs",
+                    "/examples",
+                )
+            ):
                 continue
             try:
                 text = p.read_text(encoding="utf-8", errors="replace")
@@ -103,14 +129,16 @@ def main() -> None:
                 findings = det._static_layer(text, _SUPPORTED_EXT[p.suffix.lower()])  # type: ignore[attr-defined]  # noqa: SLF001
             is_crypto = bool(findings)
             lbl = findings[0].algorithm if is_crypto else "NONE"
-            added.append({
-                "code": text,
-                "language": _SUPPORTED_EXT[p.suffix.lower()],
-                "label": lbl,
-                "is_crypto": is_crypto,
-                "source": label,
-                "path": p.name,
-            })
+            added.append(
+                {
+                    "code": text,
+                    "language": _SUPPORTED_EXT[p.suffix.lower()],
+                    "label": lbl,
+                    "is_crypto": is_crypto,
+                    "source": label,
+                    "path": p.name,
+                }
+            )
             per_source.setdefault(label, []).append(lbl)
             count += 1
         crypto_n = sum(1 for lbl2 in per_source.get(label, []) if lbl2 != "NONE")

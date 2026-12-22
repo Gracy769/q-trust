@@ -16,15 +16,15 @@ the Base predeploy `0x4200…0020` (lead-read, lines 20-51).
 
 Element check vs the proposed commit-bound architecture:
 
-| Element | Exists? | Evidence / gap |
-|---|---|---|
-| Repo + commit SHA as scan input | Ref yes, **SHA no** | `repo-scan.ts` accepts ref; result carries ref string, not resolved SHA (A3/A2 agree) |
-| Scanner/engine/config/model identity | **Missing** | grep `scanner_version|engine_version` = 0 hits (lead-verified) |
-| Evidence bundle hash | Yes | hash chain + `evidenceRoot`/`riskSummaryHash` |
-| Assessment ID + timestamp + validity | Yes | `ComplianceAttestation` deterministic ID, `validUntil` |
-| Revocation | Yes (on-chain) | `revoke*` paths; bundles: opt-in policy check |
-| Supersession pointer | **Missing** | grep `supersedes` = 0 (lead-verified) |
-| Public third-party verification | **Missing** | only own `verify.ts`/pages; no EAS explorer/indexer surface wired |
+| Element                              | Exists?             | Evidence / gap                                                                        |
+| ------------------------------------ | ------------------- | ------------------------------------------------------------------------------------- |
+| Repo + commit SHA as scan input      | Ref yes, **SHA no** | `repo-scan.ts` accepts ref; result carries ref string, not resolved SHA (A3/A2 agree) |
+| Scanner/engine/config/model identity | **Missing**         | grep `scanner_version                                                                 | engine_version` = 0 hits (lead-verified) |
+| Evidence bundle hash                 | Yes                 | hash chain + `evidenceRoot`/`riskSummaryHash`                                         |
+| Assessment ID + timestamp + validity | Yes                 | `ComplianceAttestation` deterministic ID, `validUntil`                                |
+| Revocation                           | Yes (on-chain)      | `revoke*` paths; bundles: opt-in policy check                                         |
+| Supersession pointer                 | **Missing**         | grep `supersedes` = 0 (lead-verified)                                                 |
+| Public third-party verification      | **Missing**         | only own `verify.ts`/pages; no EAS explorer/indexer surface wired                     |
 
 ## Protocol decision (evidence-based)
 

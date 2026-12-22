@@ -87,12 +87,18 @@ function rowToEntry(row: ScanHistoryRow): ScanHistoryEntry {
   return {
     targetHash: row.target_hash,
     type: row.scan_type,
-    timestamp: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
+    timestamp:
+      row.created_at instanceof Date
+        ? row.created_at.toISOString()
+        : String(row.created_at),
     count: Number(row.findings_count),
   };
 }
 
-function createPostgresStore(connectionString: string, table = TABLE): ScanHistoryStore {
+function createPostgresStore(
+  connectionString: string,
+  table = TABLE,
+): ScanHistoryStore {
   if (!IDENTIFIER.test(table)) {
     throw new Error(`invalid scan history table name: ${table}`);
   }
@@ -104,7 +110,9 @@ function createPostgresStore(connectionString: string, table = TABLE): ScanHisto
     keepAlive: true,
   });
   pool.on("error", (err) => {
-    console.error(`[pg] scan history pool recycled an idle client: ${err.message}`);
+    console.error(
+      `[pg] scan history pool recycled an idle client: ${err.message}`,
+    );
   });
 
   let schemaReady: Promise<void> | null = null;
@@ -191,7 +199,10 @@ function createPostgresStore(connectionString: string, table = TABLE): ScanHisto
 
     async stats() {
       await ensureSchema();
-      const { rows } = await pool.query<{ total: string; findings: string | null }>(
+      const { rows } = await pool.query<{
+        total: string;
+        findings: string | null;
+      }>(
         `SELECT COUNT(*)::text AS total, COALESCE(SUM(findings_count), 0)::text AS findings FROM ${table}`,
       );
       return {
@@ -228,7 +239,10 @@ export async function appendScanHistory(
       scanHistoryStore.append(entry),
       new Promise<never>((_, reject) => {
         timer = setTimeout(
-          () => reject(new Error(`scan history append timed out after ${timeoutMs}ms`)),
+          () =>
+            reject(
+              new Error(`scan history append timed out after ${timeoutMs}ms`),
+            ),
           timeoutMs,
         );
         timer.unref?.();

@@ -82,12 +82,6 @@
   "mode": "sigVer",
   "revision": "FIPS205",
   "isSample": true,
-  "signatureInterfaces": [
-    "external",
-    "internal"
-  ],
-  "preHash": [
-    "pure",
-    "preHash"
-  ]
+  "signatureInterfaces": ["external", "internal"],
+  "preHash": ["pure", "preHash"]
 }

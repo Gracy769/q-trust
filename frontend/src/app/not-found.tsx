@@ -11,9 +11,21 @@ import Link from "next/link";
 import { ArrowRightIcon } from "@/app/icons";
 
 const EXITS = [
-  { label: "Verify an attestation", href: "/v", copy: "Look up an asset ID and read the on-chain record." },
-  { label: "Run a scan", href: "/scanner", copy: "Inventory a cryptography estate and score its exposure." },
-  { label: "Org dashboard", href: "/dashboard", copy: "Migration progress, audits and registered assets." },
+  {
+    label: "Verify an attestation",
+    href: "/v",
+    copy: "Look up an asset ID and read the on-chain record.",
+  },
+  {
+    label: "Run a scan",
+    href: "/scanner",
+    copy: "Inventory a cryptography estate and score its exposure.",
+  },
+  {
+    label: "Org dashboard",
+    href: "/dashboard",
+    copy: "Migration progress, audits and registered assets.",
+  },
 ];
 
 export default function NotFound() {
@@ -32,7 +44,10 @@ export default function NotFound() {
           characters.
         </p>
 
-        <nav aria-label="Suggested destinations" className="mt-14 border-t border-border">
+        <nav
+          aria-label="Suggested destinations"
+          className="mt-14 border-t border-border"
+        >
           {EXITS.map((exit) => (
             <Link
               key={exit.href}
@@ -43,7 +58,9 @@ export default function NotFound() {
                 <span className="block text-lg font-semibold tracking-[-0.02em] text-foreground transition group-hover:text-qtrust-700">
                   {exit.label}
                 </span>
-                <span className="mt-1 block text-xs leading-6 text-muted-foreground">{exit.copy}</span>
+                <span className="mt-1 block text-xs leading-6 text-muted-foreground">
+                  {exit.copy}
+                </span>
               </span>
               <ArrowRightIcon
                 className="h-5 w-5 shrink-0 text-muted-foreground transition group-hover:translate-x-1 group-hover:text-foreground motion-reduce:group-hover:translate-x-0"

@@ -1,4 +1,5 @@
 """Tests for real-CBOM to GNN graph conversion."""
+
 import sys
 from pathlib import Path
 
@@ -21,15 +22,32 @@ REAL_CBOM = {
     "schema_version": "qtrust.cbom.v1",
     "target": "example.edu",
     "assets": [
-        {"host": "example.edu", "algorithm": "RSA-2048", "key_size": 2048,
-         "criticality": "critical", "expired": False,
-         "not_after": "2027-01-01T00:00:00+00:00"},
-        {"host": "mail.example.edu", "algorithm": "ECDSA-P256", "key_size": 256,
-         "criticality": "high"},
-        {"host": "vpn.example.edu", "algorithm": "ML-DSA-65", "key_size": 65,
-         "criticality": "medium"},
-        {"host": "vpn.example.edu", "algorithm": "ML-KEM-768", "key_size": 768,
-         "criticality": "low"},
+        {
+            "host": "example.edu",
+            "algorithm": "RSA-2048",
+            "key_size": 2048,
+            "criticality": "critical",
+            "expired": False,
+            "not_after": "2027-01-01T00:00:00+00:00",
+        },
+        {
+            "host": "mail.example.edu",
+            "algorithm": "ECDSA-P256",
+            "key_size": 256,
+            "criticality": "high",
+        },
+        {
+            "host": "vpn.example.edu",
+            "algorithm": "ML-DSA-65",
+            "key_size": 65,
+            "criticality": "medium",
+        },
+        {
+            "host": "vpn.example.edu",
+            "algorithm": "ML-KEM-768",
+            "key_size": 768,
+            "criticality": "low",
+        },
     ],
 }
 
@@ -99,10 +117,20 @@ def test_cbom_host_affinity_edges_acyclic():
 def test_cbom_explicit_depends_on_become_edges():
     cbom = {
         "assets": [
-            {"host": "h1", "algorithm": "RSA-4096", "key_size": 4096,
-             "criticality": "low", "depends_on": []},
-            {"host": "h1", "algorithm": "ECC-P256", "key_size": 256,
-             "criticality": "high", "depends_on": [0]},
+            {
+                "host": "h1",
+                "algorithm": "RSA-4096",
+                "key_size": 4096,
+                "criticality": "low",
+                "depends_on": [],
+            },
+            {
+                "host": "h1",
+                "algorithm": "ECC-P256",
+                "key_size": 256,
+                "criticality": "high",
+                "depends_on": [0],
+            },
         ]
     }
     data = cbom_to_dependency_graph(cbom)
@@ -112,10 +140,19 @@ def test_cbom_explicit_depends_on_become_edges():
 def test_cbom_expiry_drives_deadline_feature():
     soon = {
         "assets": [
-            {"host": "h", "algorithm": "RSA-2048", "key_size": 2048,
-             "criticality": "medium", "not_after": "2026-09-01T00:00:00+00:00"},
-            {"host": "h", "algorithm": "RSA-4096", "key_size": 4096,
-             "criticality": "medium"},
+            {
+                "host": "h",
+                "algorithm": "RSA-2048",
+                "key_size": 2048,
+                "criticality": "medium",
+                "not_after": "2026-09-01T00:00:00+00:00",
+            },
+            {
+                "host": "h",
+                "algorithm": "RSA-4096",
+                "key_size": 4096,
+                "criticality": "medium",
+            },
         ]
     }
     data = cbom_to_dependency_graph(soon)

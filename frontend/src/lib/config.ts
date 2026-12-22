@@ -7,8 +7,10 @@
 import { createPublicClient, http, type Address, type Chain } from "viem";
 import { baseSepolia } from "viem/chains";
 
-const RPC_URL = process.env.NEXT_PUBLIC_QTRUST_BASE_SEPOLIA_RPC ??
-  process.env.QTRUST_BASE_SEPOLIA_RPC ?? "https://sepolia.base.org";
+const RPC_URL =
+  process.env.NEXT_PUBLIC_QTRUST_BASE_SEPOLIA_RPC ??
+  process.env.QTRUST_BASE_SEPOLIA_RPC ??
+  "https://sepolia.base.org";
 
 /** The subset of env that decides which chain the app targets. */
 export type ChainEnv = {
@@ -32,14 +34,17 @@ export function deriveChain(env: ChainEnv): Chain {
     env.QTRUST_BASE_SEPOLIA_RPC ??
     "https://sepolia.base.org";
   const useMainnet =
-    env.NEXT_PUBLIC_QTRUST_USE_MAINNET === "true" || env.QTRUST_USE_MAINNET === "true";
+    env.NEXT_PUBLIC_QTRUST_USE_MAINNET === "true" ||
+    env.QTRUST_USE_MAINNET === "true";
   return useMainnet
     ? {
         id: 8453,
         name: "Base",
         nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
         rpcUrls: { default: { http: [rpc] } },
-        blockExplorers: { default: { name: "Basescan", url: "https://basescan.org" } },
+        blockExplorers: {
+          default: { name: "Basescan", url: "https://basescan.org" },
+        },
       }
     : baseSepolia;
 }
@@ -47,7 +52,8 @@ export function deriveChain(env: ChainEnv): Chain {
 export const CHAIN: Chain = deriveChain({
   NEXT_PUBLIC_QTRUST_USE_MAINNET: process.env.NEXT_PUBLIC_QTRUST_USE_MAINNET,
   QTRUST_USE_MAINNET: process.env.QTRUST_USE_MAINNET,
-  NEXT_PUBLIC_QTRUST_BASE_SEPOLIA_RPC: process.env.NEXT_PUBLIC_QTRUST_BASE_SEPOLIA_RPC,
+  NEXT_PUBLIC_QTRUST_BASE_SEPOLIA_RPC:
+    process.env.NEXT_PUBLIC_QTRUST_BASE_SEPOLIA_RPC,
   QTRUST_BASE_SEPOLIA_RPC: process.env.QTRUST_BASE_SEPOLIA_RPC,
 });
 
@@ -70,27 +76,20 @@ export const publicClient = createPublicClient({
  * to sign against an unconfigured contract).
  */
 export const CONTRACTS = {
-  assetRegistry: (
-    process.env.NEXT_PUBLIC_QTRUST_ASSET_REGISTRY_ADDRESS ??
+  assetRegistry: (process.env.NEXT_PUBLIC_QTRUST_ASSET_REGISTRY_ADDRESS ??
     process.env.QTRUST_ASSET_REGISTRY_ADDRESS ??
     process.env.QTRUST_REGISTRY_ADDRESS ??
-    "0x0"
-  ) as Address,
-  vendorRegistry: (
-    process.env.NEXT_PUBLIC_QTRUST_VENDOR_REGISTRY_ADDRESS ??
+    "0x0") as Address,
+  vendorRegistry: (process.env.NEXT_PUBLIC_QTRUST_VENDOR_REGISTRY_ADDRESS ??
     process.env.QTRUST_VENDOR_REGISTRY_ADDRESS ??
-    "0x0"
-  ) as Address,
-  migrationRegistry: (
-    process.env.NEXT_PUBLIC_QTRUST_MIGRATION_REGISTRY_ADDRESS ??
+    "0x0") as Address,
+  migrationRegistry: (process.env
+    .NEXT_PUBLIC_QTRUST_MIGRATION_REGISTRY_ADDRESS ??
     process.env.QTRUST_MIGRATION_REGISTRY_ADDRESS ??
-    "0x0"
-  ) as Address,
-  auditRegistry: (
-    process.env.NEXT_PUBLIC_QTRUST_AUDIT_REGISTRY_ADDRESS ??
+    "0x0") as Address,
+  auditRegistry: (process.env.NEXT_PUBLIC_QTRUST_AUDIT_REGISTRY_ADDRESS ??
     process.env.QTRUST_AUDIT_REGISTRY_ADDRESS ??
-    "0x0"
-  ) as Address,
+    "0x0") as Address,
 } as const;
 
 /** Resolve a 0x-prefixed hex asset ID into a bytes32 for ABI calls. */
@@ -100,7 +99,7 @@ export function parseAssetId(id: string): `0x${string}` {
   // "0xdead...'); import os; os.system(...)" must be rejected here.
   if (!/^0x[0-9a-fA-F]{64}$/.test(id)) {
     throw new Error(
-      `Asset ID must be 0x-prefixed 64-char hex, got: ${id.slice(0, 24)}…`
+      `Asset ID must be 0x-prefixed 64-char hex, got: ${id.slice(0, 24)}…`,
     );
   }
   return id as `0x${string}`;

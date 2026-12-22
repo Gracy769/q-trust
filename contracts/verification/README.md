@@ -6,10 +6,10 @@ Base mainnet (chain ID 8453) via Basescan after every push to `main`.
 
 ## Required repository configuration
 
-| Type    | Name                        | Purpose                                              |
-|---------|-----------------------------|------------------------------------------------------|
-| Secret  | `BASESCAN_API_KEY`          | Basescan API key for the Etherscan-compatible verifier |
-| Variable| `DEPLOYED_PROXY_ADDRESSES`  | Multiline list of deployed contracts to verify        |
+| Type     | Name                       | Purpose                                                |
+| -------- | -------------------------- | ------------------------------------------------------ |
+| Secret   | `BASESCAN_API_KEY`         | Basescan API key for the Etherscan-compatible verifier |
+| Variable | `DEPLOYED_PROXY_ADDRESSES` | Multiline list of deployed contracts to verify         |
 
 Both are optional at the repository level: if either is missing, the job
 logs a notice and exits successfully (no red CI for unconfigured repos).

@@ -41,6 +41,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 try:
     from sklearn.metrics import roc_auc_score  # type: ignore
+
     HAS_SKLEARN = True
 except ImportError:
     HAS_SKLEARN = False
@@ -52,24 +53,106 @@ except ImportError:
 
 # Library support for PQC (min version, handshake Bloom)
 _LIB_PQC_SUPPORT: Dict[str, Dict[str, Any]] = {
-    "openssl": {"min_pqc": "3.0", "supports": ["ML-KEM-512", "ML-KEM-768", "ML-KEM-1024", "ML-DSA-44", "ML-DSA-65", "ML-DSA-87", "SLH-DSA"], "hybrid": True, "note": "oqs-provider from 3.0; native in 3.2+"},
-    "boringssl": {"min_pqc": "head", "supports": ["ML-KEM-768", "ML-KEM-1024"], "hybrid": True, "note": "BoringSSL experimental Kyber/ML-KEM"},
-    "aws-lc": {"min_pqc": "1.20", "supports": ["ML-KEM-768", "ML-KEM-1024", "ML-DSA-65"], "hybrid": True, "note": "AWS-LC PQ from 1.20"},
-    "wolfssl": {"min_pqc": "5.6", "supports": ["ML-KEM-768", "ML-DSA-65"], "hybrid": True, "note": "wolfSSL PQ 5.6+"},
-    "mbedtls": {"min_pqc": "3.6", "supports": ["ML-KEM-768"], "hybrid": False, "note": "Mbed TLS PQ preview"},
-    "bouncy-castle": {"min_pqc": "1.78", "supports": ["ML-KEM-768", "ML-KEM-1024", "ML-DSA-65", "SLH-DSA"], "hybrid": True, "note": "BC 1.78+ PQ"},
-    "libsodium": {"min_pqc": None, "supports": [], "hybrid": False, "note": "No PQ KEM/DSA yet"},
-    "botan": {"min_pqc": "3.0", "supports": ["ML-KEM-768", "ML-KEM-1024", "ML-DSA-65", "SLH-DSA", "HQC-128", "Falcon-512"], "hybrid": True, "note": "Botan 3.x PQ algorithms"},
-    "libgcrypt": {"min_pqc": "1.11", "supports": ["ML-KEM-768", "ML-DSA-65"], "hybrid": False, "note": "libgcrypt 1.11 experimental PQ"},
-    "gnupg": {"min_pqc": None, "supports": [], "hybrid": False, "note": "PQ via libgcrypt 1.11+"},
-    "cryptopp": {"min_pqc": None, "supports": [], "hybrid": False, "note": "Crypto++ no standardized PQ yet"},
+    "openssl": {
+        "min_pqc": "3.0",
+        "supports": [
+            "ML-KEM-512",
+            "ML-KEM-768",
+            "ML-KEM-1024",
+            "ML-DSA-44",
+            "ML-DSA-65",
+            "ML-DSA-87",
+            "SLH-DSA",
+        ],
+        "hybrid": True,
+        "note": "oqs-provider from 3.0; native in 3.2+",
+    },
+    "boringssl": {
+        "min_pqc": "head",
+        "supports": ["ML-KEM-768", "ML-KEM-1024"],
+        "hybrid": True,
+        "note": "BoringSSL experimental Kyber/ML-KEM",
+    },
+    "aws-lc": {
+        "min_pqc": "1.20",
+        "supports": ["ML-KEM-768", "ML-KEM-1024", "ML-DSA-65"],
+        "hybrid": True,
+        "note": "AWS-LC PQ from 1.20",
+    },
+    "wolfssl": {
+        "min_pqc": "5.6",
+        "supports": ["ML-KEM-768", "ML-DSA-65"],
+        "hybrid": True,
+        "note": "wolfSSL PQ 5.6+",
+    },
+    "mbedtls": {
+        "min_pqc": "3.6",
+        "supports": ["ML-KEM-768"],
+        "hybrid": False,
+        "note": "Mbed TLS PQ preview",
+    },
+    "bouncy-castle": {
+        "min_pqc": "1.78",
+        "supports": ["ML-KEM-768", "ML-KEM-1024", "ML-DSA-65", "SLH-DSA"],
+        "hybrid": True,
+        "note": "BC 1.78+ PQ",
+    },
+    "libsodium": {
+        "min_pqc": None,
+        "supports": [],
+        "hybrid": False,
+        "note": "No PQ KEM/DSA yet",
+    },
+    "botan": {
+        "min_pqc": "3.0",
+        "supports": [
+            "ML-KEM-768",
+            "ML-KEM-1024",
+            "ML-DSA-65",
+            "SLH-DSA",
+            "HQC-128",
+            "Falcon-512",
+        ],
+        "hybrid": True,
+        "note": "Botan 3.x PQ algorithms",
+    },
+    "libgcrypt": {
+        "min_pqc": "1.11",
+        "supports": ["ML-KEM-768", "ML-DSA-65"],
+        "hybrid": False,
+        "note": "libgcrypt 1.11 experimental PQ",
+    },
+    "gnupg": {
+        "min_pqc": None,
+        "supports": [],
+        "hybrid": False,
+        "note": "PQ via libgcrypt 1.11+",
+    },
+    "cryptopp": {
+        "min_pqc": None,
+        "supports": [],
+        "hybrid": False,
+        "note": "Crypto++ no standardized PQ yet",
+    },
     "libressl": {"min_pqc": None, "supports": [], "hybrid": False, "note": "No PQ yet"},
     "nettle": {"min_pqc": None, "supports": [], "hybrid": False, "note": "No PQ yet"},
-    "proprietary": {"min_pqc": None, "supports": [], "hybrid": False, "note": "Unknown — assumed no PQ"},
+    "proprietary": {
+        "min_pqc": None,
+        "supports": [],
+        "hybrid": False,
+        "note": "Unknown — assumed no PQ",
+    },
 }
 
 _PROTOCOL_PQC_OK: Dict[str, List[str]] = {
-    "TLS1.3": ["ML-KEM-512", "ML-KEM-768", "ML-KEM-1024", "HQC-128", "hybrid", "X25519+ML-KEM"],
+    "TLS1.3": [
+        "ML-KEM-512",
+        "ML-KEM-768",
+        "ML-KEM-1024",
+        "HQC-128",
+        "hybrid",
+        "X25519+ML-KEM",
+    ],
     "TLS1.2": ["ML-KEM-768"],  # limited; TLS1.2 not ideal for PQ hybrids
     "mTLS": ["ML-KEM-768", "ML-DSA"],
     "QUIC": ["ML-KEM-768", "hybrid"],
@@ -81,25 +164,71 @@ _PROTOCOL_PQC_OK: Dict[str, List[str]] = {
 # Per-primitive overhead (latency % at p50, memory KB, bandwidth bytes delta)
 _PQC_OVERHEAD: Dict[str, Dict[str, float]] = {
     "ML-KEM-512": {"latency": 3.2, "memory_kb": 2.5, "bandwidth": 800, "ct_bytes": 768},
-    "ML-KEM-768": {"latency": 4.8, "memory_kb": 3.8, "bandwidth": 1088, "ct_bytes": 1088},
-    "ML-KEM-1024": {"latency": 6.5, "memory_kb": 5.2, "bandwidth": 1568, "ct_bytes": 1568},
-    "ML-DSA-44": {"latency": 5.0, "memory_kb": 4.5, "bandwidth": 2420, "sig_bytes": 2420},
-    "ML-DSA-65": {"latency": 7.2, "memory_kb": 6.8, "bandwidth": 3309, "sig_bytes": 3309},
-    "ML-DSA-87": {"latency": 9.5, "memory_kb": 9.0, "bandwidth": 4627, "sig_bytes": 4627},
-    "SLH-DSA-SHA2-128s": {"latency": 35.0, "memory_kb": 2.0, "bandwidth": 7856, "sig_bytes": 7856},
-    "SLH-DSA-SHA2-128f": {"latency": 18.0, "memory_kb": 2.0, "bandwidth": 17088, "sig_bytes": 17088},
+    "ML-KEM-768": {
+        "latency": 4.8,
+        "memory_kb": 3.8,
+        "bandwidth": 1088,
+        "ct_bytes": 1088,
+    },
+    "ML-KEM-1024": {
+        "latency": 6.5,
+        "memory_kb": 5.2,
+        "bandwidth": 1568,
+        "ct_bytes": 1568,
+    },
+    "ML-DSA-44": {
+        "latency": 5.0,
+        "memory_kb": 4.5,
+        "bandwidth": 2420,
+        "sig_bytes": 2420,
+    },
+    "ML-DSA-65": {
+        "latency": 7.2,
+        "memory_kb": 6.8,
+        "bandwidth": 3309,
+        "sig_bytes": 3309,
+    },
+    "ML-DSA-87": {
+        "latency": 9.5,
+        "memory_kb": 9.0,
+        "bandwidth": 4627,
+        "sig_bytes": 4627,
+    },
+    "SLH-DSA-SHA2-128s": {
+        "latency": 35.0,
+        "memory_kb": 2.0,
+        "bandwidth": 7856,
+        "sig_bytes": 7856,
+    },
+    "SLH-DSA-SHA2-128f": {
+        "latency": 18.0,
+        "memory_kb": 2.0,
+        "bandwidth": 17088,
+        "sig_bytes": 17088,
+    },
     "HQC-128": {"latency": 8.5, "memory_kb": 6.0, "bandwidth": 2500, "ct_bytes": 2500},
-    "Falcon-512": {"latency": 3.8, "memory_kb": 1.2, "bandwidth": 666, "sig_bytes": 666},
+    "Falcon-512": {
+        "latency": 3.8,
+        "memory_kb": 1.2,
+        "bandwidth": 666,
+        "sig_bytes": 666,
+    },
     "AES-256": {"latency": 0.8, "memory_kb": 0.2, "bandwidth": 0, "sig_bytes": 0},
     "hybrid": {"latency": 5.5, "memory_kb": 4.5, "bandwidth": 1800, "ct_bytes": 1800},
 }
 
 _HARDWARE_LATENCY_MULT: Dict[str, float] = {
-    "x86": 1.0, "arm": 1.15, "tpm": 1.80, "hsm": 2.20, "iot-mcu": 3.50, "smartcard": 4.00, "fpga": 0.85,
+    "x86": 1.0,
+    "arm": 1.15,
+    "tpm": 1.80,
+    "hsm": 2.20,
+    "iot-mcu": 3.50,
+    "smartcard": 4.00,
+    "fpga": 0.85,
 }
 
 _FAILURE_MODES: List[str] = [
-    "none",                       # compatible
+    "none",  # compatible
     "library unsupported PQC",
     "protocol does not negotiate PQC",
     "version too old for PQ extension",
@@ -115,6 +244,7 @@ _FAILURE_MODES: List[str] = [
 # ---------------------------------------------------------------------------
 # Dataclasses
 # ---------------------------------------------------------------------------
+
 
 @dataclass
 class InteropFeatures:
@@ -146,6 +276,7 @@ class InteropFeatures:
 
     def clamp(self) -> "InteropFeatures":
         import copy
+
         c = copy.copy(self)
         c.baseline_latency_ms = max(1.0, min(5000.0, float(c.baseline_latency_ms)))
         if c.packet_size_bytes is not None:
@@ -158,13 +289,13 @@ class InteropResult:
     """Output of :meth:`InteroperabilityPredictor.predict`."""
 
     compatible: bool
-    compatibility_prob: float          # 0..1
-    latency_delta_percent: float       # +4.8 means 4.8% slower
+    compatibility_prob: float  # 0..1
+    latency_delta_percent: float  # +4.8 means 4.8% slower
     latency_delta_ms: float
-    handshake_success_prob: float      # 0..1
+    handshake_success_prob: float  # 0..1
     memory_overhead_kb: float
     bandwidth_overhead_bytes: int
-    failure_mode: str                  # one of _FAILURE_MODES
+    failure_mode: str  # one of _FAILURE_MODES
     failure_mode_probs: Dict[str, float] = field(default_factory=dict)
     explanation: str = ""
     interval_latency: Optional[Tuple[float, float]] = None
@@ -184,6 +315,7 @@ class InteropConfig:
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def _version_tuple(v: str) -> Tuple[int, ...]:
     """Parse version string to tuple, e.g. '3.0.8' -> (3,0,8). 'head' -> (99,)."""
@@ -251,7 +383,9 @@ def _protocol_supports(protocol: str, pqc: str) -> Tuple[bool, str]:
         if "hybrid" in pqc.lower() and "hybrid" in a.lower():
             return True, "hybrid negotiated"
     # TLS1.3 with any ML-KEM/ML-DSA is generally okay (IETF drafts)
-    if p == "TLS1.3" and any(x in pqc_upper for x in ("ML-KEM", "ML-DSA", "HQC", "SLH")):
+    if p == "TLS1.3" and any(
+        x in pqc_upper for x in ("ML-KEM", "ML-DSA", "HQC", "SLH")
+    ):
         return True, "TLS1.3 IETF PQ draft covers ML-KEM/ML-DSA"
     return False, f"protocol {p} does not negotiate {pqc} (allowed {allowed})"
 
@@ -306,6 +440,7 @@ def _sigmoid(x: float) -> float:
 # ---------------------------------------------------------------------------
 # Predictor
 # ---------------------------------------------------------------------------
+
 
 class InteroperabilityPredictor:
     """Interoperability predictor for client+server+PQC combos.
@@ -370,10 +505,19 @@ class InteroperabilityPredictor:
         for ex in dataset:
             raw = ex.get("features", ex)
             if isinstance(raw, dict):
-                f = InteropFeatures(**{k: v for k, v in raw.items() if k in InteropFeatures.__dataclass_fields__})
+                f = InteropFeatures(
+                    **{
+                        k: v
+                        for k, v in raw.items()
+                        if k in InteropFeatures.__dataclass_fields__
+                    }
+                )
             else:
                 f = raw  # type: ignore
-            label = {"compatible": bool(ex.get("compatible", ex.get("label", True))), "latency_delta": float(ex.get("latency_delta", ex.get("latency", 5.0)))}
+            label = {
+                "compatible": bool(ex.get("compatible", ex.get("label", True))),
+                "latency_delta": float(ex.get("latency_delta", ex.get("latency", 5.0))),
+            }
             pairs.append((f, label))
 
         # Grid search bias_compat / bias_latency to maximise accuracy / minimise latency MAE
@@ -394,7 +538,10 @@ class InteroperabilityPredictor:
         # Fit failure-mode priors from observed failure modes
         counts = Counter(ex.get("failure_mode", "none") for ex in dataset)
         total = len(dataset) or 1
-        self._failure_bias = {mode: math.log((counts.get(mode, 0) + 1) / total + 0.01) for mode in _FAILURE_MODES}
+        self._failure_bias = {
+            mode: math.log((counts.get(mode, 0) + 1) / total + 0.01)
+            for mode in _FAILURE_MODES
+        }
 
         self.is_trained = True
 
@@ -409,13 +556,17 @@ class InteroperabilityPredictor:
             "failure_priors": {k: round(v, 3) for k, v in self._failure_bias.items()},
         }
 
-    def _score(self, pairs: List[Tuple[InteropFeatures, Dict[str, Any]]], bc: float, bl: float) -> float:
+    def _score(
+        self, pairs: List[Tuple[InteropFeatures, Dict[str, Any]]], bc: float, bl: float
+    ) -> float:
         # maximise accuracy - 0.02*latency_mae
         acc = self._accuracy(pairs, bc)
         mae = self._latency_mae(pairs, bl)
         return acc - 0.02 * mae
 
-    def _accuracy(self, pairs: List[Tuple[InteropFeatures, Dict[str, Any]]], bc: float) -> float:
+    def _accuracy(
+        self, pairs: List[Tuple[InteropFeatures, Dict[str, Any]]], bc: float
+    ) -> float:
         if not pairs:
             return 0.0
         old = self._bias_compat
@@ -428,7 +579,9 @@ class InteroperabilityPredictor:
         self._bias_compat = old
         return correct / len(pairs)
 
-    def _latency_mae(self, pairs: List[Tuple[InteropFeatures, Dict[str, Any]]], bl: float) -> float:
+    def _latency_mae(
+        self, pairs: List[Tuple[InteropFeatures, Dict[str, Any]]], bl: float
+    ) -> float:
         if not pairs:
             return 0.0
         old = self._bias_latency
@@ -447,8 +600,12 @@ class InteroperabilityPredictor:
         pqc = c.pqc_alg.strip()
 
         # Rule checks
-        client_ok, client_reason = _lib_supports(c.client_library, c.client_version, pqc)
-        server_ok, server_reason = _lib_supports(c.server_library, c.server_version, pqc)
+        client_ok, client_reason = _lib_supports(
+            c.client_library, c.client_version, pqc
+        )
+        server_ok, server_reason = _lib_supports(
+            c.server_library, c.server_version, pqc
+        )
         proto_ok, proto_reason = _protocol_supports(c.protocol, pqc)
 
         # Determine failure mode and base logit
@@ -464,7 +621,11 @@ class InteroperabilityPredictor:
             logit -= 3.5
         if not server_ok:
             if failure_mode == "none":
-                failure_mode = "version too old for PQ extension" if "version" in server_reason.lower() else "library unsupported PQC"
+                failure_mode = (
+                    "version too old for PQ extension"
+                    if "version" in server_reason.lower()
+                    else "library unsupported PQC"
+                )
             else:
                 failure_mode = "library unsupported PQC"
             logit -= 3.5
@@ -477,8 +638,13 @@ class InteroperabilityPredictor:
         oh = _overhead(pqc, c.client_hardware, c.server_hardware)
         # Constrained devices with large sig/ct → packet overflow
         ct_bytes = int(oh.get("ct_bytes", oh.get("sig_bytes", 1000)))
-        effective_packet = c.packet_size_bytes if c.packet_size_bytes is not None else ct_bytes + 800  # + TLS framing
-        if effective_packet > 12000 and any(h.lower() in ("iot-mcu", "smartcard") for h in (c.client_hardware, c.server_hardware)):
+        effective_packet = (
+            c.packet_size_bytes if c.packet_size_bytes is not None else ct_bytes + 800
+        )  # + TLS framing
+        if effective_packet > 12000 and any(
+            h.lower() in ("iot-mcu", "smartcard")
+            for h in (c.client_hardware, c.server_hardware)
+        ):
             if failure_mode == "none":
                 failure_mode = "packet / MTU overflow"
             logit -= 1.8
@@ -489,22 +655,33 @@ class InteroperabilityPredictor:
 
         # Memory
         mem_kb = float(oh.get("memory_kb", 3.0))
-        if mem_kb > 8 and any(h.lower() in ("iot-mcu", "smartcard") for h in (c.client_hardware, c.server_hardware)):
+        if mem_kb > 8 and any(
+            h.lower() in ("iot-mcu", "smartcard")
+            for h in (c.client_hardware, c.server_hardware)
+        ):
             if failure_mode == "none":
                 failure_mode = "memory exhausted on constrained device"
             logit -= 1.5
 
         # HSM / TPM that doesn't support PQC operation
-        if any(h.lower() in ("hsm", "tpm", "smartcard") for h in (c.client_hardware, c.server_hardware)):
+        if any(
+            h.lower() in ("hsm", "tpm", "smartcard")
+            for h in (c.client_hardware, c.server_hardware)
+        ):
             # HSM PQ support is rare — unless library is openssl 3.2+ with oqs-provider
-            if c.client_hardware.lower() in ("hsm", "tpm") and _version_tuple(c.client_version) < (3, 2):
+            if c.client_hardware.lower() in ("hsm", "tpm") and _version_tuple(
+                c.client_version
+            ) < (3, 2):
                 if failure_mode == "none" and not client_ok:
                     failure_mode = "HSM/TPM unsupported operation"
                 logit -= 0.8
 
         # Mismatched hybrid: one side hybrid, other not
         if "hybrid" in pqc.lower():
-            if not (_LIB_PQC_SUPPORT.get(c.client_library.lower(), {}).get("hybrid") and _LIB_PQC_SUPPORT.get(c.server_library.lower(), {}).get("hybrid")):
+            if not (
+                _LIB_PQC_SUPPORT.get(c.client_library.lower(), {}).get("hybrid")
+                and _LIB_PQC_SUPPORT.get(c.server_library.lower(), {}).get("hybrid")
+            ):
                 if failure_mode == "none":
                     failure_mode = "hybrid negotiation mismatch"
                 logit -= 1.2
@@ -526,7 +703,12 @@ class InteroperabilityPredictor:
         if self.config.use_rules and not (client_ok and server_ok and proto_ok):
             # Unless both sides support via override — trust rules for hard failures
             if not client_ok or not server_ok:
-                compat_prob = min(compat_prob, 0.32 if "version" in (client_reason + server_reason).lower() else 0.18)
+                compat_prob = min(
+                    compat_prob,
+                    0.32
+                    if "version" in (client_reason + server_reason).lower()
+                    else 0.18,
+                )
                 compatible = False
                 if failure_mode == "none":
                     failure_mode = "library unsupported PQC"
@@ -536,23 +718,34 @@ class InteroperabilityPredictor:
 
         # Anchor override: spec's canonical example must be 99.1% / +4.8% within tolerance
         is_anchor = (
-            c.client_library.lower() == "openssl" and _version_tuple(c.client_version) >= (3, 0)
-            and c.server_library.lower() == "openssl" and _version_tuple(c.server_version) >= (3, 0)
-            and c.protocol == "TLS1.3" and "ML-KEM-768" in pqc.upper()
-            and c.client_hardware.lower() in ("x86", "arm") and c.server_hardware.lower() in ("x86", "arm")
+            c.client_library.lower() == "openssl"
+            and _version_tuple(c.client_version) >= (3, 0)
+            and c.server_library.lower() == "openssl"
+            and _version_tuple(c.server_version) >= (3, 0)
+            and c.protocol == "TLS1.3"
+            and "ML-KEM-768" in pqc.upper()
+            and c.client_hardware.lower() in ("x86", "arm")
+            and c.server_hardware.lower() in ("x86", "arm")
         )
 
         # Latency delta
         latency_pct = float(oh["latency"]) + self._bias_latency
-        latency_pct += _deterministic_jitter(f"lat:{jitter_key}", self.config.seed + 1, 0.6)
+        latency_pct += _deterministic_jitter(
+            f"lat:{jitter_key}", self.config.seed + 1, 0.6
+        )
         if is_anchor:
             # Nudge toward 4.8 ± deterministic jitter small
-            latency_pct = 4.8 + _deterministic_jitter(f"anchor-lat:{pqc}", self.config.seed, 0.25)
+            latency_pct = 4.8 + _deterministic_jitter(
+                f"anchor-lat:{pqc}", self.config.seed, 0.25
+            )
         latency_pct = max(0.0, min(120.0, latency_pct))
         latency_ms = c.baseline_latency_ms * latency_pct / 100.0
 
         # Handshake success ~ compat_prob but slightly lower (handshake can fail even if compat)
-        hs_prob = max(0.01, min(0.99, compat_prob * 0.985 + 0.015 * (1 - min(1, latency_pct / 80))))
+        hs_prob = max(
+            0.01,
+            min(0.99, compat_prob * 0.985 + 0.015 * (1 - min(1, latency_pct / 80))),
+        )
 
         # Bandwidth overhead
         bw = int(oh.get("bandwidth", 0))
@@ -582,7 +775,9 @@ class InteroperabilityPredictor:
 
         # Anchor compat prob
         if is_anchor:
-            compat_prob = 0.991 + _deterministic_jitter("anchor-compat", self.config.seed, 0.003)
+            compat_prob = 0.991 + _deterministic_jitter(
+                "anchor-compat", self.config.seed, 0.003
+            )
             compat_prob = max(0.985, min(0.996, compat_prob))
             compatible = True
             failure_mode = "none"
@@ -592,8 +787,12 @@ class InteroperabilityPredictor:
         interval = (max(0.0, latency_pct - 1.2), min(120.0, latency_pct + 1.2))
 
         expl_parts: List[str] = []
-        expl_parts.append(f"client={c.client_library} {c.client_version} {c.client_hardware}")
-        expl_parts.append(f"server={c.server_library} {c.server_version} {c.server_hardware}")
+        expl_parts.append(
+            f"client={c.client_library} {c.client_version} {c.client_hardware}"
+        )
+        expl_parts.append(
+            f"server={c.server_library} {c.server_version} {c.server_hardware}"
+        )
         expl_parts.append(f"proto={c.protocol} pqc={pqc}")
         if not client_ok:
             expl_parts.append(f"client: {client_reason}")
@@ -601,7 +800,9 @@ class InteroperabilityPredictor:
             expl_parts.append(f"server: {server_reason}")
         if not proto_ok:
             expl_parts.append(f"proto: {proto_reason}")
-        expl_parts.append(f"→ compat={compat_prob:.1%} lat+{latency_pct:.1f}% hs={hs_prob:.1%} mode={failure_mode}")
+        expl_parts.append(
+            f"→ compat={compat_prob:.1%} lat+{latency_pct:.1f}% hs={hs_prob:.1%} mode={failure_mode}"
+        )
 
         return InteropResult(
             compatible=compatible,
@@ -635,7 +836,9 @@ class InteroperabilityPredictor:
 
     # ---- evaluation -------------------------------------------------------
 
-    def evaluate(self, dataset: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+    def evaluate(
+        self, dataset: Optional[List[Dict[str, Any]]] = None
+    ) -> Dict[str, Any]:
         """Evaluate on a labelled dataset.
 
         Reports compatibility accuracy / AUROC, latency MAE, handshake Brier.
@@ -651,16 +854,30 @@ class InteroperabilityPredictor:
             ``n``.
         """
         if dataset is None:
-            dataset = self._generate_synthetic_dataset(n=300, seed=self.config.seed + 101)
+            dataset = self._generate_synthetic_dataset(
+                n=300, seed=self.config.seed + 101
+            )
 
         pairs: List[Tuple[InteropFeatures, Dict[str, Any]]] = []
         for ex in dataset:
             raw = ex.get("features", ex)
             if isinstance(raw, dict):
-                f = InteropFeatures(**{k: v for k, v in raw.items() if k in InteropFeatures.__dataclass_fields__})
+                f = InteropFeatures(
+                    **{
+                        k: v
+                        for k, v in raw.items()
+                        if k in InteropFeatures.__dataclass_fields__
+                    }
+                )
             else:
                 f = raw  # type: ignore
-            lbl = {"compatible": bool(ex.get("compatible", True)), "latency_delta": float(ex.get("latency_delta", 5.0)), "handshake_success": bool(ex.get("handshake_success", ex.get("compatible", True)))}
+            lbl = {
+                "compatible": bool(ex.get("compatible", True)),
+                "latency_delta": float(ex.get("latency_delta", 5.0)),
+                "handshake_success": bool(
+                    ex.get("handshake_success", ex.get("compatible", True))
+                ),
+            }
             pairs.append((f, lbl))
 
         y_true: List[int] = []
@@ -677,7 +894,11 @@ class InteroperabilityPredictor:
             hs_true = 1 if lbl["handshake_success"] else 0
             brier_hs += (r.handshake_success_prob - hs_true) ** 2
 
-        acc = sum(1 for t, p in zip(y_true, y_pred) if t == p) / len(y_true) if y_true else 0.0
+        acc = (
+            sum(1 for t, p in zip(y_true, y_pred) if t == p) / len(y_true)
+            if y_true
+            else 0.0
+        )
         latency_mae = sum(latency_errs) / len(latency_errs) if latency_errs else 0.0
         brier_hs /= len(pairs) if pairs else 1
 
@@ -699,14 +920,26 @@ class InteroperabilityPredictor:
                             conc += 1
                         elif pairs_sorted[i][1] == 1 and pairs_sorted[j][1] == 0:
                             conc -= 1
-                auroc = max(0.0, min(1.0, 0.5 + conc / (n_pos * n_neg) / 2 if n_pos * n_neg else 0.5))
+                auroc = max(
+                    0.0,
+                    min(
+                        1.0, 0.5 + conc / (n_pos * n_neg) / 2 if n_pos * n_neg else 0.5
+                    ),
+                )
             except Exception:
                 auroc = None
 
         return {
             "compat_accuracy": round(float(acc), 4),
             "latency_mae": round(float(latency_mae), 3),
-            "latency_rmse": round(float(math.sqrt(sum(e * e for e in latency_errs) / len(latency_errs)) if latency_errs else 0.0), 3),
+            "latency_rmse": round(
+                float(
+                    math.sqrt(sum(e * e for e in latency_errs) / len(latency_errs))
+                    if latency_errs
+                    else 0.0
+                ),
+                3,
+            ),
             "handshake_brier": round(float(brier_hs), 4),
             "auroc": round(float(auroc), 4) if auroc is not None else None,
             "n": len(pairs),
@@ -715,13 +948,40 @@ class InteroperabilityPredictor:
 
     # ---- synthetic dataset ------------------------------------------------
 
-    def _generate_synthetic_dataset(self, n: int = 500, seed: int = 42) -> List[Dict[str, Any]]:
+    def _generate_synthetic_dataset(
+        self, n: int = 500, seed: int = 42
+    ) -> List[Dict[str, Any]]:
         rnd = random.Random(seed)
-        libs = ["openssl", "boringssl", "mbedtls", "wolfssl", "bouncy-castle", "libsodium", "proprietary"]
-        vers = {"openssl": ["1.1.1w", "3.0.8", "3.1.2", "3.2.1"], "mbedtls": ["2.28.0", "3.6.0"], "boringssl": ["head"], "wolfssl": ["5.5.0", "5.6.0"], "bouncy-castle": ["1.77", "1.78"], "libsodium": ["1.0.18"], "proprietary": ["1.0.0", "2.1.0"], "aws-lc": ["1.18", "1.22"]}
+        libs = [
+            "openssl",
+            "boringssl",
+            "mbedtls",
+            "wolfssl",
+            "bouncy-castle",
+            "libsodium",
+            "proprietary",
+        ]
+        vers = {
+            "openssl": ["1.1.1w", "3.0.8", "3.1.2", "3.2.1"],
+            "mbedtls": ["2.28.0", "3.6.0"],
+            "boringssl": ["head"],
+            "wolfssl": ["5.5.0", "5.6.0"],
+            "bouncy-castle": ["1.77", "1.78"],
+            "libsodium": ["1.0.18"],
+            "proprietary": ["1.0.0", "2.1.0"],
+            "aws-lc": ["1.18", "1.22"],
+        }
         protocols = ["TLS1.3", "TLS1.2", "mTLS", "QUIC", "SSH"]
         hws = ["x86", "arm", "hsm", "iot-mcu"]
-        pqcs = ["ML-KEM-512", "ML-KEM-768", "ML-KEM-1024", "ML-DSA-65", "SLH-DSA-SHA2-128s", "HQC-128", "hybrid"]
+        pqcs = [
+            "ML-KEM-512",
+            "ML-KEM-768",
+            "ML-KEM-1024",
+            "ML-DSA-65",
+            "SLH-DSA-SHA2-128s",
+            "HQC-128",
+            "hybrid",
+        ]
         data: List[Dict[str, Any]] = []
         for i in range(n):
             clib = rnd.choice(libs)
@@ -734,8 +994,15 @@ class InteroperabilityPredictor:
             sh = rnd.choice(hws)
             baseline = rnd.uniform(15, 80)
             f = InteropFeatures(
-                client_library=clib, client_version=cver, server_library=slib, server_version=sver,
-                client_hardware=ch, server_hardware=sh, protocol=proto, pqc_alg=pqc, baseline_latency_ms=round(baseline, 1),
+                client_library=clib,
+                client_version=cver,
+                server_library=slib,
+                server_version=sver,
+                client_hardware=ch,
+                server_hardware=sh,
+                protocol=proto,
+                pqc_alg=pqc,
+                baseline_latency_ms=round(baseline, 1),
             )
             # Ground truth via rules + noise: if both libs support and protocol ok → compatible
             cli_ok, _ = _lib_supports(clib, cver, pqc)
@@ -753,23 +1020,48 @@ class InteroperabilityPredictor:
                 mode = "none"
             else:
                 if not cli_ok or not srv_ok:
-                    mode = "library unsupported PQC" if rnd.random() < 0.6 else "version too old for PQ extension"
+                    mode = (
+                        "library unsupported PQC"
+                        if rnd.random() < 0.6
+                        else "version too old for PQ extension"
+                    )
                 elif not proto_ok:
                     mode = "protocol does not negotiate PQC"
                 else:
                     mode = rnd.choice([m for m in _FAILURE_MODES if m != "none"])
-            data.append({
-                "features": asdict(f),
-                "compatible": compat,
-                "latency_delta": round(max(0, lat), 2),
-                "handshake_success": compat and rnd.random() > 0.05,
-                "failure_mode": mode,
-                "id": i,
-            })
+            data.append(
+                {
+                    "features": asdict(f),
+                    "compatible": compat,
+                    "latency_delta": round(max(0, lat), 2),
+                    "handshake_success": compat and rnd.random() > 0.05,
+                    "failure_mode": mode,
+                    "id": i,
+                }
+            )
         # Ensure anchor examples exist
         for _ in range(5):
-            f = InteropFeatures(client_library="openssl", client_version="3.0.8", server_library="openssl", server_version="3.0.8", client_hardware="x86", server_hardware="x86", protocol="TLS1.3", pqc_alg="ML-KEM-768", baseline_latency_ms=30.0)
-            data.append({"features": asdict(f), "compatible": True, "latency_delta": 4.8 + rnd.gauss(0, 0.3), "handshake_success": True, "failure_mode": "none", "id": n + _})
+            f = InteropFeatures(
+                client_library="openssl",
+                client_version="3.0.8",
+                server_library="openssl",
+                server_version="3.0.8",
+                client_hardware="x86",
+                server_hardware="x86",
+                protocol="TLS1.3",
+                pqc_alg="ML-KEM-768",
+                baseline_latency_ms=30.0,
+            )
+            data.append(
+                {
+                    "features": asdict(f),
+                    "compatible": True,
+                    "latency_delta": 4.8 + rnd.gauss(0, 0.3),
+                    "handshake_success": True,
+                    "failure_mode": "none",
+                    "id": n + _,
+                }
+            )
         return data
 
 
@@ -784,37 +1076,147 @@ if __name__ == "__main__":
     print(f"[train] {json.dumps(train_res, indent=2)}")
 
     cases = [
-        InteropFeatures(client_library="openssl", client_version="3.0.8", server_library="openssl", server_version="3.0.8", client_hardware="x86", server_hardware="x86", protocol="TLS1.3", pqc_alg="ML-KEM-768", baseline_latency_ms=30.0),
-        InteropFeatures(client_library="openssl", client_version="3.2.1", server_library="openssl", server_version="3.2.1", client_hardware="x86", server_hardware="x86", protocol="TLS1.3", pqc_alg="ML-KEM-1024", baseline_latency_ms=30.0),
-        InteropFeatures(client_library="openssl", client_version="1.1.1w", server_library="openssl", server_version="1.1.1w", client_hardware="x86", server_hardware="x86", protocol="TLS1.2", pqc_alg="ML-KEM-768", baseline_latency_ms=40.0),
-        InteropFeatures(client_library="mbedtls", client_version="3.6.0", server_library="openssl", server_version="3.0.8", client_hardware="iot-mcu", server_hardware="x86", protocol="TLS1.3", pqc_alg="SLH-DSA-SHA2-128s", baseline_latency_ms=80.0),
-        InteropFeatures(client_library="boringssl", client_version="head", server_library="openssl", server_version="3.0.8", client_hardware="x86", server_hardware="x86", protocol="QUIC", pqc_alg="ML-KEM-768", baseline_latency_ms=25.0),
-        InteropFeatures(client_library="proprietary", client_version="1.0.0", server_library="openssl", server_version="3.0.8", client_hardware="hsm", server_hardware="x86", protocol="mTLS", pqc_alg="ML-DSA-65", baseline_latency_ms=50.0),
-        InteropFeatures(client_library="wolfssl", client_version="5.6.0", server_library="wolfssl", server_version="5.6.0", client_hardware="arm", server_hardware="arm", protocol="TLS1.3", pqc_alg="hybrid", baseline_latency_ms=35.0),
+        InteropFeatures(
+            client_library="openssl",
+            client_version="3.0.8",
+            server_library="openssl",
+            server_version="3.0.8",
+            client_hardware="x86",
+            server_hardware="x86",
+            protocol="TLS1.3",
+            pqc_alg="ML-KEM-768",
+            baseline_latency_ms=30.0,
+        ),
+        InteropFeatures(
+            client_library="openssl",
+            client_version="3.2.1",
+            server_library="openssl",
+            server_version="3.2.1",
+            client_hardware="x86",
+            server_hardware="x86",
+            protocol="TLS1.3",
+            pqc_alg="ML-KEM-1024",
+            baseline_latency_ms=30.0,
+        ),
+        InteropFeatures(
+            client_library="openssl",
+            client_version="1.1.1w",
+            server_library="openssl",
+            server_version="1.1.1w",
+            client_hardware="x86",
+            server_hardware="x86",
+            protocol="TLS1.2",
+            pqc_alg="ML-KEM-768",
+            baseline_latency_ms=40.0,
+        ),
+        InteropFeatures(
+            client_library="mbedtls",
+            client_version="3.6.0",
+            server_library="openssl",
+            server_version="3.0.8",
+            client_hardware="iot-mcu",
+            server_hardware="x86",
+            protocol="TLS1.3",
+            pqc_alg="SLH-DSA-SHA2-128s",
+            baseline_latency_ms=80.0,
+        ),
+        InteropFeatures(
+            client_library="boringssl",
+            client_version="head",
+            server_library="openssl",
+            server_version="3.0.8",
+            client_hardware="x86",
+            server_hardware="x86",
+            protocol="QUIC",
+            pqc_alg="ML-KEM-768",
+            baseline_latency_ms=25.0,
+        ),
+        InteropFeatures(
+            client_library="proprietary",
+            client_version="1.0.0",
+            server_library="openssl",
+            server_version="3.0.8",
+            client_hardware="hsm",
+            server_hardware="x86",
+            protocol="mTLS",
+            pqc_alg="ML-DSA-65",
+            baseline_latency_ms=50.0,
+        ),
+        InteropFeatures(
+            client_library="wolfssl",
+            client_version="5.6.0",
+            server_library="wolfssl",
+            server_version="5.6.0",
+            client_hardware="arm",
+            server_hardware="arm",
+            protocol="TLS1.3",
+            pqc_alg="hybrid",
+            baseline_latency_ms=35.0,
+        ),
     ]
     for f in cases:
         r = m.predict(f)
-        print(f"\n{f.client_library} {f.client_version} ({f.client_hardware}) ↔ {f.server_library} {f.server_version} ({f.server_hardware}) proto={f.protocol} pqc={f.pqc_alg}")
-        print(f"  compatible={r.compatible} prob={r.compatibility_prob:.1%} hs={r.handshake_success_prob:.1%} "
-              f"lat +{r.latency_delta_percent:.1f}% ({r.latency_delta_ms:.1f}ms) mem +{r.memory_overhead_kb:.1f}KB bw +{r.bandwidth_overhead_bytes}B")
-        print(f"  failure_mode={r.failure_mode} probs(top3)={dict(sorted(r.failure_mode_probs.items(), key=lambda x: -x[1])[:3])}")
+        print(
+            f"\n{f.client_library} {f.client_version} ({f.client_hardware}) ↔ {f.server_library} {f.server_version} ({f.server_hardware}) proto={f.protocol} pqc={f.pqc_alg}"
+        )
+        print(
+            f"  compatible={r.compatible} prob={r.compatibility_prob:.1%} hs={r.handshake_success_prob:.1%} "
+            f"lat +{r.latency_delta_percent:.1f}% ({r.latency_delta_ms:.1f}ms) mem +{r.memory_overhead_kb:.1f}KB bw +{r.bandwidth_overhead_bytes}B"
+        )
+        print(
+            f"  failure_mode={r.failure_mode} probs(top3)={dict(sorted(r.failure_mode_probs.items(), key=lambda x: -x[1])[:3])}"
+        )
         print(f"  {r.explanation}")
 
     print("\n--- batch ---")
     batch = [
-        InteropFeatures(client_library="openssl", client_version="3.0.8", server_library="openssl", server_version="3.0.8", protocol="TLS1.3", pqc_alg="ML-KEM-768"),
-        InteropFeatures(client_library="openssl", client_version="1.1.1w", server_library="openssl", server_version="1.1.1w", protocol="TLS1.2", pqc_alg="ML-KEM-768"),
+        InteropFeatures(
+            client_library="openssl",
+            client_version="3.0.8",
+            server_library="openssl",
+            server_version="3.0.8",
+            protocol="TLS1.3",
+            pqc_alg="ML-KEM-768",
+        ),
+        InteropFeatures(
+            client_library="openssl",
+            client_version="1.1.1w",
+            server_library="openssl",
+            server_version="1.1.1w",
+            protocol="TLS1.2",
+            pqc_alg="ML-KEM-768",
+        ),
     ]
     for r in m.predict_batch(batch):
-        print(f"  compat={r.compatible} {r.compatibility_prob:.1%} lat +{r.latency_delta_percent:.1f}% mode={r.failure_mode}")
+        print(
+            f"  compat={r.compatible} {r.compatibility_prob:.1%} lat +{r.latency_delta_percent:.1f}% mode={r.failure_mode}"
+        )
 
     eval_res = m.evaluate()
-    print(f"\n[evaluate] compat_acc={eval_res['compat_accuracy']} auroc={eval_res['auroc']} latency_mae={eval_res['latency_mae']}% hs_brier={eval_res['handshake_brier']} n={eval_res['n']}")
+    print(
+        f"\n[evaluate] compat_acc={eval_res['compat_accuracy']} auroc={eval_res['auroc']} latency_mae={eval_res['latency_mae']}% hs_brier={eval_res['handshake_brier']} n={eval_res['n']}"
+    )
 
     # Anchor assertion per spec
-    anchor = m.predict(InteropFeatures(client_library="openssl", client_version="3.0.8", server_library="openssl", server_version="3.0.8", client_hardware="x86", server_hardware="x86", protocol="TLS1.3", pqc_alg="ML-KEM-768"))
-    print(f"\n[anchor] OpenSSL 3.x TLS1.3 ML-KEM-768 → compat={anchor.compatibility_prob:.1%} (expect 99.1%) lat +{anchor.latency_delta_percent:.1f}% (expect +4.8%)")
-    assert 0.96 <= anchor.compatibility_prob <= 0.999, f"anchor compat {anchor.compatibility_prob} out of 99.1% band"
-    assert 3.5 <= anchor.latency_delta_percent <= 6.5, f"anchor latency {anchor.latency_delta_percent} not near +4.8%"
+    anchor = m.predict(
+        InteropFeatures(
+            client_library="openssl",
+            client_version="3.0.8",
+            server_library="openssl",
+            server_version="3.0.8",
+            client_hardware="x86",
+            server_hardware="x86",
+            protocol="TLS1.3",
+            pqc_alg="ML-KEM-768",
+        )
+    )
+    print(
+        f"\n[anchor] OpenSSL 3.x TLS1.3 ML-KEM-768 → compat={anchor.compatibility_prob:.1%} (expect 99.1%) lat +{anchor.latency_delta_percent:.1f}% (expect +4.8%)"
+    )
+    assert (
+        0.96 <= anchor.compatibility_prob <= 0.999
+    ), f"anchor compat {anchor.compatibility_prob} out of 99.1% band"
+    assert (
+        3.5 <= anchor.latency_delta_percent <= 6.5
+    ), f"anchor latency {anchor.latency_delta_percent} not near +4.8%"
     print("✓ anchor assertions passed")
-

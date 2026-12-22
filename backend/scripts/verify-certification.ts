@@ -25,10 +25,14 @@ let raw: unknown;
 try {
   raw = JSON.parse(readFileSync(file, "utf8"));
 } catch (err) {
-  console.error(`cannot read bundle: ${err instanceof Error ? err.message : String(err)}`);
+  console.error(
+    `cannot read bundle: ${err instanceof Error ? err.message : String(err)}`,
+  );
   process.exit(2);
 }
 
-const result = await verifyCertificationBundle(raw, { check_chain: checkChain });
+const result = await verifyCertificationBundle(raw, {
+  check_chain: checkChain,
+});
 console.log(JSON.stringify(result, null, 2));
 process.exit(result.valid ? 0 : 1);

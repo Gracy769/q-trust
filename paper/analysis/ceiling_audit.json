@@ -40,7 +40,7 @@
     },
     "mean_model_tau": 0.7167815714285715,
     "mean_doctrine_tau": 0.7210238095238095,
-    "max_ceiling_doctrine_gap": 4.838248487404329e-07,
+    "max_ceiling_doctrine_gap": 4.838248487404329e-7,
     "folds_model_at_ceiling": 41,
     "folds_model_equals_doctrine": 41,
     "total_model_inversions": 1.0,
@@ -117,7 +117,7 @@
       "doctrine_tau": 0.534522,
       "model_tau": 0.534522,
       "model_att": 0.9999990948465904,
-      "model_inversions": 2.7154602286749707e-06,
+      "model_inversions": 2.7154602286749707e-6,
       "model_pair_accuracy": 0.9999995474232952,
       "key_size_matches_doctrine": true,
       "n_hosts": 7
@@ -168,7 +168,7 @@
       "doctrine_tau": 0.534522,
       "model_tau": 0.534522,
       "model_att": 0.9999990948465904,
-      "model_inversions": 2.7154602286749707e-06,
+      "model_inversions": 2.7154602286749707e-6,
       "model_pair_accuracy": 0.9999995474232952,
       "key_size_matches_doctrine": true,
       "n_hosts": 7
@@ -474,7 +474,7 @@
       "doctrine_tau": 0.845154,
       "model_tau": 0.845154,
       "model_att": 0.9999996986011546,
-      "model_inversions": 2.2604913407775484e-06,
+      "model_inversions": 2.2604913407775484e-6,
       "model_pair_accuracy": 0.9999998493005773,
       "key_size_matches_doctrine": true,
       "n_hosts": 7
@@ -525,7 +525,7 @@
       "doctrine_tau": 0.534522,
       "model_tau": 0.534522,
       "model_att": 0.9999990948465904,
-      "model_inversions": 2.7154602286749707e-06,
+      "model_inversions": 2.7154602286749707e-6,
       "model_pair_accuracy": 0.9999995474232952,
       "key_size_matches_doctrine": true,
       "n_hosts": 7
@@ -542,7 +542,7 @@
       "doctrine_tau": 0.534522,
       "model_tau": 0.534522,
       "model_att": 0.9999990948465904,
-      "model_inversions": 2.7154602286749707e-06,
+      "model_inversions": 2.7154602286749707e-6,
       "model_pair_accuracy": 0.9999995474232952,
       "key_size_matches_doctrine": true,
       "n_hosts": 7
@@ -610,7 +610,7 @@
       "doctrine_tau": 0.534522,
       "model_tau": 0.534522,
       "model_att": 0.9999990948465904,
-      "model_inversions": 2.7154602286749707e-06,
+      "model_inversions": 2.7154602286749707e-6,
       "model_pair_accuracy": 0.9999995474232952,
       "key_size_matches_doctrine": true,
       "n_hosts": 7
@@ -627,7 +627,7 @@
       "doctrine_tau": 0.534522,
       "model_tau": 0.534522,
       "model_att": 0.9999990948465904,
-      "model_inversions": 2.7154602286749707e-06,
+      "model_inversions": 2.7154602286749707e-6,
       "model_pair_accuracy": 0.9999995474232952,
       "key_size_matches_doctrine": true,
       "n_hosts": 7
@@ -695,7 +695,7 @@
       "doctrine_tau": 0.845154,
       "model_tau": 0.845154,
       "model_att": 0.9999996986011546,
-      "model_inversions": 2.2604913407775484e-06,
+      "model_inversions": 2.2604913407775484e-6,
       "model_pair_accuracy": 0.9999998493005773,
       "key_size_matches_doctrine": true,
       "n_hosts": 7
@@ -797,7 +797,7 @@
       "doctrine_tau": 0.534522,
       "model_tau": 0.534522,
       "model_att": 0.9999990948465904,
-      "model_inversions": 2.7154602286749707e-06,
+      "model_inversions": 2.7154602286749707e-6,
       "model_pair_accuracy": 0.9999995474232952,
       "key_size_matches_doctrine": true,
       "n_hosts": 7

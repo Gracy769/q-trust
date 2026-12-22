@@ -1,7 +1,11 @@
 import { createHash, randomBytes, scryptSync } from "node:crypto";
 import { Redis } from "ioredis";
 import { operatorSessionTtlSeconds } from "../config.js";
-import { bindingLabel, parseOrgBinding, type OrgBinding } from "./org-binding.js";
+import {
+  bindingLabel,
+  parseOrgBinding,
+  type OrgBinding,
+} from "./org-binding.js";
 
 /**
  * Server-side operator session tokens.
@@ -149,7 +153,12 @@ interface MemorySession {
 const memorySessions = new Map<string, MemorySession>();
 const memoryIndex = new Map<string, Set<string>>();
 
-function memorySet(tokenHash: string, fingerprint: string, ttlSeconds: number, org?: OrgBinding): void {
+function memorySet(
+  tokenHash: string,
+  fingerprint: string,
+  ttlSeconds: number,
+  org?: OrgBinding,
+): void {
   memorySessions.set(tokenHash, {
     keyFingerprint: fingerprint,
     ...(org ? { org } : {}),
@@ -186,7 +195,10 @@ function memoryValidate(tokenHash: string): { keyFingerprint: string } | null {
   }
   // Sliding window — the same refresh the Redis path performs.
   entry.expiresAt = Date.now() + operatorSessionTtlSeconds() * 1000;
-  return { keyFingerprint: entry.keyFingerprint, ...(entry.org ? { org: entry.org } : {}) };
+  return {
+    keyFingerprint: entry.keyFingerprint,
+    ...(entry.org ? { org: entry.org } : {}),
+  };
 }
 
 function memoryRevoke(tokenHash: string): boolean {
@@ -206,14 +218,20 @@ function memoryRevokeForKey(fingerprint: string): number {
 
 // ── Shared helpers ───────────────────────────────────────────────────────────
 
-function parseStoredSession(raw: string): { keyFingerprint: string; org?: OrgBinding } | null {
+function parseStoredSession(
+  raw: string,
+): { keyFingerprint: string; org?: OrgBinding } | null {
   try {
-    const parsed = JSON.parse(raw) as { keyFingerprint?: unknown; org?: unknown };
+    const parsed = JSON.parse(raw) as {
+      keyFingerprint?: unknown;
+      org?: unknown;
+    };
     if (typeof parsed?.keyFingerprint !== "string" || !parsed.keyFingerprint) {
       return null;
     }
     // Records written before tenant keys existed carry no binding.
-    if (parsed.org === undefined) return { keyFingerprint: parsed.keyFingerprint };
+    if (parsed.org === undefined)
+      return { keyFingerprint: parsed.keyFingerprint };
     // A stored binding that no longer parses is a corrupt record, not an
     // unbound session: accepting it would widen a tenant token to operator scope.
     const org = parseOrgBinding(parsed.org);
@@ -371,7 +389,9 @@ export async function revokeSession(token: string): Promise<boolean> {
  * as returned by keyFingerprint()). Returns the number of sessions actually
  * revoked.
  */
-export async function revokeSessionsForKey(keyFingerprint: string): Promise<number> {
+export async function revokeSessionsForKey(
+  keyFingerprint: string,
+): Promise<number> {
   const redis = getRedis();
   const redisReady = redis !== null && redis.status === "ready";
 

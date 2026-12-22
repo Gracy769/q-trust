@@ -5,6 +5,7 @@ while streaming megabytes bypassed the total cap (disk-DoS). These tests
 build archives whose headers lie, exceed caps on written bytes, or try
 traversal/symlink escapes, and assert ValidationError + clean teardown.
 """
+
 import io
 import sys
 import tarfile
@@ -70,7 +71,10 @@ def test_per_file_written_cap_enforced(tmp_path, monkeypatch):
     with pytest.raises(ValidationError):
         _extract_tar(blob, tmp_path)
     # partial file cleaned up
-    assert not (tmp_path / "repo" / "big.bin").exists() or (tmp_path / "repo" / "big.bin").stat().st_size <= 1024
+    assert (
+        not (tmp_path / "repo" / "big.bin").exists()
+        or (tmp_path / "repo" / "big.bin").stat().st_size <= 1024
+    )
 
 
 def test_lying_declared_size_cannot_bypass_total(tmp_path, monkeypatch):

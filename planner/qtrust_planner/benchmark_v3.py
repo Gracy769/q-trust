@@ -19,6 +19,7 @@ Usage:
     python -m qtrust_planner.benchmark_v3 --n-graphs 200 --json-out out.json
     python -m qtrust_planner.benchmark_v3 --seeds 42 43 44 --ood --enterprise --json-out ood.json
 """
+
 from __future__ import annotations
 
 import argparse
@@ -87,8 +88,14 @@ def _load_v3(path: Path):
         model.load_state_dict(payload["state_dict"])
     else:
         model.load_state_dict(payload)
-    meta = {"norm": cfg.get("norm", "batch"), **{k: payload[k] for k in
-            ("epochs", "n_graphs", "seed", "best_val_kendall") if isinstance(payload, dict) and k in payload}}
+    meta = {
+        "norm": cfg.get("norm", "batch"),
+        **{
+            k: payload[k]
+            for k in ("epochs", "n_graphs", "seed", "best_val_kendall")
+            if isinstance(payload, dict) and k in payload
+        },
+    }
     return model.eval(), meta
 
 
@@ -110,15 +117,41 @@ def mean_metrics(scores: list[dict[str, float]]) -> dict[str, float]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Benchmark GNN v2 vs v3 (with OOD and multi-seed)")
+    parser = argparse.ArgumentParser(
+        description="Benchmark GNN v2 vs v3 (with OOD and multi-seed)"
+    )
     parser.add_argument("--n-graphs", type=int, default=1000)
-    parser.add_argument("--seed", type=int, default=999, help="Single-seed (deprecated) — use --seeds")
-    parser.add_argument("--seeds", type=int, nargs="+", default=None, help="Multiple seeds for median±IQR (overrides --seed)")
-    parser.add_argument("--ood", action="store_true", help="Also evaluate on OOD-size suite (200-500 nodes)")
-    parser.add_argument("--enterprise", action="store_true", help="Also evaluate on enterprise-topology suite")
-    parser.add_argument("--real-cbom", action="store_true", help="Also evaluate on real-CBOM suite if available")
-    parser.add_argument("--model", type=str, default=None,
-                        help="Path to an additional checkpoint to benchmark (relative to planner/)")
+    parser.add_argument(
+        "--seed", type=int, default=999, help="Single-seed (deprecated) — use --seeds"
+    )
+    parser.add_argument(
+        "--seeds",
+        type=int,
+        nargs="+",
+        default=None,
+        help="Multiple seeds for median±IQR (overrides --seed)",
+    )
+    parser.add_argument(
+        "--ood",
+        action="store_true",
+        help="Also evaluate on OOD-size suite (200-500 nodes)",
+    )
+    parser.add_argument(
+        "--enterprise",
+        action="store_true",
+        help="Also evaluate on enterprise-topology suite",
+    )
+    parser.add_argument(
+        "--real-cbom",
+        action="store_true",
+        help="Also evaluate on real-CBOM suite if available",
+    )
+    parser.add_argument(
+        "--model",
+        type=str,
+        default=None,
+        help="Path to an additional checkpoint to benchmark (relative to planner/)",
+    )
     parser.add_argument(
         "--json-out", type=str, default=None, help="Write results to this JSON file"
     )
@@ -129,8 +162,11 @@ def main() -> None:
     print(f"Device: {device_name}")
     # P0-4: provenance for every result
     import hashlib
+
     all_seeds = args.seeds if args.seeds is not None else [args.seed]
-    data_hash = hashlib.sha256(f"{args.n_graphs}-{sorted(all_seeds)}-{args.ood}-{args.enterprise}".encode()).hexdigest()[:16]
+    data_hash = hashlib.sha256(
+        f"{args.n_graphs}-{sorted(all_seeds)}-{args.ood}-{args.enterprise}".encode()
+    ).hexdigest()[:16]
     print(f"Provenance: seeds={all_seeds} device={device_name} data_hash={data_hash}")
 
     here = Path(__file__).resolve().parent.parent  # planner/
@@ -162,21 +198,36 @@ def main() -> None:
     n_train = int(0.85 * len(data))
     eval_set = data[n_train:]
     suites["in_dist"] = eval_set
-    print(f"Held-out in-dist: {len(eval_set)} graphs (last 15% of {args.n_graphs}, seed={all_seeds[0]}; {time.time() - gen_start:.1f}s)")
+    print(
+        f"Held-out in-dist: {len(eval_set)} graphs (last 15% of {args.n_graphs}, seed={all_seeds[0]}; {time.time() - gen_start:.1f}s)"
+    )
 
     if args.ood:
         from .data_generator import generate_migration_graph
-        ood = [generate_migration_graph(n_assets=n, seed=999 + i, enterprise_topology=False) for i, n in enumerate([200,300,400,500]* (max(1, len(eval_set)//4)))]
-        suites["ood_size"] = ood[: max(20, len(eval_set)//3)]
+
+        ood = [
+            generate_migration_graph(
+                n_assets=n, seed=999 + i, enterprise_topology=False
+            )
+            for i, n in enumerate([200, 300, 400, 500] * (max(1, len(eval_set) // 4)))
+        ]
+        suites["ood_size"] = ood[: max(20, len(eval_set) // 3)]
         print(f"OOD-size: {len(suites['ood_size'])} graphs (200-500 nodes)")
     if args.enterprise:
         from .data_generator import generate_migration_graph
-        ent = [generate_migration_graph(n_assets=80, seed=777 + i, enterprise_topology=True) for i in range(max(20, len(eval_set)//3))]
+
+        ent = [
+            generate_migration_graph(
+                n_assets=80, seed=777 + i, enterprise_topology=True
+            )
+            for i in range(max(20, len(eval_set) // 3))
+        ]
         suites["enterprise"] = ent
         print(f"Enterprise: {len(ent)} graphs (layered L0->L1->L2)")
     if args.real_cbom:
         try:
             from .eval_harness import generate_suites as _gen
+
             _suites = _gen(n_graphs=args.n_graphs, seed=all_seeds[0])
             real = _suites.get("real_cbom", [])
             if real:
@@ -195,13 +246,14 @@ def main() -> None:
             for s in all_seeds:
                 if suite_name == "in_dist":
                     d = generate_dataset(n_graphs=args.n_graphs, seed=s)
-                    g = d[int(0.85*len(d)):]
+                    g = d[int(0.85 * len(d)) :]
                 else:
                     g = graphs  # reuse (OOD generation is cheap but deterministic)
                 scores = evaluate(model, g, device)
                 per_seed_means.append(mean_metrics(scores))
             # Aggregate across seeds: median±IQR
             import statistics
+
             agg = {}
             for k in METRIC_KEYS:
                 vals = sorted(m[k] for m in per_seed_means)
@@ -224,7 +276,9 @@ def main() -> None:
                 "data_hash": data_hash,
                 **{f"meta_{k}": v for k, v in meta.items()},
             }
-            print(f"{name} [{suite_name}] Kendall τ = {agg['kendall']:.4f} (median of {len(all_seeds)} seeds, stdev {agg['kendall_stdev']:.4f})")
+            print(
+                f"{name} [{suite_name}] Kendall τ = {agg['kendall']:.4f} (median of {len(all_seeds)} seeds, stdev {agg['kendall_stdev']:.4f})"
+            )
         # Flat canonical entry for backward compat
         primary = suite_metrics.get("in_dist", next(iter(suite_metrics.values())))
         results[name] = {
@@ -249,11 +303,15 @@ def main() -> None:
     if len(names) == 2:
         delta = results[names[1]]["kendall"] - results[names[0]]["kendall"]
         arrow = "↑" if delta >= 0 else "↓"
-        print(f"Δτ ({names[1].split()[0]} − {names[0].split()[0]}) = {delta:+.4f} {arrow}")
+        print(
+            f"Δτ ({names[1].split()[0]} − {names[0].split()[0]}) = {delta:+.4f} {arrow}"
+        )
 
     if args.json_out:
         Path(args.json_out).write_text(json.dumps(results, indent=2))
-        print(f"\nResults written to {args.json_out} (provenance: device={device_name} seeds={all_seeds} hash={data_hash})")
+        print(
+            f"\nResults written to {args.json_out} (provenance: device={device_name} seeds={all_seeds} hash={data_hash})"
+        )
 
 
 if __name__ == "__main__":

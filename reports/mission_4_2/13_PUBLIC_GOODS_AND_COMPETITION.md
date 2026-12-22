@@ -32,13 +32,13 @@ No surveyed tool combines all three of: (a) commit-hash-bound results,
 (b) multi-engine assessment, (c) public account-free independent
 verification. Closest neighbors and honest gaps:
 
-| Neighbor | What it does | Q-Trust differentiator / gap |
-|---|---|---|
-| OpenSSF Scorecard | 20 documented checks incl. SBOM; public API | No documented immutable-commit SHA binding (unverified whether API pins) |
-| BadgeApp | Self-attested questionnaire | No commit binding (by design) |
-| GitHub attest-build-provenance | SLSA artifact+digest provenance | Proves build origin, not code assessment |
-| SBOM export (SPDX) | Current-state inventory | No explicit commit binding |
-| EAS / Sigstore | Attestation / signature infrastructure | Substrates, not assessments — Q-Trust builds the assessment layer on them |
+| Neighbor                       | What it does                                | Q-Trust differentiator / gap                                              |
+| ------------------------------ | ------------------------------------------- | ------------------------------------------------------------------------- |
+| OpenSSF Scorecard              | 20 documented checks incl. SBOM; public API | No documented immutable-commit SHA binding (unverified whether API pins)  |
+| BadgeApp                       | Self-attested questionnaire                 | No commit binding (by design)                                             |
+| GitHub attest-build-provenance | SLSA artifact+digest provenance             | Proves build origin, not code assessment                                  |
+| SBOM export (SPDX)             | Current-state inventory                     | No explicit commit binding                                                |
+| EAS / Sigstore                 | Attestation / signature infrastructure      | Substrates, not assessments — Q-Trust builds the assessment layer on them |
 
 Novelty register N-001…N-007 lives in the DeFy audit package
 (`reports/defy27_winning_strategy_audit/`, preserved untouched).

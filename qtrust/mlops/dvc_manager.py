@@ -1,6 +1,7 @@
 """
 DVC manager — §51, §25 pipeline versioning.
 """
+
 from __future__ import annotations
 
 import subprocess

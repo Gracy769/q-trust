@@ -76,7 +76,10 @@ describe("useScannerState", () => {
   });
 
   it("surfaces a scan failure as error text, not the operator prompt", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("proxy exploded")));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockRejectedValue(new Error("proxy exploded")),
+    );
     const { result } = renderHook(() => useScannerState());
 
     await act(async () => {
@@ -177,7 +180,9 @@ describe("useScannerState", () => {
     expect(result.current.complianceReport?.scorePercent).toBe(75);
     expect(result.current.complianceError).toBe("");
     // The downstream calls received the normalized findings from the scan.
-    expect(JSON.parse(fetchMock.mock.calls[1][1].body).findings).toHaveLength(1);
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body).findings).toHaveLength(
+      1,
+    );
   });
 
   it("guards the dependent calls when no scan result exists yet", async () => {
@@ -228,7 +233,11 @@ describe("useScannerState", () => {
       .mockResolvedValueOnce(mockResponse(200, SCAN_BODY))
       .mockResolvedValueOnce(mockResponse(200, { ledger: LEDGER }))
       .mockResolvedValueOnce(
-        mockResponse(200, { valid: true, expectedHash: "cafe", providedHash: "cafe" }),
+        mockResponse(200, {
+          valid: true,
+          expectedHash: "cafe",
+          providedHash: "cafe",
+        }),
       );
     vi.stubGlobal("fetch", fetchMock);
     // jsdom does not ship WebCrypto; pin the digest the evidence hash needs.

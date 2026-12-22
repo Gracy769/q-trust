@@ -5,16 +5,16 @@ contracts → roles → backend → frontend → EAS schemas → smoke test → 
 
 ## Prerequisites
 
-| Requirement | Where / how | Notes |
-|---|---|---|
-| Funded deployer EOA ≥ **0.05 ETH** on 84532 | faucet links below | Covers deploy gas (~0.02–0.03) + verification retries + schema registration |
-| Relayer EOA funded ≥ **0.02 ETH** on 84532 | generate offline, fund from deployer | `QTRUST_RELAYER_PRIVATE_KEY` — pays gas for all user writes; never the deployer key |
-| `QTRUST_DEPLOYER_PRIVATE_KEY` | your secrets manager | Read by `Deploy.s.sol` / `RegisterSchemas.s.sol` via `vm.envUint` |
-| `BASESCAN_API_KEY` | basescan.org account → API keys | Required for `--verify` and the CI `contract-verify` job |
-| WalletConnect project ID | cloud.walletconnect.com → *Create Project* → copy ID → set as `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` | Free tier is sufficient; required for real wallet connections in the frontend (dev fallback string `"demo"` compiles but wallets fail) |
-| Pinata API key + secret | pinata.cloud → API Keys | Used by the SDK's `PinataClient` for IPFS pinning; hash-only mode works without them |
-| Foundry (`forge`, `cast`) ≥ nightly | https://book.getfoundry.sh | `foundryup` |
-| Node.js ≥ 20, Docker Compose v2 | — | Backend + ops stack |
+| Requirement                                 | Where / how                                                                                          | Notes                                                                                                                                  |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Funded deployer EOA ≥ **0.05 ETH** on 84532 | faucet links below                                                                                   | Covers deploy gas (~0.02–0.03) + verification retries + schema registration                                                            |
+| Relayer EOA funded ≥ **0.02 ETH** on 84532  | generate offline, fund from deployer                                                                 | `QTRUST_RELAYER_PRIVATE_KEY` — pays gas for all user writes; never the deployer key                                                    |
+| `QTRUST_DEPLOYER_PRIVATE_KEY`               | your secrets manager                                                                                 | Read by `Deploy.s.sol` / `RegisterSchemas.s.sol` via `vm.envUint`                                                                      |
+| `BASESCAN_API_KEY`                          | basescan.org account → API keys                                                                      | Required for `--verify` and the CI `contract-verify` job                                                                               |
+| WalletConnect project ID                    | cloud.walletconnect.com → _Create Project_ → copy ID → set as `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` | Free tier is sufficient; required for real wallet connections in the frontend (dev fallback string `"demo"` compiles but wallets fail) |
+| Pinata API key + secret                     | pinata.cloud → API Keys                                                                              | Used by the SDK's `PinataClient` for IPFS pinning; hash-only mode works without them                                                   |
+| Foundry (`forge`, `cast`) ≥ nightly         | https://book.getfoundry.sh                                                                           | `foundryup`                                                                                                                            |
+| Node.js ≥ 20, Docker Compose v2             | —                                                                                                    | Backend + ops stack                                                                                                                    |
 
 Faucets: https://www.alchemy.com/faucets/base-sepolia ·
 https://faucet.circle.com · https://www.coinbase.com/faucets/base-ethereum-goerli-sepolia-faucet
@@ -79,7 +79,7 @@ TrustAnchorRegistry=0x…'
 ```
 
 Add this multiline value as the GitHub repo variable `DEPLOYED_PROXY_ADDRESSES`
-(*Settings → Secrets and variables → Actions → Variables*) so the
+(_Settings → Secrets and variables → Actions → Variables_) so the
 `contract-verify` job verifies every contract after merge to `main`.
 
 ## 4. Grant operational roles
@@ -88,14 +88,14 @@ After deploy, admin lives on the timelock by design (ADR 0003). The deployer
 keeps only `AUDITOR_ROLE` on AuditRegistry (pre-granted for pilots). Grant any
 additional runtime roles through governance/timelock — role names per contract:
 
-* AssetRegistry — `REGISTRAR_ROLE`
-* VendorRegistry — `VENDOR_ADMIN_ROLE`
-* MigrationRegistry — `MIGRATOR_ROLE`, `AUDITOR_ROLE`
-* AuditRegistry — `AUDITOR_ROLE`
-* RevocationAnchor — `ISSUER_ADMIN_ROLE`
-* PolicyCommitment — `POLICY_AUTHORITY_ROLE`
-* SchemaRegistry — `SCHEMA_AUTHORITY_ROLE`
-* TrustAnchorRegistry — `GOVERNANCE_ROLE`
+- AssetRegistry — `REGISTRAR_ROLE`
+- VendorRegistry — `VENDOR_ADMIN_ROLE`
+- MigrationRegistry — `MIGRATOR_ROLE`, `AUDITOR_ROLE`
+- AuditRegistry — `AUDITOR_ROLE`
+- RevocationAnchor — `ISSUER_ADMIN_ROLE`
+- PolicyCommitment — `POLICY_AUTHORITY_ROLE`
+- SchemaRegistry — `SCHEMA_AUTHORITY_ROLE`
+- TrustAnchorRegistry — `GOVERNANCE_ROLE`
 
 Example — grant a third-party auditor while admin is still in flight
 (pre-handover) or via a direct timelock-held admin path:

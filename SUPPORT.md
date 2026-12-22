@@ -7,25 +7,25 @@ Thank you for using Q-Trust — the post-quantum trust infrastructure platform
 
 ### Documentation
 
-* **Docs site:** https://humoge7502.github.io/q-trust (Material for MkDocs, `mkdocs.yml`)
-* **Architecture:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-* **Whitepaper:** [docs/WHITEPAPER.md](docs/WHITEPAPER.md)
-* **API reference:** `backend/openapi.yaml` — live Swagger at `GET /docs` (`/docs/json`)
-* **On-chain deployment:** [docs/deployment/BASE_SEPOLIA.md](docs/deployment/BASE_SEPOLIA.md)
-* **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md) · **Code of Conduct:** [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+- **Docs site:** https://humoge7502.github.io/q-trust (Material for MkDocs, `mkdocs.yml`)
+- **Architecture:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- **Whitepaper:** [docs/WHITEPAPER.md](docs/WHITEPAPER.md)
+- **API reference:** `backend/openapi.yaml` — live Swagger at `GET /docs` (`/docs/json`)
+- **On-chain deployment:** [docs/deployment/BASE_SEPOLIA.md](docs/deployment/BASE_SEPOLIA.md)
+- **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md) · **Code of Conduct:** [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 
 ### Community Support
 
-* **GitHub Discussions:** https://github.com/humoge7502/q-trust/discussions — questions, ideas, show-and-tell
-* **GitHub Issues:** https://github.com/humoge7502/q-trust/issues — bug reports and feature requests
-  * Use the provided issue templates (Bug report / Feature request). Security issues must **not** be filed publicly — see below.
-* **Changelog:** [CHANGELOG.md](CHANGELOG.md)
+- **GitHub Discussions:** https://github.com/humoge7502/q-trust/discussions — questions, ideas, show-and-tell
+- **GitHub Issues:** https://github.com/humoge7502/q-trust/issues — bug reports and feature requests
+  - Use the provided issue templates (Bug report / Feature request). Security issues must **not** be filed publicly — see below.
+- **Changelog:** [CHANGELOG.md](CHANGELOG.md)
 
 ### Operational Runbooks
 
-* **Backup & Restore:** [docs/runbook/backup-restore.md](docs/runbook/backup-restore.md)
-* **Incident Response:** [docs/runbook/incident-response.md](docs/runbook/incident-response.md)
-* **Go-Live Checklist:** [docs/deployment/GO_LIVE_CHECKLIST.md](docs/deployment/GO_LIVE_CHECKLIST.md)
+- **Backup & Restore:** [docs/runbook/backup-restore.md](docs/runbook/backup-restore.md)
+- **Incident Response:** [docs/runbook/incident-response.md](docs/runbook/incident-response.md)
+- **Go-Live Checklist:** [docs/deployment/GO_LIVE_CHECKLIST.md](docs/deployment/GO_LIVE_CHECKLIST.md)
 
 ## Security Issues — Private Disclosure Only
 
@@ -33,8 +33,8 @@ Thank you for using Q-Trust — the post-quantum trust infrastructure platform
 
 Please report privately via one of:
 
-* **Preferred:** [GitHub Security Advisories](https://github.com/humoge7502/q-trust/security/advisories/new) — confidential end-to-end, with coordinated disclosure and CVE assignment
-* **Alternative:** Email `humoge7502.security@gmail.com` (mention "Q-Trust security" in the subject; GitHub Security Advisories remain preferred)
+- **Preferred:** [GitHub Security Advisories](https://github.com/humoge7502/q-trust/security/advisories/new) — confidential end-to-end, with coordinated disclosure and CVE assignment
+- **Alternative:** Email `humoge7502.security@gmail.com` (mention "Q-Trust security" in the subject; GitHub Security Advisories remain preferred)
 
 Include: affected component and version/commit (`contracts/`, `backend/`, `sdk/`, `inspector/`, `planner/`, `frontend`), minimal reproduction (PoC, calldata, HTTP request, or test case), impact assessment, and whether you wish to be credited.
 
@@ -42,11 +42,11 @@ See [SECURITY.md](SECURITY.md) for supported versions, response SLAs (Critical 4
 
 ## Version Support
 
-| Version | Supported | Notes |
-|---------|-----------|-------|
-| 2.0.x | ✅ | Current release line; receives fixes |
-| 1.1.x | ✅ | Security fixes only until 2027-01-31 |
-| < 1.1 | ❌ | Pre-GA; upgrade to a supported release |
+| Version | Supported | Notes                                  |
+| ------- | --------- | -------------------------------------- |
+| 2.0.x   | ✅        | Current release line; receives fixes   |
+| 1.1.x   | ✅        | Security fixes only until 2027-01-31   |
+| < 1.1   | ❌        | Pre-GA; upgrade to a supported release |
 
 Derived from [SECURITY.md](SECURITY.md) — that file is authoritative for security support.
 

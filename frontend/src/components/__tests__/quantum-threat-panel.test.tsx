@@ -24,8 +24,12 @@ describe("QuantumThreatPanel", () => {
     });
     vi.stubGlobal("fetch", fetchMock);
     render(<QuantumThreatPanel />);
-    fireEvent.click(screen.getByRole("button", { name: "Estimate RSA-2048 threat" }));
-    await waitFor(() => expect(screen.getByText("Not before 2033")).toBeInTheDocument());
+    fireEvent.click(
+      screen.getByRole("button", { name: "Estimate RSA-2048 threat" }),
+    );
+    await waitFor(() =>
+      expect(screen.getByText("Not before 2033")).toBeInTheDocument(),
+    );
     expect(screen.getByText("4,099")).toBeInTheDocument();
   });
 
@@ -42,8 +46,12 @@ describe("QuantumThreatPanel", () => {
     );
     render(<QuantumThreatPanel />);
     fireEvent.click(screen.getByRole("button", { name: "1024" }));
-    fireEvent.click(screen.getByRole("button", { name: "Estimate RSA-1024 threat" }));
-    await waitFor(() => expect(screen.getByText("CRITICAL")).toBeInTheDocument());
+    fireEvent.click(
+      screen.getByRole("button", { name: "Estimate RSA-1024 threat" }),
+    );
+    await waitFor(() =>
+      expect(screen.getByText("CRITICAL")).toBeInTheDocument(),
+    );
     expect(screen.getByText(/~2027/)).toBeInTheDocument();
   });
 });

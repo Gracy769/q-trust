@@ -51,7 +51,7 @@ Full merged document: `evidence/qt-multi.json`.
 
 **Trivy honesty note:** trivy's 148.35 MiB vulnerability DB download
 repeatedly failed on this network (OCI copy EOF, context deadline across
-three attempts). The runner therefore reports trivy as *unavailable* —
+three attempts). The runner therefore reports trivy as _unavailable_ —
 the correct, honest output — and the merged evidence is labeled
 single-engine. On a network where the DB downloads, the same runner
 produces a genuine two-engine merge with no code change. (Unit tests

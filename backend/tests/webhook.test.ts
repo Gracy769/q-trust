@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { isPrivateIp, isPublicHttpsUrl as implementationIsPublicHttpsUrl } from "../src/services/webhook.js";
+import {
+  isPrivateIp,
+  isPublicHttpsUrl as implementationIsPublicHttpsUrl,
+} from "../src/services/webhook.js";
 
 // We test the isPublicHttpsUrl logic by importing the compiled module.
 // Since the function is not exported, we test via the webhook delivery path.
@@ -48,8 +51,12 @@ describe("implemented SSRF filters", () => {
   });
 
   it("allows a public hostname and rejects non-HTTPS", () => {
-    expect(implementationIsPublicHttpsUrl("https://example.com/hook")).toBe(true);
-    expect(implementationIsPublicHttpsUrl("http://example.com/hook")).toBe(false);
+    expect(implementationIsPublicHttpsUrl("https://example.com/hook")).toBe(
+      true,
+    );
+    expect(implementationIsPublicHttpsUrl("http://example.com/hook")).toBe(
+      false,
+    );
   });
 
   // Audit G-5 (2026-12-12): expanded-hextet spellings the old string-prefix
@@ -67,10 +74,18 @@ describe("implemented SSRF filters", () => {
   });
 
   it("rejects non-default ports (audit G-5 port-scan oracle)", () => {
-    expect(implementationIsPublicHttpsUrl("https://example.com:22/hook")).toBe(false);
-    expect(implementationIsPublicHttpsUrl("https://example.com:2375/hook")).toBe(false);
-    expect(implementationIsPublicHttpsUrl("https://example.com:8443/hook")).toBe(false);
-    expect(implementationIsPublicHttpsUrl("https://example.com:443/hook")).toBe(true);
+    expect(implementationIsPublicHttpsUrl("https://example.com:22/hook")).toBe(
+      false,
+    );
+    expect(
+      implementationIsPublicHttpsUrl("https://example.com:2375/hook"),
+    ).toBe(false);
+    expect(
+      implementationIsPublicHttpsUrl("https://example.com:8443/hook"),
+    ).toBe(false);
+    expect(implementationIsPublicHttpsUrl("https://example.com:443/hook")).toBe(
+      true,
+    );
   });
 });
 
@@ -126,7 +141,12 @@ describe("SSRF filter — isPublicHttpsUrl", () => {
 // ---------------------------------------------------------------------------
 // S-7 regression: static QTRUST_WEBHOOKS receivers get HMAC-signed deliveries
 // when the operator configures QTRUST_STATIC_WEBHOOK_SECRET.
-import { afterEach, describe as describeS7, expect as expectS7, it as itS7 } from "vitest";
+import {
+  afterEach,
+  describe as describeS7,
+  expect as expectS7,
+  it as itS7,
+} from "vitest";
 import { staticWebhookSecret } from "../src/services/webhook.js";
 
 const SECRET_ENV = "QTRUST_STATIC_WEBHOOK_SECRET";

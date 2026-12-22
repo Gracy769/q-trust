@@ -18,6 +18,7 @@ Outputs land in ``out/``:
     passport.pub          issuer public key (the trust anchor)
     passport.key          issuer private key — local demo only, never ship it
 """
+
 from __future__ import annotations
 
 import argparse
@@ -60,7 +61,11 @@ def step(number: str, title: str, detail: str = "") -> None:
 
 
 def measure(iterations: int) -> dict:
-    step("①", "MEASURE", "real FIPS 203/204/205 operations against the classical baseline")
+    step(
+        "①",
+        "MEASURE",
+        "real FIPS 203/204/205 operations against the classical baseline",
+    )
     status = pqc.backend_status()
     if not status["available"]:
         console.print(f"   [red]no backend[/red] — {status['detail']}")
@@ -72,13 +77,27 @@ def measure(iterations: int) -> dict:
     payload = record.to_dict()
 
     table = Table(show_header=True, header_style="bold")
-    for column in ("Algorithm", "Standard", "Artifact", "Sign/encaps", "Verify", "Checks"):
-        table.add_column(column, justify="right" if column not in ("Algorithm", "Standard", "Checks") else "left")
+    for column in (
+        "Algorithm",
+        "Standard",
+        "Artifact",
+        "Sign/encaps",
+        "Verify",
+        "Checks",
+    ):
+        table.add_column(
+            column,
+            justify="right"
+            if column not in ("Algorithm", "Standard", "Checks")
+            else "left",
+        )
     for row in payload["classical"] + payload["post_quantum"]:
         checks = [
             "roundtrip" if row["roundtrip_ok"] else "[red]roundtrip FAILED[/red]",
             "tamper" if row["tamper_rejected"] else "[red]tamper ACCEPTED[/red]",
-            "wrong-key" if row["wrong_key_rejected"] else "[red]wrong-key ACCEPTED[/red]",
+            "wrong-key"
+            if row["wrong_key_rejected"]
+            else "[red]wrong-key ACCEPTED[/red]",
         ]
         if row["spec_conformant"] is True:
             checks.append("FIPS sizes")
@@ -115,7 +134,9 @@ def build_passport_file() -> dict:
     step("②", "PASSPORT", "aggregate the scanned estate into a signed, checkable claim")
     cbom_path = OUT / "cbom.json"
     if not cbom_path.is_file():
-        console.print("   [red]out/cbom.json missing[/red] — run `python run_demo.py` first")
+        console.print(
+            "   [red]out/cbom.json missing[/red] — run `python run_demo.py` first"
+        )
         raise SystemExit(2)
 
     cbom = json.loads(cbom_path.read_text())
@@ -190,7 +211,9 @@ def tamper(passport: dict) -> bool:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--iterations", type=int, default=20, help="samples per operation")
+    parser.add_argument(
+        "--iterations", type=int, default=20, help="samples per operation"
+    )
     args = parser.parse_args()
 
     console.print(

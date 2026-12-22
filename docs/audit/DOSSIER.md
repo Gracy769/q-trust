@@ -37,13 +37,13 @@ the same discipline extends to the rest during the audit itself.
 
 ## 2. Unenforced assumptions (nothing checks these in code)
 
-| # | Assumption | If violated |
-|---|---|---|
-| A-1 | `REGISTRAR_ROLE` grants on mainnet are made only after verifying the org | Hostile but valid registrations poison public evidence |
-| A-2 | The relayer key is rotated and its balance is small | Key theft enables forged-but-valid attestations until rotation |
-| A-3 | The deployer initializes every proxy with the timelock (or a multisig) as admin, never an EOA long-term | Governance centralization (TRUTH_AUDIT §QTRUST-010) |
-| A-4 | On-chain `metadataURI`/`evidenceURI` strings are not trusted by off-chain consumers | Frontend fetches are CID-validated (TM-FE-01 fix); other consumers must do the same |
-| A-5 | `evidenceURI` points to content whose hash is not itself evidence | Evidence integrity rests on the `evidenceURI` provider, not the chain |
+| #   | Assumption                                                                                              | If violated                                                                         |
+| --- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| A-1 | `REGISTRAR_ROLE` grants on mainnet are made only after verifying the org                                | Hostile but valid registrations poison public evidence                              |
+| A-2 | The relayer key is rotated and its balance is small                                                     | Key theft enables forged-but-valid attestations until rotation                      |
+| A-3 | The deployer initializes every proxy with the timelock (or a multisig) as admin, never an EOA long-term | Governance centralization (TRUTH_AUDIT §QTRUST-010)                                 |
+| A-4 | On-chain `metadataURI`/`evidenceURI` strings are not trusted by off-chain consumers                     | Frontend fetches are CID-validated (TM-FE-01 fix); other consumers must do the same |
+| A-5 | `evidenceURI` points to content whose hash is not itself evidence                                       | Evidence integrity rests on the `evidenceURI` provider, not the chain               |
 
 ## 3. Function micro-analyses (highest-value targets)
 
@@ -73,7 +73,7 @@ _schedule(target, data, salt);
 - **Depended on by:** every operational authorization in the system.
 - **Audit note:** the double guard (no admin role; account must be timelock)
   closes the M-3 lateral-escalation path. Residual: a proposer can still
-  schedule *pauses* and *deactivations* — denial-of-service via governance is
+  schedule _pauses_ and _deactivations_ — denial-of-service via governance is
   possible for any proposer; proposers must therefore be as trusted as admins.
 
 ### `VendorRegistry.attestByRelayer` in src/VendorRegistry.sol (L186–210)
@@ -110,7 +110,7 @@ nonces[signer] = nonce + 1;
 **Purpose:** mints asset records; the domain-separator path here is shared by
 every signed registry flow.
 
-**Key property:** dynamic strings are hashed *individually*
+**Key property:** dynamic strings are hashed _individually_
 (`keccak256(abi.encodePacked(metadataURI))`) inside `abi.encode` — the
 adjacent-dynamic-type `encodePacked` collision class does not exist anywhere
 in the EIP-712 hashing (verified across all 8 `encodePacked` uses in

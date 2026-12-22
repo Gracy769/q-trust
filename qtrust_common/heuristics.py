@@ -9,6 +9,7 @@ Import this instead of reimplementing per-subsystem:
 
 Unit-tested once; drift between the three is now a test failure, not silent divergence.
 """
+
 from __future__ import annotations
 
 
@@ -25,16 +26,28 @@ CRITICALITY_W = {
     "info": 1,
 }
 
-PQC_FAMILIES = {"ML-KEM", "MLKEM", "ML-DSA", "MLDSA", "SLH-DSA", "SLHDSA", "HQC", "FALCON"}
+PQC_FAMILIES = {
+    "ML-KEM",
+    "MLKEM",
+    "ML-DSA",
+    "MLDSA",
+    "SLH-DSA",
+    "SLHDSA",
+    "HQC",
+    "FALCON",
+}
+
 
 def _family(algorithm: str) -> str:
     if not algorithm:
         return "UNKNOWN"
     return algorithm.split("-")[0].split("_")[0].upper()
 
+
 def is_pqc_algorithm(algorithm: str) -> bool:
     fam = _family(algorithm)
     return any(p in fam or fam in p for p in PQC_FAMILIES) or "PQC" in algorithm.upper()
+
 
 def pqc_priority(asset: dict) -> float:
     """Single canonical priority score. Higher = migrate first.
@@ -71,9 +84,12 @@ def pqc_priority(asset: dict) -> float:
 
     return score
 
+
 def pqc_risk(asset: dict) -> float:
     """Single canonical risk score in [0,1]. Higher = riskier if not migrated."""
-    if bool(asset.get("pqc_ready", False)) or is_pqc_algorithm(str(asset.get("algorithm", ""))):
+    if bool(asset.get("pqc_ready", False)) or is_pqc_algorithm(
+        str(asset.get("algorithm", ""))
+    ):
         return 0.1
     crit = CRITICALITY_W.get(str(asset.get("criticality", "Medium")), 3)
     # Normalize criticality to 0-1, then bump for classical RSA/ECC
@@ -82,6 +98,7 @@ def pqc_risk(asset: dict) -> float:
     if "RSA" in alg and int(asset.get("key_size", 2048) or 2048) < 2048:
         base = max(base, 0.9)
     return min(base, 1.0)
+
 
 # Backward-compatible aliases
 heuristic_priority = pqc_priority

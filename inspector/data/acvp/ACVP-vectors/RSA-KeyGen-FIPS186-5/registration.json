@@ -5,12 +5,8 @@
       "properties": [
         {
           "modulo": 2048,
-          "hashAlg": [
-            "SHA2-224"
-          ],
-          "primeTest": [
-            "2powSecStr"
-          ],
+          "hashAlg": ["SHA2-224"],
+          "primeTest": ["2powSecStr"],
           "pMod8": 0,
           "qMod8": 0
         }
@@ -21,12 +17,8 @@
       "properties": [
         {
           "modulo": 3072,
-          "hashAlg": [
-            "SHA2-256"
-          ],
-          "primeTest": [
-            "2pow100"
-          ],
+          "hashAlg": ["SHA2-256"],
+          "primeTest": ["2pow100"],
           "pMod8": 5,
           "qMod8": 3
         }
@@ -37,12 +29,8 @@
       "properties": [
         {
           "modulo": 4096,
-          "hashAlg": [
-            "SHA2-512"
-          ],
-          "primeTest": [
-            "2powSecStr"
-          ],
+          "hashAlg": ["SHA2-512"],
+          "primeTest": ["2powSecStr"],
           "pMod8": 0,
           "qMod8": 0
         }
@@ -53,12 +41,8 @@
       "properties": [
         {
           "modulo": 2048,
-          "hashAlg": [
-            "SHA3-224"
-          ],
-          "primeTest": [
-            "2powSecStr"
-          ],
+          "hashAlg": ["SHA3-224"],
+          "primeTest": ["2powSecStr"],
           "pMod8": 0,
           "qMod8": 1
         }
@@ -69,12 +53,8 @@
       "properties": [
         {
           "modulo": 4096,
-          "hashAlg": [
-            "SHA3-512"
-          ],
-          "primeTest": [
-            "2powSecStr"
-          ],
+          "hashAlg": ["SHA3-512"],
+          "primeTest": ["2powSecStr"],
           "pMod8": 3,
           "qMod8": 5
         }

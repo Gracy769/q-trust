@@ -41,7 +41,9 @@ describe("badge route error classification", () => {
   });
 
   it("renders NOT FOUND for a typed 404", async () => {
-    vi.mocked(fetchAssetVerification).mockRejectedValue(new ApiError(404, "asset missing"));
+    vi.mocked(fetchAssetVerification).mockRejectedValue(
+      new ApiError(404, "asset missing"),
+    );
     const svg = await badgeText();
     expect(svg).toContain("NOT FOUND");
     expect(svg).not.toContain("UNREACHABLE");
@@ -58,13 +60,17 @@ describe("badge route error classification", () => {
   });
 
   it("keeps message matching as the fallback for status-less errors", async () => {
-    vi.mocked(fetchAssetVerification).mockRejectedValue(new Error("gateway responded 404"));
+    vi.mocked(fetchAssetVerification).mockRejectedValue(
+      new Error("gateway responded 404"),
+    );
     const svg = await badgeText();
     expect(svg).toContain("NOT FOUND");
   });
 
   it("renders UNREACHABLE for a status-less failure without 404 in the message", async () => {
-    vi.mocked(fetchAssetVerification).mockRejectedValue(new Error("upstream timed out"));
+    vi.mocked(fetchAssetVerification).mockRejectedValue(
+      new Error("upstream timed out"),
+    );
     const svg = await badgeText();
     expect(svg).toContain("UNREACHABLE");
   });

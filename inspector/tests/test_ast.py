@@ -1,4 +1,5 @@
 """Tests for real AST-based cryptographic API detection."""
+
 from __future__ import annotations
 
 import json
@@ -95,12 +96,7 @@ class TestPythonAstDetection:
         assert pqc[0].metadata["line"] == 4
 
     def test_hashlib_new_constant_string(self, tmp_path):
-        code = (
-            "import hashlib\n"
-            "\n"
-            "def weak(data):\n"
-            "    return hashlib.new('md5', data)\n"
-        )
+        code = "import hashlib\n" "\n" "def weak(data):\n" "    return hashlib.new('md5', data)\n"
         findings = self._scan_snippet(tmp_path, code)
         assert [f.algorithm for f in findings] == ["MD5"]
         assert findings[0].metadata["line"] == 4
@@ -344,8 +340,7 @@ class TestBackendRunner:
         payload = json.loads(proc.stdout)
         assert payload["findings"]
         ast_findings = [
-            f for f in payload["findings"]
-            if f.get("metadata", {}).get("detector") == "ast-python"
+            f for f in payload["findings"] if f.get("metadata", {}).get("detector") == "ast-python"
         ]
         assert ast_findings
         line_values = {f["metadata"]["line"] for f in ast_findings}
@@ -374,8 +369,7 @@ class TestBackendRunner:
         payload = json.loads(proc.stdout)
         assert "detector" not in payload
         assert all(
-            f.get("metadata", {}).get("detector") != "ast-python"
-            for f in payload["findings"]
+            f.get("metadata", {}).get("detector") != "ast-python" for f in payload["findings"]
         )
 
     def test_merge_dedupes_regex_family_vs_ast_variant(self):
@@ -422,10 +416,15 @@ class TestBackendRunner:
 
     def test_merge_never_collapses_distinct_algorithms(self):
         """Different families at the same site are never merged."""
-        f1 = AssetFinding(asset_type="source_crypto_usage", host="a.py",
-                          algorithm="MD5", metadata={"line": 1})
-        f2 = AssetFinding(asset_type="source_crypto_usage", host="a.py",
-                          algorithm="RSA-2048", metadata={"line": 1})
+        f1 = AssetFinding(
+            asset_type="source_crypto_usage", host="a.py", algorithm="MD5", metadata={"line": 1}
+        )
+        f2 = AssetFinding(
+            asset_type="source_crypto_usage",
+            host="a.py",
+            algorithm="RSA-2048",
+            metadata={"line": 1},
+        )
         assert len(merge_findings_dedupe([f1], [f2])) == 2
 
     def test_ast_detects_rsa_newkeys(self, tmp_path):
@@ -433,5 +432,6 @@ class TestBackendRunner:
         scanner layers (no regex pattern, `rsa` not a known crypto root)."""
         (tmp_path / "app.py").write_text("import rsa\nrsa.newkeys(2048)\n")
         findings = scan_source_directory_ast(str(tmp_path))
-        assert any(f.algorithm == "RSA-2048" for f in findings), \
-            f"expected RSA-2048 from rsa.newkeys(2048), got {[f.algorithm for f in findings]}"
+        assert any(
+            f.algorithm == "RSA-2048" for f in findings
+        ), f"expected RSA-2048 from rsa.newkeys(2048), got {[f.algorithm for f in findings]}"

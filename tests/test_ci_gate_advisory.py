@@ -6,6 +6,7 @@ markdown body to a file. Covered: empty findings, criticality counting,
 threshold verdict strings (boundaries mirroring cli.py::_run_ci_gate), the
 >10-findings truncation, and the exit-0-always advisory contract.
 """
+
 from __future__ import annotations
 
 import json
@@ -57,9 +58,7 @@ def _render(
 ) -> tuple[subprocess.CompletedProcess, str]:
     src = _write_findings(tmp_path, findings)
     out = tmp_path / "advisory.md"
-    proc = _run(
-        str(src), "--threshold", threshold, "--output", str(out)
-    )
+    proc = _run(str(src), "--threshold", threshold, "--output", str(out))
     return proc, out.read_text(encoding="utf-8")
 
 
@@ -103,9 +102,7 @@ def test_threshold_verdict_strings_mirror_cli_gate(tmp_path: Path) -> None:
     assert "**Verdict: FAIL** — 2 finding(s) at or above the `high` threshold." in md
 
     # threshold=critical ignores a merely-high finding.
-    proc, md = _render(
-        tmp_path, [_finding(criticality="high")], threshold="critical"
-    )
+    proc, md = _render(tmp_path, [_finding(criticality="high")], threshold="critical")
     assert proc.returncode == 0
     assert "**Verdict: PASS** — no findings at or above the `critical` threshold." in md
 
@@ -120,14 +117,16 @@ def test_threshold_verdict_strings_mirror_cli_gate(tmp_path: Path) -> None:
 
 
 def test_more_than_ten_findings_are_truncated(tmp_path: Path) -> None:
-    findings = [
-        _finding(criticality="medium", host=f"src/f{i}.py") for i in range(13)
-    ]
+    findings = [_finding(criticality="medium", host=f"src/f{i}.py") for i in range(13)]
     proc, md = _render(tmp_path, findings)
     assert proc.returncode == 0
     assert "Findings (showing 10 of 13)" in md
     assert "and 3 more finding(s) truncated" in md
-    rows = [line for line in md.splitlines() if line.startswith("| ") and line[2:3].isdigit()]
+    rows = [
+        line
+        for line in md.splitlines()
+        if line.startswith("| ") and line[2:3].isdigit()
+    ]
     assert len(rows) == 10
 
 
@@ -150,7 +149,9 @@ def test_exit_zero_even_when_findings_file_is_missing(tmp_path: Path) -> None:
 
 
 def test_exit_zero_on_invalid_threshold(tmp_path: Path) -> None:
-    proc, md = _render(tmp_path, [_finding(criticality="critical")], threshold="blocker")
+    proc, md = _render(
+        tmp_path, [_finding(criticality="critical")], threshold="blocker"
+    )
     assert proc.returncode == 0
     assert "**Verdict: UNKNOWN**" in md
 
@@ -160,4 +161,7 @@ def test_stdout_mode_writes_markdown_and_exits_zero(tmp_path: Path) -> None:
     proc = _run(str(src), "--threshold", "high")
     assert proc.returncode == 0
     assert "## Q-Trust Crypto Gate (advisory)" in proc.stdout
-    assert "**Verdict: FAIL** — 1 finding(s) at or above the `high` threshold." in proc.stdout
+    assert (
+        "**Verdict: FAIL** — 1 finding(s) at or above the `high` threshold."
+        in proc.stdout
+    )

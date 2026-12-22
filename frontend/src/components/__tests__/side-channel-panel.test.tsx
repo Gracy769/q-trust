@@ -73,7 +73,11 @@ describe("SideChannelPanel", () => {
   });
 
   it("switches to real-binary mode and sends the command array", async () => {
-    const fetchMock = mockFetch(200, { ...OK_RESULT, implementation: "./ml_dsa_sign input.hex", gpu_used: false });
+    const fetchMock = mockFetch(200, {
+      ...OK_RESULT,
+      implementation: "./ml_dsa_sign input.hex",
+      gpu_used: false,
+    });
     vi.stubGlobal("fetch", fetchMock);
 
     render(<SideChannelPanel />);

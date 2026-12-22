@@ -8,32 +8,32 @@
 
 ## 1. The thesis in one paragraph
 
-Every vendor now sells a post-quantum migration *scanner* and a *readiness score*.
+Every vendor now sells a post-quantum migration _scanner_ and a _readiness score_.
 That layer is commoditising fast: IBM, SandboxAQ, Keyfactor, SEALSQ, QuantumGenie,
 pqAgility and QuantumGuard all ship discovery plus prioritisation, and CycloneDX 1.6
 made the underlying inventory format an open standard. **The defensible position is
 not the scanner. It is the assurance layer above it** — the party that certifies
-whether a readiness claim is *falsifiable*. Q-Trust's research result is precisely
+whether a readiness claim is _falsifiable_. Q-Trust's research result is precisely
 that most readiness scores on real estates are structurally capped and cannot
 distinguish a good migration plan from a bad one. Sold as a product, that finding
 becomes a **certification and audit business**, which is higher-margin, stickier,
 and far less crowded than the tooling layer.
 
-This is the commercial translation of the paper's negative result: *"your score
-can't tell you anything"* is a research finding; *"we certify which scores can"* is
+This is the commercial translation of the paper's negative result: _"your score
+can't tell you anything"_ is a research finding; _"we certify which scores can"_ is
 a business.
 
 ---
 
 ## 2. Why now — the demand is legally dated
 
-| Driver | Date | Commercial consequence |
-|---|---|---|
+| Driver                                                                    | Date               | Commercial consequence                                                                                                       |
+| ------------------------------------------------------------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
 | **EO 14412** "Securing the Nation Against Advanced Cryptographic Attacks" | Signed 22 Jun 2026 | Federal agencies must designate a PQC migration lead and maintain cryptographic inventory; deadlines set for covered systems |
-| **OMB implementing guidance** | 24 Jun 2026 | Operationalises the EO across agencies |
-| **FAR flow-down** | In effect | Contractors inherit the obligation *contractually* — non-compliance risks award eligibility, not just a finding |
-| **CNSA 2.0** | 2025 → 2033 → 2035 | Staged algorithm deadlines; 2030 for network devices, 2033 full adoption, 2035 completion for NSS |
-| **NIST FIPS 203/204/205** | Aug 2024 | The "migrate to what" question is settled; only "how do we prove progress" remains |
+| **OMB implementing guidance**                                             | 24 Jun 2026        | Operationalises the EO across agencies                                                                                       |
+| **FAR flow-down**                                                         | In effect          | Contractors inherit the obligation _contractually_ — non-compliance risks award eligibility, not just a finding              |
+| **CNSA 2.0**                                                              | 2025 → 2033 → 2035 | Staged algorithm deadlines; 2030 for network devices, 2033 full adoption, 2035 completion for NSS                            |
+| **NIST FIPS 203/204/205**                                                 | Aug 2024           | The "migrate to what" question is settled; only "how do we prove progress" remains                                           |
 
 The critical shift: **migration is now a compliance artifact problem.** A CISO does
 not need another dashboard; they need something they can hand an auditor or a
@@ -71,7 +71,7 @@ licensing, HSMs, and professional services we do not sell.
 - **Pain:** cannot prove progress to a contracting officer; the readiness score from
   their scanner is a number with no defensible interpretation.
 - **Budget holder:** CISO / VP Compliance.
-- **Why us:** we issue a certificate that states what the score *could* have
+- **Why us:** we issue a certificate that states what the score _could_ have
   discriminated, signed and independently verifiable.
 
 ### ICP-2: Regulated financial infrastructure (expansion)
@@ -99,13 +99,13 @@ licensing, HSMs, and professional services we do not sell.
 Three SKUs, deliberately layered so the low end creates the data that makes the high
 end credible.
 
-| SKU | What it is | Price | Margin |
-|---|---|---|---|
-| **Validity Report** | One-off audit of an estate: ceiling analysis, metric verdict, labelling plan, PDF + verifiable JSON | **$15k–40k** per engagement | ~85% |
-| **Certification** (annual) | Continuous validity-gated certification; on-chain attestation with revocation; auditor-verifiable badge | **$60k–250k / yr**, scaled by estate size | ~80% |
-| **OEM Licence** | SDK/API for the validity gate + labelling scheduler, embedded in a partner product | **$250k–1M / yr** + per-certificate royalty | ~95% |
+| SKU                        | What it is                                                                                              | Price                                       | Margin |
+| -------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ------ |
+| **Validity Report**        | One-off audit of an estate: ceiling analysis, metric verdict, labelling plan, PDF + verifiable JSON     | **$15k–40k** per engagement                 | ~85%   |
+| **Certification** (annual) | Continuous validity-gated certification; on-chain attestation with revocation; auditor-verifiable badge | **$60k–250k / yr**, scaled by estate size   | ~80%   |
+| **OEM Licence**            | SDK/API for the validity gate + labelling scheduler, embedded in a partner product                      | **$250k–1M / yr** + per-certificate royalty | ~95%   |
 
-**Pricing logic.** The certificate is priced against the *cost of a failed audit*,
+**Pricing logic.** The certificate is priced against the _cost of a failed audit_,
 not against the cost of the software. A contractor losing award eligibility on a
 $50M vehicle is the reference loss. That anchors a $60k–250k price without
 difficulty. The Validity Report is priced to be a no-approval-needed expense that
@@ -114,7 +114,7 @@ lands the account.
 **Why the on-chain component is not a gimmick.** It converts the certificate from a
 PDF (forgeable, unverifiable, unrevocable) into a record that a third party — an
 auditor, a contracting officer, a customer — can verify without trusting us. That is
-what makes it an *assurance* product rather than a *reporting* product, and it is
+what makes it an _assurance_ product rather than a _reporting_ product, and it is
 why the registry, not the scanner, is the asset.
 
 ---
@@ -124,11 +124,11 @@ why the registry, not the scanner, is the asset.
 **Cost of goods is expert labelling.** From the measured results
 (`paper/analysis/labelling_efficiency.json`):
 
-| Estate | Ceiling before | Labels to reach 0.90 | Cost @ $3/label | Cert price | Gross margin |
-|---|---|---|---|---|---|
-| 100 assets, 90% mono | 0.435 | 203 | $609 | $60k | 99% |
-| 1,000 assets, 90% mono | 0.431 | 2,025 | $6,075 | $150k | 96% |
-| 5,000 assets, 90% mono | 0.432 | 10,125 | $30,375 | $250k | 88% |
+| Estate                 | Ceiling before | Labels to reach 0.90 | Cost @ $3/label | Cert price | Gross margin |
+| ---------------------- | -------------- | -------------------- | --------------- | ---------- | ------------ |
+| 100 assets, 90% mono   | 0.435          | 203                  | $609            | $60k       | 99%          |
+| 1,000 assets, 90% mono | 0.431          | 2,025                | $6,075          | $150k      | 96%          |
+| 5,000 assets, 90% mono | 0.432          | 10,125               | $30,375         | $250k      | 88%          |
 
 Even at the largest estate, labelling is **~12% of price**. Compute is negligible
 (the full 42-fold re-analysis runs on two CPU cores in minutes; the zero-synthetic
@@ -146,16 +146,16 @@ faster time-to-certificate (a sales-cycle lever).
 Assumptions: 9-month sales cycle for ICP-1; $3/label; 3 FTE delivery by Y2;
 no OEM revenue until Y2.
 
-| | Y1 (2027) | Y2 (2028) | Y3 (2029) |
-|---|---|---|---|
-| Validity Reports | 12 × $25k = **$300k** | 30 × $30k = **$900k** | 50 × $35k = **$1.75M** |
-| Certifications (new) | 6 × $80k = **$480k** | 22 × $100k = **$2.2M** | 55 × $120k = **$6.6M** |
-| Certifications (renewal) | — | 5 × $90k = **$450k** | 24 × $110k = **$2.64M** |
-| OEM licences | — | 1 × $300k = **$300k** | 3 × $450k = **$1.35M** |
-| **Revenue** | **$780k** | **$3.85M** | **$12.34M** |
-| COGS (labelling + delivery) | $95k | $520k | $1.85M |
-| **Gross profit** | **$685k (88%)** | **$3.33M (86%)** | **$10.49M (85%)** |
-| Headcount | 4 | 11 | 24 |
+|                             | Y1 (2027)             | Y2 (2028)              | Y3 (2029)               |
+| --------------------------- | --------------------- | ---------------------- | ----------------------- |
+| Validity Reports            | 12 × $25k = **$300k** | 30 × $30k = **$900k**  | 50 × $35k = **$1.75M**  |
+| Certifications (new)        | 6 × $80k = **$480k**  | 22 × $100k = **$2.2M** | 55 × $120k = **$6.6M**  |
+| Certifications (renewal)    | —                     | 5 × $90k = **$450k**   | 24 × $110k = **$2.64M** |
+| OEM licences                | —                     | 1 × $300k = **$300k**  | 3 × $450k = **$1.35M**  |
+| **Revenue**                 | **$780k**             | **$3.85M**             | **$12.34M**             |
+| COGS (labelling + delivery) | $95k                  | $520k                  | $1.85M                  |
+| **Gross profit**            | **$685k (88%)**       | **$3.33M (86%)**       | **$10.49M (85%)**       |
+| Headcount                   | 4                     | 11                     | 24                      |
 
 **Renewal is the whole model.** Certification is annual and the on-chain history is
 non-portable, so switching means abandoning a verifiable record. Target net revenue
@@ -169,7 +169,7 @@ retention ≥115% through estate growth and tier upgrades.
    competitor cannot simply re-implement. Narrow, but real, and detectable
    (a competitor's labelling plan either bisects large groups or it does not).
 2. **Accumulated labelled estates.** Every engagement produces a labelled corpus.
-   That corpus is what lets us state ceilings for a new customer's *sector* on day
+   That corpus is what lets us state ceilings for a new customer's _sector_ on day
    one. It compounds and cannot be bought quickly.
 3. **Registry network effects.** Auditors who have verified 200 Q-Trust
    certificates will ask for Q-Trust certificates. Verification ubiquity is the moat
@@ -180,7 +180,7 @@ retention ≥115% through estate growth and tier upgrades.
    marketing asset no competitor can copy without doing the work. It is also the
    reason a CISO believes the claim.
 
-**What is *not* a moat:** the scanner (commodity), the GNN (reproducible in a week),
+**What is _not_ a moat:** the scanner (commodity), the GNN (reproducible in a week),
 the UI, the chain choice (Base is cheap and interchangeable).
 
 ---
@@ -207,15 +207,15 @@ revenue becomes less sales-linear.
 
 ## 9. Risks, honestly
 
-| Risk | Severity | Mitigation |
-|---|---|---|
-| **"Who audits the auditor?"** Our own ceiling analysis must be beyond reproach | High | The 35/35 claims harness and public re-analysis page exist precisely for this. Publish the method; let anyone re-run it. |
-| Scanner vendors bundle a crude validity check for free | High | They will. That is why the moat is the *labelling scheduler* and the *registry*, not the ceiling formula. Lead the patent with B. |
-| Long federal sales cycles (9–18 months) | High | Validity Reports as a fast-entry SKU; OEM for non-linear growth |
-| Market is crowded on discovery | High | Do not compete there. We are the layer above. |
-| The research is a negative result — harder to market | Medium | It is a *trust* asset, not a product. Frame as "we found the flaw in everyone's scores, including ours." |
-| Regulatory timelines slip | Medium | Financial services (DORA) provides an independent demand driver |
-| Single-founder technical concentration | Medium | Document everything; the paper and patent *are* the documentation |
+| Risk                                                                           | Severity | Mitigation                                                                                                                        |
+| ------------------------------------------------------------------------------ | -------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| **"Who audits the auditor?"** Our own ceiling analysis must be beyond reproach | High     | The 35/35 claims harness and public re-analysis page exist precisely for this. Publish the method; let anyone re-run it.          |
+| Scanner vendors bundle a crude validity check for free                         | High     | They will. That is why the moat is the _labelling scheduler_ and the _registry_, not the ceiling formula. Lead the patent with B. |
+| Long federal sales cycles (9–18 months)                                        | High     | Validity Reports as a fast-entry SKU; OEM for non-linear growth                                                                   |
+| Market is crowded on discovery                                                 | High     | Do not compete there. We are the layer above.                                                                                     |
+| The research is a negative result — harder to market                           | Medium   | It is a _trust_ asset, not a product. Frame as "we found the flaw in everyone's scores, including ours."                          |
+| Regulatory timelines slip                                                      | Medium   | Financial services (DORA) provides an independent demand driver                                                                   |
+| Single-founder technical concentration                                         | Medium   | Document everything; the paper and patent _are_ the documentation                                                                 |
 
 ---
 

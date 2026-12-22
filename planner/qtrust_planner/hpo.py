@@ -24,6 +24,7 @@ Usage:
     python -m qtrust_planner.hpo --track code --n-trials 20
 Requires optuna; falls back to random search if not installed.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -205,6 +206,7 @@ def _objective_trace(params: dict, budget: dict) -> float:
     # Negative loss so "maximize" works; small positive shift keeps it in [0, ~1].
     return -float(loss.detach())
 
+
 def _objective(params: dict, track: str, budget: dict) -> float:
     if track == "plan":
         return _objective_plan(params, budget)
@@ -217,7 +219,13 @@ def _objective(params: dict, track: str, budget: dict) -> float:
     raise ValueError(f"unknown track {track!r}")
 
 
-def run_hpo(track: str, n_trials: int = 20, seed: int = 42, out_path: str | None = None, quick: bool = False) -> dict:
+def run_hpo(
+    track: str,
+    n_trials: int = 20,
+    seed: int = 42,
+    out_path: str | None = None,
+    quick: bool = False,
+) -> dict:
     if track not in SEARCH_SPACES:
         raise ValueError(f"unknown track {track!r} (choose from {list(SEARCH_SPACES)})")
     space = SEARCH_SPACES[track]
@@ -228,14 +236,22 @@ def run_hpo(track: str, n_trials: int = 20, seed: int = 42, out_path: str | None
         for k, v in budget.items():
             if isinstance(v, int):
                 budget[k] = max(8, v // 4)
-    print(f"[hpo] track={track} trial_budget={budget} (reduced-scale; winner retrained at full scale)")
+    print(
+        f"[hpo] track={track} trial_budget={budget} (reduced-scale; winner retrained at full scale)"
+    )
 
     # Prefer Optuna if available
     try:
         import optuna  # type: ignore
         from optuna.pruners import SuccessiveHalvingPruner
         from optuna.samplers import TPESampler
-        study = optuna.create_study(direction="maximize", sampler=TPESampler(seed=seed), pruner=SuccessiveHalvingPruner())
+
+        study = optuna.create_study(
+            direction="maximize",
+            sampler=TPESampler(seed=seed),
+            pruner=SuccessiveHalvingPruner(),
+        )
+
         def _optuna_objective(trial):
             params = {k: trial.suggest_categorical(k, v) for k, v in space.items()}
             score = _objective(params, track, budget)
@@ -244,14 +260,22 @@ def run_hpo(track: str, n_trials: int = 20, seed: int = 42, out_path: str | None
             if trial.should_prune():
                 raise optuna.TrialPruned()
             return score
+
         study.optimize(_optuna_objective, n_trials=n_trials)
         best = study.best_params
         best_value = study.best_value
-        trials = [{"params": t.params, "value": t.value, "state": t.state.name} for t in study.trials]
-        print(f"[hpo] {track}: best {best} => {best_value:.4f} ({n_trials} trials, Optuna)")
+        trials = [
+            {"params": t.params, "value": t.value, "state": t.state.name}
+            for t in study.trials
+        ]
+        print(
+            f"[hpo] {track}: best {best} => {best_value:.4f} ({n_trials} trials, Optuna)"
+        )
     except ImportError:
         # Fallback: random search with ASHA-style early stopping.
-        print("[hpo] optuna not installed — falling back to random search (install optuna for TPE+ASHA)")
+        print(
+            "[hpo] optuna not installed — falling back to random search (install optuna for TPE+ASHA)"
+        )
         trials = []
         best = None
         best_value = -float("inf")
@@ -265,7 +289,9 @@ def run_hpo(track: str, n_trials: int = 20, seed: int = 42, out_path: str | None
             # ASHA early stopping simulation: prune clearly-bad late trials.
             if i >= n_trials * 0.5 and value < best_value * 0.8 and best_value > 0:
                 trials[-1]["state"] = "PRUNED"
-        print(f"[hpo] {track}: best {best} => {best_value:.4f} ({n_trials} trials, random)")
+        print(
+            f"[hpo] {track}: best {best} => {best_value:.4f} ({n_trials} trials, random)"
+        )
 
     result = {
         "track": track,
@@ -286,23 +312,48 @@ def run_hpo(track: str, n_trials: int = 20, seed: int = 42, out_path: str | None
     # Also log to registry
     try:
         from .registry import log_run
-        log_run(f"hpo-{track}", {"track": track, "n_trials": n_trials}, {"best_value": best_value})
+
+        log_run(
+            f"hpo-{track}",
+            {"track": track, "n_trials": n_trials},
+            {"best_value": best_value},
+        )
     except Exception:
         pass
     return result
 
+
 def main():
-    parser = argparse.ArgumentParser(description="HPO with real per-track objectives (Optuna+ASHA or random fallback)")
-    parser.add_argument("--track", type=str, required=True, choices=list(SEARCH_SPACES.keys()), help="trace|plan|code|risk")
+    parser = argparse.ArgumentParser(
+        description="HPO with real per-track objectives (Optuna+ASHA or random fallback)"
+    )
+    parser.add_argument(
+        "--track",
+        type=str,
+        required=True,
+        choices=list(SEARCH_SPACES.keys()),
+        help="trace|plan|code|risk",
+    )
     parser.add_argument("--n-trials", type=int, default=20)
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--quick", action="store_true", help="quick smoke test: fewer trials + reduced budgets")
+    parser.add_argument(
+        "--quick",
+        action="store_true",
+        help="quick smoke test: fewer trials + reduced budgets",
+    )
     parser.add_argument("--out", type=str, default=None)
     args = parser.parse_args()
     if args.quick:
         args.n_trials = min(args.n_trials, 3)
     out = args.out or f"planner/results/hpo_{args.track}.json"
-    run_hpo(args.track, n_trials=args.n_trials, seed=args.seed, out_path=out, quick=args.quick)
+    run_hpo(
+        args.track,
+        n_trials=args.n_trials,
+        seed=args.seed,
+        out_path=out,
+        quick=args.quick,
+    )
+
 
 if __name__ == "__main__":
     main()

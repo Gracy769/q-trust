@@ -19,14 +19,27 @@ const VENDORED_MODULES = [
 const REPO_ROOT = fileURLToPath(new URL("../..", import.meta.url));
 
 describe("scanner-service vendored modules", () => {
-  it.each(VENDORED_MODULES)("%s is byte-identical to the inspector source", (file) => {
-    const upstream = readFileSync(`${REPO_ROOT}inspector/qtrust_inspector/${file}`);
-    const vendored = readFileSync(`${REPO_ROOT}scanner-service/lib/qtrust_inspector/${file}`);
-    expect(vendored.equals(upstream), `${file} drifted from inspector/qtrust_inspector`).toBe(true);
-  });
+  it.each(VENDORED_MODULES)(
+    "%s is byte-identical to the inspector source",
+    (file) => {
+      const upstream = readFileSync(
+        `${REPO_ROOT}inspector/qtrust_inspector/${file}`,
+      );
+      const vendored = readFileSync(
+        `${REPO_ROOT}scanner-service/lib/qtrust_inspector/${file}`,
+      );
+      expect(
+        vendored.equals(upstream),
+        `${file} drifted from inspector/qtrust_inspector`,
+      ).toBe(true);
+    },
+  );
 
   it("keeps the vendored package importable without the full inspector", () => {
-    const init = readFileSync(`${REPO_ROOT}scanner-service/lib/qtrust_inspector/__init__.py`, "utf8");
+    const init = readFileSync(
+      `${REPO_ROOT}scanner-service/lib/qtrust_inspector/__init__.py`,
+      "utf8",
+    );
     expect(init).toContain("from .models import AssetFinding, ScanResult");
     expect(init).not.toContain("from .cli");
   });

@@ -12,16 +12,16 @@ claim is directional (competitor capability), it is marked `~`.
 
 ## 1. The published research, and what each achieved
 
-| Work | What it is | What it achieved | What it could NOT do |
-|---|---|---|---|
-| **Afrose, Rahaman, Yao — CryptoAPI-Bench** (2019) | Benchmark of 203 Java files (187 misuse, 16 secure) | First comprehensive crypto-API *misuse* benchmark; evaluated SpotBugs, CryptoGuard, CrySL, Coverity | Misuse-only; no PQC migration, no evidence/certification, no prioritization |
+| Work                                                                                                           | What it is                                                                      | What it achieved                                                                                                        | What it could NOT do                                                                                                                                                     |
+| -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Afrose, Rahaman, Yao — CryptoAPI-Bench** (2019)                                                              | Benchmark of 203 Java files (187 misuse, 16 secure)                             | First comprehensive crypto-API _misuse_ benchmark; evaluated SpotBugs, CryptoGuard, CrySL, Coverity                     | Misuse-only; no PQC migration, no evidence/certification, no prioritization                                                                                              |
 | **Zhang, Kabir, Xiao, Yao, Meng — "Automatic Detection of Java Cryptographic API Misuses: Are We There Yet?"** | Empirical study, 6 tools, 3 benchmarks, 200 Apache projects, 57 reports to devs | Showed **no tool is universally best**; CogniCrypt/CogniGuard/Xanitizer > SonarQube; measured real developer acceptance | **Developers REJECTED 30 reports vs accepted 9** — the paper's own conclusion is "a significant gap between SOTA tools and developers' expectations." Detection ≠ trust. |
-| **Torres et al. — "Runtime Verification of Crypto APIs" (TSE 2023)** | RVSec vs CogniCrypt/CryptoGuard/CryLogger | Runtime-verification approach beats static analyzers on precision/recall on the same benchmarks | Still misuse-scoped; requires instrumented execution; no migration/assurance layer |
-| **IEEE 2025 — "An AI-Assisted Framework for PQC Bill of Materials Discovery"** (doc 11732324) | AI-assisted CBOM discovery | Frames PQC migration as *first a discovery problem*; CBOM (CycloneDX 1.6) as the object model | Discovery only — no prioritization, no verifiable attestation, no revocation |
-| **ScienceDirect 2025 — "A performance evaluation framework for post-quantum TLS"** | PQC-TLS perf framework | Quantifies PQC handshake/handshake-size costs | Performance only; no assurance/certification |
+| **Torres et al. — "Runtime Verification of Crypto APIs" (TSE 2023)**                                           | RVSec vs CogniCrypt/CryptoGuard/CryLogger                                       | Runtime-verification approach beats static analyzers on precision/recall on the same benchmarks                         | Still misuse-scoped; requires instrumented execution; no migration/assurance layer                                                                                       |
+| **IEEE 2025 — "An AI-Assisted Framework for PQC Bill of Materials Discovery"** (doc 11732324)                  | AI-assisted CBOM discovery                                                      | Frames PQC migration as _first a discovery problem_; CBOM (CycloneDX 1.6) as the object model                           | Discovery only — no prioritization, no verifiable attestation, no revocation                                                                                             |
+| **ScienceDirect 2025 — "A performance evaluation framework for post-quantum TLS"**                             | PQC-TLS perf framework                                                          | Quantifies PQC handshake/handshake-size costs                                                                           | Performance only; no assurance/certification                                                                                                                             |
 
-**The pattern:** the literature has solved *discovery* and *misuse detection* reasonably well, and
-*performance measurement* of PQC. **Nobody has solved "prove, verifiably, that a migration was done
+**The pattern:** the literature has solved _discovery_ and _misuse detection_ reasonably well, and
+_performance measurement_ of PQC. **Nobody has solved "prove, verifiably, that a migration was done
 correctly — and that the evaluation behind it was statistically meaningful."** The Zhang et al. result
 (30 rejections vs 9 acceptances) is the empirical proof that raw detection output is not trusted by the
 people who must act on it.
@@ -30,23 +30,23 @@ people who must act on it.
 
 ## 2. The commercial landscape
 
-| Product | Core offering | Gap Q-Trust targets |
-|---|---|---|
-| IBM Quantum Safe / CBOMkit (open source) | Code/object-code scan → CBOM; crypto-agility governance | No third-party-verifiable, revocation-capable attestation; no validity gating |
-| SandboxAQ AQtive Guard `~` | Discovery + risk dashboards | Dashboard-first; no on-chain proof |
-| Keyfactor `~` | PKI/CLM + crypto agility | Certificate-centric; no migration-evidence fabric |
-| ExeQuantum / PQCArchitect (2025 entrants) | CBOM-driven remediation planning; "attest" marketing `~` | Planning/attestation claims are not cryptographically verifiable by a third party offline |
-| CryptoGuard / CogniCrypt / CrySL (research tools) | Static misuse detection | Misuse-scoped; the Zhang et al. trust gap applies |
+| Product                                           | Core offering                                            | Gap Q-Trust targets                                                                       |
+| ------------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| IBM Quantum Safe / CBOMkit (open source)          | Code/object-code scan → CBOM; crypto-agility governance  | No third-party-verifiable, revocation-capable attestation; no validity gating             |
+| SandboxAQ AQtive Guard `~`                        | Discovery + risk dashboards                              | Dashboard-first; no on-chain proof                                                        |
+| Keyfactor `~`                                     | PKI/CLM + crypto agility                                 | Certificate-centric; no migration-evidence fabric                                         |
+| ExeQuantum / PQCArchitect (2025 entrants)         | CBOM-driven remediation planning; "attest" marketing `~` | Planning/attestation claims are not cryptographically verifiable by a third party offline |
+| CryptoGuard / CogniCrypt / CrySL (research tools) | Static misuse detection                                  | Misuse-scoped; the Zhang et al. trust gap applies                                         |
 
 ---
 
 ## 3. What Q-Trust does that the above could not (and the evidence)
 
-1. **Turn detection into *verifiable* assurance.** Q-Trust's certification bundle (per-record SHA-256,
+1. **Turn detection into _verifiable_ assurance.** Q-Trust's certification bundle (per-record SHA-256,
    sorted-pair Merkle root, Ed25519 proof, validity window) is verifiable offline in **both TypeScript
    and Python** over one committed fixture, CI byte-diffed (`backend/src/services/certification.ts`,
    19+9 backend tests, 12+7 Python). This directly answers the Zhang et al. "developers don't trust
-   reports" gap: the report is *cryptographically checkable*, not just asserted.
+   reports" gap: the report is _cryptographically checkable_, not just asserted.
 2. **Gate certification on evaluation validity.** Refuse to certify a ranking whose discriminative
    power is below its statistical ceiling — a control no incumbent ships. This is the product form of
    the project's own ceiling theorem.
@@ -65,7 +65,7 @@ people who must act on it.
 ## 4. Where Q-Trust is honestly behind the literature
 
 - **Misuse-detection rigor:** CryptoGuard/CogniCrypt/RVSec are evaluated on misuse-labeled benchmarks;
-  Q-Trust's detector is *usage* discovery. A misuse-discrimination head-to-head is open
+  Q-Trust's detector is _usage_ discovery. A misuse-discrimination head-to-head is open
   (`benchmarks/external/HEAD-TO-HEAD.md` states this explicitly).
 - **No clean cross-model accuracy claim:** v1/v3 trained on 87.6 %/92.2 % of the current eval files
   (E-14). Fix = retrain v1 on the v4 corpus with the identical split (GPU job).
@@ -76,7 +76,7 @@ people who must act on it.
 
 ## 5. The "what they couldn't achieve" thesis (defensible)
 
-The literature and the market have each solved a *slice*: discovery (CBOM), misuse detection (static/
+The literature and the market have each solved a _slice_: discovery (CBOM), misuse detection (static/
 runtime analyzers), and PQC performance. The **unsolved, high-value problem** — proven unsolved by the
 Zhang et al. 30-vs-9 developer-rejection result — is **making the output trustworthy and verifiable to a
 third party**. Q-Trust is the only system in this landscape that couples discovery + prioritization with

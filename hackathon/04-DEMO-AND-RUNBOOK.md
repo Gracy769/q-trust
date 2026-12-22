@@ -62,7 +62,7 @@ Point at the priority column.
 > exposure scores saturate at a hundred and can't rank anything. That's true and
 > it's useless.
 >
-> So we score *migration priority* separately: exposure, discounted by how much
+> So we score _migration priority_ separately: exposure, discounted by how much
 > runway the key still has, weighted by blast radius — an unencrypted private key
 > on disk is a total compromise, a source reference is a code change — and by how
 > much data sits behind it.
@@ -128,7 +128,7 @@ them separate:
 > (`0x2bb1…974f`). An issuer publishes a signed Merkle root of revoked
 > attestations; updating it is an on-chain transaction, so it costs gas and
 > cannot be done offline in front of you. That is the point — once a root is
-> published, re-publishing a root that *un*-revokes it is a visible, dated
+> published, re-publishing a root that _un_-revokes it is a visible, dated
 > transaction on Basescan, not a silent database edit."
 
 Do **not** claim the on-chain revocation path was exercised live unless it was.
@@ -171,13 +171,13 @@ Switch to the browser tab with `evidence.html`.
 
 ## Failure modes and what to do
 
-| If this happens | Do this |
-|---|---|
-| Demo errors on stage | Don't debug. "Let me show you the recorded run" → play video. Offer to re-run after. |
-| Output scrolls past too fast | Have a pre-run terminal open showing the finished state; scroll up slowly instead of re-running. |
-| A judge asks "did you build this?" mid-demo | Stop, answer it directly (see `03-JUDGE-QA.md`), then resume. Dodging it poisons the rest. |
-| Someone asks for a number you don't have | "We haven't measured that." Then say what you *have* measured. |
-| Time is cut to 2 minutes | Run it, say the priority sentence, do the tamper test, close. Drop everything else. |
+| If this happens                             | Do this                                                                                          |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Demo errors on stage                        | Don't debug. "Let me show you the recorded run" → play video. Offer to re-run after.             |
+| Output scrolls past too fast                | Have a pre-run terminal open showing the finished state; scroll up slowly instead of re-running. |
+| A judge asks "did you build this?" mid-demo | Stop, answer it directly (see `03-JUDGE-QA.md`), then resume. Dodging it poisons the rest.       |
+| Someone asks for a number you don't have    | "We haven't measured that." Then say what you _have_ measured.                                   |
+| Time is cut to 2 minutes                    | Run it, say the priority sentence, do the tamper test, close. Drop everything else.              |
 
 ---
 
@@ -185,9 +185,9 @@ Switch to the browser tab with `evidence.html`.
 
 Round 2 is 24 hours on campus, then a pitch. Time is the scarce resource, not code.
 
-## Decide the delta *before* you arrive
+## Decide the delta _before_ you arrive
 
-Write one sentence: *"The thing we build in these 24 hours is ______."*
+Write one sentence: _"The thing we build in these 24 hours is \______."_
 
 It must be:
 
@@ -203,18 +203,18 @@ Bad deltas: "refactor the backend", "more tests", "polish the UI".
 
 ## Hour-by-hour
 
-| Hours | Do | Rule |
-|---|---|---|
-| **0–1** | Lock the delta. Write it on a whiteboard. Everyone agrees on the one demo path. | No code yet. Disagreement here costs six hours later. |
-| **1–2** | **Build the demo path end to end, badly.** Ugly, hardcoded, whatever — it must run start to finish. | A working ugly path beats a beautiful broken one. |
-| **2–8** | Make it correct. Real data, real signatures, real failure cases. | Commit every hour. Sleep is a later problem. |
-| **8–10** | **Freeze the demo.** Record it. | After this, no changes to the demo path. Ever. |
-| **10–12** | Pitch deck. 11 slides, from `02-PITCH-DECK.md`. | The deck is written; you're cutting, not creating. |
-| **12–14** | Rehearse the 5 minutes **four times**, out loud, timed. | If it runs over 5:00, cut a slide. |
-| **14–18** | Buffer. Something will break. This is where it gets fixed. | Do not add features. |
-| **18–20** | Sleep in shifts. At least one person sleeps. | A tired presenter loses to a rested one. |
-| **20–23** | Final rehearsal. Charge everything. Print the Q&A doc. | |
-| **23–24** | Present. | |
+| Hours     | Do                                                                                                  | Rule                                                  |
+| --------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| **0–1**   | Lock the delta. Write it on a whiteboard. Everyone agrees on the one demo path.                     | No code yet. Disagreement here costs six hours later. |
+| **1–2**   | **Build the demo path end to end, badly.** Ugly, hardcoded, whatever — it must run start to finish. | A working ugly path beats a beautiful broken one.     |
+| **2–8**   | Make it correct. Real data, real signatures, real failure cases.                                    | Commit every hour. Sleep is a later problem.          |
+| **8–10**  | **Freeze the demo.** Record it.                                                                     | After this, no changes to the demo path. Ever.        |
+| **10–12** | Pitch deck. 11 slides, from `02-PITCH-DECK.md`.                                                     | The deck is written; you're cutting, not creating.    |
+| **12–14** | Rehearse the 5 minutes **four times**, out loud, timed.                                             | If it runs over 5:00, cut a slide.                    |
+| **14–18** | Buffer. Something will break. This is where it gets fixed.                                          | Do not add features.                                  |
+| **18–20** | Sleep in shifts. At least one person sleeps.                                                        | A tired presenter loses to a rested one.              |
+| **20–23** | Final rehearsal. Charge everything. Print the Q&A doc.                                              |                                                       |
+| **23–24** | Present.                                                                                            |                                                       |
 
 ## The three things that lose hackathons
 

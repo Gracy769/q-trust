@@ -1,4 +1,5 @@
 """Shared algorithm classification tables."""
+
 from .heuristics import is_pqc_algorithm
 
 ALGORITHM_FAMILIES = {
@@ -12,6 +13,7 @@ ALGORITHM_FAMILIES = {
     "ML-DSA": "pqc",
     "SLH-DSA": "pqc",
 }
+
 
 def classify_algorithm(algorithm: str) -> str:
     fam = algorithm.split("-")[0].upper() if "-" in algorithm else algorithm.upper()

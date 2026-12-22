@@ -36,7 +36,8 @@ import { base, baseSepolia } from "viem/chains";
 import type { AssessmentManifest } from "./assessment-manifest.js";
 import { manifestDigest } from "./assessment-manifest.js";
 
-export const EAS_SCHEMA_REGISTRY_PREDEPLOY = "0x4200000000000000000000000000000000000020";
+export const EAS_SCHEMA_REGISTRY_PREDEPLOY =
+  "0x4200000000000000000000000000000000000020";
 export const EAS_PREDEPLOY = "0x4200000000000000000000000000000000000021";
 
 /** Must byte-match BOUND_ASSESSMENT_SCHEMA in contracts/script/RegisterSchemas.s.sol. */
@@ -45,7 +46,9 @@ export const BOUND_ASSESSMENT_SCHEMA =
 
 export class EasNotConfiguredError extends Error {
   constructor() {
-    super("EAS anchoring is not configured (set QTRUST_EAS_SCHEMA_UID); refusing to fabricate an attestation");
+    super(
+      "EAS anchoring is not configured (set QTRUST_EAS_SCHEMA_UID); refusing to fabricate an attestation",
+    );
     this.name = "EasNotConfiguredError";
   }
 }
@@ -104,7 +107,7 @@ export function encodeBoundAssessmentData(input: EasAnchorInput): Hex {
       `0x${manifest.assessment_id}`,
       manifest.supersedes
         ? (`0x${manifest.supersedes}` as Hex)
-        : ("0x" + "00".repeat(32) as Hex),
+        : (("0x" + "00".repeat(32)) as Hex),
       input.validUntil,
     ],
   );
@@ -112,21 +115,30 @@ export function encodeBoundAssessmentData(input: EasAnchorInput): Hex {
 
 /** Decode a bound-assessment data payload back to fields. Pure (verifier path). */
 export function decodeBoundAssessmentData(data: Hex) {
-  const [repository, commitSha, engineId, engineVersion, manifestDigestHex, evidenceDigest, assessmentId, supersedes, validUntil] =
-    decodeAbiParameters(
-      [
-        { name: "repository", type: "string" },
-        { name: "commitSha", type: "string" },
-        { name: "engineId", type: "string" },
-        { name: "engineVersion", type: "string" },
-        { name: "manifestDigest", type: "bytes32" },
-        { name: "evidenceDigest", type: "bytes32" },
-        { name: "assessmentId", type: "bytes32" },
-        { name: "supersedes", type: "bytes32" },
-        { name: "validUntil", type: "uint64" },
-      ],
-      data,
-    );
+  const [
+    repository,
+    commitSha,
+    engineId,
+    engineVersion,
+    manifestDigestHex,
+    evidenceDigest,
+    assessmentId,
+    supersedes,
+    validUntil,
+  ] = decodeAbiParameters(
+    [
+      { name: "repository", type: "string" },
+      { name: "commitSha", type: "string" },
+      { name: "engineId", type: "string" },
+      { name: "engineVersion", type: "string" },
+      { name: "manifestDigest", type: "bytes32" },
+      { name: "evidenceDigest", type: "bytes32" },
+      { name: "assessmentId", type: "bytes32" },
+      { name: "supersedes", type: "bytes32" },
+      { name: "validUntil", type: "uint64" },
+    ],
+    data,
+  );
   return {
     repository,
     commitSha,
@@ -159,13 +171,17 @@ export async function anchorAssessmentToEas(input: {
   rpcUrl?: string;
   chainId?: number;
 }): Promise<EasAnchorResult> {
-  const schemaUid = input.schemaUid ?? (process.env.QTRUST_EAS_SCHEMA_UID as Hex | undefined);
+  const schemaUid =
+    input.schemaUid ?? (process.env.QTRUST_EAS_SCHEMA_UID as Hex | undefined);
   if (!schemaUid || !/^0x[0-9a-fA-F]{64}$/.test(schemaUid)) {
     throw new EasNotConfiguredError();
   }
-  const key = input.signerKey ?? (process.env.QTRUST_EAS_SIGNER_KEY as Hex | undefined);
+  const key =
+    input.signerKey ?? (process.env.QTRUST_EAS_SIGNER_KEY as Hex | undefined);
   if (!key) {
-    throw new Error("EAS signer key not configured (QTRUST_EAS_SIGNER_KEY); refusing to fake an attestation");
+    throw new Error(
+      "EAS signer key not configured (QTRUST_EAS_SIGNER_KEY); refusing to fake an attestation",
+    );
   }
   const chainId = input.chainId ?? Number(process.env.QTRUST_CHAIN_ID ?? 84532);
   const chain = chainId === base.id ? base : baseSepolia;
@@ -177,7 +193,10 @@ export async function anchorAssessmentToEas(input: {
     transport: http(rpcUrl || undefined),
   });
 
-  const data = encodeBoundAssessmentData({ manifest: input.manifest, validUntil: input.validUntil });
+  const data = encodeBoundAssessmentData({
+    manifest: input.manifest,
+    validUntil: input.validUntil,
+  });
   const txHash = await wallet.writeContract({
     address: EAS_PREDEPLOY as Address,
     abi: [

@@ -10,7 +10,12 @@ import {
  * multi-engine, and never hide an unavailable engine.
  */
 
-function sarifDoc(driverName: string, driverVersion: string, results: unknown[], rules: unknown[] = []) {
+function sarifDoc(
+  driverName: string,
+  driverVersion: string,
+  results: unknown[],
+  rules: unknown[] = [],
+) {
   return {
     $schema: "https://json.schemastore.org/sarif-2.1.0.json",
     version: "2.1.0",
@@ -23,7 +28,13 @@ function sarifDoc(driverName: string, driverVersion: string, results: unknown[],
   };
 }
 
-function result(ruleId: string, uri: string, line: number, level?: string, message = "msg") {
+function result(
+  ruleId: string,
+  uri: string,
+  line: number,
+  level?: string,
+  message = "msg",
+) {
   return {
     ruleId,
     level,
@@ -42,7 +53,9 @@ function result(ruleId: string, uri: string, line: number, level?: string, messa
 describe("normalizeSarifRun", () => {
   it("preserves driver identity and prefixes rule ids with the engine name", () => {
     const out = normalizeSarifRun(
-      sarifDoc("semgrep", "1.187.0", [result("qtrust-weak-hash-md5", "src/a.py", 2, "warning")]),
+      sarifDoc("semgrep", "1.187.0", [
+        result("qtrust-weak-hash-md5", "src/a.py", 2, "warning"),
+      ]),
       { expectedEngineId: "semgrep" },
     );
     expect(out.engine_id).toBe("semgrep");
@@ -70,8 +83,16 @@ describe("normalizeSarifRun", () => {
       ),
       { expectedEngineId: "trivy" },
     );
-    expect(out.findings.map((f) => f.severity)).toEqual(["high", "medium", "low"]);
-    expect(out.findings.map((f) => f.rule_id)).toEqual(["trivy:CVE-1", "trivy:CVE-2", "trivy:CVE-3"]);
+    expect(out.findings.map((f) => f.severity)).toEqual([
+      "high",
+      "medium",
+      "low",
+    ]);
+    expect(out.findings.map((f) => f.rule_id)).toEqual([
+      "trivy:CVE-1",
+      "trivy:CVE-2",
+      "trivy:CVE-3",
+    ]);
   });
 
   it("surfaces identity mismatch but keeps document identity (never rewrites)", () => {
@@ -91,14 +112,25 @@ describe("normalizeSarifRun", () => {
 });
 
 describe("mergeEngineEvidence honesty", () => {
-  const semgrepDoc = sarifDoc("semgrep", "1.187.0", [result("qtrust-weak-hash-md5", "src/a.py", 2, "warning")]);
-  const trivyDoc = sarifDoc("trivy", "0.76.2", [result("CVE-2024-1234", "requirements.txt", 1, "error")]);
+  const semgrepDoc = sarifDoc("semgrep", "1.187.0", [
+    result("qtrust-weak-hash-md5", "src/a.py", 2, "warning"),
+  ]);
+  const trivyDoc = sarifDoc("trivy", "0.76.2", [
+    result("CVE-2024-1234", "requirements.txt", 1, "error"),
+  ]);
 
   it("labels single-engine results as NOT multi-engine", () => {
-    const merged = mergeEngineEvidence([{ engine_id: "semgrep", sarif: semgrepDoc }]);
+    const merged = mergeEngineEvidence([
+      { engine_id: "semgrep", sarif: semgrepDoc },
+    ]);
     expect(merged.multi_engine).toBe(false);
     expect(merged.engines_run).toEqual([
-      { engine_id: "semgrep", engine_version: "1.187.0", finding_count: 1, identity_mismatch: false },
+      {
+        engine_id: "semgrep",
+        engine_version: "1.187.0",
+        finding_count: 1,
+        identity_mismatch: false,
+      },
     ]);
     expect(merged.identity_mismatches).toBe(0);
     expect(merged.total_findings).toBe(1);
@@ -110,15 +142,25 @@ describe("mergeEngineEvidence honesty", () => {
       { engine_id: "trivy", sarif: trivyDoc },
     ]);
     expect(merged.multi_engine).toBe(true);
-    expect(merged.engines_run.map((e) => e.engine_id)).toEqual(["semgrep", "trivy"]);
-    expect(merged.findings.map((f) => f.engine_id)).toEqual(["semgrep", "trivy"]);
+    expect(merged.engines_run.map((e) => e.engine_id)).toEqual([
+      "semgrep",
+      "trivy",
+    ]);
+    expect(merged.findings.map((f) => f.engine_id)).toEqual([
+      "semgrep",
+      "trivy",
+    ]);
     expect(merged.findings_digest).toMatch(/^[0-9a-f]{64}$/);
   });
 
   it("records unavailable engines explicitly instead of omitting them", () => {
     const merged = mergeEngineEvidence([
       { engine_id: "semgrep", sarif: semgrepDoc },
-      { engine_id: "trivy", sarif: null, unavailable_reason: "trivy binary not found" },
+      {
+        engine_id: "trivy",
+        sarif: null,
+        unavailable_reason: "trivy binary not found",
+      },
     ]);
     expect(merged.multi_engine).toBe(false);
     expect(merged.engines_unavailable).toEqual([
@@ -127,7 +169,9 @@ describe("mergeEngineEvidence honesty", () => {
   });
 
   it("treats invalid SARIF as unavailable, not as a clean zero-finding run", () => {
-    const merged = mergeEngineEvidence([{ engine_id: "semgrep", sarif: { nope: true } }]);
+    const merged = mergeEngineEvidence([
+      { engine_id: "semgrep", sarif: { nope: true } },
+    ]);
     expect(merged.multi_engine).toBe(false);
     expect(merged.engines_run).toEqual([]);
     expect(merged.engines_unavailable[0].reason).toMatch(/invalid SARIF/);

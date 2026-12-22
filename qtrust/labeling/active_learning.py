@@ -4,6 +4,7 @@ Active learning loop — §27-28.
 Model → uncertain samples → human labels → retrain → repeat.
 Stores explanations for future training.
 """
+
 from __future__ import annotations
 
 import hashlib

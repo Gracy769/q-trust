@@ -80,12 +80,19 @@ class QTrustMetricSuite:
 
     # -- risk ---------------------------------------------------------------
 
-    def risk_report(self, y_true: Sequence[int], y_prob: Sequence[float]) -> Dict[str, Any]:
+    def risk_report(
+        self, y_true: Sequence[int], y_prob: Sequence[float]
+    ) -> Dict[str, Any]:
         """AUROC / AUPRC / Brier / ECE (spec §27 risk)."""
         return {
             "auroc": round(float(auroc(y_true, y_prob)), 4),
             "auprc": round(float(auprc(y_true, y_prob)), 4),
-            "brier": round(float(brier_score([float(t) for t in y_true], [float(p) for p in y_prob])), 4),
+            "brier": round(
+                float(
+                    brier_score([float(t) for t in y_true], [float(p) for p in y_prob])
+                ),
+                4,
+            ),
             "ece": round(float(expected_calibration_error(y_true, y_prob)), 4),
             "n": len(y_true),
         }
@@ -100,10 +107,16 @@ class QTrustMetricSuite:
         relevance: Optional[Sequence[int]] = None,
     ) -> Dict[str, Any]:
         """Kendall τ / Spearman ρ / NDCG@K / P@K / R@K (spec §27 ranking)."""
-        rel = list(relevance) if relevance is not None else [1 if g > 0 else 0 for g in ground_truth]
+        rel = (
+            list(relevance)
+            if relevance is not None
+            else [1 if g > 0 else 0 for g in ground_truth]
+        )
         return {
             "kendall_tau": round(float(kendall_tau(ground_truth, predicted_scores)), 4),
-            "spearman_rho": round(float(spearman_rho(ground_truth, predicted_scores)), 4),
+            "spearman_rho": round(
+                float(spearman_rho(ground_truth, predicted_scores)), 4
+            ),
             f"ndcg@{k}": round(float(ndcg_at_k(ground_truth, predicted_scores, k)), 4),
             f"precision@{k}": round(float(precision_at_k(rel, predicted_scores, k)), 4),
             f"recall@{k}": round(float(recall_at_k(rel, predicted_scores, k)), 4),
@@ -145,7 +158,9 @@ class QTrustMetricSuite:
         return {
             "compat_accuracy": round(float(accuracy(compat_true, compat_pred)), 4),
             "latency_mae_percent": round(float(mae(latency_actual, latency_pred)), 3),
-            "latency_mape_percent": round(float(mape(latency_actual, latency_pred) * 100), 3),
+            "latency_mape_percent": round(
+                float(mape(latency_actual, latency_pred) * 100), 3
+            ),
             "n": len(compat_true),
         }
 
@@ -158,16 +173,30 @@ class QTrustMetricSuite:
         "eng_hours": float, "downtime_minutes": float, "duration_days": float}``.
         """
         if not plans:
-            return {"plans": 0, "risk_reduction_per_usd": 0.0, "risk_reduction_per_hour": 0.0,
-                    "total_downtime_minutes": 0.0, "completion_days": 0.0, "n": 0}
+            return {
+                "plans": 0,
+                "risk_reduction_per_usd": 0.0,
+                "risk_reduction_per_hour": 0.0,
+                "total_downtime_minutes": 0.0,
+                "completion_days": 0.0,
+                "n": 0,
+            }
         total_cost = sum(float(p.get("cost_usd", 0)) for p in plans)
         total_hours = sum(float(p.get("eng_hours", 0)) for p in plans)
         total_risk = sum(float(p.get("risk_reduction", 0)) for p in plans)
         return {
-            "risk_reduction_per_usd": round(total_risk / total_cost, 6) if total_cost else 0.0,
-            "risk_reduction_per_engineer_hour": round(total_risk / total_hours, 6) if total_hours else 0.0,
-            "total_downtime_minutes": round(float(sum(p.get("downtime_minutes", 0) for p in plans)), 2),
-            "completion_days": round(float(max(p.get("duration_days", 0) for p in plans)), 2),
+            "risk_reduction_per_usd": round(total_risk / total_cost, 6)
+            if total_cost
+            else 0.0,
+            "risk_reduction_per_engineer_hour": round(total_risk / total_hours, 6)
+            if total_hours
+            else 0.0,
+            "total_downtime_minutes": round(
+                float(sum(p.get("downtime_minutes", 0) for p in plans)), 2
+            ),
+            "completion_days": round(
+                float(max(p.get("duration_days", 0) for p in plans)), 2
+            ),
             "n": len(plans),
         }
 
@@ -178,19 +207,34 @@ class QTrustMetricSuite:
         discovery: Optional[Tuple[Sequence[int], Sequence[int]]] = None,
         risk: Optional[Tuple[Sequence[int], Sequence[float]]] = None,
         ranking: Optional[Tuple[Sequence[float], Sequence[float], int]] = None,
-        migration: Optional[Tuple[Sequence[float], Sequence[float], Sequence[float], Sequence[float], Sequence[int], Sequence[float]]] = None,
-        interop: Optional[Tuple[Sequence[int], Sequence[int], Sequence[float], Sequence[float]]] = None,
+        migration: Optional[
+            Tuple[
+                Sequence[float],
+                Sequence[float],
+                Sequence[float],
+                Sequence[float],
+                Sequence[int],
+                Sequence[float],
+            ]
+        ] = None,
+        interop: Optional[
+            Tuple[Sequence[int], Sequence[int], Sequence[float], Sequence[float]]
+        ] = None,
         planner: Optional[Sequence[Dict[str, Any]]] = None,
         discovery_total_inventory: Optional[int] = None,
     ) -> Dict[str, Any]:
         """Compute every domain report and return one combined JSON object."""
         report: Dict[str, Any] = {}
         if discovery is not None:
-            report["discovery"] = self.discovery_report(discovery[0], discovery[1], discovery_total_inventory)
+            report["discovery"] = self.discovery_report(
+                discovery[0], discovery[1], discovery_total_inventory
+            )
         if risk is not None:
             report["risk"] = self.risk_report(risk[0], risk[1])
         if ranking is not None:
-            report["ranking"] = self.ranking_report(ranking[0], ranking[1], ranking[2] if len(ranking) > 2 else 10)
+            report["ranking"] = self.ranking_report(
+                ranking[0], ranking[1], ranking[2] if len(ranking) > 2 else 10
+            )
         if migration is not None:
             report["migration"] = self.migration_report(*migration)
         if interop is not None:
@@ -212,12 +256,30 @@ if __name__ == "__main__":
         discovery=([1, 0, 1, 1, 0, 1], [1, 0, 1, 0, 0, 1]),
         risk=([1, 0, 1, 1, 0, 1], [0.9, 0.1, 0.8, 0.4, 0.2, 0.7]),
         ranking=([3.0, 2.0, 3.0, 0.0, 1.0, 2.0], [0.9, 0.5, 0.95, 0.1, 0.3, 0.6], 3),
-        migration=([84.0, 31.0, 12.0], [80.0, 33.0, 11.0], [12.0, 6.0, 4.0], [11.0, 6.0, 5.0],
-                   [1, 0, 1], [0.8, 0.2, 0.7]),
+        migration=(
+            [84.0, 31.0, 12.0],
+            [80.0, 33.0, 11.0],
+            [12.0, 6.0, 4.0],
+            [11.0, 6.0, 5.0],
+            [1, 0, 1],
+            [0.8, 0.2, 0.7],
+        ),
         interop=([1, 1, 0], [1, 1, 0], [4.8, 3.2, 9.0], [4.9, 3.0, 8.5]),
         planner=[
-            {"risk_reduction": 12.0, "cost_usd": 10000, "eng_hours": 60, "downtime_minutes": 30, "duration_days": 12},
-            {"risk_reduction": 8.0, "cost_usd": 6000, "eng_hours": 40, "downtime_minutes": 15, "duration_days": 8},
+            {
+                "risk_reduction": 12.0,
+                "cost_usd": 10000,
+                "eng_hours": 60,
+                "downtime_minutes": 30,
+                "duration_days": 12,
+            },
+            {
+                "risk_reduction": 8.0,
+                "cost_usd": 6000,
+                "eng_hours": 40,
+                "downtime_minutes": 15,
+                "duration_days": 8,
+            },
         ],
     )
     print(json.dumps(report, indent=2))

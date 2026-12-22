@@ -8,6 +8,7 @@ the lead's, after reproduction/reading.
 ## Findings and dispositions
 
 ### S-1 (P2, CONFIRMED → FIXED) — Hash-fallback scores misstamped as real ML
+
 `qtrust_ai/discovery/code_detector.py`. With a checkpoint loaded, a per-batch
 inference exception silently substituted hash pseudo-scores, but
 `ml_is_real` only checked checkpoint presence — so findings were stamped
@@ -19,6 +20,7 @@ checkpoint-failure path needs a device fault to exercise live; the flag is
 set on every fallback path statically — see §05).
 
 ### S-2 (P2, CONFIRMED → FIXED) — Future-dating guard unreachable via CLI
+
 `verify-assessment.ts` dropped `attestationTime`; `assessment-verifier.ts`
 treated missing as "skip". A future-dated attestation verified VALID through
 the shipped CLI.
@@ -26,17 +28,20 @@ the shipped CLI.
 (INCOMPLETE). Test added (`eas-verifier.test.ts`, missing-time case).
 
 ### S-3 (P3, CONFIRMED → FIXED) — Internal exception text leaked to callers
+
 `run_archive_scan.py` forwarded `f"scan failed: {exc}"` (temp paths,
 internals) through `repo-scan.ts` into 503 responses.
 **Fix:** generic caller message; detail to stderr only.
 
 ### S-4 (P3, CONFIRMED → FIXED) — Locale-dependent SARIF sort
+
 `localeCompare` ordering can differ across ICU environments → different
 `findings_digest` for identical findings.
 **Fix:** code-unit comparison. Related: identity-mismatch engines now
 surface `identity_mismatch` per-run + `identity_mismatches` total.
 
 ### S-5 (P3, design caveat → DOCUMENTED, no change)
+
 Anonymous `/v1/certify/verify` accepts unpinned self-consistent bundles.
 This is documented did:key semantics (pinning is consumer-enforced);
 `valid: true` means "self-consistent", not "trusted issuer". No code
@@ -67,14 +72,14 @@ Recorded here so judges/consumers do not over-read the endpoint.
 
 ## Threat-model deltas (vs T-1…T-9)
 
-| ID | Change in 4.2 |
-|---|---|
-| T-1 declared-size budget | Unchanged (written-bytes, verified again) |
-| T-2 commit pinning | Unchanged (resolve-by-SHA, verified again) |
-| T-3 scanner compromise | Unchanged; verifier S-2 closure strengthens the independent-check story |
-| T-4 issuer key bundles | Unchanged (90 d + revocation root) |
-| New | **Self-supersession/cycle griefing** closed in contract (§07) |
-| New | **Vacuous invariant suite** closed — binds now genuinely fuzzed |
+| ID                       | Change in 4.2                                                           |
+| ------------------------ | ----------------------------------------------------------------------- |
+| T-1 declared-size budget | Unchanged (written-bytes, verified again)                               |
+| T-2 commit pinning       | Unchanged (resolve-by-SHA, verified again)                              |
+| T-3 scanner compromise   | Unchanged; verifier S-2 closure strengthens the independent-check story |
+| T-4 issuer key bundles   | Unchanged (90 d + revocation root)                                      |
+| New                      | **Self-supersession/cycle griefing** closed in contract (§07)           |
+| New                      | **Vacuous invariant suite** closed — binds now genuinely fuzzed         |
 
 ## Verification
 

@@ -6,6 +6,7 @@ accessible driver), so a naive auto-select picks CUDA and then fails on the
 first operation. This helper performs a real allocation probe and falls back
 to CPU when CUDA cannot actually be used.
 """
+
 from __future__ import annotations
 
 from typing import Optional

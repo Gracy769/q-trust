@@ -1,9 +1,6 @@
 {
   "protocol": "leave-one-out (host-disjoint CBOMs, real TLS scan)",
-  "shard": [
-    0,
-    10
-  ],
+  "shard": [0, 10],
   "n_cboms_total": 40,
   "n_hosts_total": 280,
   "fold_metrics": {

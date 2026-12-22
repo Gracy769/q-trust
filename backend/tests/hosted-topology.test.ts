@@ -27,8 +27,20 @@ const API_KEY = "hosted-topology-test-key-0f9a3c7d";
 
 const CBOM = {
   assets: [
-    { asset_id: "legacy-rsa", algorithm: "RSA-2048", key_size: 2048, criticality: "Critical", pqc_ready: false },
-    { asset_id: "modern", algorithm: "ML-KEM-768", key_size: 768, criticality: "Medium", pqc_ready: true },
+    {
+      asset_id: "legacy-rsa",
+      algorithm: "RSA-2048",
+      key_size: 2048,
+      criticality: "Critical",
+      pqc_ready: false,
+    },
+    {
+      asset_id: "modern",
+      algorithm: "ML-KEM-768",
+      key_size: 768,
+      criticality: "Medium",
+      pqc_ready: true,
+    },
   ],
 };
 
@@ -55,11 +67,17 @@ describe("hosted topology: public liveness, key-gated planning", () => {
   it("keeps planner liveness public", async () => {
     const server = await app();
     try {
-      const res = await server.inject({ method: "GET", url: "/v1/planner/health" });
+      const res = await server.inject({
+        method: "GET",
+        url: "/v1/planner/health",
+      });
       expect(res.statusCode).toBe(200);
       const body = res.json();
       expect(body).toMatchObject({ status: "ok", mode: "embedded" });
-      expect(body.model).toMatchObject({ integrity: "sha256-verified", served: true });
+      expect(body.model).toMatchObject({
+        integrity: "sha256-verified",
+        served: true,
+      });
     } finally {
       await server.close();
     }
@@ -68,7 +86,11 @@ describe("hosted topology: public liveness, key-gated planning", () => {
   it("rejects anonymous planning", async () => {
     const server = await app();
     try {
-      const res = await server.inject({ method: "POST", url: "/v1/plans", payload: { cbom: CBOM } });
+      const res = await server.inject({
+        method: "POST",
+        url: "/v1/plans",
+        payload: { cbom: CBOM },
+      });
       expect(res.statusCode).toBe(401);
     } finally {
       await server.close();
@@ -103,9 +125,11 @@ describe("hosted topology: public liveness, key-gated planning", () => {
       const body = res.json();
       expect(body.planner_mode).toBe("embedded-onnx");
       expect(body.total_assets).toBe(CBOM.assets.length);
-      expect(body.migration_order.map((row: { asset_id: string }) => row.asset_id).sort()).toEqual(
-        CBOM.assets.map((asset) => asset.asset_id).sort(),
-      );
+      expect(
+        body.migration_order
+          .map((row: { asset_id: string }) => row.asset_id)
+          .sort(),
+      ).toEqual(CBOM.assets.map((asset) => asset.asset_id).sort());
       expect(body.schedule.windows).toHaveLength(CBOM.assets.length);
       expect(typeof body.schedule.feasible).toBe("boolean");
     } finally {
@@ -116,7 +140,10 @@ describe("hosted topology: public liveness, key-gated planning", () => {
   it("keeps the retired GET /v1/plans/:did behind the same gate", async () => {
     const server = await app();
     try {
-      const anonymous = await server.inject({ method: "GET", url: "/v1/plans/did:web:example" });
+      const anonymous = await server.inject({
+        method: "GET",
+        url: "/v1/plans/did:web:example",
+      });
       expect(anonymous.statusCode).toBe(401);
       const authorized = await server.inject({
         method: "GET",
@@ -136,7 +163,10 @@ describe("hosted runtime selects the embedded planner without a flag", () => {
     process.env.VERCEL = "1";
     const server = await app();
     try {
-      const res = await server.inject({ method: "GET", url: "/v1/planner/health" });
+      const res = await server.inject({
+        method: "GET",
+        url: "/v1/planner/health",
+      });
       expect(res.statusCode).toBe(200);
       expect(res.json().mode).toBe("embedded");
     } finally {

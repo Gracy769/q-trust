@@ -30,22 +30,102 @@ interface CommandItem {
 }
 
 const COMMANDS: CommandItem[] = [
-  { group: "Work", label: "Scan an estate", hint: "CBOM inventory from source, manifests, TLS", href: "/scanner" },
-  { group: "Work", label: "Score risk against policy", hint: "Risk engine · NIST, CNSA 2.0", href: "/scanner" },
-  { group: "Work", label: "Plan the migration", hint: "Outcome-optimized ordering (qrd-sim/1.0)", href: "/scanner" },
-  { group: "Work", label: "Verify an asset on-chain", hint: "Public record & Base Sepolia tx lookup — no wallet", href: "/v" },
-  { group: "Work", label: "Quantum Readiness Passport", hint: "Separated discovered, planned & verified PQC identity", href: "/passport" },
-  { group: "Work", label: "PQC Verification Lab", hint: "Live FIPS 203 ML-KEM, 204 ML-DSA & 205 SLH-DSA proofs", href: "/pqc-lab" },
-  { group: "Navigate", label: "Trust Ledger", hint: "Base Sepolia registries & evidence hash chain", href: "/ledger" },
-  { group: "Navigate", label: "Dashboard", hint: "Organization home", href: "/dashboard" },
-  { group: "Navigate", label: "Vendors", hint: "Vendor attestations portal", href: "/vendors" },
-  { group: "Navigate", label: "Pricing", hint: "Published tiers — free core, quoted assurance", href: "/pricing" },
-  { group: "Navigate", label: "Evidence", hint: "OMB M-26-15 requirements mapped", href: "/evidence" },
-  { group: "Learn", label: "Why now", hint: "The quantum threat, honestly explained", href: "/why-now" },
-  { group: "Learn", label: "Research", hint: "Claims, measurements, and the tie", href: "/research" },
-  { group: "Learn", label: "Compare", hint: "Q-Trust against the alternatives", href: "/compare" },
-  { group: "Learn", label: "Demo", hint: "The full walkthrough", href: "/demo" },
-  { group: "Learn", label: "Developers", hint: "SDKs, CLI, and the API", href: "/developers" },
+  {
+    group: "Work",
+    label: "Scan an estate",
+    hint: "CBOM inventory from source, manifests, TLS",
+    href: "/scanner",
+  },
+  {
+    group: "Work",
+    label: "Score risk against policy",
+    hint: "Risk engine · NIST, CNSA 2.0",
+    href: "/scanner",
+  },
+  {
+    group: "Work",
+    label: "Plan the migration",
+    hint: "Outcome-optimized ordering (qrd-sim/1.0)",
+    href: "/scanner",
+  },
+  {
+    group: "Work",
+    label: "Verify an asset on-chain",
+    hint: "Public record & Base Sepolia tx lookup — no wallet",
+    href: "/v",
+  },
+  {
+    group: "Work",
+    label: "Quantum Readiness Passport",
+    hint: "Separated discovered, planned & verified PQC identity",
+    href: "/passport",
+  },
+  {
+    group: "Work",
+    label: "PQC Verification Lab",
+    hint: "Live FIPS 203 ML-KEM, 204 ML-DSA & 205 SLH-DSA proofs",
+    href: "/pqc-lab",
+  },
+  {
+    group: "Navigate",
+    label: "Trust Ledger",
+    hint: "Base Sepolia registries & evidence hash chain",
+    href: "/ledger",
+  },
+  {
+    group: "Navigate",
+    label: "Dashboard",
+    hint: "Organization home",
+    href: "/dashboard",
+  },
+  {
+    group: "Navigate",
+    label: "Vendors",
+    hint: "Vendor attestations portal",
+    href: "/vendors",
+  },
+  {
+    group: "Navigate",
+    label: "Pricing",
+    hint: "Published tiers — free core, quoted assurance",
+    href: "/pricing",
+  },
+  {
+    group: "Navigate",
+    label: "Evidence",
+    hint: "OMB M-26-15 requirements mapped",
+    href: "/evidence",
+  },
+  {
+    group: "Learn",
+    label: "Why now",
+    hint: "The quantum threat, honestly explained",
+    href: "/why-now",
+  },
+  {
+    group: "Learn",
+    label: "Research",
+    hint: "Claims, measurements, and the tie",
+    href: "/research",
+  },
+  {
+    group: "Learn",
+    label: "Compare",
+    hint: "Q-Trust against the alternatives",
+    href: "/compare",
+  },
+  {
+    group: "Learn",
+    label: "Demo",
+    hint: "The full walkthrough",
+    href: "/demo",
+  },
+  {
+    group: "Learn",
+    label: "Developers",
+    hint: "SDKs, CLI, and the API",
+    href: "/developers",
+  },
 ];
 
 const GROUP_ORDER: CommandItem["group"][] = ["Work", "Navigate", "Learn"];
@@ -62,7 +142,11 @@ export const COMMAND_PALETTE_OPEN_EVENT = "qtrust:open-command-palette";
 /** The shared trigger markup: one source for the header trigger and the
  *  (test-exercised) in-palette trigger, so classes and the accessible name
  *  cannot drift between the two mounts. */
-function CommandPaletteTriggerButton({ onClick }: { onClick?: React.MouseEventHandler<HTMLButtonElement> }) {
+function CommandPaletteTriggerButton({
+  onClick,
+}: {
+  onClick?: React.MouseEventHandler<HTMLButtonElement>;
+}) {
   return (
     <button
       type="button"
@@ -70,9 +154,26 @@ function CommandPaletteTriggerButton({ onClick }: { onClick?: React.MouseEventHa
       onClick={onClick}
       className="hidden items-center gap-2 rounded-full border border-white/20 px-3.5 py-2 text-xs font-medium text-night-ink-soft transition hover:border-white/50 hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft md:inline-flex"
     >
-      <svg width="13" height="13" viewBox="0 0 15 15" fill="none" aria-hidden="true">
-        <circle cx="6.5" cy="6.5" r="4.75" stroke="currentColor" strokeWidth="1.5" />
-        <path d="M10.25 10.25 13.25 13.25" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <svg
+        width="13"
+        height="13"
+        viewBox="0 0 15 15"
+        fill="none"
+        aria-hidden="true"
+      >
+        <circle
+          cx="6.5"
+          cy="6.5"
+          r="4.75"
+          stroke="currentColor"
+          strokeWidth="1.5"
+        />
+        <path
+          d="M10.25 10.25 13.25 13.25"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
       </svg>
       Search
       <kbd className="rounded border border-white/20 bg-white/5 px-1.5 py-0.5 font-mono text-[10px] leading-none text-night-ink-soft">
@@ -91,12 +192,18 @@ function CommandPaletteTriggerButton({ onClick }: { onClick?: React.MouseEventHa
 export function CommandPaletteTrigger() {
   return (
     <CommandPaletteTriggerButton
-      onClick={() => window.dispatchEvent(new CustomEvent(COMMAND_PALETTE_OPEN_EVENT))}
+      onClick={() =>
+        window.dispatchEvent(new CustomEvent(COMMAND_PALETTE_OPEN_EVENT))
+      }
     />
   );
 }
 
-export function CommandPalette({ renderTrigger = true }: { renderTrigger?: boolean }) {
+export function CommandPalette({
+  renderTrigger = true,
+}: {
+  renderTrigger?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
@@ -217,7 +324,9 @@ export function CommandPalette({ renderTrigger = true }: { renderTrigger?: boole
               aria-expanded
               aria-controls="command-palette-listbox"
               aria-activedescendant={
-                results[activeIndex] ? `command-option-${activeIndex}` : undefined
+                results[activeIndex]
+                  ? `command-option-${activeIndex}`
+                  : undefined
               }
               aria-label="Search commands and pages"
               placeholder="Search pages and actions…"
@@ -234,13 +343,16 @@ export function CommandPalette({ renderTrigger = true }: { renderTrigger?: boole
             className="max-h-[46vh] overflow-y-auto p-2"
           >
             {results.length === 0 ? (
-              <p className="px-4 py-8 text-center text-sm text-night-ink-soft" role="status">
-                Nothing matches “{query.trim()}”. Try a page name like “scan” or “verify”.
+              <p
+                className="px-4 py-8 text-center text-sm text-night-ink-soft"
+                role="status"
+              >
+                Nothing matches “{query.trim()}”. Try a page name like “scan” or
+                “verify”.
               </p>
             ) : (
               results.map((item, index) => {
-                const header =
-                  item.group !== renderedGroup ? item.group : null;
+                const header = item.group !== renderedGroup ? item.group : null;
                 renderedGroup = item.group;
                 return (
                   <div key={`${item.group}-${item.label}`}>
@@ -282,13 +394,23 @@ export function CommandPalette({ renderTrigger = true }: { renderTrigger?: boole
           </div>
           <div className="flex items-center justify-between border-t border-white/10 px-5 py-3 text-[11px] text-night-ink-soft">
             <span className="inline-flex items-center gap-2">
-              <kbd className="rounded border border-white/20 bg-white/5 px-1.5 py-0.5 font-mono text-[10px] leading-none">↑↓</kbd>
+              <kbd className="rounded border border-white/20 bg-white/5 px-1.5 py-0.5 font-mono text-[10px] leading-none">
+                ↑↓
+              </kbd>
               navigate
-              <kbd className="rounded border border-white/20 bg-white/5 px-1.5 py-0.5 font-mono text-[10px] leading-none">↵</kbd>
+              <kbd className="rounded border border-white/20 bg-white/5 px-1.5 py-0.5 font-mono text-[10px] leading-none">
+                ↵
+              </kbd>
               open
             </span>
             <span>
-              or <Link href="/scanner" className="underline underline-offset-4 hover:text-night-ink">browse the scanner</Link>
+              or{" "}
+              <Link
+                href="/scanner"
+                className="underline underline-offset-4 hover:text-night-ink"
+              >
+                browse the scanner
+              </Link>
             </span>
           </div>
         </Dialog.Content>

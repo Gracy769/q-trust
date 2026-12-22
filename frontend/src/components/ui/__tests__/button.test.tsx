@@ -5,7 +5,9 @@ import { Button } from "@/components/ui/button";
 describe("Button", () => {
   it("renders its children as a button", () => {
     render(<Button>Run scan</Button>);
-    expect(screen.getByRole("button", { name: "Run scan" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Run scan" }),
+    ).toBeInTheDocument();
   });
 
   it("applies the default variant classes", () => {

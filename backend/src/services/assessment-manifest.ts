@@ -65,7 +65,8 @@ export function canonicalizeManifestValue(value: unknown): unknown {
     const source = value as Record<string, unknown>;
     const sorted: Record<string, unknown> = {};
     for (const key of Object.keys(source).sort()) {
-      if (source[key] !== undefined) sorted[key] = canonicalizeManifestValue(source[key]);
+      if (source[key] !== undefined)
+        sorted[key] = canonicalizeManifestValue(source[key]);
     }
     return sorted;
   }
@@ -78,7 +79,9 @@ export function canonicalManifestJson(manifest: AssessmentManifest): string {
 
 /** SHA-256 over the canonical manifest JSON — the anchored commitment. */
 export function manifestDigest(manifest: AssessmentManifest): string {
-  return createHash("sha256").update(canonicalManifestJson(manifest)).digest("hex");
+  return createHash("sha256")
+    .update(canonicalManifestJson(manifest))
+    .digest("hex");
 }
 
 /**
@@ -87,7 +90,9 @@ export function manifestDigest(manifest: AssessmentManifest): string {
  * any bound change -> new id. created_at is excluded so re-assessing the
  * same commit with the same evidence reproduces the same assessment.
  */
-export function computeAssessmentId(input: Omit<AssessmentManifest, "assessment_id" | "created_at">): string {
+export function computeAssessmentId(
+  input: Omit<AssessmentManifest, "assessment_id" | "created_at">,
+): string {
   const identity = canonicalizeManifestValue({
     schema_version: input.schema_version,
     repository: input.repository,
@@ -118,57 +123,97 @@ export function validateManifest(manifest: unknown): ManifestValidation {
   if (m.schema_version !== MANIFEST_SCHEMA_VERSION) {
     errors.push(`unsupported schema_version: ${String(m.schema_version)}`);
   }
-  if (typeof m.repository !== "string" || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(m.repository)) {
+  if (
+    typeof m.repository !== "string" ||
+    !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(m.repository)
+  ) {
     errors.push("repository must be canonical owner/name");
   }
   if (typeof m.commit_sha !== "string" || !SHA40_RE.test(m.commit_sha)) {
-    errors.push("commit_sha must be a full 40-hex resolved SHA (mutable refs are not identities)");
+    errors.push(
+      "commit_sha must be a full 40-hex resolved SHA (mutable refs are not identities)",
+    );
   }
   const scanner = m.scanner as Record<string, unknown> | undefined;
   if (!scanner || typeof scanner !== "object") {
     errors.push("scanner identity is required");
   } else {
-    if (typeof scanner.engine_id !== "string" || !scanner.engine_id) errors.push("scanner.engine_id required");
-    if (!["pattern", "ast", "ml", "saas"].includes(String(scanner.engine_type))) {
+    if (typeof scanner.engine_id !== "string" || !scanner.engine_id)
+      errors.push("scanner.engine_id required");
+    if (
+      !["pattern", "ast", "ml", "saas"].includes(String(scanner.engine_type))
+    ) {
       errors.push("scanner.engine_type must be pattern|ast|ml|saas");
     }
     if (typeof scanner.engine_version !== "string" || !scanner.engine_version) {
       errors.push("scanner.engine_version required");
     }
-    if (scanner.config_hash !== null && !(typeof scanner.config_hash === "string" && SHA256_RE.test(scanner.config_hash))) {
+    if (
+      scanner.config_hash !== null &&
+      !(
+        typeof scanner.config_hash === "string" &&
+        SHA256_RE.test(scanner.config_hash)
+      )
+    ) {
       errors.push("scanner.config_hash must be null or sha256 hex");
     }
     if (scanner.model_id !== null && typeof scanner.model_id !== "string") {
       errors.push("scanner.model_id must be null or a string");
     }
     if (scanner.engine_type !== "ml" && scanner.model_id !== null) {
-      errors.push("model_id may be set only when engine_type is ml (deterministic engines ran no model)");
+      errors.push(
+        "model_id may be set only when engine_type is ml (deterministic engines ran no model)",
+      );
     }
   }
-  if (typeof m.assessment_policy !== "string" || !m.assessment_policy) errors.push("assessment_policy required");
-  if (!["source", "manifests", "full", "snippet"].includes(String(m.scan_type))) {
+  if (typeof m.assessment_policy !== "string" || !m.assessment_policy)
+    errors.push("assessment_policy required");
+  if (
+    !["source", "manifests", "full", "snippet"].includes(String(m.scan_type))
+  ) {
     errors.push("scan_type invalid");
   }
-  if (typeof m.findings_count !== "number" || !Number.isInteger(m.findings_count) || m.findings_count < 0) {
+  if (
+    typeof m.findings_count !== "number" ||
+    !Number.isInteger(m.findings_count) ||
+    m.findings_count < 0
+  ) {
     errors.push("findings_count must be a non-negative integer");
   }
-  if (typeof m.findings_digest !== "string" || !SHA256_RE.test(m.findings_digest)) {
+  if (
+    typeof m.findings_digest !== "string" ||
+    !SHA256_RE.test(m.findings_digest)
+  ) {
     errors.push("findings_digest must be sha256 hex");
   }
-  if (typeof m.evidence_digest !== "string" || !SHA256_RE.test(m.evidence_digest)) {
+  if (
+    typeof m.evidence_digest !== "string" ||
+    !SHA256_RE.test(m.evidence_digest)
+  ) {
     errors.push("evidence_digest must be sha256 hex");
   }
-  if (typeof m.created_at !== "string" || Number.isNaN(Date.parse(m.created_at))) {
+  if (
+    typeof m.created_at !== "string" ||
+    Number.isNaN(Date.parse(m.created_at))
+  ) {
     errors.push("created_at must be an ISO timestamp");
   }
-  if (m.supersedes !== null && !(typeof m.supersedes === "string" && SHA256_RE.test(m.supersedes))) {
+  if (
+    m.supersedes !== null &&
+    !(typeof m.supersedes === "string" && SHA256_RE.test(m.supersedes))
+  ) {
     errors.push("supersedes must be null or an assessment id (sha256 hex)");
   }
   if (typeof m.assessment_id !== "string" || !SHA256_RE.test(m.assessment_id)) {
     errors.push("assessment_id must be sha256 hex");
   } else if (errors.length === 0) {
-    const recomputed = computeAssessmentId(m as unknown as Omit<AssessmentManifest, "assessment_id" | "created_at">);
-    if (recomputed !== m.assessment_id) errors.push("assessment_id does not match identity fields (tampered or stale)");
+    const recomputed = computeAssessmentId(
+      m as unknown as Omit<AssessmentManifest, "assessment_id" | "created_at">,
+    );
+    if (recomputed !== m.assessment_id)
+      errors.push(
+        "assessment_id does not match identity fields (tampered or stale)",
+      );
   }
   return { valid: errors.length === 0, errors };
 }
@@ -179,7 +224,12 @@ export function validateManifest(manifest: unknown): ManifestValidation {
  * Callers pass lightweight finding projections (never raw source).
  */
 export function computeFindingsDigest(
-  findings: Array<{ algorithm?: string; severity?: string; file?: string; line?: number }>,
+  findings: Array<{
+    algorithm?: string;
+    severity?: string;
+    file?: string;
+    line?: number;
+  }>,
 ): string {
   const projection = findings.map((f) => ({
     algorithm: String(f.algorithm ?? ""),

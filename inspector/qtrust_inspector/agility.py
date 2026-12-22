@@ -9,6 +9,7 @@ The score is deliberately deterministic and evidence-backed: every point comes
 from a named factor with the evidence that produced it. No learned model is
 involved, so a CISO can audit the number.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -21,9 +22,34 @@ from pydantic import BaseModel, Field
 
 from .models import AssetFinding
 
-_PQC_MARKERS = ("ml_kem", "mlkem", "ml_dsa", "mldsa", "slh_dsa", "slhdsa", "falcon", "kyber", "dilithium", "frodo", "mceliece", "hqc", "bike")
+_PQC_MARKERS = (
+    "ml_kem",
+    "mlkem",
+    "ml_dsa",
+    "mldsa",
+    "slh_dsa",
+    "slhdsa",
+    "falcon",
+    "kyber",
+    "dilithium",
+    "frodo",
+    "mceliece",
+    "hqc",
+    "bike",
+)
 _HYBRID_MARKERS = ("x25519mlkem", "x25519_mlkem", "hybrid", "xwing")
-_MODERN_MARKERS = ("aes_256", "aes256", "chacha20", "ed25519", "ed448", "sha3", "blake2", "blake3", "x25519", "x448")
+_MODERN_MARKERS = (
+    "aes_256",
+    "aes256",
+    "chacha20",
+    "ed25519",
+    "ed448",
+    "sha3",
+    "blake2",
+    "blake3",
+    "x25519",
+    "x448",
+)
 _LEGACY_MARKERS = ("rsa", "ecdsa", "dsa", "ecdh", "diffie", "sha1", "md5")
 _BROKEN_MARKERS = ("des", "3des", "rc4", "rc2", "md4")
 
@@ -246,10 +272,14 @@ def score_asset(finding: AssetFinding) -> AssetAgility:
         levers.append("Introduce an algorithm-agnostic wrapper (e.g. a KMS/provider facade)")
     if raw["configurability"][0] < 0.4:
         blockers.append("algorithm choice is not configuration-driven")
-        levers.append("Move algorithm selection and key size into configuration with a documented schema")
+        levers.append(
+            "Move algorithm selection and key size into configuration with a documented schema"
+        )
     if raw["pqc_path"][0] < 0.55:
         blockers.append(raw["pqc_path"][1])
-        levers.append("Confirm a vendor/library PQC path and pin its timeline in the migration plan")
+        levers.append(
+            "Confirm a vendor/library PQC path and pin its timeline in the migration plan"
+        )
     if raw["observability"][0] < 0.5:
         blockers.append("lifecycle metadata missing")
         levers.append("Record fingerprint, issuer and expiry for every asset in the CBOM")

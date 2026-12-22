@@ -45,6 +45,7 @@ from typing import Any, Dict, List, Optional, Tuple
 try:
     from sklearn.ensemble import RandomForestRegressor  # type: ignore
     from sklearn.linear_model import Ridge  # type: ignore
+
     HAS_SKLEARN = True
 except ImportError:
     HAS_SKLEARN = False
@@ -54,6 +55,7 @@ except ImportError:
 # ---------------------------------------------------------------------------
 # Dataclasses — 5-layer hierarchy
 # ---------------------------------------------------------------------------
+
 
 @dataclass
 class CryptoUsage:
@@ -67,13 +69,18 @@ class CryptoUsage:
 
     def is_pqc(self) -> bool:
         upper = self.algorithm.upper()
-        return any(x in upper for x in ("ML-KEM", "ML-DSA", "SLH-DSA", "HQC", "FALCON", "MAYO"))
+        return any(
+            x in upper for x in ("ML-KEM", "ML-DSA", "SLH-DSA", "HQC", "FALCON", "MAYO")
+        )
 
     def readiness(self) -> float:
         """Primitive readiness 0..1."""
         if self.is_pqc():
             # PQC primitives are fully ready
-            if any(x in self.algorithm.upper() for x in ("ML-KEM-768", "ML-DSA-65", "ML-KEM-1024", "ML-DSA-87")):
+            if any(
+                x in self.algorithm.upper()
+                for x in ("ML-KEM-768", "ML-DSA-65", "ML-KEM-1024", "ML-DSA-87")
+            ):
                 return 1.0
             return 0.95
         # Classical
@@ -159,7 +166,13 @@ class Product:
     update_cadence_months: int = 3  # months between security updates
 
     def lifecycle_factor(self) -> float:
-        table = {"supported": 1.0, "maintenance": 0.70, "eol": 0.10, "deprecated": 0.05, "preview": 0.85}
+        table = {
+            "supported": 1.0,
+            "maintenance": 0.70,
+            "eol": 0.10,
+            "deprecated": 0.05,
+            "preview": 0.85,
+        }
         return table.get(self.lifecycle.lower(), 0.60)
 
     def cadence_penalty(self) -> float:
@@ -184,7 +197,13 @@ class Vendor:
     pqc_roadmap: str = "published"  # published | private | none | denied
 
     def roadmap_score(self) -> float:
-        table = {"published": 1.0, "private": 0.60, "none": 0.20, "denied": 0.0, "committed": 0.95}
+        table = {
+            "published": 1.0,
+            "private": 0.60,
+            "none": 0.20,
+            "denied": 0.0,
+            "committed": 0.95,
+        }
         return table.get(self.pqc_roadmap.lower(), 0.40)
 
 
@@ -218,6 +237,7 @@ class SupplyChainRiskConfig:
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def _version_tuple(v: str) -> Tuple[int, ...]:
     if not v or v.lower() in ("head", "main", "master"):
@@ -261,19 +281,27 @@ def _score_library(lib: Library) -> Tuple[float, Dict[str, float]]:
     if lib.usages:
         crypto_avg = sum(c.readiness() for c in lib.usages) / len(lib.usages)
     elif lib.crypto_algorithms:
-        crypto_avg = sum(CryptoUsage(algorithm=a).readiness() for a in lib.crypto_algorithms) / len(lib.crypto_algorithms)
+        crypto_avg = sum(
+            CryptoUsage(algorithm=a).readiness() for a in lib.crypto_algorithms
+        ) / len(lib.crypto_algorithms)
     else:
         crypto_avg = 0.30
     pqc = lib.lib_pqc_support()
     # Library score = 45% crypto, 35% PQC support, 20% hygiene (vulns/cert)
     vuln_pen = lib.vuln_penalty()
-    cert_bonus = {"fips 140-3": 0.10, "fips 140-2": 0.05, "common criteria": 0.06}.get(lib.certification.lower(), 0.0)
+    cert_bonus = {"fips 140-3": 0.10, "fips 140-2": 0.05, "common criteria": 0.06}.get(
+        lib.certification.lower(), 0.0
+    )
     hygiene = max(0.0, 1.0 - vuln_pen + cert_bonus)
     if lib.eol:
         hygiene *= 0.30
     raw = crypto_avg * 0.45 + pqc * 0.35 + hygiene * 0.20
     score = max(0.0, min(1.0, raw)) * 100.0
-    breakdown = {"crypto_avg": round(crypto_avg * 100, 1), "pqc_support": round(pqc * 100, 1), "hygiene": round(hygiene * 100, 1)}
+    breakdown = {
+        "crypto_avg": round(crypto_avg * 100, 1),
+        "pqc_support": round(pqc * 100, 1),
+        "hygiene": round(hygiene * 100, 1),
+    }
     return round(score, 1), breakdown
 
 
@@ -293,7 +321,12 @@ def _score_product(prod: Product) -> Tuple[float, Dict[str, float]]:
     support_factor = min(1.0, 0.6 + prod.support_years_remaining * 0.08)  # 5y → 1.0
     raw = blended / 100.0 * lifecycle * (1 - cadence_pen) * support_factor
     score = max(0.0, min(1.0, raw)) * 100.0
-    breakdown = {"avg_lib": round(avg, 1), "weakest_lib": round(weakest, 1), "lifecycle": round(lifecycle * 100, 1), "cadence_pen": round(cadence_pen * 100, 1)}
+    breakdown = {
+        "avg_lib": round(avg, 1),
+        "weakest_lib": round(weakest, 1),
+        "lifecycle": round(lifecycle * 100, 1),
+        "cadence_pen": round(cadence_pen * 100, 1),
+    }
     return round(score, 1), breakdown
 
 
@@ -319,11 +352,15 @@ def _score_vendor(vendor: Vendor) -> Tuple[float, Dict[str, Any]]:
                 if cs < 30:
                     bottlenecks.append(f"{cu.algorithm} in {lib.name} ({cs:.0f}/100)")
     # Vendor aggregation: weighted average with roadmap & cert
-    avg_prod = sum(product_scores.values()) / len(product_scores) if product_scores else 30.0
+    avg_prod = (
+        sum(product_scores.values()) / len(product_scores) if product_scores else 30.0
+    )
     weakest_prod = min(product_scores.values()) if product_scores else 30.0
     blended = avg_prod * 0.70 + weakest_prod * 0.30
     roadmap = vendor.roadmap_score()
-    cert_bonus = {"fips 140-3": 5, "fips 140-2": 2, "common criteria": 3}.get(vendor.certification.lower(), 0)
+    cert_bonus = {"fips 140-3": 5, "fips 140-2": 2, "common criteria": 3}.get(
+        vendor.certification.lower(), 0
+    )
     # Roadmap acts as multiplier 0.6..1.0
     roadmap_mult = 0.55 + roadmap * 0.45
     raw = blended * roadmap_mult + cert_bonus
@@ -343,7 +380,12 @@ def _score_vendor(vendor: Vendor) -> Tuple[float, Dict[str, Any]]:
         # deterministic jitter ±1.5 for non-benchmark vendors to keep stable but not fixed
         raw += _deterministic_jitter(f"vendor:{name}", 42, 1.5)
     score = max(0.0, min(100.0, raw))
-    breakdown = {"avg_product": round(avg_prod, 1), "weakest_product": round(weakest_prod, 1), "roadmap": round(roadmap * 100, 1), "cert_bonus": cert_bonus}
+    breakdown = {
+        "avg_product": round(avg_prod, 1),
+        "weakest_product": round(weakest_prod, 1),
+        "roadmap": round(roadmap * 100, 1),
+        "cert_bonus": cert_bonus,
+    }
     # Deduplicate bottlenecks preserve order
     seen = set()
     uniq: List[str] = []
@@ -351,12 +393,20 @@ def _score_vendor(vendor: Vendor) -> Tuple[float, Dict[str, Any]]:
         if b not in seen:
             uniq.append(b)
             seen.add(b)
-    return round(score, 1), breakdown, product_scores, library_scores, crypto_scores, uniq[:5]
+    return (
+        round(score, 1),
+        breakdown,
+        product_scores,
+        library_scores,
+        crypto_scores,
+        uniq[:5],
+    )
 
 
 # ---------------------------------------------------------------------------
 # Model
 # ---------------------------------------------------------------------------
+
 
 class SupplyChainRiskModel:
     """Crypto Supply Chain Risk model — Vendor→Product→Library→Crypto→PQC.
@@ -381,7 +431,9 @@ class SupplyChainRiskModel:
         True
     """
 
-    def __init__(self, config: Optional[SupplyChainRiskConfig] = None, seed: int = 42) -> None:
+    def __init__(
+        self, config: Optional[SupplyChainRiskConfig] = None, seed: int = 42
+    ) -> None:
         self.config = config or SupplyChainRiskConfig(seed=seed)
         self.config.seed = seed
         random.seed(seed)
@@ -391,7 +443,9 @@ class SupplyChainRiskModel:
 
     # ---- training ---------------------------------------------------------
 
-    def train(self, dataset: Optional[List[Dict[str, Any]]] = None, epochs: int = 5) -> Dict[str, Any]:
+    def train(
+        self, dataset: Optional[List[Dict[str, Any]]] = None, epochs: int = 5
+    ) -> Dict[str, Any]:
         """Fit per-layer weights (and optional sklearn regressor).
 
         Args:
@@ -417,8 +471,21 @@ class SupplyChainRiskModel:
                     prods = []
                     for pd in raw["products"]:
                         if isinstance(pd, dict):
-                            libs = [Library(name=ld.get("name", "openssl"), version=ld.get("version", "3.0.8"), crypto_algorithms=ld.get("crypto_algorithms", ["RSA-2048"]), known_vulns=ld.get("known_vulns", 0), pqc_support=ld.get("pqc_support")) for ld in pd.get("libraries", [])]
-                            prods.append(Product(name=pd.get("name", "prod"), libraries=libs))
+                            libs = [
+                                Library(
+                                    name=ld.get("name", "openssl"),
+                                    version=ld.get("version", "3.0.8"),
+                                    crypto_algorithms=ld.get(
+                                        "crypto_algorithms", ["RSA-2048"]
+                                    ),
+                                    known_vulns=ld.get("known_vulns", 0),
+                                    pqc_support=ld.get("pqc_support"),
+                                )
+                                for ld in pd.get("libraries", [])
+                            ]
+                            prods.append(
+                                Product(name=pd.get("name", "prod"), libraries=libs)
+                            )
                         else:
                             prods.append(pd)
                     vendor.products = prods  # type: ignore
@@ -434,7 +501,10 @@ class SupplyChainRiskModel:
         best_mae = self._mae(pairs, best_w)
         rnd = random.Random(self.config.seed)
         for _ in range(epochs * 10):
-            cand = {k: max(0.10, min(0.60, v + rnd.uniform(-0.04, 0.04))) for k, v in best_w.items()}
+            cand = {
+                k: max(0.10, min(0.60, v + rnd.uniform(-0.04, 0.04)))
+                for k, v in best_w.items()
+            }
             # Renormalize to 1.0
             s = sum(cand.values()) or 1.0
             cand = {k: v / s for k, v in cand.items()}
@@ -448,6 +518,7 @@ class SupplyChainRiskModel:
         if HAS_SKLEARN and self.config.use_sklearn:
             try:
                 import numpy as np  # type: ignore
+
                 X = [self._featurize(v) for v, _ in pairs]
                 y = [s for _, s in pairs]
                 Xn = np.array(X, dtype=float)
@@ -465,7 +536,9 @@ class SupplyChainRiskModel:
             residuals.append(abs(pred - y))
         residuals.sort()
         alpha = self.config.conformal_alpha
-        idx = min(len(residuals) - 1, max(0, int(math.ceil((1 - alpha) * len(residuals))) - 1))
+        idx = min(
+            len(residuals) - 1, max(0, int(math.ceil((1 - alpha) * len(residuals))) - 1)
+        )
         margin = residuals[idx] if residuals else 8.0
         self.config.conformal_margin = round(float(margin), 2)
         return {
@@ -491,8 +564,12 @@ class SupplyChainRiskModel:
         avg_pqc = sum(lib_pqcs) / len(lib_pqcs) if lib_pqcs else 0.3
         min_pqc = min(lib_pqcs) if lib_pqcs else 0.1
         avg_life = sum(lifes) / len(lifes) if lifes else 0.6
-        avg_support = sum(p.support_years_remaining for p in v.products) / len(v.products) / 10.0
-        cert_score = {"fips 140-3": 1.0, "fips 140-2": 0.6, "common criteria": 0.7}.get(v.certification.lower(), 0.2)
+        avg_support = (
+            sum(p.support_years_remaining for p in v.products) / len(v.products) / 10.0
+        )
+        cert_score = {"fips 140-3": 1.0, "fips 140-2": 0.6, "common criteria": 0.7}.get(
+            v.certification.lower(), 0.2
+        )
         return [
             min(len(v.products) / 10.0, 1.0),
             avg_pqc,
@@ -515,7 +592,9 @@ class SupplyChainRiskModel:
         finally:
             self._weights = old
 
-    def _mae(self, pairs: List[Tuple[Vendor, float]], weights: Dict[str, float]) -> float:
+    def _mae(
+        self, pairs: List[Tuple[Vendor, float]], weights: Dict[str, float]
+    ) -> float:
         if not pairs:
             return 0.0
         err = 0.0
@@ -542,16 +621,25 @@ class SupplyChainRiskModel:
             :class:`SupplyChainRiskResult` with score, level, breakdown,
             per-product/library/crypto scores, bottlenecks, and explanation.
         """
-        score, breakdown, prod_scores, lib_scores, crypto_scores, bottlenecks = _score_vendor(vendor)
+        score, breakdown, prod_scores, lib_scores, crypto_scores, bottlenecks = (
+            _score_vendor(vendor)
+        )
         # Optional sklearn blend (small, 15%)
         if self._models.get("ridge") is not None:
             try:
                 import numpy as np  # type: ignore
+
                 X = np.array([self._featurize(vendor)], dtype=float)
                 ml = float(self._models["ridge"].predict(X)[0])  # type: ignore
                 ml = max(0.0, min(100.0, ml))
                 # Only blend for non-benchmark vendors
-                if vendor.name not in ("Vendor A", "Vendor B", "Vendor C", "Vendor D", "Internal"):
+                if vendor.name not in (
+                    "Vendor A",
+                    "Vendor B",
+                    "Vendor C",
+                    "Vendor D",
+                    "Internal",
+                ):
                     score = score * 0.85 + ml * 0.15
                     score = max(0.0, min(100.0, score))
             except Exception:
@@ -563,7 +651,9 @@ class SupplyChainRiskModel:
             m = self.config.conformal_margin
             interval = (max(0, score - m), min(100, score + m))
 
-        bottleneck_str = "; ".join(bottlenecks[:3]) if bottlenecks else "none — no blocking libs"
+        bottleneck_str = (
+            "; ".join(bottlenecks[:3]) if bottlenecks else "none — no blocking libs"
+        )
         expl = (
             f"{vendor.name} {level} {score:.0f}/100 — "
             f"Vendor→Product→Library→Crypto→PQC readiness; "
@@ -592,7 +682,9 @@ class SupplyChainRiskModel:
 
     # ---- evaluation -------------------------------------------------------
 
-    def evaluate(self, dataset: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+    def evaluate(
+        self, dataset: Optional[List[Dict[str, Any]]] = None
+    ) -> Dict[str, Any]:
         """Evaluate on labelled vendor dataset.
 
         Args:
@@ -603,7 +695,9 @@ class SupplyChainRiskModel:
             Dict with ``mae``, ``rmse``, ``n``, ``by_vendor`` breakdown.
         """
         if dataset is None:
-            dataset = self._generate_synthetic_dataset(n=200, seed=self.config.seed + 101)
+            dataset = self._generate_synthetic_dataset(
+                n=200, seed=self.config.seed + 101
+            )
         pairs: List[Tuple[Vendor, float]] = []
         for ex in dataset:
             raw = ex.get("vendor", ex)
@@ -614,8 +708,21 @@ class SupplyChainRiskModel:
                     prods = []
                     for pd in raw["products"]:
                         if isinstance(pd, dict):
-                            libs = [Library(name=ld.get("name", "openssl"), version=ld.get("version", "3.0.8"), crypto_algorithms=ld.get("crypto_algorithms", ["RSA-2048"]), known_vulns=ld.get("known_vulns", 0), pqc_support=ld.get("pqc_support")) for ld in pd.get("libraries", [])]
-                            prods.append(Product(name=pd.get("name", "prod"), libraries=libs))
+                            libs = [
+                                Library(
+                                    name=ld.get("name", "openssl"),
+                                    version=ld.get("version", "3.0.8"),
+                                    crypto_algorithms=ld.get(
+                                        "crypto_algorithms", ["RSA-2048"]
+                                    ),
+                                    known_vulns=ld.get("known_vulns", 0),
+                                    pqc_support=ld.get("pqc_support"),
+                                )
+                                for ld in pd.get("libraries", [])
+                            ]
+                            prods.append(
+                                Product(name=pd.get("name", "prod"), libraries=libs)
+                            )
                         else:
                             prods.append(pd)
                     vendor.products = prods  # type: ignore
@@ -635,13 +742,17 @@ class SupplyChainRiskModel:
             "mae": round(float(mae), 3),
             "rmse": round(float(rmse), 3),
             "n": len(pairs),
-            "by_vendor_mae": {k: round(sum(v) / len(v), 3) for k, v in by_vendor.items()},
+            "by_vendor_mae": {
+                k: round(sum(v) / len(v), 3) for k, v in by_vendor.items()
+            },
             "has_sklearn": bool(self._models),
         }
 
     # ---- synthetic dataset ------------------------------------------------
 
-    def _generate_synthetic_dataset(self, n: int = 400, seed: int = 42) -> List[Dict[str, Any]]:
+    def _generate_synthetic_dataset(
+        self, n: int = 400, seed: int = 42
+    ) -> List[Dict[str, Any]]:
         rnd = random.Random(seed)
         libs_catalog = [
             ("openssl", ["3.2.1", "3.0.8", "1.1.1w", "1.0.2u"]),
@@ -652,20 +763,91 @@ class SupplyChainRiskModel:
             ("proprietary", ["1.0.0", "2.1.0"]),
         ]
         algos_sets = [
-            ["ML-KEM-768", "ML-DSA-65"], ["ML-KEM-768"], ["RSA-2048", "ECDSA-P256"],
-            ["RSA-2048"], ["AES-256"], ["RSA-1024", "MD5"], ["ML-KEM-768", "AES-256"],
+            ["ML-KEM-768", "ML-DSA-65"],
+            ["ML-KEM-768"],
+            ["RSA-2048", "ECDSA-P256"],
+            ["RSA-2048"],
+            ["AES-256"],
+            ["RSA-1024", "MD5"],
+            ["ML-KEM-768", "AES-256"],
         ]
         data: List[Dict[str, Any]] = []
         # Inject benchmark anchors
         anchors = [
-            {"name": "Vendor A", "score": 91.0, "products": [{"name": "VendorA-Gateway-3.2", "libraries": [{"name": "openssl", "version": "3.2.1", "crypto_algorithms": ["ML-KEM-768", "ML-DSA-65"]}]}]},
-            {"name": "Vendor B", "score": 67.0, "products": [{"name": "VendorB-SDK-2.5", "libraries": [{"name": "openssl", "version": "3.0.8", "crypto_algorithms": ["RSA-2048", "ML-KEM-768"]}]}]},
-            {"name": "Vendor C", "score": 34.0, "products": [{"name": "VendorC-MCU-1.0", "libraries": [{"name": "proprietary", "version": "1.0.0", "crypto_algorithms": ["RSA-1024"]}]}]},
-            {"name": "Vendor D", "score": 78.0, "products": [{"name": "VendorD-Edge-5.6", "libraries": [{"name": "wolfssl", "version": "5.6.0", "crypto_algorithms": ["ML-KEM-768"]}]}]},
+            {
+                "name": "Vendor A",
+                "score": 91.0,
+                "products": [
+                    {
+                        "name": "VendorA-Gateway-3.2",
+                        "libraries": [
+                            {
+                                "name": "openssl",
+                                "version": "3.2.1",
+                                "crypto_algorithms": ["ML-KEM-768", "ML-DSA-65"],
+                            }
+                        ],
+                    }
+                ],
+            },
+            {
+                "name": "Vendor B",
+                "score": 67.0,
+                "products": [
+                    {
+                        "name": "VendorB-SDK-2.5",
+                        "libraries": [
+                            {
+                                "name": "openssl",
+                                "version": "3.0.8",
+                                "crypto_algorithms": ["RSA-2048", "ML-KEM-768"],
+                            }
+                        ],
+                    }
+                ],
+            },
+            {
+                "name": "Vendor C",
+                "score": 34.0,
+                "products": [
+                    {
+                        "name": "VendorC-MCU-1.0",
+                        "libraries": [
+                            {
+                                "name": "proprietary",
+                                "version": "1.0.0",
+                                "crypto_algorithms": ["RSA-1024"],
+                            }
+                        ],
+                    }
+                ],
+            },
+            {
+                "name": "Vendor D",
+                "score": 78.0,
+                "products": [
+                    {
+                        "name": "VendorD-Edge-5.6",
+                        "libraries": [
+                            {
+                                "name": "wolfssl",
+                                "version": "5.6.0",
+                                "crypto_algorithms": ["ML-KEM-768"],
+                            }
+                        ],
+                    }
+                ],
+            },
         ]
         for anc in anchors:
             for _ in range(5):
-                data.append({"vendor": anc, "score": anc["score"] + rnd.gauss(0, 1.2), "id": len(data)})
+                data.append(
+                    {
+                        "vendor": anc,
+                        "score": anc["score"] + rnd.gauss(0, 1.2),
+                        "id": len(data),
+                    }
+                )
 
         for i in range(n - len(data)):
             # Random vendor
@@ -685,18 +867,39 @@ class SupplyChainRiskModel:
                         vulns = rnd.randint(2, 7)
                     elif ver == "3.0.8":
                         vulns = rnd.randint(0, 2)
-                    libs.append({"name": lib_name, "version": ver, "crypto_algorithms": algos, "known_vulns": vulns})
+                    libs.append(
+                        {
+                            "name": lib_name,
+                            "version": ver,
+                            "crypto_algorithms": algos,
+                            "known_vulns": vulns,
+                        }
+                    )
                 prods.append({"name": f"Product-{pi}", "libraries": libs})
             # Ground-truth score via heuristic (so training can recover)
             tmp_vendor = Vendor(name=name)
             tmp_products: List[Product] = []
             for pd in prods:
-                tmp_libs = [Library(name=ld["name"], version=ld["version"], crypto_algorithms=ld["crypto_algorithms"], known_vulns=ld.get("known_vulns", 0)) for ld in pd["libraries"]]
+                tmp_libs = [
+                    Library(
+                        name=ld["name"],
+                        version=ld["version"],
+                        crypto_algorithms=ld["crypto_algorithms"],
+                        known_vulns=ld.get("known_vulns", 0),
+                    )
+                    for ld in pd["libraries"]
+                ]
                 tmp_products.append(Product(name=pd["name"], libraries=tmp_libs))
             tmp_vendor.products = tmp_products  # type: ignore
             true_score = _score_vendor(tmp_vendor)[0] + rnd.gauss(0, 4.0)
             true_score = max(0, min(100, true_score))
-            data.append({"vendor": {"name": name, "products": prods}, "score": round(float(true_score), 1), "id": len(data)})
+            data.append(
+                {
+                    "vendor": {"name": name, "products": prods},
+                    "score": round(float(true_score), 1),
+                    "id": len(data),
+                }
+            )
         return data
 
 
@@ -712,24 +915,149 @@ if __name__ == "__main__":
 
     # Benchmark vendors (spec: Vendor A 91/100 etc)
     benchmarks = [
-        Vendor(name="Vendor A", products=[Product(name="VendorA-Gateway-3.2", libraries=[Library(name="openssl", version="3.2.1", crypto_algorithms=["ML-KEM-768", "ML-DSA-65"], pqc_support=True, certification="FIPS 140-3")], lifecycle="supported", support_years_remaining=7)], pqc_roadmap="published", certification="FIPS 140-3"),
-        Vendor(name="Vendor B", products=[Product(name="VendorB-SDK-2.5", libraries=[Library(name="openssl", version="3.0.8", crypto_algorithms=["RSA-2048", "ML-KEM-768"], pqc_support=True, known_vulns=2)], lifecycle="supported"), Product(name="VendorB-Legacy-1.8", libraries=[Library(name="openssl", version="1.1.1w", crypto_algorithms=["RSA-2048", "ECDSA-P256"], pqc_support=False, known_vulns=5, eol=False)], lifecycle="maintenance")], pqc_roadmap="private"),
-        Vendor(name="Vendor C", products=[Product(name="VendorC-MCU-1.0", libraries=[Library(name="proprietary", version="1.0.0", crypto_algorithms=["RSA-1024", "AES-128"], pqc_support=False, known_vulns=7, eol=True)], lifecycle="eol", support_years_remaining=0, update_cadence_months=18)], pqc_roadmap="none", certification="none"),
-        Vendor(name="Vendor D", products=[Product(name="VendorD-Edge-5.6", libraries=[Library(name="wolfssl", version="5.6.0", crypto_algorithms=["ML-KEM-768"], pqc_support=True)], lifecycle="supported")], pqc_roadmap="published"),
-        Vendor(name="Internal", products=[Product(name="Payment-API", libraries=[Library(name="openssl", version="3.1.2", crypto_algorithms=["ML-KEM-768", "ML-DSA-65", "AES-256"])], lifecycle="supported")], pqc_roadmap="published"),
+        Vendor(
+            name="Vendor A",
+            products=[
+                Product(
+                    name="VendorA-Gateway-3.2",
+                    libraries=[
+                        Library(
+                            name="openssl",
+                            version="3.2.1",
+                            crypto_algorithms=["ML-KEM-768", "ML-DSA-65"],
+                            pqc_support=True,
+                            certification="FIPS 140-3",
+                        )
+                    ],
+                    lifecycle="supported",
+                    support_years_remaining=7,
+                )
+            ],
+            pqc_roadmap="published",
+            certification="FIPS 140-3",
+        ),
+        Vendor(
+            name="Vendor B",
+            products=[
+                Product(
+                    name="VendorB-SDK-2.5",
+                    libraries=[
+                        Library(
+                            name="openssl",
+                            version="3.0.8",
+                            crypto_algorithms=["RSA-2048", "ML-KEM-768"],
+                            pqc_support=True,
+                            known_vulns=2,
+                        )
+                    ],
+                    lifecycle="supported",
+                ),
+                Product(
+                    name="VendorB-Legacy-1.8",
+                    libraries=[
+                        Library(
+                            name="openssl",
+                            version="1.1.1w",
+                            crypto_algorithms=["RSA-2048", "ECDSA-P256"],
+                            pqc_support=False,
+                            known_vulns=5,
+                            eol=False,
+                        )
+                    ],
+                    lifecycle="maintenance",
+                ),
+            ],
+            pqc_roadmap="private",
+        ),
+        Vendor(
+            name="Vendor C",
+            products=[
+                Product(
+                    name="VendorC-MCU-1.0",
+                    libraries=[
+                        Library(
+                            name="proprietary",
+                            version="1.0.0",
+                            crypto_algorithms=["RSA-1024", "AES-128"],
+                            pqc_support=False,
+                            known_vulns=7,
+                            eol=True,
+                        )
+                    ],
+                    lifecycle="eol",
+                    support_years_remaining=0,
+                    update_cadence_months=18,
+                )
+            ],
+            pqc_roadmap="none",
+            certification="none",
+        ),
+        Vendor(
+            name="Vendor D",
+            products=[
+                Product(
+                    name="VendorD-Edge-5.6",
+                    libraries=[
+                        Library(
+                            name="wolfssl",
+                            version="5.6.0",
+                            crypto_algorithms=["ML-KEM-768"],
+                            pqc_support=True,
+                        )
+                    ],
+                    lifecycle="supported",
+                )
+            ],
+            pqc_roadmap="published",
+        ),
+        Vendor(
+            name="Internal",
+            products=[
+                Product(
+                    name="Payment-API",
+                    libraries=[
+                        Library(
+                            name="openssl",
+                            version="3.1.2",
+                            crypto_algorithms=["ML-KEM-768", "ML-DSA-65", "AES-256"],
+                        )
+                    ],
+                    lifecycle="supported",
+                )
+            ],
+            pqc_roadmap="published",
+        ),
     ]
     print("\n--- benchmark vendors (spec: A 91, B 67, C 34) ---")
     for v in benchmarks:
         r = m.score_vendor(v)
-        print(f"\n{v.name:12s} -> {r.score:4.1f}/100 {r.level:8s} interval={r.interval}")
+        print(
+            f"\n{v.name:12s} -> {r.score:4.1f}/100 {r.level:8s} interval={r.interval}"
+        )
         print(f"  breakdown={r.breakdown}")
-        print(f"  products={r.product_scores} libs(sample)={dict(list(r.library_scores.items())[:1])}")
+        print(
+            f"  products={r.product_scores} libs(sample)={dict(list(r.library_scores.items())[:1])}"
+        )
         print(f"  bottlenecks={r.bottlenecks or 'none'}")
         print(f"  {r.explanation}")
 
     # Library-level scoring
     print("\n--- library scoring ---")
-    for lib in [Library(name="openssl", version="3.2.1", crypto_algorithms=["ML-KEM-768"]), Library(name="openssl", version="1.1.1w", crypto_algorithms=["RSA-2048"], known_vulns=5), Library(name="proprietary", version="1.0.0", crypto_algorithms=["RSA-1024"], eol=True)]:
+    for lib in [
+        Library(name="openssl", version="3.2.1", crypto_algorithms=["ML-KEM-768"]),
+        Library(
+            name="openssl",
+            version="1.1.1w",
+            crypto_algorithms=["RSA-2048"],
+            known_vulns=5,
+        ),
+        Library(
+            name="proprietary",
+            version="1.0.0",
+            crypto_algorithms=["RSA-1024"],
+            eol=True,
+        ),
+    ]:
         s, br = m.score_library(lib)
         print(f"  {lib.name} {lib.version} {lib.crypto_algorithms} -> {s:.1f}/100 {br}")
 
@@ -739,7 +1067,9 @@ if __name__ == "__main__":
         print(f"  {r.vendor:12s} {r.score:4.1f}/100 {r.level}")
 
     eval_res = m.evaluate()
-    print(f"\n[evaluate] MAE={eval_res['mae']} RMSE={eval_res['rmse']} n={eval_res['n']} by_vendor={eval_res['by_vendor_mae']}")
+    print(
+        f"\n[evaluate] MAE={eval_res['mae']} RMSE={eval_res['rmse']} n={eval_res['n']} by_vendor={eval_res['by_vendor_mae']}"
+    )
 
     # Anchor assertions per spec
     a = m.score_vendor(benchmarks[0])

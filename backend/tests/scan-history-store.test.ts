@@ -10,14 +10,18 @@ import { afterAll, describe, expect, it } from "vitest";
 
 process.env.QTRUST_API_KEYS = "scan-history-test-key";
 
-const { createScanHistoryStore, scanHistoryStore } = await import(
-  "../src/services/scan-history-store.js"
-);
+const { createScanHistoryStore, scanHistoryStore } =
+  await import("../src/services/scan-history-store.js");
 const { registerScannerRoutes } = await import("../src/routes/scanner.js");
 
 const PG_TEST_URL = process.env.QTRUST_TEST_PG_URL ?? "";
 
-const entry = (hash: string, type: string, timestamp: string, count: number) => ({
+const entry = (
+  hash: string,
+  type: string,
+  timestamp: string,
+  count: number,
+) => ({
   targetHash: hash,
   type,
   timestamp,
@@ -53,8 +57,12 @@ describe("scan history routes", () => {
     const app = Fastify({ logger: false });
     await app.register(registerScannerRoutes);
 
-    await scanHistoryStore.append(entry("route-a", "source", "2026-10-02T09:00:00.000Z", 4));
-    await scanHistoryStore.append(entry("route-b", "repo", "2026-10-02T09:01:00.000Z", 6));
+    await scanHistoryStore.append(
+      entry("route-a", "source", "2026-10-02T09:00:00.000Z", 4),
+    );
+    await scanHistoryStore.append(
+      entry("route-b", "repo", "2026-10-02T09:01:00.000Z", 6),
+    );
 
     const response = await app.inject({
       method: "GET",
@@ -66,43 +74,53 @@ describe("scan history routes", () => {
 
     expect(body.totalScans).toBeGreaterThanOrEqual(2);
     expect(body.totalFindings).toBeGreaterThanOrEqual(10);
-    const hashes = body.scanHistory.map((e: { targetHash: string }) => e.targetHash);
+    const hashes = body.scanHistory.map(
+      (e: { targetHash: string }) => e.targetHash,
+    );
     expect(hashes).toContain("route-a");
     expect(hashes).toContain("route-b");
     // Audit M-7: history carries the keyed hash and count only.
     for (const item of body.scanHistory) {
-      expect(Object.keys(item).sort()).toEqual(["count", "targetHash", "timestamp", "type"]);
+      expect(Object.keys(item).sort()).toEqual([
+        "count",
+        "targetHash",
+        "timestamp",
+        "type",
+      ]);
     }
 
     await app.close();
   });
 });
 
-describe.skipIf(!PG_TEST_URL)("scan history store (Postgres, cross-instance)", () => {
-  const table = `scan_history_test_${process.pid}`;
+describe.skipIf(!PG_TEST_URL)(
+  "scan history store (Postgres, cross-instance)",
+  () => {
+    const table = `scan_history_test_${process.pid}`;
 
-  afterAll(async () => {
-    const pg = await import("pg");
-    const pool = new pg.default.Pool({ connectionString: PG_TEST_URL });
-    await pool.query(`DROP TABLE IF EXISTS ${table}`);
-    await pool.end();
-  });
+    afterAll(async () => {
+      const pg = await import("pg");
+      const pool = new pg.default.Pool({ connectionString: PG_TEST_URL });
+      await pool.query(`DROP TABLE IF EXISTS ${table}`);
+      await pool.end();
+    });
 
-  it("shares totals and entries across two independent store instances", async () => {
-    const a = createScanHistoryStore(PG_TEST_URL, table);
-    const b = createScanHistoryStore(PG_TEST_URL, table);
-    expect(a.mode).toBe("postgres");
+    it("shares totals and entries across two independent store instances", async () => {
+      const a = createScanHistoryStore(PG_TEST_URL, table);
+      const b = createScanHistoryStore(PG_TEST_URL, table);
+      expect(a.mode).toBe("postgres");
 
-    await a.append(entry("pg-1", "source", "2026-10-03T08:00:00.000Z", 3));
-    await b.append(entry("pg-2", "repo", "2026-10-03T08:05:00.000Z", 4));
+      await a.append(entry("pg-1", "source", "2026-10-03T08:00:00.000Z", 3));
+      await b.append(entry("pg-2", "repo", "2026-10-03T08:05:00.000Z", 4));
 
-    // Instance b sees the row written by instance a.
-    expect(await b.stats()).toEqual({ totalScans: 2, totalFindings: 7 });
-    expect(await a.stats()).toEqual({ totalScans: 2, totalFindings: 7 });
+      // Instance b sees the row written by instance a.
+      expect(await b.stats()).toEqual({ totalScans: 2, totalFindings: 7 });
+      expect(await a.stats()).toEqual({ totalScans: 2, totalFindings: 7 });
 
-    const list = await b.list();
-    expect(list.map((e) => e.targetHash)).toEqual(["pg-1", "pg-2"]);
-    expect(list[0].timestamp).toBe("2026-10-03T08:00:00.000Z");
-    expect(list[1].count).toBe(4);
-  });
-});
+      const list = await b.list();
+      expect(list.map((e) => e.targetHash)).toEqual(["pg-1", "pg-2"]);
+      expect(list[0].timestamp).toBe("2026-10-03T08:00:00.000Z");
+      expect(list[1].count).toBe(4);
+    });
+  },
+);

@@ -22,6 +22,7 @@ Buckets (``n_buckets=10`` by default):
 The calibration bucket is carved out of the non-evaluation pool, so the final
 test set is never used for temperature scaling or threshold selection.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -72,7 +73,13 @@ def split_corpus(
     for record in corpus:
         source = str(record.get("source", "unknown"))
         bucket = source_bucket(source, seed=seed, n_buckets=n_buckets)
-        target = evaluation if bucket in eval_set else calibration if bucket in cal_set else fit
+        target = (
+            evaluation
+            if bucket in eval_set
+            else calibration
+            if bucket in cal_set
+            else fit
+        )
         target.append(dict(record))
     return fit, calibration, evaluation
 

@@ -8,7 +8,9 @@ import { ArrowTopRightOnSquareIcon } from "@/app/icons";
 export function TxVerifier({ initialHash = "" }: { initialHash?: string }) {
   const [txHash, setTxHash] = useState(initialHash);
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<TransactionVerificationResult | null>(null);
+  const [result, setResult] = useState<TransactionVerificationResult | null>(
+    null,
+  );
   const [error, setError] = useState("");
 
   async function inspect(hashToCheck = txHash) {
@@ -16,7 +18,9 @@ export function TxVerifier({ initialHash = "" }: { initialHash?: string }) {
     setError("");
     setResult(null);
     if (!/^0x[0-9a-fA-F]{64}$/.test(cleaned)) {
-      setError("Enter a valid transaction hash (0x followed by 64 hex characters).");
+      setError(
+        "Enter a valid transaction hash (0x followed by 64 hex characters).",
+      );
       return;
     }
     setLoading(true);
@@ -24,7 +28,11 @@ export function TxVerifier({ initialHash = "" }: { initialHash?: string }) {
       const res = await verifyTxHash(cleaned);
       setResult(res);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Transaction could not be verified on-chain.");
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Transaction could not be verified on-chain.",
+      );
     } finally {
       setLoading(false);
     }
@@ -38,9 +46,14 @@ export function TxVerifier({ initialHash = "" }: { initialHash?: string }) {
           void inspect();
         }}
       >
-        <label htmlFor="tx-hash-input" className="block text-sm font-medium text-foreground">
+        <label
+          htmlFor="tx-hash-input"
+          className="block text-sm font-medium text-foreground"
+        >
           Base Sepolia Transaction Hash
-          <span className="ml-2 font-mono text-xs font-normal text-muted-foreground">0x + 64 hex</span>
+          <span className="ml-2 font-mono text-xs font-normal text-muted-foreground">
+            0x + 64 hex
+          </span>
         </label>
         <div className="mt-2 flex flex-col gap-2 sm:flex-row">
           <input
@@ -79,7 +92,9 @@ export function TxVerifier({ initialHash = "" }: { initialHash?: string }) {
         <div className="mt-5 space-y-4 rounded-xl border border-border bg-canvas p-4 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <StatusPill tone={result.status === "success" ? "success" : "danger"}>
+              <StatusPill
+                tone={result.status === "success" ? "success" : "danger"}
+              >
                 {result.status.toUpperCase()}
               </StatusPill>
               <span className="font-mono font-semibold text-foreground">
@@ -92,18 +107,28 @@ export function TxVerifier({ initialHash = "" }: { initialHash?: string }) {
               rel="noreferrer"
               className="inline-flex items-center gap-1 font-medium text-qtrust-600 hover:underline"
             >
-              BaseScan receipt <ArrowTopRightOnSquareIcon className="h-3.5 w-3.5" aria-hidden="true" />
+              BaseScan receipt{" "}
+              <ArrowTopRightOnSquareIcon
+                className="h-3.5 w-3.5"
+                aria-hidden="true"
+              />
             </a>
           </div>
           <dl className="grid gap-3 sm:grid-cols-2">
             <div>
-              <dt className="text-micro text-muted-foreground">Matched contract</dt>
-              <dd className="font-mono font-medium text-foreground">{result.matched_contract ?? "External / Unknown"}</dd>
+              <dt className="text-micro text-muted-foreground">
+                Matched contract
+              </dt>
+              <dd className="font-mono font-medium text-foreground">
+                {result.matched_contract ?? "External / Unknown"}
+              </dd>
             </div>
             <div>
               <dt className="text-micro text-muted-foreground">Timestamp</dt>
               <dd className="font-mono text-foreground">
-                {result.timestamp ? new Date(result.timestamp * 1000).toISOString() : "—"}
+                {result.timestamp
+                  ? new Date(result.timestamp * 1000).toISOString()
+                  : "—"}
               </dd>
             </div>
           </dl>
@@ -113,7 +138,10 @@ export function TxVerifier({ initialHash = "" }: { initialHash?: string }) {
                 Decoded events ({result.decoded_events.length})
               </p>
               {result.decoded_events.map((ev, idx) => (
-                <div key={`${ev.address}-${idx}`} className="rounded-lg border border-border bg-card p-3">
+                <div
+                  key={`${ev.address}-${idx}`}
+                  className="rounded-lg border border-border bg-card p-3"
+                >
                   <p className="font-mono font-semibold text-foreground">
                     {ev.contract ?? "Contract"} · {ev.event_name ?? "Raw log"}
                   </p>

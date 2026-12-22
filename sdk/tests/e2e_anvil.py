@@ -6,6 +6,7 @@ Usage:
 Requires anvil running at http://127.0.0.1:8545 with chain ID 84532 and the
 contracts deployed (see contracts/broadcast/Deploy.s.sol/84532/run-latest.json).
 """
+
 import os
 import sys
 from datetime import datetime, timezone
@@ -58,12 +59,16 @@ def main() -> None:
         scanner_version="0.1.0",
         assets=[
             CBOMEntry(
-                asset_type="tls_cert", algorithm="RSA-2048", location="example.com:443",
+                asset_type="tls_cert",
+                algorithm="RSA-2048",
+                location="example.com:443",
                 criticality="high",
             ),
             CBOMEntry(asset_type="ssh_key", algorithm="Ed25519", location="host:22"),
             CBOMEntry(
-                asset_type="code_signing", algorithm="ECC-P256", location="signer",
+                asset_type="code_signing",
+                algorithm="ECC-P256",
+                location="signer",
                 criticality="critical",
             ),
         ],
@@ -106,9 +111,7 @@ def main() -> None:
         f" supported={att.supported}"
     )
 
-    supported, vendor, att_id = client.check_product_support(
-        "DigiCert-TLS", "5.2.1", "ML-DSA-44"
-    )
+    supported, vendor, att_id = client.check_product_support("DigiCert-TLS", "5.2.1", "ML-DSA-44")
     assert supported and vendor.lower() == org.lower() and att_id == attestation_id
     print(f"  check_product_support: supported={supported}")
 
@@ -132,11 +135,7 @@ def main() -> None:
         mig_id, asset_id, "RSA-2048", "ML-DSA-44", client.hash_string("evidence-log-1")
     )
     mig = client.get_migration(mig_id)
-    assert (
-        mig.from_algorithm == "RSA-2048"
-        and mig.to_algorithm == "ML-DSA-44"
-        and not mig.verified
-    )
+    assert mig.from_algorithm == "RSA-2048" and mig.to_algorithm == "ML-DSA-44" and not mig.verified
     print(
         f"  migration recorded: {mig.from_algorithm} -> {mig.to_algorithm}"
         f" verified={mig.verified}"
@@ -194,8 +193,11 @@ def main() -> None:
     # 5a. Migration for a non-existent asset must revert.
     try:
         client.record_migration(
-            client.hash_string("m-ghost"), client.hash_string("ghost-asset"),
-            "RSA-2048", "ML-DSA-44", client.hash_string("evidence-ghost"),
+            client.hash_string("m-ghost"),
+            client.hash_string("ghost-asset"),
+            "RSA-2048",
+            "ML-DSA-44",
+            client.hash_string("evidence-ghost"),
         )
         raise AssertionError("record_migration on a ghost asset must revert")
     except RuntimeError as e:
@@ -205,8 +207,11 @@ def main() -> None:
     # 5b. Same-algorithm migration must revert.
     try:
         client.record_migration(
-            client.hash_string("m-same"), asset_id,
-            "RSA-2048", "RSA-2048", client.hash_string("evidence-same"),
+            client.hash_string("m-same"),
+            asset_id,
+            "RSA-2048",
+            "RSA-2048",
+            client.hash_string("evidence-same"),
         )
         raise AssertionError("same-algorithm migration must revert")
     except RuntimeError as e:
@@ -220,8 +225,11 @@ def main() -> None:
     print("  retire_asset: asset now inactive")
     try:
         client.record_migration(
-            client.hash_string("m-retired"), asset_id,
-            "ECC-P256", "ML-KEM-512", client.hash_string("evidence-retired"),
+            client.hash_string("m-retired"),
+            asset_id,
+            "ECC-P256",
+            "ML-KEM-512",
+            client.hash_string("evidence-retired"),
         )
         raise AssertionError("record_migration on retired asset must revert")
     except RuntimeError as e:
@@ -246,9 +254,9 @@ def main() -> None:
         if "reverted" in str(e):
             # Timelock path: deployer cannot directly deactivate; vendor remains active.
             # Verify that governance correctly blocks direct deactivation.
-            assert client.is_vendor_active(org), (
-                "vendor should remain active under timelock governance"
-            )
+            assert client.is_vendor_active(
+                org
+            ), "vendor should remain active under timelock governance"
             print(
                 "  deactivate_vendor: blocked by timelock governance"
                 " (vendor remains active — expected)"

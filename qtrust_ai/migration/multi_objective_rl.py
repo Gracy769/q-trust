@@ -43,6 +43,7 @@ try:
     import torch  # type: ignore
     import torch.nn as nn  # type: ignore
     import torch.nn.functional as F  # type: ignore
+
     HAS_TORCH = True
 except ImportError:
     HAS_TORCH = False
@@ -52,6 +53,7 @@ except ImportError:
 
 try:
     import numpy as np  # type: ignore
+
     HAS_NP = True
 except ImportError:
     HAS_NP = False
@@ -60,6 +62,7 @@ except ImportError:
 # ---------------------------------------------------------------------------
 # Reward model
 # ---------------------------------------------------------------------------
+
 
 @dataclass
 class RewardWeights:
@@ -91,14 +94,29 @@ class RewardWeights:
 
     def clamp(self) -> "RewardWeights":
         import copy
+
         c = copy.copy(self)
-        for k in ("w_security", "w_compliance", "w_cost", "w_downtime", "w_failure", "w_perf"):
+        for k in (
+            "w_security",
+            "w_compliance",
+            "w_cost",
+            "w_downtime",
+            "w_failure",
+            "w_perf",
+        ):
             v = getattr(c, k)
             setattr(c, k, max(0.0, min(1.0, float(v))))
         return c
 
     def as_vector(self) -> List[float]:
-        v = [self.w_security, self.w_compliance, -self.w_cost, -self.w_downtime, -self.w_failure, -self.w_perf]
+        v = [
+            self.w_security,
+            self.w_compliance,
+            -self.w_cost,
+            -self.w_downtime,
+            -self.w_failure,
+            -self.w_perf,
+        ]
         if self.normalize:
             s = sum(abs(x) for x in v) or 1.0
             v = [x / s for x in v]
@@ -110,37 +128,72 @@ class RewardWeights:
     @classmethod
     def bank_preset(cls) -> "RewardWeights":
         """Bank / regulated: security + compliance dominate, cost is secondary."""
-        return cls(w_security=0.35, w_compliance=0.30, w_cost=0.08, w_downtime=0.12, w_failure=0.10, w_perf=0.05)
+        return cls(
+            w_security=0.35,
+            w_compliance=0.30,
+            w_cost=0.08,
+            w_downtime=0.12,
+            w_failure=0.10,
+            w_perf=0.05,
+        )
 
     @classmethod
     def startup_preset(cls) -> "RewardWeights":
         """Startup / scale-up: cost + perf dominate, compliance lighter."""
-        return cls(w_security=0.20, w_compliance=0.08, w_cost=0.30, w_downtime=0.15, w_failure=0.07, w_perf=0.20)
+        return cls(
+            w_security=0.20,
+            w_compliance=0.08,
+            w_cost=0.30,
+            w_downtime=0.15,
+            w_failure=0.07,
+            w_perf=0.20,
+        )
 
     @classmethod
     def balanced_preset(cls) -> "RewardWeights":
         """Balanced default."""
-        return cls(w_security=0.28, w_compliance=0.18, w_cost=0.18, w_downtime=0.14, w_failure=0.12, w_perf=0.10)
+        return cls(
+            w_security=0.28,
+            w_compliance=0.18,
+            w_cost=0.18,
+            w_downtime=0.14,
+            w_failure=0.12,
+            w_perf=0.10,
+        )
 
     @classmethod
     def government_preset(cls) -> "RewardWeights":
         """Government / CNSA: compliance + security + failure avoidance."""
-        return cls(w_security=0.30, w_compliance=0.35, w_cost=0.05, w_downtime=0.10, w_failure=0.15, w_perf=0.05)
+        return cls(
+            w_security=0.30,
+            w_compliance=0.35,
+            w_cost=0.05,
+            w_downtime=0.10,
+            w_failure=0.15,
+            w_perf=0.05,
+        )
 
 
 @dataclass
 class ObjectiveMetrics:
     """Per-action objective metrics 0..1 (normalised) for the 6 terms."""
 
-    security: float = 0.0      # 0..1 security gain (higher = better)
-    compliance: float = 0.0    # 0..1 compliance gain
-    cost: float = 0.0          # 0..1 cost (higher = worse)
-    downtime: float = 0.0      # 0..1 downtime (higher = worse)
-    failure: float = 0.0       # 0..1 failure prob (higher = worse)
-    perf: float = 0.0          # 0..1 perf degradation (higher = worse)
+    security: float = 0.0  # 0..1 security gain (higher = better)
+    compliance: float = 0.0  # 0..1 compliance gain
+    cost: float = 0.0  # 0..1 cost (higher = worse)
+    downtime: float = 0.0  # 0..1 downtime (higher = worse)
+    failure: float = 0.0  # 0..1 failure prob (higher = worse)
+    perf: float = 0.0  # 0..1 perf degradation (higher = worse)
 
     def to_vector(self) -> List[float]:
-        return [self.security, self.compliance, self.cost, self.downtime, self.failure, self.perf]
+        return [
+            self.security,
+            self.compliance,
+            self.cost,
+            self.downtime,
+            self.failure,
+            self.perf,
+        ]
 
     @classmethod
     def from_raw(
@@ -160,7 +213,14 @@ class ObjectiveMetrics:
         dt = max(0.0, min(1.0, downtime_minutes / 60.0))  # 60m = 1.0
         fail = max(0.0, min(1.0, failure_prob))
         perf = max(0.0, min(1.0, latency_delta_percent / 30.0))  # +30% = 1.0
-        return cls(security=sec, compliance=comp, cost=cost, downtime=dt, failure=fail, perf=perf)
+        return cls(
+            security=sec,
+            compliance=comp,
+            cost=cost,
+            downtime=dt,
+            failure=fail,
+            perf=perf,
+        )
 
 
 def scalarised_reward(metrics: ObjectiveMetrics, weights: RewardWeights) -> float:
@@ -207,16 +267,18 @@ class MigrationStateMO:
         """Encode state as per-asset 8-D feature rows."""
         feats: List[List[float]] = []
         for i, a in enumerate(self.assets):
-            feats.append([
-                float(a.get("priority", 0.5)),
-                min(float(a.get("risk", 50)) / 100.0, 1.0),
-                min(float(a.get("cost", 20000)) / 80000.0, 1.0),
-                min(float(a.get("downtime", 5)) / 60.0, 1.0),
-                float(a.get("failure_prob", 0.15)),
-                min(float(a.get("latency_delta", 5)) / 30.0, 1.0),
-                1.0 if self.migrated[i] else 0.0,
-                1.0 if i in self.available else 0.0,
-            ])
+            feats.append(
+                [
+                    float(a.get("priority", 0.5)),
+                    min(float(a.get("risk", 50)) / 100.0, 1.0),
+                    min(float(a.get("cost", 20000)) / 80000.0, 1.0),
+                    min(float(a.get("downtime", 5)) / 60.0, 1.0),
+                    float(a.get("failure_prob", 0.15)),
+                    min(float(a.get("latency_delta", 5)) / 30.0, 1.0),
+                    1.0 if self.migrated[i] else 0.0,
+                    1.0 if i in self.available else 0.0,
+                ]
+            )
         return feats
 
 
@@ -233,6 +295,7 @@ class MoRLConfig:
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def _deterministic_jitter(key: str, seed: int, scale: float = 1.0) -> float:
     h = hashlib.sha256(f"{seed}:{key}".encode()).hexdigest()
@@ -265,6 +328,7 @@ def _compute_available(assets: List[Dict[str, Any]], migrated: List[bool]) -> Li
 # ---------------------------------------------------------------------------
 # Multi-objective RL agent
 # ---------------------------------------------------------------------------
+
 
 class MultiObjectiveRLAgent:
     """Multi-objective RL upgrade from single-objective RL.
@@ -308,15 +372,22 @@ class MultiObjectiveRLAgent:
         self.is_trained = False
         # Stub policy weights: 8 state dims + 6 weight dims → hidden → logit
         self._policy_w: List[List[float]] = [
-            [random.uniform(-0.3, 0.3) for _ in range(14)] for _ in range(self.config.hidden_dim)
+            [random.uniform(-0.3, 0.3) for _ in range(14)]
+            for _ in range(self.config.hidden_dim)
         ]
-        self._policy_head: List[float] = [random.uniform(-0.3, 0.3) for _ in range(self.config.hidden_dim)]
-        self._value_head: List[float] = [random.uniform(-0.3, 0.3) for _ in range(self.config.hidden_dim)]
+        self._policy_head: List[float] = [
+            random.uniform(-0.3, 0.3) for _ in range(self.config.hidden_dim)
+        ]
+        self._value_head: List[float] = [
+            random.uniform(-0.3, 0.3) for _ in range(self.config.hidden_dim)
+        ]
         self._torch_policy: Any = None
         self._device: Any = None
         if HAS_TORCH and torch is not None:
             try:
-                self._device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+                self._device = torch.device(
+                    "cuda" if torch.cuda.is_available() else "cpu"
+                )
             except Exception:
                 self._device = None
         if HAS_TORCH and self.config.use_torch:
@@ -327,6 +398,7 @@ class MultiObjectiveRLAgent:
 
     def _init_torch_policy(self) -> None:
         assert HAS_TORCH and torch is not None and nn is not None
+
         class _WeightConditionedPolicy(nn.Module):  # type: ignore
             def __init__(self, input_dim: int = 14, hidden: int = 64):
                 super().__init__()
@@ -334,23 +406,36 @@ class MultiObjectiveRLAgent:
                 self.fc2 = nn.Linear(hidden, hidden)
                 self.policy = nn.Linear(hidden, 1)
                 self.value = nn.Linear(hidden, 1)
+
             def forward(self, x):  # x: (N, 14) per-asset rows
                 h = torch.relu(self.fc1(x))
                 h = torch.relu(self.fc2(h))
                 logits = self.policy(h).squeeze(-1)  # (N,)
                 values = self.value(h).mean().unsqueeze(0)  # scalar
                 return logits, values
-        self._torch_policy = _WeightConditionedPolicy(input_dim=14, hidden=self.config.hidden_dim)
+
+        self._torch_policy = _WeightConditionedPolicy(
+            input_dim=14, hidden=self.config.hidden_dim
+        )
         if self._device is not None:
             self._torch_policy = self._torch_policy.to(self._device)
 
     # -- feature construction ----------------------------------------------
 
-    def _per_asset_input(self, state: MigrationStateMO, weights: RewardWeights) -> List[List[float]]:
+    def _per_asset_input(
+        self, state: MigrationStateMO, weights: RewardWeights
+    ) -> List[List[float]]:
         """Build (N, 14) input: 8 state dims + 6 weight dims broadcast."""
         base = state.to_feature_matrix()  # (N, 8)
         # Use absolute weights for policy conditioning (6 dims 0..1)
-        w_abs = [abs(weights.w_security), abs(weights.w_compliance), abs(weights.w_cost), abs(weights.w_downtime), abs(weights.w_failure), abs(weights.w_perf)]
+        w_abs = [
+            abs(weights.w_security),
+            abs(weights.w_compliance),
+            abs(weights.w_cost),
+            abs(weights.w_downtime),
+            abs(weights.w_failure),
+            abs(weights.w_perf),
+        ]
         s = sum(w_abs) or 1.0
         w_norm = [x / s for x in w_abs]
         inp: List[List[float]] = []
@@ -360,7 +445,9 @@ class MultiObjectiveRLAgent:
 
     # -- policy forward (stub) ---------------------------------------------
 
-    def _policy_logits(self, state: MigrationStateMO, weights: RewardWeights) -> List[float]:
+    def _policy_logits(
+        self, state: MigrationStateMO, weights: RewardWeights
+    ) -> List[float]:
         inp = self._per_asset_input(state, weights)
         logits: List[float] = []
         for row in inp:
@@ -369,13 +456,16 @@ class MultiObjectiveRLAgent:
             for hi in range(self.config.hidden_dim):
                 s = sum(self._policy_w[hi][j] * row[j] for j in range(14))
                 h.append(math.tanh(s))
-            logit = sum(self._policy_head[hi] * h[hi] for hi in range(self.config.hidden_dim))
+            logit = sum(
+                self._policy_head[hi] * h[hi] for hi in range(self.config.hidden_dim)
+            )
             # Priority bonus + weight-aware adjustments
             logits.append(logit)
         # Torch blend if available
         if self._torch_policy is not None and HAS_TORCH:
             try:
                 import torch as _torch  # type: ignore
+
                 x = _torch.tensor(inp, dtype=_torch.float32).to(self._device or "cpu")
                 self._torch_policy.eval()
                 with _torch.no_grad():
@@ -406,7 +496,12 @@ class MultiObjectiveRLAgent:
                 for hi in range(self.config.hidden_dim)
             ]
             hiddens.append(h)
-            logits.append(sum(self._policy_head[hi] * h[hi] for hi in range(self.config.hidden_dim)))
+            logits.append(
+                sum(
+                    self._policy_head[hi] * h[hi]
+                    for hi in range(self.config.hidden_dim)
+                )
+            )
         return logits, hiddens
 
     # -- training ----------------------------------------------------------
@@ -442,7 +537,9 @@ class MultiObjectiveRLAgent:
             weights = RewardWeights.balanced_preset()
         # Generate synthetic episodes if no dataset
         if dataset is None:
-            dataset = self._generate_synthetic_episodes(n=episodes, seed=self.config.seed)
+            dataset = self._generate_synthetic_episodes(
+                n=episodes, seed=self.config.seed
+            )
 
         # Genuine REINFORCE policy-gradient (replaces the earlier random-search
         # stub). For each episode we roll out a *stochastic* trajectory, then
@@ -467,11 +564,18 @@ class MultiObjectiveRLAgent:
             advantage = reward - baseline
             # REINFORCE update with entropy-regularised advantage.
             for action_idx, x_row, hidden, prob in records:
-                adv_e = advantage + entropy_coef * (math.log(prob + 1e-12) if prob > 0 else 0.0)
+                adv_e = advantage + entropy_coef * (
+                    math.log(prob + 1e-12) if prob > 0 else 0.0
+                )
                 for hi in range(self.config.hidden_dim):
                     # ∇ head_h = (1_a − π_a) · h_h  (here 1_a − π_a = 1 − prob)
                     self._policy_head[hi] += lr * adv_e * (1.0 - prob) * hidden[hi]
-                    xh = self._policy_head[hi] * (1.0 - hidden[hi] ** 2) * adv_e * (1.0 - prob)
+                    xh = (
+                        self._policy_head[hi]
+                        * (1.0 - hidden[hi] ** 2)
+                        * adv_e
+                        * (1.0 - prob)
+                    )
                     wrow = self._policy_w[hi]
                     for j in range(14):
                         wrow[j] += lr * xh * x_row[j]
@@ -480,7 +584,9 @@ class MultiObjectiveRLAgent:
         # Torch fine-tune if available
         if self._torch_policy is not None and HAS_TORCH:
             try:
-                self._train_torch(dataset, weights=weights, epochs=min(3, episodes // 10 + 1))
+                self._train_torch(
+                    dataset, weights=weights, epochs=min(3, episodes // 10 + 1)
+                )
             except Exception:
                 pass
 
@@ -494,7 +600,9 @@ class MultiObjectiveRLAgent:
             "presets_trained": ["bank", "startup", "balanced"],
         }
 
-    def _mean_reward(self, dataset: List[Dict[str, Any]], head: List[float], wmat: List[List[float]]) -> float:
+    def _mean_reward(
+        self, dataset: List[Dict[str, Any]], head: List[float], wmat: List[List[float]]
+    ) -> float:
         old_head, old_w = self._policy_head, self._policy_w
         self._policy_head, self._policy_w = head, wmat
         try:
@@ -502,11 +610,23 @@ class MultiObjectiveRLAgent:
             for ex in dataset:
                 assets = ex.get("assets", [])
                 w_dict = ex.get("weights", RewardWeights.balanced_preset().to_dict())
-                w = RewardWeights(**{k: v for k, v in w_dict.items() if k in RewardWeights.__dataclass_fields__})
+                w = RewardWeights(
+                    **{
+                        k: v
+                        for k, v in w_dict.items()
+                        if k in RewardWeights.__dataclass_fields__
+                    }
+                )
                 # Build state and rollout greedily
                 migrated = [False] * len(assets)
                 available = _compute_available(assets, migrated)
-                state = MigrationStateMO(assets=assets, migrated=migrated, available=available, step=0, horizon=len(assets))
+                state = MigrationStateMO(
+                    assets=assets,
+                    migrated=migrated,
+                    available=available,
+                    step=0,
+                    horizon=len(assets),
+                )
                 ep_reward = 0.0
                 steps = 0
                 while available and steps < len(assets):
@@ -523,20 +643,32 @@ class MultiObjectiveRLAgent:
                     ep_reward += scalarised_reward(metrics, w)
                     migrated[action] = True
                     available = _compute_available(assets, migrated)
-                    state = MigrationStateMO(assets=assets, migrated=list(migrated), available=list(available), step=steps + 1, horizon=len(assets))
+                    state = MigrationStateMO(
+                        assets=assets,
+                        migrated=list(migrated),
+                        available=list(available),
+                        step=steps + 1,
+                        horizon=len(assets),
+                    )
                     steps += 1
                 total += ep_reward
             return total / len(dataset) if dataset else 0.0
         finally:
             self._policy_head, self._policy_w = old_head, old_w
 
-    def _episode_to_state(self, ex: Dict[str, Any], weights: "RewardWeights") -> "MigrationStateMO":
+    def _episode_to_state(
+        self, ex: Dict[str, Any], weights: "RewardWeights"
+    ) -> "MigrationStateMO":
         """Convert a dataset episode into an initial :class:`MigrationStateMO`."""
         assets = ex.get("assets", [])
         migrated = [False] * len(assets)
         available = _compute_available(assets, migrated)
         return MigrationStateMO(
-            assets=assets, migrated=migrated, available=available, step=0, horizon=len(assets)
+            assets=assets,
+            migrated=migrated,
+            available=available,
+            step=0,
+            horizon=len(assets),
         )
 
     def _rollout_stochastic(
@@ -557,8 +689,11 @@ class MultiObjectiveRLAgent:
         steps = 0
         while available and steps < len(assets):
             sub = MigrationStateMO(
-                assets=assets, migrated=list(migrated), available=list(available),
-                step=steps, horizon=len(assets),
+                assets=assets,
+                migrated=list(migrated),
+                available=list(available),
+                step=steps,
+                horizon=len(assets),
             )
             logits, hiddens = self._policy_logits_with_hidden(sub, weights)
             avail_logits = [logits[a] for a in available]
@@ -591,7 +726,9 @@ class MultiObjectiveRLAgent:
             steps += 1
         return total_reward, records
 
-    def _train_torch(self, dataset: List[Dict[str, Any]], weights: RewardWeights, epochs: int = 2) -> None:
+    def _train_torch(
+        self, dataset: List[Dict[str, Any]], weights: RewardWeights, epochs: int = 2
+    ) -> None:
         assert HAS_TORCH and torch is not None and self._torch_policy is not None
         self._torch_policy.train()
         opt = torch.optim.Adam(self._torch_policy.parameters(), lr=self.config.lr)
@@ -599,10 +736,22 @@ class MultiObjectiveRLAgent:
             for ex in dataset[:32]:
                 assets = ex.get("assets", [])
                 w_dict = ex.get("weights", weights.to_dict())
-                w = RewardWeights(**{k: v for k, v in w_dict.items() if k in RewardWeights.__dataclass_fields__})
+                w = RewardWeights(
+                    **{
+                        k: v
+                        for k, v in w_dict.items()
+                        if k in RewardWeights.__dataclass_fields__
+                    }
+                )
                 migrated = [False] * len(assets)
                 available = _compute_available(assets, migrated)
-                state = MigrationStateMO(assets=assets, migrated=migrated, available=available, step=0, horizon=len(assets))
+                state = MigrationStateMO(
+                    assets=assets,
+                    migrated=migrated,
+                    available=available,
+                    step=0,
+                    horizon=len(assets),
+                )
                 inp = self._per_asset_input(state, w)
                 x = torch.tensor(inp, dtype=torch.float32).to(self._device or "cpu")
                 logits, _ = self._torch_policy(x)
@@ -615,6 +764,7 @@ class MultiObjectiveRLAgent:
                 # available asset (same terms as the reward) so the policy is
                 # steerable across presets — not merely highest priority.
                 if available:
+
                     def _steer_score(i: int) -> float:
                         a = assets[i]
                         return (
@@ -625,9 +775,11 @@ class MultiObjectiveRLAgent:
                             - w.w_failure * a.get("failure_prob", 0.1)
                             - w.w_perf * a.get("latency_delta", 5) / 30.0
                         )
+
                     target = max(available, key=_steer_score)
                     loss = torch.nn.functional.cross_entropy(
-                        masked.unsqueeze(0), torch.tensor([target]).to(self._device or "cpu")
+                        masked.unsqueeze(0),
+                        torch.tensor([target]).to(self._device or "cpu"),
                     )
                     opt.zero_grad()
                     loss.backward()
@@ -724,7 +876,9 @@ class MultiObjectiveRLAgent:
             "reward": round(float(reward), 4),
             "metrics": asdict(metrics),
             "weights": weights.to_dict(),
-            "logits": [round(float(x), 3) if x != float("-inf") else -999 for x in logits],
+            "logits": [
+                round(float(x), 3) if x != float("-inf") else -999 for x in logits
+            ],
         }
 
     def rollout(
@@ -746,7 +900,13 @@ class MultiObjectiveRLAgent:
             weights = RewardWeights.balanced_preset()
         migrated = [False] * len(assets)
         available = _compute_available(assets, migrated)
-        state = MigrationStateMO(assets=assets, migrated=migrated, available=available, step=0, horizon=len(assets))
+        state = MigrationStateMO(
+            assets=assets,
+            migrated=migrated,
+            available=available,
+            step=0,
+            horizon=len(assets),
+        )
         seq: List[str] = []
         rewards: List[float] = []
         per_step: List[Dict[str, Any]] = []
@@ -759,7 +919,13 @@ class MultiObjectiveRLAgent:
             per_step.append(pred["metrics"])
             migrated[action] = True
             available = _compute_available(assets, migrated)
-            state = MigrationStateMO(assets=assets, migrated=list(migrated), available=list(available), step=step + 1, horizon=len(assets))
+            state = MigrationStateMO(
+                assets=assets,
+                migrated=list(migrated),
+                available=list(available),
+                step=step + 1,
+                horizon=len(assets),
+            )
             step += 1
         return {
             "sequence": seq,
@@ -793,15 +959,22 @@ class MultiObjectiveRLAgent:
             "balanced": RewardWeights.balanced_preset(),
             "government": RewardWeights.government_preset(),
         }
-        rollouts = {name: self.rollout(assets, weights=w) for name, w in presets.items()}
+        rollouts = {
+            name: self.rollout(assets, weights=w) for name, w in presets.items()
+        }
         # Divergence: 1 - Jaccard between bank and startup sequences
         bank_seq = set(rollouts["bank"]["sequence"])
         startup_seq = set(rollouts["startup"]["sequence"])
-        jaccard = len(bank_seq & startup_seq) / len(bank_seq | startup_seq) if bank_seq | startup_seq else 1.0
+        jaccard = (
+            len(bank_seq & startup_seq) / len(bank_seq | startup_seq)
+            if bank_seq | startup_seq
+            else 1.0
+        )
         return {
             "rollouts": rollouts,
             "divergence": round(1 - jaccard, 3),
-            "bank_vs_startup_order_diff": rollouts["bank"]["sequence"] != rollouts["startup"]["sequence"],
+            "bank_vs_startup_order_diff": rollouts["bank"]["sequence"]
+            != rollouts["startup"]["sequence"],
             "explanation": "bank weights security/compliance → critical/high-risk first; startup weights cost/perf → cheap/fast first",
         }
 
@@ -821,21 +994,38 @@ class MultiObjectiveRLAgent:
             Dict with ``mean_reward``, ``mean_per_objective``, ``n``.
         """
         if dataset is None:
-            dataset = self._generate_synthetic_episodes(n=100, seed=self.config.seed + 101)
+            dataset = self._generate_synthetic_episodes(
+                n=100, seed=self.config.seed + 101
+            )
         if weights is None:
             weights = RewardWeights.balanced_preset()
         rewards: List[float] = []
-        per_obj: Dict[str, List[float]] = {"security": [], "compliance": [], "cost": [], "downtime": [], "failure": [], "perf": []}
+        per_obj: Dict[str, List[float]] = {
+            "security": [],
+            "compliance": [],
+            "cost": [],
+            "downtime": [],
+            "failure": [],
+            "perf": [],
+        }
         for ex in dataset:
             assets = ex.get("assets", [])
             w_dict = ex.get("weights", weights.to_dict())
-            w = RewardWeights(**{k: v for k, v in w_dict.items() if k in RewardWeights.__dataclass_fields__})
+            w = RewardWeights(
+                **{
+                    k: v
+                    for k, v in w_dict.items()
+                    if k in RewardWeights.__dataclass_fields__
+                }
+            )
             ro = self.rollout(assets, weights=w)
             rewards.append(ro["cumulative_reward"])
             for m in ro["per_step_metrics"]:
                 for k in per_obj:
                     per_obj[k].append(m[k])
-        mean_per_obj = {k: round(sum(v) / len(v), 4) if v else 0.0 for k, v in per_obj.items()}
+        mean_per_obj = {
+            k: round(sum(v) / len(v), 4) if v else 0.0 for k, v in per_obj.items()
+        }
         return {
             "mean_reward": round(sum(rewards) / len(rewards), 4) if rewards else 0.0,
             "mean_per_objective": mean_per_obj,
@@ -845,9 +1035,16 @@ class MultiObjectiveRLAgent:
 
     # -- synthetic episodes ------------------------------------------------
 
-    def _generate_synthetic_episodes(self, n: int = 50, seed: int = 42) -> List[Dict[str, Any]]:
+    def _generate_synthetic_episodes(
+        self, n: int = 50, seed: int = 42
+    ) -> List[Dict[str, Any]]:
         rnd = random.Random(seed)
-        presets = [RewardWeights.bank_preset(), RewardWeights.startup_preset(), RewardWeights.balanced_preset(), RewardWeights.government_preset()]
+        presets = [
+            RewardWeights.bank_preset(),
+            RewardWeights.startup_preset(),
+            RewardWeights.balanced_preset(),
+            RewardWeights.government_preset(),
+        ]
         data: List[Dict[str, Any]] = []
         for i in range(n):
             w = rnd.choice(presets)
@@ -856,18 +1053,40 @@ class MultiObjectiveRLAgent:
             for j in range(m):
                 is_critical = rnd.random() < 0.25
                 is_cheap = rnd.random() < 0.4
-                assets.append({
-                    "id": f"asset-{j}",
-                    "priority": round(rnd.uniform(0.2, 0.99), 3),
-                    "risk": rnd.randint(60, 95) if is_critical else rnd.randint(15, 55),
-                    "compliance_gain": round(rnd.uniform(0.4, 0.9) if is_critical else rnd.uniform(0.1, 0.5), 3),
-                    "cost": rnd.randint(2000, 12000) if is_cheap else rnd.randint(15000, 60000),
-                    "downtime": round(rnd.uniform(1, 5) if is_cheap else rnd.uniform(5, 45), 1),
-                    "failure_prob": round(rnd.uniform(0.02, 0.12) if is_cheap else rnd.uniform(0.08, 0.35), 3),
-                    "latency_delta": round(rnd.uniform(2, 6) if is_cheap else rnd.uniform(6, 25), 1),
-                    "vendor": rnd.choice(["internal", "vendorA"]),
-                    "dependencies": [] if j == 0 or rnd.random() < 0.7 else [f"asset-{rnd.randint(0, j-1)}"],
-                })
+                assets.append(
+                    {
+                        "id": f"asset-{j}",
+                        "priority": round(rnd.uniform(0.2, 0.99), 3),
+                        "risk": rnd.randint(60, 95)
+                        if is_critical
+                        else rnd.randint(15, 55),
+                        "compliance_gain": round(
+                            rnd.uniform(0.4, 0.9)
+                            if is_critical
+                            else rnd.uniform(0.1, 0.5),
+                            3,
+                        ),
+                        "cost": rnd.randint(2000, 12000)
+                        if is_cheap
+                        else rnd.randint(15000, 60000),
+                        "downtime": round(
+                            rnd.uniform(1, 5) if is_cheap else rnd.uniform(5, 45), 1
+                        ),
+                        "failure_prob": round(
+                            rnd.uniform(0.02, 0.12)
+                            if is_cheap
+                            else rnd.uniform(0.08, 0.35),
+                            3,
+                        ),
+                        "latency_delta": round(
+                            rnd.uniform(2, 6) if is_cheap else rnd.uniform(6, 25), 1
+                        ),
+                        "vendor": rnd.choice(["internal", "vendorA"]),
+                        "dependencies": []
+                        if j == 0 or rnd.random() < 0.7
+                        else [f"asset-{rnd.randint(0, j-1)}"],
+                    }
+                )
             data.append({"assets": assets, "weights": w.to_dict(), "id": i})
         return data
 
@@ -877,7 +1096,9 @@ class MultiObjectiveRLAgent:
 # ---------------------------------------------------------------------------
 
 if __name__ == "__main__":
-    print("=== MultiObjectiveRL demo — w1*security + w2*compliance - w3*cost - w4*downtime - w5*failure - w6*perf ===")
+    print(
+        "=== MultiObjectiveRL demo — w1*security + w2*compliance - w3*cost - w4*downtime - w5*failure - w6*perf ==="
+    )
     bank_w = RewardWeights.bank_preset()
     startup_w = RewardWeights.startup_preset()
     balanced_w = RewardWeights.balanced_preset()
@@ -886,11 +1107,20 @@ if __name__ == "__main__":
     print(f"[weights] balanced={balanced_w.to_dict()}")
 
     # Example metrics
-    m = ObjectiveMetrics.from_raw(risk_reduction=35, compliance_gain=0.8, cost_usd=40000, downtime_minutes=12, failure_prob=0.18, latency_delta_percent=12)
+    m = ObjectiveMetrics.from_raw(
+        risk_reduction=35,
+        compliance_gain=0.8,
+        cost_usd=40000,
+        downtime_minutes=12,
+        failure_prob=0.18,
+        latency_delta_percent=12,
+    )
     print(f"\n[reward] metrics={asdict(m)}")
     for name, w in [("bank", bank_w), ("startup", startup_w), ("balanced", balanced_w)]:
         r = scalarised_reward(m, w)
-        print(f"  {name:10s} reward={r:+.4f}  formula w1*sec({m.security:.2f})+w2*comp({m.compliance:.2f})-w3*cost({m.cost:.2f})-w4*dt({m.downtime:.2f})-w5*fail({m.failure:.2f})-w6*perf({m.perf:.2f})")
+        print(
+            f"  {name:10s} reward={r:+.4f}  formula w1*sec({m.security:.2f})+w2*comp({m.compliance:.2f})-w3*cost({m.cost:.2f})-w4*dt({m.downtime:.2f})-w5*fail({m.failure:.2f})-w6*perf({m.perf:.2f})"
+        )
 
     agent = MultiObjectiveRLAgent(seed=42)
     train_res = agent.train(weights=balanced_w, episodes=30)
@@ -898,20 +1128,79 @@ if __name__ == "__main__":
 
     # Assets where bank vs startup should diverge
     assets = [
-        {"id": "payment-api", "priority": 0.92, "risk": 85, "compliance_gain": 0.85, "cost": 55000, "downtime": 3, "failure_prob": 0.22, "latency_delta": 8, "dependencies": []},
-        {"id": "auth-service", "priority": 0.88, "risk": 78, "compliance_gain": 0.75, "cost": 35000, "downtime": 4, "failure_prob": 0.18, "latency_delta": 6, "dependencies": []},
-        {"id": "cheap-cache", "priority": 0.45, "risk": 20, "compliance_gain": 0.15, "cost": 3000, "downtime": 2, "failure_prob": 0.04, "latency_delta": 2, "dependencies": []},
-        {"id": "vendor-hsm", "priority": 0.75, "risk": 90, "compliance_gain": 0.90, "cost": 70000, "downtime": 25, "failure_prob": 0.30, "latency_delta": 22, "dependencies": []},
-        {"id": "web-frontend", "priority": 0.55, "risk": 25, "compliance_gain": 0.20, "cost": 8000, "downtime": 5, "failure_prob": 0.06, "latency_delta": 3, "dependencies": []},
+        {
+            "id": "payment-api",
+            "priority": 0.92,
+            "risk": 85,
+            "compliance_gain": 0.85,
+            "cost": 55000,
+            "downtime": 3,
+            "failure_prob": 0.22,
+            "latency_delta": 8,
+            "dependencies": [],
+        },
+        {
+            "id": "auth-service",
+            "priority": 0.88,
+            "risk": 78,
+            "compliance_gain": 0.75,
+            "cost": 35000,
+            "downtime": 4,
+            "failure_prob": 0.18,
+            "latency_delta": 6,
+            "dependencies": [],
+        },
+        {
+            "id": "cheap-cache",
+            "priority": 0.45,
+            "risk": 20,
+            "compliance_gain": 0.15,
+            "cost": 3000,
+            "downtime": 2,
+            "failure_prob": 0.04,
+            "latency_delta": 2,
+            "dependencies": [],
+        },
+        {
+            "id": "vendor-hsm",
+            "priority": 0.75,
+            "risk": 90,
+            "compliance_gain": 0.90,
+            "cost": 70000,
+            "downtime": 25,
+            "failure_prob": 0.30,
+            "latency_delta": 22,
+            "dependencies": [],
+        },
+        {
+            "id": "web-frontend",
+            "priority": 0.55,
+            "risk": 25,
+            "compliance_gain": 0.20,
+            "cost": 8000,
+            "downtime": 5,
+            "failure_prob": 0.06,
+            "latency_delta": 3,
+            "dependencies": [],
+        },
     ]
 
     print("\n--- rollout per preset (same agent, different steering) ---")
-    for name, w in [("bank", bank_w), ("startup", startup_w), ("balanced", balanced_w), ("government", RewardWeights.government_preset())]:
+    for name, w in [
+        ("bank", bank_w),
+        ("startup", startup_w),
+        ("balanced", balanced_w),
+        ("government", RewardWeights.government_preset()),
+    ]:
         ro = agent.rollout(assets, weights=w)
-        print(f"  {name:10s} seq={ro['sequence']} cum_reward={ro['cumulative_reward']:+.3f} rewards={ro['rewards']}")
+        print(
+            f"  {name:10s} seq={ro['sequence']} cum_reward={ro['cumulative_reward']:+.3f} rewards={ro['rewards']}"
+        )
 
     comp = agent.compare_presets(assets)
-    print(f"\n[compare] divergence bank vs startup: {comp['divergence']} order_diff={comp['bank_vs_startup_order_diff']}")
+    print(
+        f"\n[compare] divergence bank vs startup: {comp['divergence']} order_diff={comp['bank_vs_startup_order_diff']}"
+    )
     print(f"  explanation: {comp['explanation']}")
     for preset, ro in comp["rollouts"].items():
         print(f"    {preset:10s} → {ro['sequence']}")
@@ -927,18 +1216,28 @@ if __name__ == "__main__":
     )
     for name, w in [("bank", bank_w), ("startup", startup_w)]:
         pred = agent.predict(state, weights=w)
-        print(f"  {name:10s} picks {pred['asset_id']} (action {pred['action']}) reward {pred['reward']:+.4f} metrics {pred['metrics']}")
+        print(
+            f"  {name:10s} picks {pred['asset_id']} (action {pred['action']}) reward {pred['reward']:+.4f} metrics {pred['metrics']}"
+        )
 
     eval_res = agent.evaluate(weights=balanced_w)
-    print(f"\n[evaluate] mean_reward={eval_res['mean_reward']} per_obj={eval_res['mean_per_objective']} n={eval_res['n']}")
+    print(
+        f"\n[evaluate] mean_reward={eval_res['mean_reward']} per_obj={eval_res['mean_per_objective']} n={eval_res['n']}"
+    )
 
     # Upgrade assertion: multi-objective vs single RL
     print("\n--- upgrade from single RL ---")
+
     def single_reward(m) -> float:
         return -m.cost - m.downtime  # old 2-term
+
     multi_reward = scalarised_reward(m, bank_w)
     print(f"  single RL reward (cost+downtime only): {single_reward(m):+.4f}")
     print(f"  multi  RL reward (6-term bank):         {multi_reward:+.4f}")
-    print("  upgrade: 2 terms → 6 terms, customer-configurable weights (bank vs startup)")
-    assert comp["bank_vs_startup_order_diff"] or comp["divergence"] > 0, "presets should diverge"
+    print(
+        "  upgrade: 2 terms → 6 terms, customer-configurable weights (bank vs startup)"
+    )
+    assert (
+        comp["bank_vs_startup_order_diff"] or comp["divergence"] > 0
+    ), "presets should diverge"
     print("✓ multi-objective steering assertions passed")

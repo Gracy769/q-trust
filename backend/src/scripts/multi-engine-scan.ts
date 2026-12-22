@@ -31,11 +31,24 @@ function semgrepInput(target: string): EngineInput {
   const out = join(target, ".qt-semgrep.json");
   const proc = spawnSync(
     "semgrep",
-    ["scan", "--config", rulepack, "--json", "--output", out, "--metrics=off", target],
+    [
+      "scan",
+      "--config",
+      rulepack,
+      "--json",
+      "--output",
+      out,
+      "--metrics=off",
+      target,
+    ],
     { encoding: "utf8", timeout: 240_000, maxBuffer: 64 * 1024 * 1024 },
   );
   if (proc.error) {
-    return { engine_id: "semgrep", sarif: null, unavailable_reason: `semgrep spawn failed: ${proc.error.message}` };
+    return {
+      engine_id: "semgrep",
+      sarif: null,
+      unavailable_reason: `semgrep spawn failed: ${proc.error.message}`,
+    };
   }
   if (!existsSync(out)) {
     return {
@@ -47,7 +60,10 @@ function semgrepInput(target: string): EngineInput {
   try {
     // semgrep --json is NOT SARIF; convert the fields the normalizer needs
     // into a minimal SARIF-shaped run carrying the real driver identity.
-    const raw = JSON.parse(readFileSync(out, "utf8")) as Record<string, unknown>;
+    const raw = JSON.parse(readFileSync(out, "utf8")) as Record<
+      string,
+      unknown
+    >;
     const results = Array.isArray(raw.results) ? raw.results : [];
     const sarifResults = results.map((r) => {
       const rec = r as Record<string, unknown>;
@@ -59,13 +75,20 @@ function semgrepInput(target: string): EngineInput {
       const ruleId = rawCheckId.replace(/^.*?(qtrust-[a-z0-9-]+)$/, "$1");
       return {
         ruleId,
-        level: extra.severity === "ERROR" ? "error" : extra.severity === "WARNING" ? "warning" : "note",
+        level:
+          extra.severity === "ERROR"
+            ? "error"
+            : extra.severity === "WARNING"
+              ? "warning"
+              : "note",
         message: { text: String(extra.message ?? "") },
         locations: [
           {
             physicalLocation: {
               artifactLocation: { uri: String(rec.path ?? "") },
-              region: { startLine: typeof start.line === "number" ? start.line : 0 },
+              region: {
+                startLine: typeof start.line === "number" ? start.line : 0,
+              },
             },
           },
         ],
@@ -75,7 +98,14 @@ function semgrepInput(target: string): EngineInput {
       engine_id: "semgrep",
       sarif: {
         version: "2.1.0",
-        runs: [{ tool: { driver: { name: "semgrep", version: "1.187.0", rules: [] } }, results: sarifResults }],
+        runs: [
+          {
+            tool: {
+              driver: { name: "semgrep", version: "1.187.0", rules: [] },
+            },
+            results: sarifResults,
+          },
+        ],
       },
     };
   } catch (err) {
@@ -97,7 +127,8 @@ function trivyInput(target: string): EngineInput {
   // are honored because spawn env inherits process.env.
   const env = {
     ...process.env,
-    TRIVY_DB_REPOSITORY: process.env.TRIVY_DB_REPOSITORY ?? "ghcr.io/aquasecurity/trivy-db:2",
+    TRIVY_DB_REPOSITORY:
+      process.env.TRIVY_DB_REPOSITORY ?? "ghcr.io/aquasecurity/trivy-db:2",
     TRIVY_TIMEOUT: process.env.TRIVY_TIMEOUT ?? "20m",
   };
   const warm = spawnSync("trivy", ["fs", "--download-db-only"], {
@@ -107,15 +138,32 @@ function trivyInput(target: string): EngineInput {
     env,
   });
   if (warm.error && warm.error.message.includes("ENOENT")) {
-    return { engine_id: "trivy", sarif: null, unavailable_reason: `trivy binary not found: ${warm.error.message}` };
+    return {
+      engine_id: "trivy",
+      sarif: null,
+      unavailable_reason: `trivy binary not found: ${warm.error.message}`,
+    };
   }
   const proc = spawnSync(
     "trivy",
-    ["fs", "--format", "sarif", "--output", out, "--skip-db-update", "--quiet", target],
+    [
+      "fs",
+      "--format",
+      "sarif",
+      "--output",
+      out,
+      "--skip-db-update",
+      "--quiet",
+      target,
+    ],
     { encoding: "utf8", timeout: 300_000, maxBuffer: 64 * 1024 * 1024, env },
   );
   if (proc.error) {
-    return { engine_id: "trivy", sarif: null, unavailable_reason: `trivy spawn failed: ${proc.error.message}` };
+    return {
+      engine_id: "trivy",
+      sarif: null,
+      unavailable_reason: `trivy spawn failed: ${proc.error.message}`,
+    };
   }
   if (!existsSync(out)) {
     return {
@@ -137,8 +185,13 @@ function trivyInput(target: string): EngineInput {
 
 function main(): void {
   const target = resolve(process.argv[2] ?? ".");
-  const output = process.argv[3] ? resolve(process.argv[3]) : join(target, "multi-engine-evidence.json");
-  const merged = mergeEngineEvidence([semgrepInput(target), trivyInput(target)]);
+  const output = process.argv[3]
+    ? resolve(process.argv[3])
+    : join(target, "multi-engine-evidence.json");
+  const merged = mergeEngineEvidence([
+    semgrepInput(target),
+    trivyInput(target),
+  ]);
   writeFileSync(output, JSON.stringify(merged, null, 2) + "\n", "utf8");
   console.log(
     `multi_engine=${merged.multi_engine} findings=${merged.total_findings} ` +

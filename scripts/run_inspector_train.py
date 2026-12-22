@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Retrain canonical inspector models: python scripts/run_inspector_train.py [side_channel|anomaly]"""
+
 from __future__ import annotations
 
 import sys
@@ -13,10 +14,15 @@ which = sys.argv[1] if len(sys.argv) > 1 else "both"
 if which in ("side_channel", "both"):
     from qtrust_inspector.side_channel import SideChannelAnalyzer
 
-    print("=== Training canonical side-channel detector (10K clean / 10K leak, 80 ep) ===", flush=True)
+    print(
+        "=== Training canonical side-channel detector (10K clean / 10K leak, 80 ep) ===",
+        flush=True,
+    )
     a = SideChannelAnalyzer()
     a.train_detector(
-        n_clean=10_000, n_leaking=10_000, epochs=80,
+        n_clean=10_000,
+        n_leaking=10_000,
+        epochs=80,
         save_path=str(ROOT / "inspector" / "side_channel_model.pt"),
     )
     print("side-channel done", flush=True)
@@ -24,7 +30,10 @@ if which in ("side_channel", "both"):
 if which in ("anomaly", "both"):
     from qtrust_inspector.anomaly_detector import CBOMAnomalyDetector
 
-    print("=== Training canonical anomaly detector (80 ep, real+synth mix) ===", flush=True)
+    print(
+        "=== Training canonical anomaly detector (80 ep, real+synth mix) ===",
+        flush=True,
+    )
     det = CBOMAnomalyDetector()
     import json
     import random
@@ -51,6 +60,11 @@ if which in ("anomaly", "both"):
     cboms = real_cboms + synth
     rng.shuffle(cboms)
     cut = max(1, int(len(cboms) * 0.8))
-    print(f"  training on {len(cboms)} CBOMs ({len(real_cboms)} real TLS-derived)", flush=True)
-    det.train(cboms[:cut], epochs=80, save_path=str(ROOT / "inspector" / "anomaly_model.pt"))
+    print(
+        f"  training on {len(cboms)} CBOMs ({len(real_cboms)} real TLS-derived)",
+        flush=True,
+    )
+    det.train(
+        cboms[:cut], epochs=80, save_path=str(ROOT / "inspector" / "anomaly_model.pt")
+    )
     print("anomaly done", flush=True)

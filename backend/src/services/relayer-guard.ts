@@ -38,7 +38,11 @@ export interface RelayerFinancialSnapshot {
   config: RelayerFinancialConfig;
 }
 
-type SpendEntry = { gasWei: bigint; baseFeePerGasGwei: number; timestamp: number };
+type SpendEntry = {
+  gasWei: bigint;
+  baseFeePerGasGwei: number;
+  timestamp: number;
+};
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const GWEI = 10n ** 9n;
@@ -70,7 +74,11 @@ export class RelayerGuard {
   }
 
   /** Record gas actually spent for a mined transaction. */
-  recordSpend(gasUsedWei: bigint, baseFeePerGasGwei: number, timestamp = Date.now()): void {
+  recordSpend(
+    gasUsedWei: bigint,
+    baseFeePerGasGwei: number,
+    timestamp = Date.now(),
+  ): void {
     this.prune(timestamp);
     this.spend.push({ gasWei: gasUsedWei, baseFeePerGasGwei, timestamp });
   }
@@ -78,7 +86,10 @@ export class RelayerGuard {
   /** Gas spent (ETH) over the trailing 24 h. */
   spendLast24h(timestamp = Date.now()): number {
     this.prune(timestamp);
-    return this.spend.reduce((acc, e) => acc + Number(e.gasWei) / Number(ETH), 0);
+    return this.spend.reduce(
+      (acc, e) => acc + Number(e.gasWei) / Number(ETH),
+      0,
+    );
   }
 
   /**
@@ -132,7 +143,9 @@ export class RelayerGuard {
       balanceEth: null, // populated by the caller with live chain state
       spendLast24hEth: this.spendLast24h(now),
       spendWindowResetsInMs:
-        this.spend.length > 0 ? Math.max(0, this.spend[0].timestamp + DAY_MS - now) : 0,
+        this.spend.length > 0
+          ? Math.max(0, this.spend[0].timestamp + DAY_MS - now)
+          : 0,
       config: this.config,
     };
   }
@@ -152,7 +165,10 @@ export function receiptCostWei(receipt: {
   // viem receipts carry bigint values, but mocks / RPC variants can surface
   // numbers or hex-strings — coerce explicitly so BigInt math never mixes.
   const gasUsed = BigInt(receipt.gasUsed ?? 0);
-  const price = receipt.effectiveGasPrice === undefined ? 0n : BigInt(receipt.effectiveGasPrice);
+  const price =
+    receipt.effectiveGasPrice === undefined
+      ? 0n
+      : BigInt(receipt.effectiveGasPrice);
   return gasUsed * price;
 }
 

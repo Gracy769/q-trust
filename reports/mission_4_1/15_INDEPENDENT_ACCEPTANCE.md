@@ -14,10 +14,10 @@ The reviewer's terse report listed three items as P0/P1/P2. Read against
 the code, all three correspond to Mission 4.1's own fixes/evidence rather
 than new defects:
 
-| Reviewer item | Lead disposition |
-| --- | --- |
-| "P0 verifier empty-trust INCOMPLETE fix" | This WAS the M4 defect (warned-and-passed); 4.1 fixed it (INCOMPLETE refusal + test). Reviewer confirms the fix is present and correct. Recorded as fixed, not open. |
-| "P1 multi-engine honest" | Confirms genuine two-engine merge + honest labeling (digest matched). No defect. |
+| Reviewer item                              | Lead disposition                                                                                                                                                                                                                                                                    |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "P0 verifier empty-trust INCOMPLETE fix"   | This WAS the M4 defect (warned-and-passed); 4.1 fixed it (INCOMPLETE refusal + test). Reviewer confirms the fix is present and correct. Recorded as fixed, not open.                                                                                                                |
+| "P1 multi-engine honest"                   | Confirms genuine two-engine merge + honest labeling (digest matched). No defect.                                                                                                                                                                                                    |
 | "P2 demo compose untested but config PASS" | At review launch the backend image was still building; container-run proof completed during the review window (healthy api + frontend 200s, updated policies live — §09). Reviewer independently confirmed health 200s. Residual: pixel screenshots not captured (declared in §13). |
 
 No P0/P1 defects remain open. The reviewer's brevity (no per-claim table

@@ -22,17 +22,54 @@ import {
 } from "@/components/ui/panel";
 import { StatusPill } from "@/components/ui/status-pill";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowRightIcon, ArrowTopRightOnSquareIcon, ShieldCheckIcon, XCircleIcon } from "@/app/icons";
+import {
+  ArrowRightIcon,
+  ArrowTopRightOnSquareIcon,
+  ShieldCheckIcon,
+  XCircleIcon,
+} from "@/app/icons";
 
 const BASE_SEPOLIA_FALLBACK_CONTRACTS = [
-  { name: "assetRegistry", address: "0x98727508C2ca1dba85DbB10A1b1DBAc255c232BC", configured: true },
-  { name: "vendorRegistry", address: "0xd8Bb8E02B2680A8C7D3b4788c038b6c727BD5607", configured: true },
-  { name: "migrationRegistry", address: "0xe5c71e228d49752434dA9D8Ec8F078d1bA45287D", configured: true },
-  { name: "auditRegistry", address: "0xDA8CFE63e53400ad6146A04C1dfBBfb1Dc17EA82", configured: true },
-  { name: "revocationAnchor", address: "0x2bb1F82E36554e22C3772e0f7a4E68d9ea16974f", configured: true },
-  { name: "policyCommitment", address: "0xde9cBe5A3bC07A87F8BD0C0759CdbF53185C3187", configured: true },
-  { name: "schemaRegistry", address: "0x6d8d2B0018e4Df6599c9E39dE539D1CA6A908850", configured: true },
-  { name: "trustAnchorRegistry", address: "0xF89B94cC31725CF004Bbad8faA0cE64F58e7e15d", configured: true },
+  {
+    name: "assetRegistry",
+    address: "0x98727508C2ca1dba85DbB10A1b1DBAc255c232BC",
+    configured: true,
+  },
+  {
+    name: "vendorRegistry",
+    address: "0xd8Bb8E02B2680A8C7D3b4788c038b6c727BD5607",
+    configured: true,
+  },
+  {
+    name: "migrationRegistry",
+    address: "0xe5c71e228d49752434dA9D8Ec8F078d1bA45287D",
+    configured: true,
+  },
+  {
+    name: "auditRegistry",
+    address: "0xDA8CFE63e53400ad6146A04C1dfBBfb1Dc17EA82",
+    configured: true,
+  },
+  {
+    name: "revocationAnchor",
+    address: "0x2bb1F82E36554e22C3772e0f7a4E68d9ea16974f",
+    configured: true,
+  },
+  {
+    name: "policyCommitment",
+    address: "0xde9cBe5A3bC07A87F8BD0C0759CdbF53185C3187",
+    configured: true,
+  },
+  {
+    name: "schemaRegistry",
+    address: "0x6d8d2B0018e4Df6599c9E39dE539D1CA6A908850",
+    configured: true,
+  },
+  {
+    name: "trustAnchorRegistry",
+    address: "0xF89B94cC31725CF004Bbad8faA0cE64F58e7e15d",
+    configured: true,
+  },
 ];
 
 export function TrustLedgerView() {
@@ -86,7 +123,8 @@ export function TrustLedgerView() {
     snapshot?.chain.explorer_url ??
     CHAIN.blockExplorers?.default?.url ??
     "https://sepolia.basescan.org";
-  const registries = snapshot?.contracts.registries ?? BASE_SEPOLIA_FALLBACK_CONTRACTS;
+  const registries =
+    snapshot?.contracts.registries ?? BASE_SEPOLIA_FALLBACK_CONTRACTS;
   const seeded = demoRecords.records.filter((r) => r.assetId);
 
   return (
@@ -96,7 +134,8 @@ export function TrustLedgerView() {
           role="status"
           className="rounded-xl border border-warning-border bg-warning-surface px-4 py-3 text-xs text-warning"
         >
-          Live backend API is currently offline — showing committed Base Sepolia deployment metadata and seeded on-chain records.
+          Live backend API is currently offline — showing committed Base Sepolia
+          deployment metadata and seeded on-chain records.
         </div>
       ) : null}
 
@@ -125,11 +164,17 @@ export function TrustLedgerView() {
                     {snapshot?.evidence_chain.length ?? entries.length}
                   </span>
                   {chainValid === true ? (
-                    <StatusPill tone="success" icon={<ShieldCheckIcon className="h-3 w-3" />}>
+                    <StatusPill
+                      tone="success"
+                      icon={<ShieldCheckIcon className="h-3 w-3" />}
+                    >
                       intact
                     </StatusPill>
                   ) : chainValid === false ? (
-                    <StatusPill tone="danger" icon={<XCircleIcon className="h-3 w-3" />}>
+                    <StatusPill
+                      tone="danger"
+                      icon={<XCircleIcon className="h-3 w-3" />}
+                    >
                       tampered
                     </StatusPill>
                   ) : (
@@ -137,7 +182,8 @@ export function TrustLedgerView() {
                   )}
                 </div>
                 <p className="mt-1 text-micro text-muted-foreground">
-                  SHA-256 hash-linked entries ({snapshot?.evidence_chain.mode ?? "jsonl"})
+                  SHA-256 hash-linked entries (
+                  {snapshot?.evidence_chain.mode ?? "jsonl"})
                 </p>
               </>
             )}
@@ -154,7 +200,8 @@ export function TrustLedgerView() {
                   {snapshot?.scan_stats.totalScans ?? 0}
                 </p>
                 <p className="mt-1 text-micro text-muted-foreground">
-                  {snapshot?.scan_stats.totalFindings ?? 0} findings hashed · target paths never stored
+                  {snapshot?.scan_stats.totalFindings ?? 0} findings hashed ·
+                  target paths never stored
                 </p>
               </>
             )}
@@ -177,9 +224,12 @@ export function TrustLedgerView() {
       <Panel>
         <PanelHeader>
           <PanelHeading>
-            <PanelTitle as="h2">05 / Live on-chain verification records</PanelTitle>
+            <PanelTitle as="h2">
+              05 / Live on-chain verification records
+            </PanelTitle>
             <PanelDescription>
-              Anchored on Base Sepolia (chain 84532) — click any record to inspect its provenance graph and verify without a wallet.
+              Anchored on Base Sepolia (chain 84532) — click any record to
+              inspect its provenance graph and verify without a wallet.
             </PanelDescription>
           </PanelHeading>
           <PanelActions>
@@ -187,7 +237,8 @@ export function TrustLedgerView() {
               href="/v"
               className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground transition hover:border-qtrust-600 hover:text-qtrust-600"
             >
-              Look up any Asset ID <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
+              Look up any Asset ID{" "}
+              <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </PanelActions>
         </PanelHeader>
@@ -220,9 +271,12 @@ export function TrustLedgerView() {
       <Panel>
         <PanelHeader>
           <PanelHeading>
-            <PanelTitle as="h2">06 / Cryptographic Evidence Hash Chain</PanelTitle>
+            <PanelTitle as="h2">
+              06 / Cryptographic Evidence Hash Chain
+            </PanelTitle>
             <PanelDescription>
-              Every scan attested through /scanner appends an immutable entry linking its SHA-256 payload digest to the previous entry.
+              Every scan attested through /scanner appends an immutable entry
+              linking its SHA-256 payload digest to the previous entry.
             </PanelDescription>
           </PanelHeading>
           <PanelActions>
@@ -249,13 +303,19 @@ export function TrustLedgerView() {
             </div>
           ) : entries.length === 0 ? (
             <div className="rounded-xl border border-dashed border-border px-5 py-8 text-center">
-              <p className="text-sm font-medium text-foreground">No evidence chain entries in this store yet</p>
+              <p className="text-sm font-medium text-foreground">
+                No evidence chain entries in this store yet
+              </p>
               <p className="mx-auto mt-1 max-w-md text-micro text-muted-foreground">
                 Run a scan in the{" "}
-                <Link href="/scanner" className="font-medium text-qtrust-600 underline">
+                <Link
+                  href="/scanner"
+                  className="font-medium text-qtrust-600 underline"
+                >
                   PQC Scanner
                 </Link>{" "}
-                and click &ldquo;Create evidence record&rdquo; on the Evidence tab to mint block #0 of the hash chain.
+                and click &ldquo;Create evidence record&rdquo; on the Evidence
+                tab to mint block #0 of the hash chain.
               </p>
             </div>
           ) : (
@@ -273,17 +333,25 @@ export function TrustLedgerView() {
                       </span>
                     </div>
                     <span className="font-mono text-micro text-muted-foreground">
-                      {entry.data?.timestamp ? new Date(String(entry.data.timestamp)).toLocaleString() : "—"}
+                      {entry.data?.timestamp
+                        ? new Date(
+                            String(entry.data.timestamp),
+                          ).toLocaleString()
+                        : "—"}
                     </span>
                   </div>
                   <dl className="mt-2.5 grid gap-2 font-mono text-micro text-muted-foreground sm:grid-cols-2">
                     <div className="truncate">
                       <dt className="inline text-muted-foreground">Hash: </dt>
-                      <dd className="inline text-foreground">{entry.integrityHash}</dd>
+                      <dd className="inline text-foreground">
+                        {entry.integrityHash}
+                      </dd>
                     </div>
                     <div className="truncate">
                       <dt className="inline text-muted-foreground">Prev: </dt>
-                      <dd className="inline text-muted-foreground">{entry.previousHash}</dd>
+                      <dd className="inline text-muted-foreground">
+                        {entry.previousHash}
+                      </dd>
                     </div>
                   </dl>
                 </li>
@@ -300,15 +368,21 @@ export function TrustLedgerView() {
             <PanelHeading>
               <PanelTitle as="h2">07 / On-chain registry matrix</PanelTitle>
               <PanelDescription>
-                App-wired UUPS proxies on Base Sepolia. Inspect source and verified bytecode on BaseScan.
+                App-wired UUPS proxies on Base Sepolia. Inspect source and
+                verified bytecode on BaseScan.
               </PanelDescription>
             </PanelHeading>
           </PanelHeader>
           <PanelBody className="p-0">
             <ul className="divide-y divide-border">
               {registries.map((reg) => (
-                <li key={reg.name} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-xs">
-                  <span className="font-mono font-medium text-foreground">{reg.name}</span>
+                <li
+                  key={reg.name}
+                  className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-xs"
+                >
+                  <span className="font-mono font-medium text-foreground">
+                    {reg.name}
+                  </span>
                   <div className="flex items-center gap-2">
                     <StatusPill tone={reg.configured ? "success" : "neutral"}>
                       {reg.configured ? "active" : "unconfigured"}
@@ -321,7 +395,10 @@ export function TrustLedgerView() {
                         className="inline-flex items-center gap-1 font-mono text-micro text-qtrust-600 hover:underline"
                       >
                         {reg.address.slice(0, 8)}…{reg.address.slice(-6)}
-                        <ArrowTopRightOnSquareIcon className="h-3 w-3" aria-hidden="true" />
+                        <ArrowTopRightOnSquareIcon
+                          className="h-3 w-3"
+                          aria-hidden="true"
+                        />
                       </a>
                     ) : null}
                   </div>
@@ -334,9 +411,12 @@ export function TrustLedgerView() {
         <Panel>
           <PanelHeader>
             <PanelHeading>
-              <PanelTitle as="h2">08 / Issuer DID &amp; key rotation history</PanelTitle>
+              <PanelTitle as="h2">
+                08 / Issuer DID &amp; key rotation history
+              </PanelTitle>
               <PanelDescription>
-                Public Ed25519 identity used to sign qtrust.certification.v1 bundles. Pin before verifying.
+                Public Ed25519 identity used to sign qtrust.certification.v1
+                bundles. Pin before verifying.
               </PanelDescription>
             </PanelHeading>
             <PanelActions>
@@ -360,14 +440,17 @@ export function TrustLedgerView() {
                     Fingerprint: {snapshot.issuer.key_fingerprint}
                   </p>
                 </div>
-                {snapshot.issuer.key_history && snapshot.issuer.key_history.length > 0 ? (
+                {snapshot.issuer.key_history &&
+                snapshot.issuer.key_history.length > 0 ? (
                   <ul className="space-y-2">
                     {snapshot.issuer.key_history.map((k) => (
                       <li
                         key={`${k.issuer}-${k.valid_from}`}
                         className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-canvas-raised px-3 py-2 text-micro"
                       >
-                        <span className="truncate font-mono text-foreground">{k.issuer}</span>
+                        <span className="truncate font-mono text-foreground">
+                          {k.issuer}
+                        </span>
                         <StatusPill
                           tone={
                             k.status === "active"
@@ -386,8 +469,12 @@ export function TrustLedgerView() {
               </div>
             ) : (
               <p className="text-xs text-muted-foreground">
-                Issuer identity unavailable while offline — pass a pinned DID directly on{" "}
-                <Link href="/certify" className="font-medium text-qtrust-600 underline">
+                Issuer identity unavailable while offline — pass a pinned DID
+                directly on{" "}
+                <Link
+                  href="/certify"
+                  className="font-medium text-qtrust-600 underline"
+                >
                   /certify
                 </Link>
                 .

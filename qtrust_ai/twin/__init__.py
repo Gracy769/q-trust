@@ -82,10 +82,23 @@ def get_twin_info() -> Dict[str, Any]:
         "package": "qtrust_ai.twin",
         "version": __version__,
         "phase": "4 Enterprise",
-        "models": ["DigitalTwin (what-if migration, 500 assets → cost/downtime/latency/compat/risk/failure)"],
+        "models": [
+            "DigitalTwin (what-if migration, 500 assets → cost/downtime/latency/compat/risk/failure)"
+        ],
         "architecture_doc": "qtrust_ai/README.md",
         "has_digital_twin": DigitalTwin is not None,
-        "layers": ["servers", "apps", "networks", "certs", "keys", "libs", "protocols", "deps", "data", "vendors"],
+        "layers": [
+            "servers",
+            "apps",
+            "networks",
+            "certs",
+            "keys",
+            "libs",
+            "protocols",
+            "deps",
+            "data",
+            "vendors",
+        ],
     }
 
 
@@ -95,7 +108,11 @@ if __name__ == "__main__":
     if DigitalTwin is not None:
         twin = DigitalTwin(seed=42)  # type: ignore
         twin.generate_enterprise(n=50, seed=42)  # type: ignore
-        print(f"\n[DigitalTwin] inventory: {len(twin.inventory.assets)} assets, {len(twin.inventory.servers)} servers")
+        print(
+            f"\n[DigitalTwin] inventory: {len(twin.inventory.assets)} assets, {len(twin.inventory.servers)} servers"
+        )
         result = twin.simulate(scenario="hybrid-migration", assets_to_migrate=20)  # type: ignore
-        print(f"[simulate] cost=${result.total_cost_usd:,.0f} downtime={result.total_downtime_hours:.1f}h compat={result.compatibility_rate:.1%} risk {result.risk_before:.0f}→{result.risk_after:.0f} failure={result.failure_prob:.1%}")
+        print(
+            f"[simulate] cost=${result.total_cost_usd:,.0f} downtime={result.total_downtime_hours:.1f}h compat={result.compatibility_rate:.1%} risk {result.risk_before:.0f}→{result.risk_after:.0f} failure={result.failure_prob:.1%}"
+        )
         print(f"  {result.explanation[:160]}")

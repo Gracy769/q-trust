@@ -18,6 +18,7 @@ Usage:
     estimate = estimator.estimate_qubits_for_rsa(2048)
     print(estimate)
 """
+
 from __future__ import annotations
 
 import json
@@ -31,6 +32,7 @@ from math import gcd
 @dataclass
 class FactorResult:
     """Result of Shor's algorithm factorization."""
+
     number: int
     factors: list[int]
     elapsed_seconds: float
@@ -42,6 +44,7 @@ class FactorResult:
 @dataclass
 class QuantumEstimate:
     """Estimate of quantum resources needed to break an RSA key."""
+
     rsa_key_size: int
     logical_qubits_needed: int
     physical_qubits_needed: int
@@ -116,8 +119,12 @@ class QuantumThreatEstimator:
         """
         if N < 4:
             return FactorResult(
-                number=N, factors=[], elapsed_seconds=0,
-                success=False, method="trivial", quantum_circuit_qubits=0
+                number=N,
+                factors=[],
+                elapsed_seconds=0,
+                success=False,
+                method="trivial",
+                quantum_circuit_qubits=0,
             )
 
         # For small numbers, use actual simulation
@@ -162,7 +169,9 @@ class QuantumThreatEstimator:
                 method_used = "classical gcd shortcut"
                 break
 
-            order = self._quantum_order(a, N, AerSimulator, use_gpu, attempt_seed=seed + attempt)
+            order = self._quantum_order(
+                a, N, AerSimulator, use_gpu, attempt_seed=seed + attempt
+            )
             if order is None:
                 continue
             r, device_used = order
@@ -186,7 +195,9 @@ class QuantumThreatEstimator:
         elapsed = time.time() - start_time
         success = len(factors) == 2 and factors[0] * factors[1] == N
         if success and not method_used.startswith("classical"):
-            method_used = f"shor ({device_used} aer simulation)" if r_found else method_used
+            method_used = (
+                f"shor ({device_used} aer simulation)" if r_found else method_used
+            )
         return FactorResult(
             number=N,
             factors=sorted(factors),
@@ -240,7 +251,7 @@ class QuantumThreatEstimator:
         cur = f.copy()
         for j in range(m):
             cu = np.zeros((2 * dim, 2 * dim), dtype=np.complex128)
-            cu[:dim, :dim] = eye                   # control = |0>: identity
+            cu[:dim, :dim] = eye  # control = |0>: identity
             cu[dim:, dim:] = _matrix_from_fn(cur)  # control = |1>: U^(2^j)
             gate = UnitaryGate(cu, label=f"cU^{2**j}")
             qc.append(gate, list(range(m, m + n)) + [j])
@@ -256,16 +267,22 @@ class QuantumThreatEstimator:
         qc.measure(range(m), range(m))
 
         shots = 512
-        for device in (("GPU", "CPU") if use_gpu else ("CPU",)):
+        for device in ("GPU", "CPU") if use_gpu else ("CPU",):
             try:
                 backend = (
                     aer_cls(method="statevector", device=device)
                     if device == "GPU"
                     else aer_cls(method="statevector")
                 )
-                counts = backend.run(qc, shots=shots, seed_simulator=attempt_seed).result().get_counts()
+                counts = (
+                    backend.run(qc, shots=shots, seed_simulator=attempt_seed)
+                    .result()
+                    .get_counts()
+                )
             except Exception as exc:  # noqa: BLE001 — any Aer/run failure falls back to next device
-                print(f"Quantum order-finding on {device} failed ({str(exc)[:100]}); trying next device.")
+                print(
+                    f"Quantum order-finding on {device} failed ({str(exc)[:100]}); trying next device."
+                )
                 continue
 
             # Post-process: continued fractions over measured phases.
@@ -375,13 +392,19 @@ if __name__ == "__main__":
     print("=== Shor's Algorithm Simulation ===")
     for N in [15, 21, 35]:
         result = estimator.factor(N)
-        print(f"N={N}: factors={result.factors}, time={result.elapsed_seconds:.1f}s, method={result.method}")
+        print(
+            f"N={N}: factors={result.factors}, time={result.elapsed_seconds:.1f}s, method={result.method}"
+        )
 
     # Estimate quantum resources for RSA keys
     print("\n=== Quantum Threat Estimates ===")
     for n in [1024, 2048, 3072, 4096]:
         est = estimator.estimate_qubits_for_rsa(n)
-        year_str = str(est.estimated_breakable_year) if est.estimated_breakable_year else "After 2033"
+        year_str = (
+            str(est.estimated_breakable_year)
+            if est.estimated_breakable_year
+            else "After 2033"
+        )
         print(
             f"RSA-{n}: {est.logical_qubits_needed:,} logical qubits, "
             f"{est.physical_qubits_needed:,} physical qubits, "

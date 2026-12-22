@@ -9,6 +9,7 @@ These cover two failure modes found during the 2026-10-24 model audit:
    Applying the v1 calibration file to a different fine-tune silently changed
    the operating point.
 """
+
 from __future__ import annotations
 
 import json
@@ -76,7 +77,8 @@ class TestStableSourceSplit:
     def test_seed_changes_bucket(self):
         # Not every source must move, but the keyed split must be seed-sensitive.
         assert any(
-            source_bucket(f"org/repo-{i}", seed=1) != source_bucket(f"org/repo-{i}", seed=2)
+            source_bucket(f"org/repo-{i}", seed=1)
+            != source_bucket(f"org/repo-{i}", seed=2)
             for i in range(50)
         )
 
@@ -90,22 +92,27 @@ class TestStableSourceSplit:
 class TestCheckpointLocalDecision:
     def test_raw_probability_is_not_double_calibrated(self, tmp_path):
         det = CryptoCodeDetector(seed=7)
-        raw = det.predict_proba("import hashlib; hashlib.sha256(b'x')", "python",
-                                calibrated=False)
-        cal = det.predict_proba("import hashlib; hashlib.sha256(b'x')", "python",
-                                calibrated=True)
+        raw = det.predict_proba(
+            "import hashlib; hashlib.sha256(b'x')", "python", calibrated=False
+        )
+        cal = det.predict_proba(
+            "import hashlib; hashlib.sha256(b'x')", "python", calibrated=True
+        )
         assert 0.0 <= raw <= 1.0
         assert 0.0 <= cal <= 1.0
 
     def test_checkpoint_calibration_wins_over_legacy(self, tmp_path):
         det = CryptoCodeDetector(seed=7)
-        raw = det.predict_proba("def add(a, b): return a + b", "python", calibrated=False)
+        raw = det.predict_proba(
+            "def add(a, b): return a + b", "python", calibrated=False
+        )
         TemperatureScaler(temperature=4.0, fitted=True, n_calibration=10).save(
             tmp_path / "calibration.json"
         )
         det._calibration_path = tmp_path / "calibration.json"
-        calibrated = det.predict_proba("def add(a, b): return a + b", "python",
-                                       calibrated=True)
+        calibrated = det.predict_proba(
+            "def add(a, b): return a + b", "python", calibrated=True
+        )
         legacy = det._default_calibration_path()
         if legacy.exists():
             # The temporary checkpoint-local calibrator is T=4; it must be used
@@ -127,7 +134,9 @@ class TestCheckpointLocalDecision:
         scores = det.score_codes(rows, calibrated=False)
         assert len(scores) == 2
         assert all(0.0 <= score <= 1.0 for score in scores)
-        assert det.predict_proba(rows[0]["code"], "python", calibrated=False) == scores[0]
+        assert (
+            det.predict_proba(rows[0]["code"], "python", calibrated=False) == scores[0]
+        )
 
     def test_threshold_must_be_probability(self):
         det = CryptoCodeDetector()
@@ -141,10 +150,16 @@ class TestCheckpointLocalDecision:
     def test_evaluate_ml_returns_calibration_metrics(self):
         det = CryptoCodeDetector(seed=3)
         rows = [
-            {"code": "import hashlib; hashlib.sha256(b'x')", "language": "python",
-             "is_crypto": True},
-            {"code": "def add(a, b): return a + b", "language": "python",
-             "is_crypto": False},
+            {
+                "code": "import hashlib; hashlib.sha256(b'x')",
+                "language": "python",
+                "is_crypto": True,
+            },
+            {
+                "code": "def add(a, b): return a + b",
+                "language": "python",
+                "is_crypto": False,
+            },
         ]
         out = det.evaluate_ml(rows)
         for key in ("precision", "recall", "f1", "roc_auc", "threshold", "n"):
@@ -159,4 +174,6 @@ class TestCheckpointLocalDecision:
         # format the trainer writes.
         (tmp_path / "threshold.json").write_text(json.dumps({"threshold": 0.33}))
         (tmp_path / "training_config.json").write_text(json.dumps({"max_len": 192}))
-        assert json.loads((tmp_path / "threshold.json").read_text())["threshold"] == 0.33
+        assert (
+            json.loads((tmp_path / "threshold.json").read_text())["threshold"] == 0.33
+        )

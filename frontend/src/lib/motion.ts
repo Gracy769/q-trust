@@ -17,7 +17,10 @@
  * Everything is dynamically imported so GSAP/Lenis never touch the initial
  * bundle or the server build.
  */
-let cached: Promise<{ gsap: typeof import("gsap")["gsap"]; ScrollTrigger: typeof import("gsap/ScrollTrigger")["ScrollTrigger"] }> | null = null;
+let cached: Promise<{
+  gsap: (typeof import("gsap"))["gsap"];
+  ScrollTrigger: (typeof import("gsap/ScrollTrigger"))["ScrollTrigger"];
+}> | null = null;
 
 export function loadGsap() {
   cached ??= (async () => {
@@ -48,6 +51,8 @@ export function loadGsap() {
 /** True when the visitor asked for reduced motion. Read once per call —
  *  callers should treat a change mid-session as out of scope. */
 export function prefersReducedMotion(): boolean {
-  return typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
 }

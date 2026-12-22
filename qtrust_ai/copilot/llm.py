@@ -49,7 +49,9 @@ class LLMProvider:
 
     name: str = "base"
 
-    def generate(self, system_prompt: str, user_prompt: str, **kwargs: object) -> str:  # pragma: no cover
+    def generate(
+        self, system_prompt: str, user_prompt: str, **kwargs: object
+    ) -> str:  # pragma: no cover
         raise NotImplementedError
 
 
@@ -87,7 +89,9 @@ class OpenAICompatibleProvider(LLMProvider):
         temperature: float = 0.2,
     ) -> None:
         self.api_key = api_key or os.environ.get("QTRUST_LLM_API_KEY", "")
-        self.base_url = (base_url or os.environ.get("QTRUST_LLM_BASE_URL", DEFAULT_BASE_URL)).rstrip("/")
+        self.base_url = (
+            base_url or os.environ.get("QTRUST_LLM_BASE_URL", DEFAULT_BASE_URL)
+        ).rstrip("/")
         self.model = model or os.environ.get("QTRUST_LLM_MODEL", DEFAULT_MODEL)
         try:
             self.timeout = int(os.environ.get("QTRUST_LLM_TIMEOUT", str(timeout)))
@@ -165,10 +169,16 @@ def provider_info(provider: LLMProvider) -> Dict[str, object]:
 
 
 if __name__ == "__main__":
-    print("=== LLM hook demo — deterministic by default, optional OpenAI-compatible ===\n")
+    print(
+        "=== LLM hook demo — deterministic by default, optional OpenAI-compatible ===\n"
+    )
     p = build_llm_provider()
     print(f"provider: {p.name} (configured={getattr(p, 'configured', True)})")
-    out = p.generate("you are a CISO copilot", "Payment API: RSA-2048, 17 deps, CNSA violation")
+    out = p.generate(
+        "you are a CISO copilot", "Payment API: RSA-2048, 17 deps, CNSA violation"
+    )
     print(f"output  : {out}")
     assert out.startswith("Payment API")
-    print("\nSet QTRUST_LLM_API_KEY (+ optional QTRUST_LLM_BASE_URL / QTRUST_LLM_MODEL) to enable LLM polish.")
+    print(
+        "\nSet QTRUST_LLM_API_KEY (+ optional QTRUST_LLM_BASE_URL / QTRUST_LLM_MODEL) to enable LLM polish."
+    )

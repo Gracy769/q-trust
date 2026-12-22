@@ -20,7 +20,12 @@ export interface ScrollXProps extends React.HTMLAttributes<HTMLDivElement> {
   label: string;
 }
 
-export function ScrollX({ label, className, children, ...props }: ScrollXProps) {
+export function ScrollX({
+  label,
+  className,
+  children,
+  ...props
+}: ScrollXProps) {
   return (
     <div
       tabIndex={0}

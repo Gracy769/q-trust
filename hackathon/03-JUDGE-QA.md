@@ -23,7 +23,7 @@ out whether you built something real or narrated something impressive.
 **Do not dodge this.** Every judge who has seen a hackathon has seen a team
 present a mature repo as a weekend build, and it is the fastest way to lose the
 room. The rules do not require a from-scratch build — they require you to build
-*the project you proposed, in the same track*. Prior work is normal and allowed.
+_the project you proposed, in the same track_. Prior work is normal and allowed.
 
 **Say this:**
 
@@ -57,13 +57,13 @@ the hack — that is what the 24 hours are for.
 > so a database owned by any of them is exactly what the other two reject. Two:
 > revocation is non-retractable — a Merkle root makes quietly un-revoking a
 > compromised certificate impossible. Three, and this is the one that matters
-> commercially: a smart contract can *read* the attestation and gate on it. A
+> commercially: a smart contract can _read_ the attestation and gate on it. A
 > lending market can require a valid PQC attestation before extending credit.
 > A Postgres row cannot do that."
 
-If pressed on cost: *"Writes are EIP-712 gasless through a relayer, so an
+If pressed on cost: _"Writes are EIP-712 gasless through a relayer, so an
 enterprise never holds a wallet or pays gas. Anchoring is one transaction per
-attestation, not per asset — 21 evidence leaves, one root."*
+attestation, not per asset — 21 evidence leaves, one root."_
 
 ### "Why Base and not Ethereum mainnet?"
 

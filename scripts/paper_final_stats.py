@@ -3,6 +3,7 @@
 Reads only released/regenerated artifacts; performs no new model fitting.
 Output: paper/analysis/final_stats.json
 """
+
 from __future__ import annotations
 import json
 import math
@@ -72,11 +73,20 @@ def ranking_block(loo_path, audit_key):
     heur = [folds[n]["heuristic"]["kendall"] for n in names]
     rand = [folds[n]["random"]["kendall"] for n in names]
     sizes = [folds[n]["n_assets"] for n in names]
-    ceilings = {r["name"]: r["ceiling"] for r in load(A / "ceiling_audit.json")["folds_" + audit_key.split("_")[1]]}
+    ceilings = {
+        r["name"]: r["ceiling"]
+        for r in load(A / "ceiling_audit.json")["folds_" + audit_key.split("_")[1]]
+    }
     # exact ceiling from audit; fall back to heuristic score
     ceils = [ceilings.get(n, folds[n]["heuristic"]["kendall"]) for n in names]
-    distinct = {r["name"]: r["distinct"] for r in load(A / "ceiling_audit.json")["folds_" + audit_key.split("_")[1]]}
-    n0 = {r["name"]: r["n0"] for r in load(A / "ceiling_audit.json")["folds_" + audit_key.split("_")[1]]}
+    distinct = {
+        r["name"]: r["distinct"]
+        for r in load(A / "ceiling_audit.json")["folds_" + audit_key.split("_")[1]]
+    }
+    n0 = {
+        r["name"]: r["n0"]
+        for r in load(A / "ceiling_audit.json")["folds_" + audit_key.split("_")[1]]
+    }
     # inversion counts: strict prediction vs tied target
     inv = []
     for n in names:
@@ -90,8 +100,11 @@ def ranking_block(loo_path, audit_key):
         "n_folds": len(names),
         "n_hosts": loo["n_hosts"],
         "sizes": dict(Counter(sizes)),
-        "mean_model": mean(model), "mean_doctrine": mean(heur), "mean_random": mean(rand),
-        "sd_model": sd(model), "sd_doctrine": sd(heur),
+        "mean_model": mean(model),
+        "mean_doctrine": mean(heur),
+        "mean_random": mean(rand),
+        "sd_model": sd(model),
+        "sd_doctrine": sd(heur),
         "median_model": float(statistics.median(model)),
         "median_doctrine": float(statistics.median(heur)),
         "mean_ceiling": mean(ceils),
@@ -100,15 +113,24 @@ def ranking_block(loo_path, audit_key):
         "tied_pairs": int(sum(n0[n] - distinct[n] for n in names)),
         "distinct_pairs": int(sum(distinct[n] for n in names)),
         "total_inversions": float(sum(inv)),
-        "pooled_pair_accuracy": float((sum(distinct[n] for n in names) - sum(inv)) / sum(distinct[n] for n in names)),
+        "pooled_pair_accuracy": float(
+            (sum(distinct[n] for n in names) - sum(inv))
+            / sum(distinct[n] for n in names)
+        ),
         "attainment": float(mean([m / c if c else 1.0 for m, c in zip(model, ceils)])),
         "mean_tau_excl_small": mean([model[i] for i in keep]),
         "mean_ceiling_excl_small": mean([ceils[i] for i in keep]),
         "model_vs_doctrine": paired(model, heur),
         "model_vs_random": paired(model, rand),
         "per_fold": {
-            n: {"n": sizes[i], "model": model[i], "doctrine": heur[i], "ceiling": ceils[i],
-                "distinct": distinct[n], "inversions": inv[i]}
+            n: {
+                "n": sizes[i],
+                "model": model[i],
+                "doctrine": heur[i],
+                "ceiling": ceils[i],
+                "distinct": distinct[n],
+                "inversions": inv[i],
+            }
             for i, n in enumerate(names)
         },
     }
@@ -131,17 +153,33 @@ def main():
     out["transparent_42"] = {
         "logit_mean": mean([lg[n] for n in names]),
         "ridge_mean": mean([rg[n] for n in names]),
-        "logit_folds_at_ceiling": sum(1 for n in names if lg[n] >= r42["per_fold"][n]["ceiling"] - 1e-6),
-        "ridge_folds_at_ceiling": sum(1 for n in names if rg[n] >= r42["per_fold"][n]["ceiling"] - 1e-6),
-        "ridge_exact_gnn_folds": sum(1 for n in names if abs(rg[n] - r42["per_fold"][n]["model"]) < 1e-6),
-        "logit_exact_doctrine_folds": sum(1 for n in names if abs(lg[n] - r42["per_fold"][n]["doctrine"]) < 1e-6),
-        "ridge_fail_fold": [n for n in names if rg[n] < r42["per_fold"][n]["ceiling"] - 1e-6],
+        "logit_folds_at_ceiling": sum(
+            1 for n in names if lg[n] >= r42["per_fold"][n]["ceiling"] - 1e-6
+        ),
+        "ridge_folds_at_ceiling": sum(
+            1 for n in names if rg[n] >= r42["per_fold"][n]["ceiling"] - 1e-6
+        ),
+        "ridge_exact_gnn_folds": sum(
+            1 for n in names if abs(rg[n] - r42["per_fold"][n]["model"]) < 1e-6
+        ),
+        "logit_exact_doctrine_folds": sum(
+            1 for n in names if abs(lg[n] - r42["per_fold"][n]["doctrine"]) < 1e-6
+        ),
+        "ridge_fail_fold": [
+            n for n in names if rg[n] < r42["per_fold"][n]["ceiling"] - 1e-6
+        ],
     }
     zs = load(A / "zeroshot_baseline.json")
-    out["zeroshot"] = {k: {"model_mean": v["model_mean"], "doctrine_mean": v["doctrine_mean"],
-                           "keysize_mean": v["keysize_mean"],
-                           "folds_model_equals_doctrine": v["folds_model_equals_doctrine"],
-                           "n": v["n_estates"]} for k, v in zs["cohorts"].items()}
+    out["zeroshot"] = {
+        k: {
+            "model_mean": v["model_mean"],
+            "doctrine_mean": v["doctrine_mean"],
+            "keysize_mean": v["keysize_mean"],
+            "folds_model_equals_doctrine": v["folds_model_equals_doctrine"],
+            "n": v["n_estates"],
+        }
+        for k, v in zs["cohorts"].items()
+    }
 
     # ---- field audit -----------------------------------------------------
     audit = load(A / "ceiling_audit.json")
@@ -158,7 +196,7 @@ def main():
     hosts = Counter()
     est_sizes = []
     for cdir in [DATA / "real_cboms", DATA / "real_cboms_v2_2026_09_18"]:
-        Counter() 
+        Counter()
         for p in sorted(cdir.glob("*.json")):
             d = load(p)
             assets = d.get("assets") or []
@@ -186,14 +224,20 @@ def main():
     split = load(ROOT / "paper" / "analysis_split_audit.json")
     nd = load(A / "near_dup_full.json")
     out["discovery"] = {
-        "n_files": split["n_files"], "n_repos": split["n_repos"],
-        "n_train": split["n_train"], "n_eval": split["n_eval"],
+        "n_files": split["n_files"],
+        "n_repos": split["n_repos"],
+        "n_train": split["n_train"],
+        "n_eval": split["n_eval"],
         "eval_prevalence": split["eval_prevalence"],
         "corpus_prevalence": 7632 / 13973,
         "majority_f1": 2 * split["eval_prevalence"] / (1 + split["eval_prevalence"]),
-        "precision": cb["precision"], "recall": cb["recall"], "f1": cb["f1"],
-        "accuracy": cb["accuracy"], "roc_auc": cb["roc_auc"],
-        "average_precision": cb["average_precision"], "brier": cb["brier"],
+        "precision": cb["precision"],
+        "recall": cb["recall"],
+        "f1": cb["f1"],
+        "accuracy": cb["accuracy"],
+        "roc_auc": cb["roc_auc"],
+        "average_precision": cb["average_precision"],
+        "brier": cb["brier"],
         "ece_10bin": cb["ece_10bin"],
         "macro_f1_lang_ge10": cb["macro_f1_lang_n_ge_10"],
         "macro_f1_all_lang": cb["macro_f1_all_lang"],
@@ -206,18 +250,37 @@ def main():
         "confusion": cb["confusion"],
     }
     # bootstrap CI for micro F1, stratified by repository
-    preds = [json.loads(l) for l in (A / "codebert_predictions.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
-    y = np.array([r["label"] for r in preds]); p = np.array([r["prob_crypto"] for r in preds])
+    preds = [
+        json.loads(l)
+        for l in (A / "codebert_predictions.jsonl")
+        .read_text(encoding="utf-8")
+        .splitlines()
+        if l.strip()
+    ]
+    y = np.array([r["label"] for r in preds])
+    p = np.array([r["prob_crypto"] for r in preds])
     pred = (p >= 0.5).astype(int)
     repos = np.array([r["source"] for r in preds])
     rng = np.random.default_rng(42)
     f1s = []
     for _ in range(5000):
-        idx = np.concatenate([np.where(repos == r)[0] for r in rng.choice(np.unique(repos), len(np.unique(repos)), replace=True)])
+        idx = np.concatenate(
+            [
+                np.where(repos == r)[0]
+                for r in rng.choice(
+                    np.unique(repos), len(np.unique(repos)), replace=True
+                )
+            ]
+        )
         yy, pp = y[idx], pred[idx]
-        tp = int(((yy == 1) & (pp == 1)).sum()); fp = int(((yy == 0) & (pp == 1)).sum()); fn = int(((yy == 1) & (pp == 0)).sum())
+        tp = int(((yy == 1) & (pp == 1)).sum())
+        fp = int(((yy == 0) & (pp == 1)).sum())
+        fn = int(((yy == 1) & (pp == 0)).sum())
         f1s.append(2 * tp / (2 * tp + fp + fn) if (2 * tp + fp + fn) else 0.0)
-    out["discovery"]["f1_cluster_bootstrap_95"] = [float(np.percentile(f1s, 2.5)), float(np.percentile(f1s, 97.5))]
+    out["discovery"]["f1_cluster_bootstrap_95"] = [
+        float(np.percentile(f1s, 2.5)),
+        float(np.percentile(f1s, 97.5)),
+    ]
 
     # ---- positive control / RL ------------------------------------------
     out["positive_control"] = load(A / "positive_control.json")["summary"]
@@ -225,14 +288,24 @@ def main():
     out["rl"] = rl
 
     (A / "final_stats.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
-    print(json.dumps({
-        "ranking_42": {k: v for k, v in r42.items() if k != "per_fold"},
-        "ranking_38": {k: v for k, v in r38.items() if k != "per_fold"},
-        "transparent": out["transparent_42"],
-        "zeroshot": out["zeroshot"],
-        "discovery": {k: v for k, v in out["discovery"].items() if k not in ("per_language", "risk_coverage", "contamination_corrected")},
-        "raw": out["raw_composition"],
-    }, indent=1))
+    print(
+        json.dumps(
+            {
+                "ranking_42": {k: v for k, v in r42.items() if k != "per_fold"},
+                "ranking_38": {k: v for k, v in r38.items() if k != "per_fold"},
+                "transparent": out["transparent_42"],
+                "zeroshot": out["zeroshot"],
+                "discovery": {
+                    k: v
+                    for k, v in out["discovery"].items()
+                    if k
+                    not in ("per_language", "risk_coverage", "contamination_corrected")
+                },
+                "raw": out["raw_composition"],
+            },
+            indent=1,
+        )
+    )
 
 
 if __name__ == "__main__":

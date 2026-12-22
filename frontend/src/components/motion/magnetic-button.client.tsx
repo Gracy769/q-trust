@@ -35,7 +35,8 @@ export function MagneticButton({
     const element = ref.current;
     if (!element) return;
     if (prefersReducedMotion()) return;
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches)
+      return;
 
     let cancelled = false;
     let detach: (() => void) | undefined;
@@ -45,9 +46,16 @@ export function MagneticButton({
         const { gsap } = await loadGsap();
         if (cancelled || ref.current !== element) return;
 
-        const xTo = gsap.quickTo(element, "x", { duration: 0.35, ease: "expo.out" });
-        const yTo = gsap.quickTo(element, "y", { duration: 0.35, ease: "expo.out" });
-        const clamp = (value: number) => Math.max(-strength, Math.min(strength, value));
+        const xTo = gsap.quickTo(element, "x", {
+          duration: 0.35,
+          ease: "expo.out",
+        });
+        const yTo = gsap.quickTo(element, "y", {
+          duration: 0.35,
+          ease: "expo.out",
+        });
+        const clamp = (value: number) =>
+          Math.max(-strength, Math.min(strength, value));
 
         const onMove = (event: PointerEvent) => {
           const rect = element.getBoundingClientRect();

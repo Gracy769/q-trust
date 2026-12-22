@@ -13,6 +13,7 @@ Usage:
     python -m qtrust_planner.eval_harness --model-path model.pt --n-graphs 1000 --seeds 42 43 44
     python -m qtrust_planner.eval_harness --model-path model_gpu_v3.pt --ood --enterprise --real-cbom
 """
+
 from __future__ import annotations
 
 import argparse
@@ -26,7 +27,11 @@ from typing import Any
 import torch
 
 from .benchmark import METRIC_KEYS, score_order
-from .data_generator import generate_dataset, generate_migration_graph, cbom_to_dependency_graph
+from .data_generator import (
+    generate_dataset,
+    generate_migration_graph,
+    cbom_to_dependency_graph,
+)
 
 try:
     from .model import MigrationGNN
@@ -45,7 +50,23 @@ def _load_model(path: Path):
         cfg = payload.get("model_config", {})
         is_v3 = cfg.get("hidden_dim") == 256 or cfg.get("embedding_dim") == 128
         if is_v3 and MigrationGNNv3 is not None:
-            m = MigrationGNNv3(**{k: v for k, v in cfg.items() if k in {"input_features","hidden_dim","embedding_dim","heads","dropout","use_centrality","variant","norm"}})
+            m = MigrationGNNv3(
+                **{
+                    k: v
+                    for k, v in cfg.items()
+                    if k
+                    in {
+                        "input_features",
+                        "hidden_dim",
+                        "embedding_dim",
+                        "heads",
+                        "dropout",
+                        "use_centrality",
+                        "variant",
+                        "norm",
+                    }
+                }
+            )
             m.load_state_dict(payload["model_state_dict"], strict=False)
             return m.eval(), payload
         elif MigrationGNN is not None:
@@ -84,41 +105,70 @@ def _aggregate_runs(runs: list[dict[str, float]]) -> dict[str, Any]:
         vals = sorted(r[k] for r in runs)
         median = statistics.median(vals)
         # IQR
-        q1 = vals[len(vals)//4] if len(vals) >= 4 else vals[0]
-        q3 = vals[3*len(vals)//4] if len(vals) >= 4 else vals[-1]
+        q1 = vals[len(vals) // 4] if len(vals) >= 4 else vals[0]
+        q3 = vals[3 * len(vals) // 4] if len(vals) >= 4 else vals[-1]
         iqr = q3 - q1
         mean = statistics.mean(vals)
         stdev = statistics.stdev(vals) if len(vals) > 1 else 0.0
-        out[k] = {"median": median, "iqr": iqr, "mean": mean, "stdev": stdev, "min": min(vals), "max": max(vals)}
+        out[k] = {
+            "median": median,
+            "iqr": iqr,
+            "mean": mean,
+            "stdev": stdev,
+            "min": min(vals),
+            "max": max(vals),
+        }
     out["n_runs"] = len(runs)
     return out
 
 
-def generate_suites(n_graphs: int = 1000, seed: int = 999, n_real_cbom: int | None = None) -> dict[str, Any]:
+def generate_suites(
+    n_graphs: int = 1000, seed: int = 999, n_real_cbom: int | None = None
+) -> dict[str, Any]:
     """Generate all evaluation suites deterministically from seed."""
     suites: dict[str, Any] = {}
     # In-dist canonical (last 15%)
     data = generate_dataset(n_graphs=n_graphs, seed=seed)
     n_train = int(0.85 * len(data))
     suites["in_dist"] = data[n_train:]
-    suites["in_dist_meta"] = {"n": len(suites["in_dist"]), "seed": seed, "n_graphs": n_graphs}
+    suites["in_dist_meta"] = {
+        "n": len(suites["in_dist"]),
+        "seed": seed,
+        "n_graphs": n_graphs,
+    }
 
     # OOD size — much larger graphs
     ood = []
     for i in range(max(50, n_graphs // 10)):
         n = [200, 300, 400, 500][i % 4]
         # deterministic but different sizes
-        ood.append(generate_migration_graph(n_assets=n, seed=seed + 10000 + i, enterprise_topology=False))
+        ood.append(
+            generate_migration_graph(
+                n_assets=n, seed=seed + 10000 + i, enterprise_topology=False
+            )
+        )
     suites["ood_size"] = ood
-    suites["ood_size_meta"] = {"n": len(ood), "sizes": "200-500", "desc": "size OOD (training was 20-100)"}
+    suites["ood_size_meta"] = {
+        "n": len(ood),
+        "sizes": "200-500",
+        "desc": "size OOD (training was 20-100)",
+    }
 
     # Enterprise topology
     ent = []
     for i in range(max(50, n_graphs // 10)):
         n = 50 if i % 2 == 0 else 120
-        ent.append(generate_migration_graph(n_assets=n, seed=seed + 20000 + i, enterprise_topology=True))
+        ent.append(
+            generate_migration_graph(
+                n_assets=n, seed=seed + 20000 + i, enterprise_topology=True
+            )
+        )
     suites["enterprise"] = ent
-    suites["enterprise_meta"] = {"n": len(ent), "topology": "layered L0->L1->L2", "desc": "enterprise DAG structure"}
+    suites["enterprise_meta"] = {
+        "n": len(ent),
+        "topology": "layered L0->L1->L2",
+        "desc": "enterprise DAG structure",
+    }
 
     # Real CBOMs if available
     real_graphs: list = []
@@ -135,8 +185,13 @@ def generate_suites(n_graphs: int = 1000, seed: int = 999, n_real_cbom: int | No
                     continue
                 try:
                     import json as _j
+
                     cbom = _j.loads(p.read_text())
-                    if "assets" in cbom and isinstance(cbom["assets"], list) and len(cbom["assets"]) > 0:
+                    if (
+                        "assets" in cbom
+                        and isinstance(cbom["assets"], list)
+                        and len(cbom["assets"]) > 0
+                    ):
                         g = cbom_to_dependency_graph(cbom, seed=seed)
                         real_graphs.append(g)
                 except Exception:
@@ -145,17 +200,45 @@ def generate_suites(n_graphs: int = 1000, seed: int = 999, n_real_cbom: int | No
     if not real_graphs:
         # Create synthetic but with host-affinity structure mimicking real CBOM
         for i in range(20):
-            cbom = {"assets": [
-                {"algorithm": "RSA-2048", "key_size": 2048, "criticality": "high", "pqc_ready": False, "host": "host-a"},
-                {"algorithm": "ECC-P256", "key_size": 256, "criticality": "critical", "pqc_ready": False, "host": "host-a"},
-                {"algorithm": "ML-KEM-512", "key_size": 512, "criticality": "low", "pqc_ready": True, "host": "host-b"},
-            ] * 7}
+            cbom = {
+                "assets": [
+                    {
+                        "algorithm": "RSA-2048",
+                        "key_size": 2048,
+                        "criticality": "high",
+                        "pqc_ready": False,
+                        "host": "host-a",
+                    },
+                    {
+                        "algorithm": "ECC-P256",
+                        "key_size": 256,
+                        "criticality": "critical",
+                        "pqc_ready": False,
+                        "host": "host-a",
+                    },
+                    {
+                        "algorithm": "ML-KEM-512",
+                        "key_size": 512,
+                        "criticality": "low",
+                        "pqc_ready": True,
+                        "host": "host-b",
+                    },
+                ]
+                * 7
+            }
             try:
-                real_graphs.append(cbom_to_dependency_graph(cbom, seed=seed + 30000 + i))
+                real_graphs.append(
+                    cbom_to_dependency_graph(cbom, seed=seed + 30000 + i)
+                )
             except Exception:
                 pass
     suites["real_cbom"] = real_graphs
-    suites["real_cbom_meta"] = {"n": len(real_graphs), "desc": "real CBOMs via cbom_to_dependency_graph" if real_graphs else "synthetic real-like"}
+    suites["real_cbom_meta"] = {
+        "n": len(real_graphs),
+        "desc": "real CBOMs via cbom_to_dependency_graph"
+        if real_graphs
+        else "synthetic real-like",
+    }
     return suites
 
 
@@ -204,7 +287,9 @@ def run_eval(
     data_hash = hashlib.sha256(f"{n_graphs}-{sorted(seeds)}".encode()).hexdigest()[:16]
     result = {
         "model_path": model_path,
-        "model_config": payload.get("model_config", {}) if isinstance(payload, dict) else {},
+        "model_config": payload.get("model_config", {})
+        if isinstance(payload, dict)
+        else {},
         "params": sum(p.numel() for p in model.parameters()),
         "device": str(dev),
         "data_hash": data_hash,
@@ -223,21 +308,35 @@ def main() -> None:
     parser.add_argument("--seeds", type=int, nargs="+", default=[42, 43, 44])
     parser.add_argument("--device", type=str, default=None)
     parser.add_argument("--json-out", type=str, default=None)
-    parser.add_argument("--suites", type=str, nargs="+", default=["in_dist","ood_size","enterprise","real_cbom"], help="suites to run")
+    parser.add_argument(
+        "--suites",
+        type=str,
+        nargs="+",
+        default=["in_dist", "ood_size", "enterprise", "real_cbom"],
+        help="suites to run",
+    )
     args = parser.parse_args()
 
-    result = run_eval(args.model_path, n_graphs=args.n_graphs, seeds=args.seeds, device=args.device, suites=args.suites)
+    result = run_eval(
+        args.model_path,
+        n_graphs=args.n_graphs,
+        seeds=args.seeds,
+        device=args.device,
+        suites=args.suites,
+    )
     print(json.dumps(result, indent=2))
     # Summary table
     print("\nSuite       | kendall median±IQR | top5 median | top10 median | n")
-    print("-"*70)
+    print("-" * 70)
     for suite, data in result["suites"].items():
         if "error" in data:
             print(f"{suite:12}| error: {data['error']}")
             continue
         k = data["kendall"]
         t5 = data["top5"]
-        print(f"{suite:12}| {k['median']:.4f} ±{k['iqr']:.4f} | {t5['median']:.3f}       | {data['top10']['median']:.3f}       | {data['n_runs']}")
+        print(
+            f"{suite:12}| {k['median']:.4f} ±{k['iqr']:.4f} | {t5['median']:.3f}       | {data['top10']['median']:.3f}       | {data['n_runs']}"
+        )
     if args.json_out:
         Path(args.json_out).write_text(json.dumps(result, indent=2))
         print(f"\nWritten to {args.json_out}")

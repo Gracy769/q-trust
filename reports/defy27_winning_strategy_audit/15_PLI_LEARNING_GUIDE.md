@@ -17,8 +17,8 @@ part of the finding's truth**.
 1. **Commit binding.** A result about "repo X, branch ref" drifts:
    branches move. Binding the resolved commit SHA (and engine +
    config hashes) into the anchored record makes "which code was
-   assessed" a checkable fact. *Alternative:* trust the scanner's
-   word — that's the failure mode. *Risk:* SHA resolution must be
+   assessed" a checkable fact. _Alternative:_ trust the scanner's
+   word — that's the failure mode. _Risk:_ SHA resolution must be
    the tarball's actual commit, not whatever the ref pointed at
    during a race.
 2. **Hash chains & Merkle roots.** Each evidence record hashes the

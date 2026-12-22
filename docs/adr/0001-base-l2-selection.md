@@ -18,14 +18,14 @@ config flag (`QTRUST_USE_MAINNET`) for Base mainnet (8453).
 
 Consequences:
 
-* Gas costs are orders of magnitude below L1; gasless-relay economics work
+- Gas costs are orders of magnitude below L1; gasless-relay economics work
   even at testnet scale.
-* OP-stack security (inherited from Ethereum via fault proofs) instead of a
+- OP-stack security (inherited from Ethereum via fault proofs) instead of a
   sidechain's validator set.
-* Coinbase ecosystem alignment gives credible vendor/enterprise reach.
-* EAS predeploys exist on both Base networks out of the box, which the schema
+- Coinbase ecosystem alignment gives credible vendor/enterprise reach.
+- EAS predeploys exist on both Base networks out of the box, which the schema
   registration script relies on.
-* L2 sequencer decentralization is still maturing; reorg handling in the
+- L2 sequencer decentralization is still maturing; reorg handling in the
   indexer assumes shallow reorgs (see the confirmations window).
-* All tooling (Foundry, viem, Basescan verification) treats it as a standard
+- All tooling (Foundry, viem, Basescan verification) treats it as a standard
   EVM chain — no bespoke infra.

@@ -58,14 +58,14 @@ rule-based fallback when no trained checkpoint is present).
 
 ## Subsystems
 
-| Subsystem | Responsibility | Key tech |
-| --- | --- | --- |
+| Subsystem    | Responsibility                                                                                                                                                             | Key tech                                                                                           |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | `contracts/` | 11 registries — Vendor, Asset, Schema, Evidence, Audit, Migration, TrustAnchor, RevocationAnchor, ComplianceAttestation, PolicyCommitment, Governance — under UUPS proxies | Solidity 0.8.24, OpenZeppelin UUPS + AccessControl, 7-day `TimelockController` (ADR-0003), Foundry |
-| `inspector/` | Crypto discovery, risk scoring, compliance evaluation, HNDL exposure analysis | Python, Typer CLI (`crypto-inspector`), `cryptography`, CycloneDX 1.7, SARIF 2.1 |
-| `planner/` | Migration priority & feasibility from CBOM graphs | FastAPI, PyTorch Geometric GCN (`MigrationGNN`), RL agent, rule-based fallback |
-| `backend/` | Verification API, gasless relayer, event indexer, webhooks | Fastify 5, viem `watchEvent`, Postgres, Redis, Sentry, Prometheus |
-| `sdk/` | Python client for the whole protocol | Web3.py, Pydantic models (`CBOM`, `AssetRecord`, …), multi-provider IPFS pinning, W3C VC/DID |
-| `frontend/` | Org dashboard, vendor explorer, public asset verification | Next.js, React 19, Tailwind CSS, wagmi/RainbowKit |
+| `inspector/` | Crypto discovery, risk scoring, compliance evaluation, HNDL exposure analysis                                                                                              | Python, Typer CLI (`crypto-inspector`), `cryptography`, CycloneDX 1.7, SARIF 2.1                   |
+| `planner/`   | Migration priority & feasibility from CBOM graphs                                                                                                                          | FastAPI, PyTorch Geometric GCN (`MigrationGNN`), RL agent, rule-based fallback                     |
+| `backend/`   | Verification API, gasless relayer, event indexer, webhooks                                                                                                                 | Fastify 5, viem `watchEvent`, Postgres, Redis, Sentry, Prometheus                                  |
+| `sdk/`       | Python client for the whole protocol                                                                                                                                       | Web3.py, Pydantic models (`CBOM`, `AssetRecord`, …), multi-provider IPFS pinning, W3C VC/DID       |
+| `frontend/`  | Org dashboard, vendor explorer, public asset verification                                                                                                                  | Next.js, React 19, Tailwind CSS, wagmi/RainbowKit                                                  |
 
 ## Design decisions
 

@@ -59,10 +59,22 @@ __all__ = [
 
 __version__: str = "1.0.0-discovery"
 SUPPORTED_LANGUAGES: List[str] = [
-    "python", "java", "c", "cpp", "rust", "go",
-    "javascript", "typescript", "csharp", "kotlin",
-    "swift", "php", "solidity", "shell",
+    "python",
+    "java",
+    "c",
+    "cpp",
+    "rust",
+    "go",
+    "javascript",
+    "typescript",
+    "csharp",
+    "kotlin",
+    "swift",
+    "php",
+    "solidity",
+    "shell",
 ]
+
 
 @dataclass
 class DiscoveryStats:
@@ -106,11 +118,19 @@ if __name__ == "__main__":
         det = CryptoCodeDetector(seed=42)  # type: ignore
         snippet = "import hashlib; hashlib.sha256(b'demo')"
         res = det.predict(snippet, language="python")  # type: ignore
-        print(f"\n[CryptoCodeDetector] snippet -> is_crypto={res.is_crypto} algo={res.algorithm} conf={res.confidence:.2f}")
+        print(
+            f"\n[CryptoCodeDetector] snippet -> is_crypto={res.is_crypto} algo={res.algorithm} conf={res.confidence:.2f}"
+        )
         print(f"  explanation: {res.explanation}")
     if AlgorithmPurposeClassifier is not None:
         clf = AlgorithmPurposeClassifier(seed=42)  # type: ignore
         clf.train()  # type: ignore
-        for algo, ctx in [("RSA", "private_key.sign(data)"), ("ECDH", "derive shared secret"), ("AES-256", "encrypt plaintext")]:
+        for algo, ctx in [
+            ("RSA", "private_key.sign(data)"),
+            ("ECDH", "derive shared secret"),
+            ("AES-256", "encrypt plaintext"),
+        ]:
             pr = clf.predict(algo, context=ctx)  # type: ignore
-            print(f"[AlgorithmPurposeClassifier] {algo:12s} ctx={ctx:25s} -> {pr.purpose.value} conf={pr.confidence:.2f}")
+            print(
+                f"[AlgorithmPurposeClassifier] {algo:12s} ctx={ctx:25s} -> {pr.purpose.value} conf={pr.confidence:.2f}"
+            )

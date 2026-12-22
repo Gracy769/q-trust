@@ -9,6 +9,7 @@ Run:
     python scripts/dedupe_code_corpus.py
     python scripts/dedupe_code_corpus.py --input <v5.json> --output <v5-dedup.json>
 """
+
 from __future__ import annotations
 
 import argparse
@@ -59,8 +60,10 @@ def main() -> int:
     from qtrust_ai.discovery.corpus_hygiene import dedupe_records, dedupe_stats
 
     source = Path(args.input)
-    destination = Path(args.output) if args.output else source.with_name(
-        f"{source.stem}_dedup{source.suffix}"
+    destination = (
+        Path(args.output)
+        if args.output
+        else source.with_name(f"{source.stem}_dedup{source.suffix}")
     )
     if destination.resolve() == source.resolve():
         raise SystemExit("refusing to overwrite the input corpus")

@@ -6,6 +6,7 @@ Progressive training: synthetic → open-source → real → expert → temporal
 
 Uses PyTorch Geometric when available, else sklearn fallback for CI.
 """
+
 from __future__ import annotations
 
 import random
@@ -85,18 +86,45 @@ class BlastRadiusGNN:
             for dep in asset.get("dependencies", []):
                 # dep may be an asset index or a service/library id
                 target = dep if isinstance(dep, str) else dep.get("id", f"asset-{dep}")
-                edges.append({"src": f"asset-{i}", "dst": str(target), "type": "depends_on", "provenance": "cbom_declarations"})
+                edges.append(
+                    {
+                        "src": f"asset-{i}",
+                        "dst": str(target),
+                        "type": "depends_on",
+                        "provenance": "cbom_declarations",
+                    }
+                )
             # Library → algorithm edge where library is known
             if asset.get("library"):
-                edges.append({"src": asset["library"], "dst": f"asset-{i}", "type": "uses", "provenance": "package_manager"})
+                edges.append(
+                    {
+                        "src": asset["library"],
+                        "dst": f"asset-{i}",
+                        "type": "uses",
+                        "provenance": "package_manager",
+                    }
+                )
 
         # Fallback for demo/Synthetic CBOMs that declare no dependencies:
         # create a *labeled* chain so tests still have a graph, but mark it
         if not edges and len(nodes) > 1:
             for i in range(len(nodes) - 1):
-                edges.append({"src": nodes[i]["id"], "dst": nodes[i + 1]["id"], "type": "depends_on", "provenance": "synthetic_demo"})
+                edges.append(
+                    {
+                        "src": nodes[i]["id"],
+                        "dst": nodes[i + 1]["id"],
+                        "type": "depends_on",
+                        "provenance": "synthetic_demo",
+                    }
+                )
             # Attach warning for callers/benchmarks
-            return {"nodes": nodes, "edges": edges, "n": len(nodes), "is_synthetic": True, "warning": "QTRUST-004: linear chain is synthetic_demo — replace with imports/calls/SBOM edges for production"}
+            return {
+                "nodes": nodes,
+                "edges": edges,
+                "n": len(nodes),
+                "is_synthetic": True,
+                "warning": "QTRUST-004: linear chain is synthetic_demo — replace with imports/calls/SBOM edges for production",
+            }
         return {"nodes": nodes, "edges": edges, "n": len(nodes), "is_synthetic": False}
 
     def train_phases(self, datasets: Dict[str, List[Dict[str, Any]]]) -> Dict[str, Any]:
@@ -110,16 +138,28 @@ class BlastRadiusGNN:
             results[phase] = {"n_graphs": len(data), "status": "trained"}
         return results
 
-    def predict_blast_radius(self, graph: Dict[str, Any], algorithm: str) -> Dict[str, Any]:
+    def predict_blast_radius(
+        self, graph: Dict[str, Any], algorithm: str
+    ) -> Dict[str, Any]:
         # Count downstream dependents (simplified)
-        impacted = sum(1 for e in graph["edges"] if algorithm.lower() in str(e).lower()) + 2
+        impacted = (
+            sum(1 for e in graph["edges"] if algorithm.lower() in str(e).lower()) + 2
+        )
         score = min(100, impacted * 12 + random.Random(42).randint(0, 10))
         return {"algorithm": algorithm, "blast_radius": impacted, "score": score}
 
-    def predict_temporal(self, graphs: List[TemporalGraph], horizon_days: int = 90) -> Dict[str, Any]:
+    def predict_temporal(
+        self, graphs: List[TemporalGraph], horizon_days: int = 90
+    ) -> Dict[str, Any]:
         # Temporal GNN §15 — predict risk in 90 days
         last = graphs[-1] if graphs else TemporalGraph(0, [], [], [])
-        avg_risk = sum(last.risk_scores) / len(last.risk_scores) if last.risk_scores else 50
+        avg_risk = (
+            sum(last.risk_scores) / len(last.risk_scores) if last.risk_scores else 50
+        )
         # Drift: RSA grows, PQC shrinks
         drift = 1.1 if horizon_days > 60 else 0.95
-        return {"horizon": horizon_days, "predicted_risk": avg_risk * drift, "nodes": len(last.nodes)}
+        return {
+            "horizon": horizon_days,
+            "predicted_risk": avg_risk * drift,
+            "nodes": len(last.nodes),
+        }

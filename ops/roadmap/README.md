@@ -5,14 +5,14 @@ This is an operating plan synthesised from two simulated-advisor reviews
 (`Q-Trust-Startup-Verdict.md`, `hackathon/Q-Trust-Council-Verdict.md`); their
 scores are decision inputs, not endorsements or demand evidence.
 
-| File | Use |
-|---|---|
-| `90-DAY-PLAN.md` | Phases, gates, decision rules, weekly review, first 72 hours |
-| `dashboard.html` | Live tracker: 11 engineering items, KPIs, phases, gate status. Saves to browser storage |
-| `OFFER-VALIDITY-REPORT.md` | The $15,000 one-page offer to send |
-| `PROSPECTS.csv` | 20-slot pipeline: segment allocation, buyer role, stage |
-| `PUBLISHING-CALENDAR.md` | 12 weekly artifacts and the evidence each needs |
-| `KPI-TRACKER.md` | Targets, actuals, weekly log |
+| File                       | Use                                                                                     |
+| -------------------------- | --------------------------------------------------------------------------------------- |
+| `90-DAY-PLAN.md`           | Phases, gates, decision rules, weekly review, first 72 hours                            |
+| `dashboard.html`           | Live tracker: 11 engineering items, KPIs, phases, gate status. Saves to browser storage |
+| `OFFER-VALIDITY-REPORT.md` | The $15,000 one-page offer to send                                                      |
+| `PROSPECTS.csv`            | 20-slot pipeline: segment allocation, buyer role, stage                                 |
+| `PUBLISHING-CALENDAR.md`   | 12 weekly artifacts and the evidence each needs                                         |
+| `KPI-TRACKER.md`           | Targets, actuals, weekly log                                                            |
 
 Engineering checks that support Phase 1:
 

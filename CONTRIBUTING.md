@@ -28,16 +28,16 @@ cp frontend/.env.example frontend/.env.local   # required by `next build`
 
 ## Monorepo map
 
-| Directory | What it is | Build/test tooling |
-| --- | --- | --- |
-| `contracts/` | 11 UUPS registries + timelock governance on Base L2 | Foundry (`forge`) |
-| `backend/` | Fastify 5 verification API, EIP-712 relayer, viem indexer | npm, TypeScript, vitest |
-| `frontend/` | Next.js dashboard & public verify pages | npm, vitest, Playwright |
-| `inspector/` | `crypto-inspector` PQC scanner CLI (CycloneDX 1.7, SARIF) | pip, pytest |
-| `sdk/` | `qtrust-sdk` — on-chain client, trust/VC/DID engines | pip, pytest, ruff, mypy |
-| `planner/` | FastAPI + PyTorch Geometric migration planner | pip, pytest |
-| `docs/` + `mkdocs.yml` | current docs site | mkdocs-material |
-| `docs-v2/` | staged VitePress next-gen docs | npm, VitePress |
+| Directory              | What it is                                                | Build/test tooling      |
+| ---------------------- | --------------------------------------------------------- | ----------------------- |
+| `contracts/`           | 11 UUPS registries + timelock governance on Base L2       | Foundry (`forge`)       |
+| `backend/`             | Fastify 5 verification API, EIP-712 relayer, viem indexer | npm, TypeScript, vitest |
+| `frontend/`            | Next.js dashboard & public verify pages                   | npm, vitest, Playwright |
+| `inspector/`           | `crypto-inspector` PQC scanner CLI (CycloneDX 1.7, SARIF) | pip, pytest             |
+| `sdk/`                 | `qtrust-sdk` — on-chain client, trust/VC/DID engines      | pip, pytest, ruff, mypy |
+| `planner/`             | FastAPI + PyTorch Geometric migration planner             | pip, pytest             |
+| `docs/` + `mkdocs.yml` | current docs site                                         | mkdocs-material         |
+| `docs-v2/`             | staged VitePress next-gen docs                            | npm, VitePress          |
 
 ## Development environment per subsystem
 
@@ -90,12 +90,12 @@ Postgres, Redis, planner, Prometheus, Alertmanager, Grafana):
 Every PR is expected to keep the suite green for the subsystems it touches,
 and to **add tests for new behavior**:
 
-| Subsystem | Expectation |
-| --- | --- |
-| Contracts | `forge test -vvv` passes; invariant suite runs under `fail_on_revert=true` (runs=1000, depth=100); new registry functions need invariant + fuzz coverage |
-| Backend | `vitest run` + `npm run typecheck` pass; new endpoints get TypeBox-validated schemas + tests |
-| Frontend | `vitest run` passes; user-visible components get component tests; flows that touch wallet/API get Playwright coverage |
-| Inspector / SDK / Planner | `pytest` passes; bug fixes should include a regression test; SDK ships Hypothesis property tests (CI runs a 1000-example profile) |
+| Subsystem                 | Expectation                                                                                                                                              |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Contracts                 | `forge test -vvv` passes; invariant suite runs under `fail_on_revert=true` (runs=1000, depth=100); new registry functions need invariant + fuzz coverage |
+| Backend                   | `vitest run` + `npm run typecheck` pass; new endpoints get TypeBox-validated schemas + tests                                                             |
+| Frontend                  | `vitest run` passes; user-visible components get component tests; flows that touch wallet/API get Playwright coverage                                    |
+| Inspector / SDK / Planner | `pytest` passes; bug fixes should include a regression test; SDK ships Hypothesis property tests (CI runs a 1000-example profile)                        |
 
 ## Measured-claims policy
 
@@ -123,7 +123,7 @@ claim, not the reader's expectations.
   variables (`.env.example` documents them).
 - **All admin operations go through timelock governance. No bypasses.**
 - Report vulnerabilities via GitHub private vulnerability reporting
-  (Security tab → *Report a vulnerability*) — see [SECURITY.md](SECURITY.md).
+  (Security tab → _Report a vulnerability_) — see [SECURITY.md](SECURITY.md).
   Never open public issues for security bugs.
 - Run `npm audit` and `pip audit` before submitting security-sensitive
   changes (CI already does `npm audit --audit-level=high`).

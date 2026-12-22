@@ -32,16 +32,16 @@ Vercel                         Render (oregon)
 
 ## 0. Prerequisites
 
-| Item | Requirement |
-|---|---|
-| Deployer EOA | >= 0.01 ETH on Base Sepolia (0.03 recommended) |
-| Relayer EOA | >= 0.005 ETH on Base Sepolia; must be a **different** key |
-| RPC | HTTPS endpoint. Public `https://sepolia.base.org` works but is rate-limited; use Alchemy/QuickNode for production |
-| WalletConnect | Project ID from https://cloud.walletconnect.com |
-| Render | Workspace + API key, or dashboard access |
-| Vercel | Account (CLI or dashboard) |
-| Domain | One apex/root domain; this runbook uses `app.<domain>` and `api.<domain>` |
-| Local tools | Docker Desktop, Node 20+, PowerShell 7, Git |
+| Item          | Requirement                                                                                                       |
+| ------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Deployer EOA  | >= 0.01 ETH on Base Sepolia (0.03 recommended)                                                                    |
+| Relayer EOA   | >= 0.005 ETH on Base Sepolia; must be a **different** key                                                         |
+| RPC           | HTTPS endpoint. Public `https://sepolia.base.org` works but is rate-limited; use Alchemy/QuickNode for production |
+| WalletConnect | Project ID from https://cloud.walletconnect.com                                                                   |
+| Render        | Workspace + API key, or dashboard access                                                                          |
+| Vercel        | Account (CLI or dashboard)                                                                                        |
+| Domain        | One apex/root domain; this runbook uses `app.<domain>` and `api.<domain>`                                         |
+| Local tools   | Docker Desktop, Node 20+, PowerShell 7, Git                                                                       |
 
 Faucets: https://www.alchemy.com/faucets/base-sepolia,
 https://faucet.circle.com, https://www.coinbase.com/faucets/base-ethereum-goerli-sepolia-faucet
@@ -164,10 +164,10 @@ and paste the same variables for Production + Preview.
 
 ## 5. DNS
 
-| Record | Name | Value |
-|---|---|---|
-| CNAME | `app` | `cname.vercel-dns.com` |
-| CNAME | `api` | the Render service hostname |
+| Record | Name  | Value                       |
+| ------ | ----- | --------------------------- |
+| CNAME  | `app` | `cname.vercel-dns.com`      |
+| CNAME  | `api` | the Render service hostname |
 
 Add both custom domains in the Vercel/Render dashboards and wait for TLS.
 
@@ -207,15 +207,15 @@ appears in the dashboard.
 
 ## Cost sketch (Render starter + Vercel hobby)
 
-| Resource | Plan | Approx |
-|---|---|---|
-| Backend web service | Starter | $7/mo |
-| Planner private service | Starter | $7/mo |
-| Postgres | Starter | $7/mo |
-| Redis/Key Value | Starter | $3-7/mo |
-| Evidence disk 1 GB | - | ~$0.25/mo |
-| Vercel | Hobby | $0 |
-| Base Sepolia gas | - | testnet ETH |
+| Resource                | Plan    | Approx      |
+| ----------------------- | ------- | ----------- |
+| Backend web service     | Starter | $7/mo       |
+| Planner private service | Starter | $7/mo       |
+| Postgres                | Starter | $7/mo       |
+| Redis/Key Value         | Starter | $3-7/mo     |
+| Evidence disk 1 GB      | -       | ~$0.25/mo   |
+| Vercel                  | Hobby   | $0          |
+| Base Sepolia gas        | -       | testnet ETH |
 
 Free Render plans can be substituted for a demo, but free web services sleep,
 free Postgres expires, and private services/disks require paid plans.

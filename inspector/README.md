@@ -74,12 +74,12 @@ jobs:
   crypto-gate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7  # pin a SHA in your own workflow
+      - uses: actions/checkout@v7 # pin a SHA in your own workflow
       - uses: humoge7502/q-trust@main
         with:
           path: .
-          threshold: high        # critical|high|medium
-          advisory-only: true    # tripped gate never fails the job
+          threshold: high # critical|high|medium
+          advisory-only: true # tripped gate never fails the job
           upload-cbom: true
 ```
 

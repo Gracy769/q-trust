@@ -10,6 +10,7 @@ Usage:
 Output (single JSON object on stdout):
     {"findings": [ {...}, ... ]}
 """
+
 from __future__ import annotations
 
 import argparse
@@ -47,7 +48,9 @@ def _ensure_qtrust_inspector_importable() -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run a Q-Trust inspector scan and emit JSON.")
+    parser = argparse.ArgumentParser(
+        description="Run a Q-Trust inspector scan and emit JSON."
+    )
     parser.add_argument(
         "--scan-type",
         choices=["source", "manifests", "full"],
@@ -74,7 +77,11 @@ def main() -> int:
         print(json.dumps({"error": "--path must be an absolute directory"}))
         return 2
     if not scan_root.is_dir():
-        print(json.dumps({"error": f"path does not exist or is not a directory: {args.path}"}))
+        print(
+            json.dumps(
+                {"error": f"path does not exist or is not a directory: {args.path}"}
+            )
+        )
         return 2
 
     try:
@@ -109,6 +116,7 @@ def main() -> int:
                 findings.append(finding.model_dump())
         if args.scan_type == "full" and args.binaries:
             from qtrust_inspector.binary_scanner import scan_binaries_in_directory
+
             for finding in scan_binaries_in_directory(str(scan_root)):
                 findings.append(finding.model_dump())
     except Exception as exc:  # noqa: BLE001 - surface any scan failure as JSON

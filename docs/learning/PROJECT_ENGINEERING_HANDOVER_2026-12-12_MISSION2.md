@@ -20,30 +20,30 @@ no architecture was replaced.
 
 ## C. Technology Stack — Complete Inventory (changes only; rest as Mission-1 §C)
 
-| Technology | Version | Purpose | Where Used | Why Selected |
-|---|---|---|---|---|
-| Next.js | **16.5.1** (was 16.4.3) | Frontend framework | `frontend/` | 0 npm advisories; gate-cleared |
-| React | 19.3.1 | UI runtime | frontend | unchanged; peer-satisfies Next 16.5 |
-| NodeNext proxy CSP | `frontend/src/proxy.ts` | Nonce CSP tier | dynamic routes | TD-18 narrowed (§02) |
-| Foundry/forge | local toolchain | Solidity tests | `contracts/` | 225/225 |
-| OpenZeppelin | vendored v5.7.0 | UUPS/timelock/access | contracts | SHA-pinned submodules |
+| Technology         | Version                 | Purpose              | Where Used     | Why Selected                        |
+| ------------------ | ----------------------- | -------------------- | -------------- | ----------------------------------- |
+| Next.js            | **16.5.1** (was 16.4.3) | Frontend framework   | `frontend/`    | 0 npm advisories; gate-cleared      |
+| React              | 19.3.1                  | UI runtime           | frontend       | unchanged; peer-satisfies Next 16.5 |
+| NodeNext proxy CSP | `frontend/src/proxy.ts` | Nonce CSP tier       | dynamic routes | TD-18 narrowed (§02)                |
+| Foundry/forge      | local toolchain         | Solidity tests       | `contracts/`   | 225/225                             |
+| OpenZeppelin       | vendored v5.7.0         | UUPS/timelock/access | contracts      | SHA-pinned submodules               |
 
 ## D. Implementation Report (Mission-2 deltas)
 
-| ID | What | Severity | Status |
-|---|---|---|---|
-| ABI | Regenerated bindings (CI gate was red) | CI-blocking | ✅ `7bef81d` |
-| Next 16.5.1 | 7 Nov-2026 advisories resolved | Moderate ×7 | ✅ `fadada8` |
-| Deps | cross-spawn critical eliminated | Critical | ✅ `d14664b` |
-| TD-18 | Nonce CSP dynamic tier; proxy owns CSP | Hardening | ✅ `2752774` (static residual documented) |
-| G-2 | scheduleUpgrade allowlist + UUPS probe | High (precondition: proposer) | ✅ `3ad0d79` |
-| G-4 | RevocationAnchor one-shot registration | High (precondition: timelocked admin) | ✅ `3ad0d79` |
-| G-3 | DEV_GRANTEE chainid guard in code | Medium | ✅ `3ad0d79` |
-| G-5 | IPv6 canonical checks + port 443 pin, both twins | High (SSRF) | ✅ `3ad0d79` |
-| G-6 | Passport key file 0600 | Medium | ✅ `29591ee` |
-| G-7 | did:web percent-decode + traversal reject | Medium | ✅ `29591ee` |
-| G-8 | Per-route limits on public-compute | Low-Med | ✅ `251c039` |
-| G-9/G-10 | Honest 503 + frontend state for unconfigured registries | Medium (info leak + UX lie) | ✅ `5d183dd` |
+| ID          | What                                                    | Severity                              | Status                                    |
+| ----------- | ------------------------------------------------------- | ------------------------------------- | ----------------------------------------- |
+| ABI         | Regenerated bindings (CI gate was red)                  | CI-blocking                           | ✅ `7bef81d`                              |
+| Next 16.5.1 | 7 Nov-2026 advisories resolved                          | Moderate ×7                           | ✅ `fadada8`                              |
+| Deps        | cross-spawn critical eliminated                         | Critical                              | ✅ `d14664b`                              |
+| TD-18       | Nonce CSP dynamic tier; proxy owns CSP                  | Hardening                             | ✅ `2752774` (static residual documented) |
+| G-2         | scheduleUpgrade allowlist + UUPS probe                  | High (precondition: proposer)         | ✅ `3ad0d79`                              |
+| G-4         | RevocationAnchor one-shot registration                  | High (precondition: timelocked admin) | ✅ `3ad0d79`                              |
+| G-3         | DEV_GRANTEE chainid guard in code                       | Medium                                | ✅ `3ad0d79`                              |
+| G-5         | IPv6 canonical checks + port 443 pin, both twins        | High (SSRF)                           | ✅ `3ad0d79`                              |
+| G-6         | Passport key file 0600                                  | Medium                                | ✅ `29591ee`                              |
+| G-7         | did:web percent-decode + traversal reject               | Medium                                | ✅ `29591ee`                              |
+| G-8         | Per-route limits on public-compute                      | Low-Med                               | ✅ `251c039`                              |
+| G-9/G-10    | Honest 503 + frontend state for unconfigured registries | Medium (info leak + UX lie)           | ✅ `5d183dd`                              |
 
 ## E. Development History
 
@@ -53,22 +53,22 @@ rebase. Full real history: `git log --oneline fix/audit-improvements-2026-12-12`
 
 ## F. Issues, Bugs and Debugging Report
 
-| Issue | Root Cause | Fix | Verification | Status |
-|---|---|---|---|---|
-| ABI drift red CI | bindings not regenerated after governance change | regen (idempotent) | CI gate green | FIXED |
-| Next build gate 16.4.3 | 7 advisories ≤16.4.4 | 16.5.1 | bulk API 0; build rc=0 | FIXED |
-| cross-spawn critical | eslint chain 7.1.0 | audit fix → 7.1.2 | audit 0 crit/high | FIXED |
-| `unsafe-inline` everywhere | headers() CSP can't nonce | proxy two-tier nonce | headers + browser hydration | NARROWED (static residual) |
-| scheduleUpgrade any-proxy/impl | no allowlist/probe | G-2 | forge +4 tests | FIXED |
-| Revocation rollback | registerIssuer overwrite | G-4 | forge +2 tests | FIXED |
-| IPv6 prefix evasion | string matching | expand+numeric (G-5) | +13 tests, edge battery | FIXED |
-| Port-scan oracle | honored URL ports | pin 443 (G-5) | tests both twins | FIXED |
-| Key file world-readable | default umask | os.open 0600 (G-6) | code + parse | FIXED |
-| DID traversal | no decode/validate | G-7 | pytest +5 | FIXED |
-| 500 + viem dump on /v | 0x0 sentinel unguarded | 503 (G-9) + UI state (G-10) | curl + browser + test | FIXED |
-| Docker builds unverified | daemon down; no PR job | documented | static audit | BLOCKED (owner) |
-| On-chain state unknown | no artifacts | documented | — | BLOCKED (owner manifest) |
-| Deployer PROPOSER retention | ctor grant never renounced | prepared design | — | OWNER ACTION |
+| Issue                          | Root Cause                                       | Fix                         | Verification                | Status                     |
+| ------------------------------ | ------------------------------------------------ | --------------------------- | --------------------------- | -------------------------- |
+| ABI drift red CI               | bindings not regenerated after governance change | regen (idempotent)          | CI gate green               | FIXED                      |
+| Next build gate 16.4.3         | 7 advisories ≤16.4.4                             | 16.5.1                      | bulk API 0; build rc=0      | FIXED                      |
+| cross-spawn critical           | eslint chain 7.1.0                               | audit fix → 7.1.2           | audit 0 crit/high           | FIXED                      |
+| `unsafe-inline` everywhere     | headers() CSP can't nonce                        | proxy two-tier nonce        | headers + browser hydration | NARROWED (static residual) |
+| scheduleUpgrade any-proxy/impl | no allowlist/probe                               | G-2                         | forge +4 tests              | FIXED                      |
+| Revocation rollback            | registerIssuer overwrite                         | G-4                         | forge +2 tests              | FIXED                      |
+| IPv6 prefix evasion            | string matching                                  | expand+numeric (G-5)        | +13 tests, edge battery     | FIXED                      |
+| Port-scan oracle               | honored URL ports                                | pin 443 (G-5)               | tests both twins            | FIXED                      |
+| Key file world-readable        | default umask                                    | os.open 0600 (G-6)          | code + parse                | FIXED                      |
+| DID traversal                  | no decode/validate                               | G-7                         | pytest +5                   | FIXED                      |
+| 500 + viem dump on /v          | 0x0 sentinel unguarded                           | 503 (G-9) + UI state (G-10) | curl + browser + test       | FIXED                      |
+| Docker builds unverified       | daemon down; no PR job                           | documented                  | static audit                | BLOCKED (owner)            |
+| On-chain state unknown         | no artifacts                                     | documented                  | —                           | BLOCKED (owner manifest)   |
+| Deployer PROPOSER retention    | ctor grant never renounced                       | prepared design             | —                           | OWNER ACTION               |
 
 ## G. Testing and Quality Assurance
 

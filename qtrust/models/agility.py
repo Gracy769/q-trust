@@ -9,6 +9,7 @@ Output: Agility Score 0-100. Aligns with NIST crypto-agility direction.
 
 Higher agility → lower migration cost / faster rollout.
 """
+
 from __future__ import annotations
 
 from typing import Any, Dict
@@ -30,4 +31,8 @@ def agility_score(features: Dict[str, Any]) -> Dict[str, Any]:
         score += 10
     score = max(0, min(100, score))
     level = "HIGH" if score >= 80 else "MEDIUM" if score >= 50 else "LOW"
-    return {"agility": score, "level": level, "rationale": "central KMS + abstraction → high agility"}
+    return {
+        "agility": score,
+        "level": level,
+        "rationale": "central KMS + abstraction → high agility",
+    }

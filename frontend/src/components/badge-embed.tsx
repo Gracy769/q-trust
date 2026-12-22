@@ -63,10 +63,12 @@ export function BadgeEmbed({
   return (
     <section className="mt-6 rounded-xl border border-border bg-white p-6 shadow-sm">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold text-slate-800">Share this proof</h2>
+        <h2 className="text-lg font-semibold text-slate-800">
+          Share this proof
+        </h2>
         <p className="text-sm text-muted-foreground">
-          Embed a live badge that reflects this attestation&rsquo;s current on-chain status — it
-          updates itself, no re-paste required.
+          Embed a live badge that reflects this attestation&rsquo;s current
+          on-chain status — it updates itself, no re-paste required.
         </p>
       </div>
 

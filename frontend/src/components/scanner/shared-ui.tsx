@@ -46,10 +46,14 @@ export function Panel({
           <h2 className="mt-1.5 text-lg font-semibold tracking-[-0.03em] text-foreground">
             {title}
           </h2>
-          <p className="mt-1.5 max-w-xl text-micro leading-5 text-muted-foreground">{copy}</p>
+          <p className="mt-1.5 max-w-xl text-micro leading-5 text-muted-foreground">
+            {copy}
+          </p>
         </div>
         {aside ? (
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">{aside}</div>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            {aside}
+          </div>
         ) : null}
       </div>
       <div className="px-5 py-5 sm:px-6">{children}</div>
@@ -59,8 +63,21 @@ export function Panel({
 
 export function Spinner() {
   return (
-    <svg className="h-4 w-4 animate-spin text-current" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+    <svg
+      className="h-4 w-4 animate-spin text-current"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <circle
+        className="opacity-25"
+        cx="12"
+        cy="12"
+        r="10"
+        stroke="currentColor"
+        strokeWidth="4"
+      />
       <path
         className="opacity-75"
         fill="currentColor"
@@ -77,6 +94,8 @@ export function Spinner() {
  */
 export function SurfaceEyebrow({ index }: { index: string }) {
   return (
-    <p className="font-mono text-label uppercase tracking-[0.22em] text-muted-foreground">{index}</p>
+    <p className="font-mono text-label uppercase tracking-[0.22em] text-muted-foreground">
+      {index}
+    </p>
   );
 }

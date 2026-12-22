@@ -40,6 +40,7 @@ would make large groups look even cheaper.
 
 Output: paper/analysis/labelling_efficiency.json
 """
+
 from __future__ import annotations
 
 import json
@@ -62,8 +63,10 @@ def load_estates():
             continue
         with open(os.path.join(CBOM_DIR, fn), encoding="utf-8") as f:
             d = json.load(f)
-        ks = [int(a.get("key_size") if a.get("key_size") is not None else DEFAULT_KEY)
-              for a in d.get("assets", [])]
+        ks = [
+            int(a.get("key_size") if a.get("key_size") is not None else DEFAULT_KEY)
+            for a in d.get("assets", [])
+        ]
         if ks:
             estates.append((fn, ks))
     return estates
@@ -84,8 +87,15 @@ def stats(groups):
     # d == 0 means the target has no distinguishable pairs: the rank metric is
     # undefined and the "ceiling 1.0" convention is vacuous, not evidence of a
     # perfect evaluation. Flag it so it is never reported as saturation.
-    return dict(n=n, n0=n0, d=d, tied=tied, ceiling=ceiling,
-                groups=list(groups), degenerate=(d == 0))
+    return dict(
+        n=n,
+        n0=n0,
+        d=d,
+        tied=tied,
+        ceiling=ceiling,
+        groups=list(groups),
+        degenerate=(d == 0),
+    )
 
 
 # ------------------------------------------------------------------- label policies
@@ -112,13 +122,19 @@ def policy_greedy_largest(groups, target_ceiling):
             break
         dd = split_delta(m)
         a, b = m // 2, m - (m // 2)
-        g[idx:idx + 1] = [a, b]
+        g[idx : idx + 1] = [a, b]
         labels += m
-        steps.append(dict(group_size=m, delta_d=dd, labels=m,
-                          efficiency=dd / m if m else 0.0))
-    return dict(labels=labels, ceiling=stats(g)["ceiling"], d=stats(g)["d"],
-                steps=steps, reached=stats(g)["ceiling"] >= target_ceiling - 1e-12,
-                base_ceiling=base["ceiling"])
+        steps.append(
+            dict(group_size=m, delta_d=dd, labels=m, efficiency=dd / m if m else 0.0)
+        )
+    return dict(
+        labels=labels,
+        ceiling=stats(g)["ceiling"],
+        d=stats(g)["d"],
+        steps=steps,
+        reached=stats(g)["ceiling"] >= target_ceiling - 1e-12,
+        base_ceiling=base["ceiling"],
+    )
 
 
 def policy_smallest_first(groups, target_ceiling):
@@ -134,10 +150,13 @@ def policy_smallest_first(groups, target_ceiling):
         idx = min(cand, key=lambda i: g[i])
         m = g[idx]
         a, b = m // 2, m - (m // 2)
-        g[idx:idx + 1] = [a, b]
+        g[idx : idx + 1] = [a, b]
         labels += m
-    return dict(labels=labels, ceiling=stats(g)["ceiling"],
-                reached=stats(g)["ceiling"] >= target_ceiling - 1e-12)
+    return dict(
+        labels=labels,
+        ceiling=stats(g)["ceiling"],
+        reached=stats(g)["ceiling"] >= target_ceiling - 1e-12,
+    )
 
 
 def policy_random(groups, target_ceiling, trials=200, seed=7):
@@ -156,11 +175,14 @@ def policy_random(groups, target_ceiling, trials=200, seed=7):
             idx = rng.choice(cand)
             m = g[idx]
             a, b = m // 2, m - (m // 2)
-            g[idx:idx + 1] = [a, b]
+            g[idx : idx + 1] = [a, b]
             labels += m
         totals.append(labels)
-    return dict(labels=sum(totals) / len(totals),
-                labels_best=min(totals), labels_worst=max(totals))
+    return dict(
+        labels=sum(totals) / len(totals),
+        labels_best=min(totals),
+        labels_worst=max(totals),
+    )
 
 
 # ------------------------------------------------------------- theorem verification
@@ -175,10 +197,16 @@ def verify_bisection_optimality(max_m=24):
             if a * b > best:
                 best, best_split = a * b, (a, b)
         balanced = (m // 2, m - (m // 2))
-        rows.append(dict(m=m, optimal_delta_d=best, optimal_split=best_split,
-                         balanced_delta_d=balanced[0] * balanced[1],
-                         balanced_is_optimal=balanced[0] * balanced[1] == best,
-                         efficiency=best / m))
+        rows.append(
+            dict(
+                m=m,
+                optimal_delta_d=best,
+                optimal_split=best_split,
+                balanced_delta_d=balanced[0] * balanced[1],
+                balanced_is_optimal=balanced[0] * balanced[1] == best,
+                efficiency=best / m,
+            )
+        )
     return rows
 
 
@@ -213,18 +241,28 @@ def designed_space_sweep():
         for frac in (0.50, 0.70, 0.90, 0.98):
             gs = simulate_estate(n, frac)
             base = stats(gs)
-            row = dict(n=n, dominant_frac=frac, max_group=max(gs),
-                       n_groups=len(gs), n0=base["n0"], d=base["d"],
-                       ceiling=base["ceiling"], degenerate=base["degenerate"])
+            row = dict(
+                n=n,
+                dominant_frac=frac,
+                max_group=max(gs),
+                n_groups=len(gs),
+                n0=base["n0"],
+                d=base["d"],
+                ceiling=base["ceiling"],
+                degenerate=base["degenerate"],
+            )
             for t in (0.85, 0.90):
                 gr = policy_greedy_largest(gs, t)
                 rd = policy_random(gs, t, trials=60)
                 sm = policy_smallest_first(gs, t)
                 row[f"target_{t}"] = dict(
-                    greedy_labels=gr["labels"], greedy_reached=gr["reached"],
-                    random_labels=rd["labels"], smallest_labels=sm["labels"],
+                    greedy_labels=gr["labels"],
+                    greedy_reached=gr["reached"],
+                    random_labels=rd["labels"],
+                    smallest_labels=sm["labels"],
                     greedy_vs_random_ratio=(rd["labels"] / gr["labels"])
-                    if gr["labels"] else None,
+                    if gr["labels"]
+                    else None,
                     labels_per_asset=(gr["labels"] / n) if n else None,
                 )
             rows.append(row)
@@ -239,16 +277,22 @@ def main():
     for fn, ks in estates:
         gs = group_sizes(ks)
         base = stats(gs)
-        row = dict(estate=fn, **{k: base[k] for k in ("n", "n0", "d", "tied", "ceiling")},
-                   max_group=max(gs), n_groups=len(gs))
+        row = dict(
+            estate=fn,
+            **{k: base[k] for k in ("n", "n0", "d", "tied", "ceiling")},
+            max_group=max(gs),
+            n_groups=len(gs),
+        )
         for t in targets:
             gr = policy_greedy_largest(gs, t)
             sm = policy_smallest_first(gs, t)
             rd = policy_random(gs, t)
             row[f"target_{t}"] = dict(
-                greedy_labels=gr["labels"], greedy_reached=gr["reached"],
+                greedy_labels=gr["labels"],
+                greedy_reached=gr["reached"],
                 greedy_final_ceiling=gr["ceiling"],
-                smallest_labels=sm["labels"], smallest_reached=sm["reached"],
+                smallest_labels=sm["labels"],
+                smallest_reached=sm["reached"],
                 random_labels=rd["labels"],
             )
         # marginal efficiency of the very first bisection
@@ -260,15 +304,17 @@ def main():
             efficiency=split_delta(g_largest) / g_largest if g_largest else 0.0,
             ceiling_before=base["ceiling"],
             ceiling_after=math.sqrt((base["d"] + split_delta(g_largest)) / base["n0"])
-            if base["n0"] else 1.0,
+            if base["n0"]
+            else 1.0,
         )
         per_estate.append(row)
 
     # ---- aggregate
     def agg(key, field):
         vals = [r[key][field] for r in per_estate]
-        return dict(mean=sum(vals) / len(vals), min=min(vals), max=max(vals),
-                    total=sum(vals))
+        return dict(
+            mean=sum(vals) / len(vals), min=min(vals), max=max(vals), total=sum(vals)
+        )
 
     summary = dict(
         n_estates=len(per_estate),
@@ -289,16 +335,21 @@ def main():
             smallest_mean_labels=sum(sl) / len(sl),
             greedy_reached=sum(1 for r in per_estate if r[k]["greedy_reached"]),
             greedy_vs_random_ratio=(sum(rl) / len(rl)) / (sum(gl) / len(gl))
-            if sum(gl) else None,
+            if sum(gl)
+            else None,
             greedy_vs_smallest_ratio=(sum(sl) / len(sl)) / (sum(gl) / len(gl))
-            if sum(gl) else None,
+            if sum(gl)
+            else None,
         )
 
     # efficiency-vs-group-size curve (the theorem's empirical signature)
     eff_curve = []
     for m in range(2, 21):
-        eff_curve.append(dict(group_size=m, delta_d=m * m // 4,
-                              labels=m, efficiency=(m * m // 4) / m))
+        eff_curve.append(
+            dict(
+                group_size=m, delta_d=m * m // 4, labels=m, efficiency=(m * m // 4) / m
+            )
+        )
 
     out = dict(
         summary=summary,
@@ -314,35 +365,51 @@ def main():
     # ---- report
     print(f"estates: {summary['n_estates']}")
     print(f"mean ceiling before: {summary['mean_ceiling_before']:.4f}")
-    print(f"mean n0 {summary['mean_n0']:.1f}  mean d {summary['mean_d']:.1f}  "
-          f"mean max tie-group {summary['mean_max_group']:.2f}")
+    print(
+        f"mean n0 {summary['mean_n0']:.1f}  mean d {summary['mean_d']:.1f}  "
+        f"mean max tie-group {summary['mean_max_group']:.2f}"
+    )
     print()
     for t in targets:
         s = summary["targets"][str(t)]
         print(f"target ceiling {t}:")
-        print(f"  greedy   {s['greedy_mean_labels']:7.1f} labels  "
-              f"(reached on {s['greedy_reached']}/{summary['n_estates']} estates)")
-        print(f"  random   {s['random_mean_labels']:7.1f} labels  "
-              f"({s['greedy_vs_random_ratio']:.2f}x greedy)")
-        print(f"  smallest {s['smallest_mean_labels']:7.1f} labels  "
-              f"({s['greedy_vs_smallest_ratio']:.2f}x greedy)")
+        print(
+            f"  greedy   {s['greedy_mean_labels']:7.1f} labels  "
+            f"(reached on {s['greedy_reached']}/{summary['n_estates']} estates)"
+        )
+        print(
+            f"  random   {s['random_mean_labels']:7.1f} labels  "
+            f"({s['greedy_vs_random_ratio']:.2f}x greedy)"
+        )
+        print(
+            f"  smallest {s['smallest_mean_labels']:7.1f} labels  "
+            f"({s['greedy_vs_smallest_ratio']:.2f}x greedy)"
+        )
     print()
     tv = out["theorem_verification"]
-    print(f"balanced split optimal for all m in 2..{tv[-1]['m']}: "
-          f"{all(r['balanced_is_optimal'] for r in tv)}")
-    print(f"efficiency at m=2: {eff_curve[0]['efficiency']:.2f}, "
-          f"m=10: {eff_curve[8]['efficiency']:.2f}, "
-          f"m=20: {eff_curve[18]['efficiency']:.2f}")
+    print(
+        f"balanced split optimal for all m in 2..{tv[-1]['m']}: "
+        f"{all(r['balanced_is_optimal'] for r in tv)}"
+    )
+    print(
+        f"efficiency at m=2: {eff_curve[0]['efficiency']:.2f}, "
+        f"m=10: {eff_curve[8]['efficiency']:.2f}, "
+        f"m=20: {eff_curve[18]['efficiency']:.2f}"
+    )
 
     print("\n--- designed space: ceiling and labels-to-0.90 ---")
-    print(f"{'n':>6} {'dom%':>6} {'maxgrp':>7} {'ceiling':>8} "
-          f"{'greedy':>7} {'random':>7} {'ratio':>6} {'lab/asset':>10}")
+    print(
+        f"{'n':>6} {'dom%':>6} {'maxgrp':>7} {'ceiling':>8} "
+        f"{'greedy':>7} {'random':>7} {'ratio':>6} {'lab/asset':>10}"
+    )
     for r in out["designed_space"]:
         t = r["target_0.9"]
         flag = "  (vacuous: d=0)" if r["degenerate"] else ""
-        print(f"{r['n']:>6} {r['dominant_frac']:>6.2f} {r['max_group']:>7} "
-              f"{r['ceiling']:>8.3f} {t['greedy_labels']:>7} {t['random_labels']:>7.1f} "
-              f"{(t['greedy_vs_random_ratio'] or 0):>6.2f} {t['labels_per_asset']:>10.2f}{flag}")
+        print(
+            f"{r['n']:>6} {r['dominant_frac']:>6.2f} {r['max_group']:>7} "
+            f"{r['ceiling']:>8.3f} {t['greedy_labels']:>7} {t['random_labels']:>7.1f} "
+            f"{(t['greedy_vs_random_ratio'] or 0):>6.2f} {t['labels_per_asset']:>10.2f}{flag}"
+        )
     print(f"\nwrote {OUT}")
 
 

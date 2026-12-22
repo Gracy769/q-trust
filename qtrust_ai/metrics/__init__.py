@@ -75,10 +75,22 @@ except ImportError:  # pragma: no cover
     QTrustMetricSuite = None  # type: ignore
 
 __all__ = [
-    "precision_recall_f1", "false_negative_rate", "coverage",
-    "brier_score", "expected_calibration_error", "auroc", "auprc",
-    "kendall_tau", "spearman_rho", "ndcg_at_k", "precision_at_k", "recall_at_k",
-    "mae", "rmse", "mape", "accuracy",
+    "precision_recall_f1",
+    "false_negative_rate",
+    "coverage",
+    "brier_score",
+    "expected_calibration_error",
+    "auroc",
+    "auprc",
+    "kendall_tau",
+    "spearman_rho",
+    "ndcg_at_k",
+    "precision_at_k",
+    "recall_at_k",
+    "mae",
+    "rmse",
+    "mape",
+    "accuracy",
     "QTrustMetricSuite",
 ]
 
@@ -95,7 +107,12 @@ METRIC_DOMAINS: Dict[str, List[str]] = {
     "ranking": ["kendall_tau", "spearman_rho", "ndcg@k", "precision@k", "recall@k"],
     "migration": ["cost_mae", "duration_mae", "failure_auroc"],
     "interop": ["compat_accuracy", "latency_error"],
-    "planner": ["risk_per_usd", "risk_per_engineer_hour", "downtime", "completion_days"],
+    "planner": [
+        "risk_per_usd",
+        "risk_per_engineer_hour",
+        "downtime",
+        "completion_days",
+    ],
 }
 
 

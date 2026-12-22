@@ -52,6 +52,7 @@ from typing import Any, Dict, List, Optional, Tuple
 # Optional solvers
 try:
     from ortools.sat.python import cp_model  # type: ignore
+
     HAS_ORTOOLS = True
 except ImportError:
     HAS_ORTOOLS = False
@@ -59,6 +60,7 @@ except ImportError:
 
 try:
     import pulp  # type: ignore
+
     HAS_PULP = True
 except ImportError:
     HAS_PULP = False
@@ -68,6 +70,7 @@ except ImportError:
 # ---------------------------------------------------------------------------
 # Dataclasses
 # ---------------------------------------------------------------------------
+
 
 class VendorStatus(str, Enum):
     AVAILABLE = "available"
@@ -183,11 +186,14 @@ class OptimizerConfig:
 # Helpers — window & constraint checks
 # ---------------------------------------------------------------------------
 
+
 def _next_saturday_02(start: datetime, cfg: OptimizerConfig) -> datetime:
     """Next Saturday 02:00 on/after *start*."""
     # Advance to Saturday
     days_ahead = (cfg.allowed_window_weekday - start.weekday()) % 7
-    cand = (start + timedelta(days=days_ahead)).replace(hour=cfg.allowed_window_start_hour, minute=0, second=0, microsecond=0)
+    cand = (start + timedelta(days=days_ahead)).replace(
+        hour=cfg.allowed_window_start_hour, minute=0, second=0, microsecond=0
+    )
     if cand < start:
         cand += timedelta(days=7)
     # cand < start already handles "Saturday after window" — no second add needed
@@ -195,10 +201,15 @@ def _next_saturday_02(start: datetime, cfg: OptimizerConfig) -> datetime:
 
 
 def _valid_window(dt: datetime, cfg: OptimizerConfig) -> bool:
-    return dt.weekday() == cfg.allowed_window_weekday and cfg.allowed_window_start_hour <= dt.hour < cfg.allowed_window_end_hour
+    return (
+        dt.weekday() == cfg.allowed_window_weekday
+        and cfg.allowed_window_start_hour <= dt.hour < cfg.allowed_window_end_hour
+    )
 
 
-def _overlaps(a_start: datetime, a_end: datetime, b_start: datetime, b_end: datetime) -> bool:
+def _overlaps(
+    a_start: datetime, a_end: datetime, b_start: datetime, b_end: datetime
+) -> bool:
     return a_start < b_end and b_start < a_end
 
 
@@ -211,6 +222,7 @@ def _deterministic_jitter(key: str, seed: int, scale: float = 1.0) -> float:
 # ---------------------------------------------------------------------------
 # ConstrainedOptimizer
 # ---------------------------------------------------------------------------
+
 
 class ConstrainedOptimizer:
     """GNN priorities → feasible MILP/CP-SAT schedule.
@@ -246,7 +258,9 @@ class ConstrainedOptimizer:
         True
     """
 
-    def __init__(self, config: Optional[OptimizerConfig] = None, seed: int = 42) -> None:
+    def __init__(
+        self, config: Optional[OptimizerConfig] = None, seed: int = 42
+    ) -> None:
         self.config = config or OptimizerConfig(seed=seed)
         self.config.seed = seed
         random.seed(seed)
@@ -270,7 +284,9 @@ class ConstrainedOptimizer:
             ``violations``, and ``solver`` used.
         """
         if not assets:
-            return ScheduleResult(feasible=True, schedule=[], solver="heuristic", explanation="no assets")
+            return ScheduleResult(
+                feasible=True, schedule=[], solver="heuristic", explanation="no assets"
+            )
         cfg = self.config
         now = start_date or cfg.effective_now()
         # Normalise: sort by priority desc (GNN) then id for determinism
@@ -281,7 +297,10 @@ class ConstrainedOptimizer:
         # Pre-check payment API downtime
         feasible_assets: List[MigrationAsset] = []
         for a in sorted_assets:
-            if a.is_payment_api and a.downtime_minutes > cfg.payment_api_max_downtime_minutes + 1e-9:
+            if (
+                a.is_payment_api
+                and a.downtime_minutes > cfg.payment_api_max_downtime_minutes + 1e-9
+            ):
                 violations.append(
                     f"payment API {a.id} downtime {a.downtime_minutes}m > {cfg.payment_api_max_downtime_minutes}m hard limit — requires split/blue-green"
                 )
@@ -292,7 +311,11 @@ class ConstrainedOptimizer:
         # Vendor Q3 check
         vendor_date = cfg.vendor_available_date()
         for a in feasible_assets:
-            if a.vendor.lower() in ("vendora", "vendor_a", "external-pqc", "pqc-vendor") or "vendor" in a.vendor.lower():
+            if (
+                a.vendor.lower()
+                in ("vendora", "vendor_a", "external-pqc", "pqc-vendor")
+                or "vendor" in a.vendor.lower()
+            ):
                 # Heuristic: any vendor containing 'vendor' is the constrained one per spec
                 # Refine: vendorA specifically
                 if a.vendor.lower() == "vendora" or a.vendor.lower() == "vendor_a":
@@ -309,12 +332,16 @@ class ConstrainedOptimizer:
         # Try solvers in order
         if HAS_ORTOOLS and cfg.use_ortools:
             try:
-                return self._optimize_cpsat(feasible_assets, now, violations, unscheduled)
+                return self._optimize_cpsat(
+                    feasible_assets, now, violations, unscheduled
+                )
             except Exception as e:
                 violations.append(f"CP-SAT fallback: {e}")
         if HAS_PULP and cfg.use_pulp:
             try:
-                return self._optimize_pulp(feasible_assets, now, violations, unscheduled)
+                return self._optimize_pulp(
+                    feasible_assets, now, violations, unscheduled
+                )
             except Exception as e:
                 violations.append(f"PULP fallback: {e}")
         return self._optimize_heuristic(feasible_assets, now, violations, unscheduled)
@@ -327,8 +354,13 @@ class ConstrainedOptimizer:
         for e in result.schedule:
             if not _valid_window(e.start, cfg):
                 errs.append(f"{e.asset_id} starts {e.start} outside Sat 02-04 window")
-            if e.asset_id.lower().startswith("payment") and e.downtime_minutes > cfg.payment_api_max_downtime_minutes + 1e-9:
-                errs.append(f"{e.asset_id} downtime {e.downtime_minutes}m > {cfg.payment_api_max_downtime_minutes}m")
+            if (
+                e.asset_id.lower().startswith("payment")
+                and e.downtime_minutes > cfg.payment_api_max_downtime_minutes + 1e-9
+            ):
+                errs.append(
+                    f"{e.asset_id} downtime {e.downtime_minutes}m > {cfg.payment_api_max_downtime_minutes}m"
+                )
         # Simultaneous
         for i, a in enumerate(result.schedule):
             concurrent = 1
@@ -338,13 +370,17 @@ class ConstrainedOptimizer:
                 if _overlaps(a.start, a.end, b.start, b.end):
                     concurrent += 1
             if concurrent > cfg.max_simultaneous:
-                errs.append(f"window {a.start} has {concurrent} concurrent > {cfg.max_simultaneous}")
+                errs.append(
+                    f"window {a.start} has {concurrent} concurrent > {cfg.max_simultaneous}"
+                )
                 break
         # Vendor Q3
         vendor_date = cfg.vendor_available_date()
         for e in result.schedule:
             if e.vendor.lower() == "vendora" and e.start.date() < vendor_date:
-                errs.append(f"{e.asset_id} vendor {e.vendor} scheduled {e.start.date()} before Q3 {vendor_date}")
+                errs.append(
+                    f"{e.asset_id} vendor {e.vendor} scheduled {e.start.date()} before Q3 {vendor_date}"
+                )
         return errs
 
     # -- solvers -----------------------------------------------------------
@@ -423,7 +459,12 @@ class ConstrainedOptimizer:
         status = solver.Solve(model)
         if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):  # type: ignore
             # Fallback to heuristic
-            return self._optimize_heuristic(assets, now, violations + [f"CP-SAT status {status} → heuristic fallback"], unscheduled)
+            return self._optimize_heuristic(
+                assets,
+                now,
+                violations + [f"CP-SAT status {status} → heuristic fallback"],
+                unscheduled,
+            )
 
         schedule: List[ScheduleEntry] = []
         for a in assets:
@@ -433,20 +474,51 @@ class ConstrainedOptimizer:
                 continue
             start = slots[si]
             # Deterministic minute offset within 02:00-03:30 to avoid exact collisions (still in window)
-            minute_off = int(hashlib.sha256(f"{cfg.seed}:{a.id}".encode()).hexdigest()[:2], 16) % 30
+            minute_off = (
+                int(hashlib.sha256(f"{cfg.seed}:{a.id}".encode()).hexdigest()[:2], 16)
+                % 30
+            )
             start = start + timedelta(minutes=minute_off)
             end = start + timedelta(hours=a.duration_hours)
-            schedule.append(ScheduleEntry(asset_id=a.id, start=start, end=end, downtime_minutes=a.downtime_minutes, window="Sat 02-04", vendor=a.vendor, priority=a.priority))
+            schedule.append(
+                ScheduleEntry(
+                    asset_id=a.id,
+                    start=start,
+                    end=end,
+                    downtime_minutes=a.downtime_minutes,
+                    window="Sat 02-04",
+                    vendor=a.vendor,
+                    priority=a.priority,
+                )
+            )
 
         schedule.sort(key=lambda e: e.start)
         makespan_days = max((e.start - now).days for e in schedule) if schedule else 0
         total_dt = sum(e.downtime_minutes for e in schedule)
         # Validate and collect violations
-        res = ScheduleResult(feasible=len(unscheduled) == 0, schedule=schedule, makespan_days=makespan_days, total_downtime_minutes=total_dt, violations=violations, solver="cp-sat", unscheduled=unscheduled)
+        res = ScheduleResult(
+            feasible=len(unscheduled) == 0,
+            schedule=schedule,
+            makespan_days=makespan_days,
+            total_downtime_minutes=total_dt,
+            violations=violations,
+            solver="cp-sat",
+            unscheduled=unscheduled,
+        )
         extra = self.validate(res)
         res.violations.extend(extra)
         # Payment API violations are expected to be reported but not block feasibility (canary)
-        res.feasible = len([v for v in res.violations if "payment API" not in v and "vendor" not in v]) == 0 and len(unscheduled) == 0
+        res.feasible = (
+            len(
+                [
+                    v
+                    for v in res.violations
+                    if "payment API" not in v and "vendor" not in v
+                ]
+            )
+            == 0
+            and len(unscheduled) == 0
+        )
         # If payment API violation exists, feasible but flagged
         if any("payment API" in v for v in violations):
             res.explanation = f"CP-SAT schedule {len(schedule)} assets over {makespan_days}d; payment API requires blue-green/canary to meet ≤5m"
@@ -495,24 +567,70 @@ class ConstrainedOptimizer:
         for a in assets:
             for dep in a.dependencies:
                 if any(dep == b.id for b in assets):
-                    prob += pulp.lpSum(si * x[(a.id, si)] for si in range(horizon)) >= pulp.lpSum(si * x[(dep, si)] for si in range(horizon)) + 1  # type: ignore
+                    prob += (
+                        pulp.lpSum(si * x[(a.id, si)] for si in range(horizon))
+                        >= pulp.lpSum(si * x[(dep, si)] for si in range(horizon)) + 1
+                    )  # type: ignore
         # objective: priority-weighted slot index
-        prob += pulp.lpSum(si * (1.1 - a.priority) * x[(a.id, si)] for a in assets for si in range(horizon))  # type: ignore
+        prob += pulp.lpSum(
+            si * (1.1 - a.priority) * x[(a.id, si)]
+            for a in assets
+            for si in range(horizon)
+        )  # type: ignore
         prob.solve(pulp.PULP_CBC_CMD(msg=False))  # type: ignore
-        if pulp.LpStatus[prob.status] not in ("Optimal", "Optimal ") and "Optimal" not in str(pulp.LpStatus[prob.status]):  # type: ignore
-            return self._optimize_heuristic(assets, now, violations + [f"PULP status {pulp.LpStatus[prob.status]} → heuristic fallback"], unscheduled)  # type: ignore
+        if pulp.LpStatus[prob.status] not in (
+            "Optimal",
+            "Optimal ",
+        ) and "Optimal" not in str(pulp.LpStatus[prob.status]):  # type: ignore
+            return self._optimize_heuristic(
+                assets,
+                now,
+                violations
+                + [f"PULP status {pulp.LpStatus[prob.status]} → heuristic fallback"],
+                unscheduled,
+            )  # type: ignore
         schedule: List[ScheduleEntry] = []
         for a in assets:
             for si in range(horizon):
-                if pulp.value(x[(a.id, si)]) is not None and pulp.value(x[(a.id, si)]) > 0.5:  # type: ignore
-                    start = slots[si] + timedelta(minutes=int(hashlib.sha256(f"{cfg.seed}:{a.id}".encode()).hexdigest()[:2], 16) % 30)
+                if (
+                    pulp.value(x[(a.id, si)]) is not None
+                    and pulp.value(x[(a.id, si)]) > 0.5
+                ):  # type: ignore
+                    start = slots[si] + timedelta(
+                        minutes=int(
+                            hashlib.sha256(f"{cfg.seed}:{a.id}".encode()).hexdigest()[
+                                :2
+                            ],
+                            16,
+                        )
+                        % 30
+                    )
                     end = start + timedelta(hours=a.duration_hours)
-                    schedule.append(ScheduleEntry(asset_id=a.id, start=start, end=end, downtime_minutes=a.downtime_minutes, window="Sat 02-04", vendor=a.vendor, priority=a.priority))
+                    schedule.append(
+                        ScheduleEntry(
+                            asset_id=a.id,
+                            start=start,
+                            end=end,
+                            downtime_minutes=a.downtime_minutes,
+                            window="Sat 02-04",
+                            vendor=a.vendor,
+                            priority=a.priority,
+                        )
+                    )
                     break
         schedule.sort(key=lambda e: e.start)
         makespan_days = max((e.start - now).days for e in schedule) if schedule else 0
         total_dt = sum(e.downtime_minutes for e in schedule)
-        res = ScheduleResult(feasible=True, schedule=schedule, makespan_days=makespan_days, total_downtime_minutes=total_dt, violations=violations, solver="pulp", explanation=f"PULP feasible {len(schedule)} assets, makespan {makespan_days}d, Sat 02-04, ≤{cfg.max_simultaneous} concurrent", unscheduled=unscheduled)
+        res = ScheduleResult(
+            feasible=True,
+            schedule=schedule,
+            makespan_days=makespan_days,
+            total_downtime_minutes=total_dt,
+            violations=violations,
+            solver="pulp",
+            explanation=f"PULP feasible {len(schedule)} assets, makespan {makespan_days}d, Sat 02-04, ≤{cfg.max_simultaneous} concurrent",
+            unscheduled=unscheduled,
+        )
         res.violations.extend(self.validate(res))
         return res
 
@@ -552,7 +670,11 @@ class ConstrainedOptimizer:
             next_remaining: List[MigrationAsset] = []
             for a in remaining:
                 # Check dependencies satisfied (scheduled)
-                if any(dep not in scheduled_ids for dep in a.dependencies if dep in id_to_asset):
+                if any(
+                    dep not in scheduled_ids
+                    for dep in a.dependencies
+                    if dep in id_to_asset
+                ):
                     next_remaining.append(a)
                     continue
                 # Find earliest slot respecting vendor Q3 and earliest_start
@@ -576,7 +698,12 @@ class ConstrainedOptimizer:
                         if dep in scheduled:
                             # find slot index of dep
                             for idx, s in enumerate(slots):
-                                if s == scheduled[dep].start.replace(minute=0, second=0, microsecond=0) or (scheduled[dep].start.date() == s.date() and scheduled[dep].start.hour >= 2):
+                                if s == scheduled[dep].start.replace(
+                                    minute=0, second=0, microsecond=0
+                                ) or (
+                                    scheduled[dep].start.date() == s.date()
+                                    and scheduled[dep].start.hour >= 2
+                                ):
                                     dep_slots.append(idx)
                                     break
                             # simpler: use scheduled entry's slot order
@@ -593,10 +720,26 @@ class ConstrainedOptimizer:
                     if occupancy[idx] < cfg.max_simultaneous:
                         # Place
                         base = slots[idx]
-                        minute_off = int(hashlib.sha256(f"{cfg.seed}:{a.id}:{idx}".encode()).hexdigest()[:2], 16) % 20
+                        minute_off = (
+                            int(
+                                hashlib.sha256(
+                                    f"{cfg.seed}:{a.id}:{idx}".encode()
+                                ).hexdigest()[:2],
+                                16,
+                            )
+                            % 20
+                        )
                         start = base + timedelta(minutes=minute_off)
                         end = start + timedelta(hours=a.duration_hours)
-                        entry = ScheduleEntry(asset_id=a.id, start=start, end=end, downtime_minutes=a.downtime_minutes, window="Sat 02-04", vendor=a.vendor, priority=a.priority)
+                        entry = ScheduleEntry(
+                            asset_id=a.id,
+                            start=start,
+                            end=end,
+                            downtime_minutes=a.downtime_minutes,
+                            window="Sat 02-04",
+                            vendor=a.vendor,
+                            priority=a.priority,
+                        )
                         scheduled[a.id] = entry
                         scheduled_ids.add(a.id)
                         occupancy[idx] += 1
@@ -611,16 +754,20 @@ class ConstrainedOptimizer:
         schedule = sorted(scheduled.values(), key=lambda e: e.start)
         makespan_days = max((e.start - now).days for e in schedule) if schedule else 0
         total_dt = sum(e.downtime_minutes for e in schedule)
-        feasible = len(unscheduled) == 0 and not any("payment API" in v and ">" in v for v in violations)
+        feasible = len(unscheduled) == 0 and not any(
+            "payment API" in v and ">" in v for v in violations
+        )
         # Re-validate for extra violations
         res = ScheduleResult(
-            feasible=feasible and len([v for v in violations if "payment API" not in v]) == 0,
+            feasible=feasible
+            and len([v for v in violations if "payment API" not in v]) == 0,
             schedule=schedule,
             makespan_days=makespan_days,
             total_downtime_minutes=total_dt,
             violations=list(violations),
             solver="heuristic",
-            explanation=f"Heuristic feasible {len(schedule)}/{len(assets)} assets, makespan {makespan_days}d, downtime {total_dt:.0f}m, Sat 02-04, ≤{cfg.max_simultaneous} concurrent; vendor Q3 {vendor_date}" + (f", unscheduled {unscheduled}" if unscheduled else ""),
+            explanation=f"Heuristic feasible {len(schedule)}/{len(assets)} assets, makespan {makespan_days}d, downtime {total_dt:.0f}m, Sat 02-04, ≤{cfg.max_simultaneous} concurrent; vendor Q3 {vendor_date}"
+            + (f", unscheduled {unscheduled}" if unscheduled else ""),
             unscheduled=list(unscheduled),
         )
         extra = self.validate(res)
@@ -629,10 +776,15 @@ class ConstrainedOptimizer:
             if e not in res.violations:
                 res.violations.append(e)
         # Final feasibility: only hard simultaneous/window/unscheduled count as infeasible; payment/vendor flagged but not blocking
-        hard_infeasible = any("concurrent" in v or "outside" in v for v in extra) or len(unscheduled) > 0
+        hard_infeasible = (
+            any("concurrent" in v or "outside" in v for v in extra)
+            or len(unscheduled) > 0
+        )
         res.feasible = not hard_infeasible
         if any("payment API" in v for v in res.violations):
-            res.feasible = len(unscheduled) == 0 and not hard_infeasible  # still feasible with canary note
+            res.feasible = (
+                len(unscheduled) == 0 and not hard_infeasible
+            )  # still feasible with canary note
         return res
 
     # -- helpers to ingest GNN priorities --------------------------------
@@ -659,14 +811,16 @@ class ConstrainedOptimizer:
         """
         assets: List[MigrationAsset] = []
         for aid, pri in priorities.items():
-            assets.append(MigrationAsset(
-                id=aid,
-                priority=float(pri),
-                duration_hours=float((durations or {}).get(aid, 4.0)),
-                downtime_minutes=float((downtimes or {}).get(aid, 3.0)),
-                vendor=str((vendors or {}).get(aid, "internal")),
-                dependencies=list((dependencies or {}).get(aid, [])),
-            ))
+            assets.append(
+                MigrationAsset(
+                    id=aid,
+                    priority=float(pri),
+                    duration_hours=float((durations or {}).get(aid, 4.0)),
+                    downtime_minutes=float((downtimes or {}).get(aid, 3.0)),
+                    vendor=str((vendors or {}).get(aid, "internal")),
+                    dependencies=list((dependencies or {}).get(aid, [])),
+                )
+            )
         return assets
 
 
@@ -675,30 +829,98 @@ class ConstrainedOptimizer:
 # ---------------------------------------------------------------------------
 
 if __name__ == "__main__":
-    print("=== ConstrainedOptimizer demo — GNN priorities → MILP/CP-SAT feasible schedule ===")
-    cfg = OptimizerConfig(seed=42, now=datetime(2026, 5, 9, 10, 0, 0))  # Saturday May 9 2026 for demo
+    print(
+        "=== ConstrainedOptimizer demo — GNN priorities → MILP/CP-SAT feasible schedule ==="
+    )
+    cfg = OptimizerConfig(
+        seed=42, now=datetime(2026, 5, 9, 10, 0, 0)
+    )  # Saturday May 9 2026 for demo
     opt = ConstrainedOptimizer(config=cfg, seed=42)
     print(f"Vendor PQC available from: {cfg.vendor_available_date()} (Q3)")
-    print(f"Window: Sat {cfg.allowed_window_start_hour:02d}-{cfg.allowed_window_end_hour:02d}, max {cfg.max_simultaneous} concurrent, payment ≤{cfg.payment_api_max_downtime_minutes}m")
+    print(
+        f"Window: Sat {cfg.allowed_window_start_hour:02d}-{cfg.allowed_window_end_hour:02d}, max {cfg.max_simultaneous} concurrent, payment ≤{cfg.payment_api_max_downtime_minutes}m"
+    )
     print(f"Solver backends: ortools={HAS_ORTOOLS} pulp={HAS_PULP}")
 
     assets = [
-        MigrationAsset(id="payment-api", priority=0.92, duration_hours=2.0, downtime_minutes=3, vendor="internal", criticality="critical"),
-        MigrationAsset(id="auth-service", priority=0.88, duration_hours=3.0, downtime_minutes=4, vendor="internal", criticality="high", dependencies=["payment-api"]),
-        MigrationAsset(id="tls-gateway", priority=0.85, duration_hours=2.5, downtime_minutes=2, vendor="internal", criticality="high"),
-        MigrationAsset(id="payment-worker", priority=0.80, duration_hours=4.0, downtime_minutes=5, vendor="internal", criticality="high", dependencies=["payment-api"]),
-        MigrationAsset(id="vendor-hsm", priority=0.75, duration_hours=6.0, downtime_minutes=4, vendor="vendorA", criticality="critical"),
-        MigrationAsset(id="iot-fleet", priority=0.70, duration_hours=5.0, downtime_minutes=8, vendor="vendorA", criticality="medium"),
-        MigrationAsset(id="web-frontend", priority=0.55, duration_hours=2.0, downtime_minutes=2, vendor="internal", criticality="medium"),
-        MigrationAsset(id="analytics-pipeline", priority=0.40, duration_hours=3.0, downtime_minutes=3, vendor="internal", criticality="low"),
+        MigrationAsset(
+            id="payment-api",
+            priority=0.92,
+            duration_hours=2.0,
+            downtime_minutes=3,
+            vendor="internal",
+            criticality="critical",
+        ),
+        MigrationAsset(
+            id="auth-service",
+            priority=0.88,
+            duration_hours=3.0,
+            downtime_minutes=4,
+            vendor="internal",
+            criticality="high",
+            dependencies=["payment-api"],
+        ),
+        MigrationAsset(
+            id="tls-gateway",
+            priority=0.85,
+            duration_hours=2.5,
+            downtime_minutes=2,
+            vendor="internal",
+            criticality="high",
+        ),
+        MigrationAsset(
+            id="payment-worker",
+            priority=0.80,
+            duration_hours=4.0,
+            downtime_minutes=5,
+            vendor="internal",
+            criticality="high",
+            dependencies=["payment-api"],
+        ),
+        MigrationAsset(
+            id="vendor-hsm",
+            priority=0.75,
+            duration_hours=6.0,
+            downtime_minutes=4,
+            vendor="vendorA",
+            criticality="critical",
+        ),
+        MigrationAsset(
+            id="iot-fleet",
+            priority=0.70,
+            duration_hours=5.0,
+            downtime_minutes=8,
+            vendor="vendorA",
+            criticality="medium",
+        ),
+        MigrationAsset(
+            id="web-frontend",
+            priority=0.55,
+            duration_hours=2.0,
+            downtime_minutes=2,
+            vendor="internal",
+            criticality="medium",
+        ),
+        MigrationAsset(
+            id="analytics-pipeline",
+            priority=0.40,
+            duration_hours=3.0,
+            downtime_minutes=3,
+            vendor="internal",
+            criticality="low",
+        ),
     ]
 
     result = opt.optimize(assets)
-    print(f"\n[optimize] feasible={result.feasible} solver={result.solver} makespan={result.makespan_days}d downtime={result.total_downtime_minutes:.0f}m")
+    print(
+        f"\n[optimize] feasible={result.feasible} solver={result.solver} makespan={result.makespan_days}d downtime={result.total_downtime_minutes:.0f}m"
+    )
     print(f"  violations: {result.violations if result.violations else 'none'}")
     print(f"  explanation: {result.explanation}")
     for e in result.schedule:
-        print(f"  {e.asset_id:22s} pri={e.priority:.2f} {e.start.strftime('%a %Y-%m-%d %H:%M')}→{e.end.strftime('%H:%M')} dt={e.downtime_minutes}m vendor={e.vendor}")
+        print(
+            f"  {e.asset_id:22s} pri={e.priority:.2f} {e.start.strftime('%a %Y-%m-%d %H:%M')}→{e.end.strftime('%H:%M')} dt={e.downtime_minutes}m vendor={e.vendor}"
+        )
 
     # Validate
     errs = opt.validate(result)
@@ -709,35 +931,64 @@ if __name__ == "__main__":
 
     # Simultaneous check
     from collections import Counter
+
     slot_counts = Counter(e.start.date() for e in result.schedule)
-    assert all(c <= cfg.max_simultaneous for c in slot_counts.values()), f"over capacity {slot_counts}"
+    assert all(
+        c <= cfg.max_simultaneous for c in slot_counts.values()
+    ), f"over capacity {slot_counts}"
     print(f"✓ ≤{cfg.max_simultaneous} simultaneous passed: {dict(slot_counts)}")
 
     # Vendor Q3: vendorA not before Q3
     vendor_date = cfg.vendor_available_date()
     for e in result.schedule:
         if e.vendor == "vendorA":
-            assert e.start.date() >= vendor_date, f"{e.asset_id} before Q3 {e.start.date()} < {vendor_date}"
+            assert (
+                e.start.date() >= vendor_date
+            ), f"{e.asset_id} before Q3 {e.start.date()} < {vendor_date}"
     print(f"✓ vendor PQC Q3 passed (vendorA ≥ {vendor_date})")
 
     # Payment API ≤5m
     for e in result.schedule:
         if "payment-api" in e.asset_id:
-            assert e.downtime_minutes <= 5.0, f"payment-api downtime {e.downtime_minutes} >5m"
+            assert (
+                e.downtime_minutes <= 5.0
+            ), f"payment-api downtime {e.downtime_minutes} >5m"
     print("✓ payment API ≤5m downtime passed")
 
     # GNN priorities → assets helper
     print("\n--- from_gnn_priorities ---")
-    priorities = {"payment-api": 0.92, "auth-service": 0.88, "tls-gateway": 0.85, "vendor-hsm": 0.75}
-    gnn_assets = opt.from_gnn_priorities(priorities, durations={"payment-api": 2}, downtimes={"payment-api": 3}, vendors={"vendor-hsm": "vendorA"})
+    priorities = {
+        "payment-api": 0.92,
+        "auth-service": 0.88,
+        "tls-gateway": 0.85,
+        "vendor-hsm": 0.75,
+    }
+    gnn_assets = opt.from_gnn_priorities(
+        priorities,
+        durations={"payment-api": 2},
+        downtimes={"payment-api": 3},
+        vendors={"vendor-hsm": "vendorA"},
+    )
     res2 = opt.optimize(gnn_assets)
-    print(f"GNN → schedule: {[e.asset_id for e in res2.schedule]} feasible={res2.feasible} solver={res2.solver}")
+    print(
+        f"GNN → schedule: {[e.asset_id for e in res2.schedule]} feasible={res2.feasible} solver={res2.solver}"
+    )
 
     # Payment API violation demo (requires canary)
     print("\n--- payment API violation (needs split) ---")
-    bad_assets = [MigrationAsset(id="payment-api", priority=0.99, duration_hours=8, downtime_minutes=12, vendor="internal")]
+    bad_assets = [
+        MigrationAsset(
+            id="payment-api",
+            priority=0.99,
+            duration_hours=8,
+            downtime_minutes=12,
+            vendor="internal",
+        )
+    ]
     res_bad = opt.optimize(bad_assets)
     print(f"feasible={res_bad.feasible} violations={res_bad.violations}")
     print(f"schedule: {[e.to_dict() for e in res_bad.schedule]}")
 
-    print(f"\nFull result JSON (first 2 entries): {json.dumps([e.to_dict() for e in result.schedule[:2]], indent=2)}")
+    print(
+        f"\nFull result JSON (first 2 entries): {json.dumps([e.to_dict() for e in result.schedule[:2]], indent=2)}"
+    )

@@ -1,4 +1,5 @@
 """Risk scoring and compliance checking for quantum-safe migration."""
+
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -10,6 +11,7 @@ from pydantic import BaseModel, Field
 
 class QuantumVulnerability(str, Enum):
     """Quantum vulnerability status of a cryptographic algorithm."""
+
     BROKEN = "BROKEN"
     WEAKENED = "WEAKENED"
     SAFE = "SAFE"
@@ -18,6 +20,7 @@ class QuantumVulnerability(str, Enum):
 
 class RiskScore(BaseModel):
     """Risk assessment result for a single cryptographic finding."""
+
     quantum_vulnerability: QuantumVulnerability
     nist_800_131a_compliant: bool
     cnsa2_compliant: bool
@@ -30,6 +33,7 @@ class RiskScore(BaseModel):
 
 class ComplianceFramework(str, Enum):
     """Supported compliance frameworks."""
+
     NIST_SP_800_131A = "NIST_SP_800_131A"
     CNSA_2_0 = "CNSA_2_0"
     FIPS_140_3 = "FIPS_140_3"
@@ -41,6 +45,7 @@ class ComplianceFramework(str, Enum):
 
 class ComplianceRule(BaseModel):
     """Individual compliance rule check result."""
+
     framework: ComplianceFramework
     rule_id: str
     rule_name: str
@@ -53,6 +58,7 @@ class ComplianceRule(BaseModel):
 
 class ComplianceResult(BaseModel):
     """Aggregated compliance evaluation result for a framework."""
+
     framework: ComplianceFramework
     total_rules: int
     compliant_count: int
@@ -122,8 +128,14 @@ _VULNERABILITY_WEIGHTS: dict[QuantumVulnerability, float] = {
 
 _NIST_800_131A_DISALLOWED: set[str] = {"RSA", "DH", "ECDSA", "ECDH"}
 _CNSA2_DISALLOWED: set[str] = {
-    "RSA", "DH", "ECDSA", "ECDH",
-    "AES-128", "SHA-256", "Ed25519", "Ed448",
+    "RSA",
+    "DH",
+    "ECDSA",
+    "ECDH",
+    "AES-128",
+    "SHA-256",
+    "Ed25519",
+    "Ed448",
 }
 
 _REPLACEMENT_MAP: dict[QuantumVulnerability, str | None] = {

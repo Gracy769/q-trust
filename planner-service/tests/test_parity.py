@@ -8,6 +8,7 @@ The torch planner is the reference implementation; these tests fail if the
 service's ordering, scores, response shape or schedule drift from it.
 Skipped automatically when torch / torch-geometric are unavailable.
 """
+
 from __future__ import annotations
 
 import json
@@ -41,7 +42,9 @@ def _core_plan(cbom: dict, deadline: str | None = None) -> dict:
 @pytest.fixture(scope="module", autouse=True)
 def _load_reference_model():
     torch_planner._load_model()
-    assert torch_planner._model is not None, "reference planner failed to load its checkpoint"
+    assert (
+        torch_planner._model is not None
+    ), "reference planner failed to load its checkpoint"
 
 
 @pytest.mark.parametrize("path", CBOMS, ids=[p.name for p in CBOMS])

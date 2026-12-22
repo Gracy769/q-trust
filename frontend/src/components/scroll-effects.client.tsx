@@ -29,7 +29,13 @@ const VARIANT_CLASS: Record<RevealVariant, string> = {
   "slide-left": "reveal-slide-left",
 };
 
-export function Reveal({ children, className = "", delay = 0, once = true, variant = "blur" }: RevealProps) {
+export function Reveal({
+  children,
+  className = "",
+  delay = 0,
+  once = true,
+  variant = "blur",
+}: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   // Inside a `data-reveal-group` parent, this Reveal's index among the
@@ -43,7 +49,9 @@ export function Reveal({ children, className = "", delay = 0, once = true, varia
 
     const group = element.closest<HTMLElement>("[data-reveal-group]");
     if (group) {
-      const index = Array.from(group.querySelectorAll(":scope > .reveal")).indexOf(element);
+      const index = Array.from(
+        group.querySelectorAll(":scope > .reveal"),
+      ).indexOf(element);
       if (index > 0) setStaggerOffset(index * GROUP_STAGGER_MS);
     }
 
@@ -68,7 +76,9 @@ export function Reveal({ children, className = "", delay = 0, once = true, varia
     <div
       ref={ref}
       className={`reveal ${variantClass} ${visible ? "reveal-visible" : ""} ${className}`.trim()}
-      style={{ "--reveal-delay": `${delay + staggerOffset}ms` } as CSSProperties}
+      style={
+        { "--reveal-delay": `${delay + staggerOffset}ms` } as CSSProperties
+      }
     >
       {children}
     </div>
@@ -82,7 +92,10 @@ export function ScrollProgress() {
       frame = 0;
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const progress = max > 0 ? window.scrollY / max : 0;
-      document.documentElement.style.setProperty("--scroll-progress", String(Math.min(1, Math.max(0, progress))));
+      document.documentElement.style.setProperty(
+        "--scroll-progress",
+        String(Math.min(1, Math.max(0, progress))),
+      );
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);

@@ -19,8 +19,5 @@
     "K-409",
     "K-571"
   ],
-  "secretGenerationMode": [
-    "testing candidates",
-    "extra bits"
-  ]
+  "secretGenerationMode": ["testing candidates", "extra bits"]
 }

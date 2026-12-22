@@ -57,6 +57,7 @@ Usage:
     python scripts/eval_real_cbom_loo.py --epochs 8 --n-synthetic 2000 --seed 42
     python scripts/eval_real_cbom_loo.py --quick             # 3 folds (smoke)
 """
+
 from __future__ import annotations
 
 import argparse
@@ -84,6 +85,7 @@ def load_real_graphs(cbom_dir: Path, seed: int):
     graphs = []
     for p in sorted(cbom_dir.glob("*.json")):
         import json as _j
+
         cbom = _j.loads(p.read_text())
         graphs.append((p.name, cbom_to_dependency_graph(cbom, seed=seed)))
     return graphs
@@ -91,6 +93,7 @@ def load_real_graphs(cbom_dir: Path, seed: int):
 
 def eval_graph(model, g, device):
     import torch
+
     g = g.to(device)
     with torch.no_grad():
         order_logits, _ = model(g)
@@ -133,9 +136,13 @@ def run_loo(
         fold_end = len(all_graphs)
     graphs = all_graphs[fold_start:fold_end]
     fold_seeds = all_seeds[fold_start:fold_end]
-    print(f"Device: {torch.cuda.get_device_name(0) if device.type == 'cuda' else 'cpu'}")
-    print(f"LOO over {len(graphs)} real CBOMs (folds {fold_start}..{fold_end - 1}, "
-          f"corpus {len(all_graphs)}) (host-disjoint corpus)")
+    print(
+        f"Device: {torch.cuda.get_device_name(0) if device.type == 'cuda' else 'cpu'}"
+    )
+    print(
+        f"LOO over {len(graphs)} real CBOMs (folds {fold_start}..{fold_end - 1}, "
+        f"corpus {len(all_graphs)}) (host-disjoint corpus)"
+    )
 
     fold_metrics: dict[str, dict] = {}
     model_scores_all: list[dict] = []
@@ -162,6 +169,7 @@ def run_loo(
         # nosemgrep — torch.load with weights_only=True: safe deserialization
         payload = torch.load(ft_path, map_location="cpu", weights_only=True)
         from qtrust_planner.model_v3 import MigrationGNNv3
+
         cfg = payload.get("model_config", {})
         model = MigrationGNNv3(
             input_features=cfg.get("input_features", 6),
@@ -189,10 +197,12 @@ def run_loo(
         model_scores_all.append(m)
         heur_scores_all.append(h)
         rand_scores_all.append(r)
-        print(f"  fold {fold+1:>2}/{len(graphs)} {name}: "
-              f"model τ-b={m['kendall']:.4f} | heuristic={h['kendall']:.4f} | "
-              f"random={r['kendall']:.4f} | n={held_out.n_assets} | "
-              f"{time.time()-t0:.0f}s elapsed")
+        print(
+            f"  fold {fold+1:>2}/{len(graphs)} {name}: "
+            f"model τ-b={m['kendall']:.4f} | heuristic={h['kendall']:.4f} | "
+            f"random={r['kendall']:.4f} | n={held_out.n_assets} | "
+            f"{time.time()-t0:.0f}s elapsed"
+        )
 
     def _agg(runs: list[dict]) -> dict:
         out = {}
@@ -240,10 +250,15 @@ def run_loo(
         )
         shard_path.parent.mkdir(parents=True, exist_ok=True)
         shard_path.write_text(json.dumps(shard, indent=2))
-        n_ties = sum(1 for m in fold_metrics.values()
-                     if abs(m["model"]["kendall"] - m["heuristic"]["kendall"]) < 1e-9)
-        print(f"\nWrote shard {shard_path} "
-              f"({len(fold_metrics)} folds, model-heuristic ties {n_ties})")
+        n_ties = sum(
+            1
+            for m in fold_metrics.values()
+            if abs(m["model"]["kendall"] - m["heuristic"]["kendall"]) < 1e-9
+        )
+        print(
+            f"\nWrote shard {shard_path} "
+            f"({len(fold_metrics)} folds, model-heuristic ties {n_ties})"
+        )
         return shard
 
     report = {
@@ -265,9 +280,11 @@ def run_loo(
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(report, indent=2))
     print(f"\nWrote {out_path}")
-    print(f"Out-of-sample real-CBOM τ-b: model {agg['model']['kendall']['mean']:.4f} "
-          f"vs heuristic {agg['heuristic']['kendall']['mean']:.4f} "
-          f"(Δ {report['model_vs_heuristic_tau_b']:+.4f})")
+    print(
+        f"Out-of-sample real-CBOM τ-b: model {agg['model']['kendall']['mean']:.4f} "
+        f"vs heuristic {agg['heuristic']['kendall']['mean']:.4f} "
+        f"(Δ {report['model_vs_heuristic_tau_b']:+.4f})"
+    )
     return report
 
 
@@ -311,7 +328,11 @@ def merge_shards(out_path: Path) -> dict:
     model_runs = [m["model"] for m in fold_metrics.values()]
     heur_runs = [m["heuristic"] for m in fold_metrics.values()]
     rand_runs = [m["random"] for m in fold_metrics.values()]
-    agg = {"model": _agg(model_runs), "heuristic": _agg(heur_runs), "random": _agg(rand_runs)}
+    agg = {
+        "model": _agg(model_runs),
+        "heuristic": _agg(heur_runs),
+        "random": _agg(rand_runs),
+    }
     report = {
         "protocol": "leave-one-out (host-disjoint CBOMs, real TLS scan)",
         "n_cboms": len(fold_metrics),
@@ -331,11 +352,15 @@ def merge_shards(out_path: Path) -> dict:
     }
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(report, indent=2))
-    print(f"Merged {len(shard_files)} shards -> {out_path} "
-          f"({report['n_cboms']} folds)")
-    print(f"Out-of-sample real-CBOM τ-b: model {agg['model']['kendall']['mean']:.4f} "
-          f"vs heuristic {agg['heuristic']['kendall']['mean']:.4f} "
-          f"(Δ {report['model_vs_heuristic_tau_b']:+.4f})")
+    print(
+        f"Merged {len(shard_files)} shards -> {out_path} "
+        f"({report['n_cboms']} folds)"
+    )
+    print(
+        f"Out-of-sample real-CBOM τ-b: model {agg['model']['kendall']['mean']:.4f} "
+        f"vs heuristic {agg['heuristic']['kendall']['mean']:.4f} "
+        f"(Δ {report['model_vs_heuristic_tau_b']:+.4f})"
+    )
     return report
 
 
@@ -353,15 +378,30 @@ if __name__ == "__main__":
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--device", type=str, default=None)
     parser.add_argument("--out", type=Path, default=RESULT_PATH)
-    parser.add_argument("--cbom-dir", type=Path, default=None,
-                        help="CBOM directory (default: planner/data/real_cboms)")
+    parser.add_argument(
+        "--cbom-dir",
+        type=Path,
+        default=None,
+        help="CBOM directory (default: planner/data/real_cboms)",
+    )
     parser.add_argument("--quick", action="store_true", help="3 folds (smoke test)")
-    parser.add_argument("--fold-start", type=int, default=0,
-                        help="first fold index for this shard (GPU-parallel LOO)")
-    parser.add_argument("--fold-end", type=int, default=None,
-                        help="exclusive last fold index for this shard")
-    parser.add_argument("--merge-shards", action="store_true",
-                        help="merge *_shard*.json artifacts into the canonical report")
+    parser.add_argument(
+        "--fold-start",
+        type=int,
+        default=0,
+        help="first fold index for this shard (GPU-parallel LOO)",
+    )
+    parser.add_argument(
+        "--fold-end",
+        type=int,
+        default=None,
+        help="exclusive last fold index for this shard",
+    )
+    parser.add_argument(
+        "--merge-shards",
+        action="store_true",
+        help="merge *_shard*.json artifacts into the canonical report",
+    )
     args = parser.parse_args()
     if args.merge_shards:
         merge_shards(args.out)

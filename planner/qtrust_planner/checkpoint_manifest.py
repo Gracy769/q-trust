@@ -22,6 +22,7 @@ Manifest search order (first hit wins):
     2. ``models.sha256`` next to the checkpoint (image + ``planner/`` layout)
     3. ``models.sha256`` in an ancestor directory (repo-root layout)
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -114,7 +115,12 @@ def verify_checkpoint(
             f"checkpoint integrity check FAILED for {path}: sha256 {digest} != "
             f"pinned {expected} (manifest {manifest_path}) — refusing to load (TM-PL-02)"
         )
-    return {"status": "verified", "path": str(path), "sha256": digest, "manifest": str(manifest_path)}
+    return {
+        "status": "verified",
+        "path": str(path),
+        "sha256": digest,
+        "manifest": str(manifest_path),
+    }
 
 
 def enforce_manifest() -> bool:

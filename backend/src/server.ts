@@ -1,4 +1,3 @@
-
 import fastify, { type FastifyInstance, type FastifyRequest } from "fastify";
 import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
@@ -10,9 +9,16 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import * as dotenv from "dotenv";
 import { Redis } from "ioredis";
-import { startIndexer, stopIndexer, pool as pgPool } from "./services/indexer.js";
+import {
+  startIndexer,
+  stopIndexer,
+  pool as pgPool,
+} from "./services/indexer.js";
 import { fetchWithRetry } from "./services/upstream.js";
-import { appendScanHistory, hashScanTarget } from "./services/scan-history-store.js";
+import {
+  appendScanHistory,
+  hashScanTarget,
+} from "./services/scan-history-store.js";
 import { registerScannerRoutes } from "./routes/scanner.js";
 import { registerRelayRoutes } from "./routes/relay.js";
 import { registerGPURoutes } from "./services/gpu-service.js";
@@ -23,7 +29,11 @@ import { registerCertifyRoutes } from "./routes/certify.js";
 import { registerAssuranceRoutes } from "./routes/assurance.js";
 import { registerWebhookRoutes } from "./routes/webhooks.js";
 import { registerAuthRoutes } from "./routes/auth.js";
-import { gracefulShutdown, presentedKeyBucket, requireApiKey } from "./middleware/auth.js";
+import {
+  gracefulShutdown,
+  presentedKeyBucket,
+  requireApiKey,
+} from "./middleware/auth.js";
 import { initSentry, registerSentryHooks } from "./plugins/sentry.js";
 import { registerMetrics } from "./plugins/metrics.js";
 import { registerAuditLog } from "./plugins/audit.js";
@@ -34,7 +44,14 @@ initSentry();
 
 function readPackageVersion(): string {
   try {
-    return (JSON.parse(readFileSync(fileURLToPath(new URL("../package.json", import.meta.url)), "utf8")) as { version: string }).version;
+    return (
+      JSON.parse(
+        readFileSync(
+          fileURLToPath(new URL("../package.json", import.meta.url)),
+          "utf8",
+        ),
+      ) as { version: string }
+    ).version;
   } catch {
     // Serverless bundles may not trace package.json; the version is only used
     // for API metadata, so a missing file must not take the process down.
@@ -49,7 +66,8 @@ const PACKAGE_VERSION: string = readPackageVersion();
  * the Fastify app; it never binds a port or starts the background indexer.
  * The same applies when QTRUST_SERVERLESS=1 is set explicitly.
  */
-const IS_SERVERLESS = Boolean(process.env.VERCEL) || process.env.QTRUST_SERVERLESS === "1";
+const IS_SERVERLESS =
+  Boolean(process.env.VERCEL) || process.env.QTRUST_SERVERLESS === "1";
 
 let redisClient: Redis | null = null;
 let processHandlersInstalled = false;
@@ -75,7 +93,10 @@ export async function buildServer(): Promise<FastifyInstance> {
   if (!processHandlersInstalled) {
     processHandlersInstalled = true;
     process.on("unhandledRejection", (reason) => {
-      server.log.error({ err: reason }, "Unhandled promise rejection — keeping process alive");
+      server.log.error(
+        { err: reason },
+        "Unhandled promise rejection — keeping process alive",
+      );
     });
     // A serverless instance must survive handler-scoped rejections; exiting
     // would turn a transient error into a cold-start outage. Standalone keeps
@@ -105,7 +126,9 @@ export async function buildServer(): Promise<FastifyInstance> {
         server.log.warn({ err }, "Redis unavailable");
       });
       redis.connect().catch(() => {
-        server.log.warn("Redis unavailable at startup; Redis-backed features will retry on demand");
+        server.log.warn(
+          "Redis unavailable at startup; Redis-backed features will retry on demand",
+        );
       });
     } catch (err) {
       server.log.warn({ err }, "Redis client initialization failed");
@@ -116,8 +139,14 @@ export async function buildServer(): Promise<FastifyInstance> {
 
   // REG-14: API returns JSON, not HTML — CSP false is intentional for /docs Swagger UI.
   // Frontend (Next.js) enforces strict CSP via next.config.js (QTRUST-014).
-  await server.register(helmet, { contentSecurityPolicy: false, hsts: { maxAge: 15552000 } });
-  server.register(cors, { origin: CORS_ORIGINS.includes("*") ? true : CORS_ORIGINS, methods: ["GET", "POST", "OPTIONS"] });
+  await server.register(helmet, {
+    contentSecurityPolicy: false,
+    hsts: { maxAge: 15552000 },
+  });
+  server.register(cors, {
+    origin: CORS_ORIGINS.includes("*") ? true : CORS_ORIGINS,
+    methods: ["GET", "POST", "OPTIONS"],
+  });
 
   const rateLimitOptions = {
     max: Number(process.env.QTRUST_RATE_LIMIT_MAX) || 120,
@@ -135,10 +164,12 @@ export async function buildServer(): Promise<FastifyInstance> {
     // production a Redis storage error rejects the request rather than silently
     // disabling abuse protection; local development remains available during a
     // laptop Redis outage.
-    ...(redis ? {
-      redis,
-      skipOnError: process.env.NODE_ENV !== "production",
-    } : {}),
+    ...(redis
+      ? {
+          redis,
+          skipOnError: process.env.NODE_ENV !== "production",
+        }
+      : {}),
   };
   if (process.env.QTRUST_RATE_LIMIT_MAX === "0") {
     server.register(rateLimit, { global: false });
@@ -151,7 +182,16 @@ export async function buildServer(): Promise<FastifyInstance> {
   registerAuditLog(server);
 
   await server.register(swagger, {
-    openapi: { info: { title: "Q-Trust API", version: PACKAGE_VERSION, description: "Q-Trust supply-chain verification API." }, servers: [{ url: process.env.QTRUST_PUBLIC_URL ?? "http://localhost:3001" }] },
+    openapi: {
+      info: {
+        title: "Q-Trust API",
+        version: PACKAGE_VERSION,
+        description: "Q-Trust supply-chain verification API.",
+      },
+      servers: [
+        { url: process.env.QTRUST_PUBLIC_URL ?? "http://localhost:3001" },
+      ],
+    },
   });
   await server.register(swaggerUi, { routePrefix: "/docs" });
 
@@ -163,7 +203,12 @@ export async function buildServer(): Promise<FastifyInstance> {
   if (process.env.NODE_ENV === "production" && !docsPublic) {
     server.addHook("onRequest", async (request, reply) => {
       const url = request.url.split("?")[0];
-      if (url === "/docs" || url.startsWith("/docs/") || url === "/documentation" || url.startsWith("/documentation/")) {
+      if (
+        url === "/docs" ||
+        url.startsWith("/docs/") ||
+        url === "/documentation" ||
+        url.startsWith("/documentation/")
+      ) {
         const verdict = await requireApiKey(request, reply);
         if (verdict !== undefined) return reply;
       }
@@ -194,26 +239,36 @@ export async function buildServer(): Promise<FastifyInstance> {
       if (path === "/v1/scan/repo" || path === "/v1/scan/snippet") {
         return;
       }
-      if (
-        !path.startsWith("/v1/scan/") &&
-        !path.startsWith("/v1/gpu/")
-      ) {
+      if (!path.startsWith("/v1/scan/") && !path.startsWith("/v1/gpu/")) {
         return;
       }
       try {
-        const headers: Record<string, string> = { "content-type": "application/json", accept: "application/json" };
+        const headers: Record<string, string> = {
+          "content-type": "application/json",
+          accept: "application/json",
+        };
         const key = request.headers["x-api-key"];
         if (typeof key === "string" && key) headers["x-api-key"] = key;
-        const upstream = await fetchWithRetry(`${scannerProxy}${request.url}`, {
-          method: request.method,
-          headers,
-          body: request.body === undefined ? undefined : JSON.stringify(request.body),
-        }, {
-          attempts: 3,
-          timeoutMs: 45_000,
-          onRetry: ({ attempt, status }) =>
-            server.log.warn({ attempt, status, path }, "Scanner proxy retrying after tunnel failure"),
-        });
+        const upstream = await fetchWithRetry(
+          `${scannerProxy}${request.url}`,
+          {
+            method: request.method,
+            headers,
+            body:
+              request.body === undefined
+                ? undefined
+                : JSON.stringify(request.body),
+          },
+          {
+            attempts: 3,
+            timeoutMs: 45_000,
+            onRetry: ({ attempt, status }) =>
+              server.log.warn(
+                { attempt, status, path },
+                "Scanner proxy retrying after tunnel failure",
+              ),
+          },
+        );
         const body = Buffer.from(await upstream.arrayBuffer());
         const upstreamType = upstream.headers.get("content-type") ?? "";
         // A dead quick tunnel answers 502/530 with a Cloudflare HTML page. Pass
@@ -221,12 +276,18 @@ export async function buildServer(): Promise<FastifyInstance> {
         // report a typed outage instead so the UI can show a retry state.
         const tunnelDown =
           (upstream.status >= 520 && upstream.status <= 530) ||
-          upstream.status === 502 || upstream.status === 503 || upstream.status === 504 ||
+          upstream.status === 502 ||
+          upstream.status === 503 ||
+          upstream.status === 504 ||
           (upstream.status !== 200 && upstreamType.includes("text/html"));
         if (tunnelDown) {
-          server.log.warn({ status: upstream.status, type: upstreamType }, "Scanner proxy upstream unavailable");
+          server.log.warn(
+            { status: upstream.status, type: upstreamType },
+            "Scanner proxy upstream unavailable",
+          );
           return reply.code(503).send({
-            error: "Local compute bridge is offline — the scanner and GPU routes run on the operator machine and its tunnel is not reachable right now.",
+            error:
+              "Local compute bridge is offline — the scanner and GPU routes run on the operator machine and its tunnel is not reachable right now.",
             code: "scanner_unavailable",
             upstream_status: upstream.status,
           });
@@ -234,20 +295,37 @@ export async function buildServer(): Promise<FastifyInstance> {
         // Proxied scans never reach the in-process route body, so record them
         // here; otherwise /v1/stats would only count the scans that run on
         // this instance and the production totals would undercount.
-        if (request.method === "POST" && path.startsWith("/v1/scan/") && upstream.status === 200) {
+        if (
+          request.method === "POST" &&
+          path.startsWith("/v1/scan/") &&
+          upstream.status === 200
+        ) {
           try {
-            const parsed = JSON.parse(body.toString("utf8")) as { findings?: unknown };
-            const findings = Array.isArray(parsed?.findings) ? parsed.findings.length : 0;
-            const target = (request.body as { target?: unknown; directory?: unknown } | undefined)?.target
-              ?? (request.body as { directory?: unknown } | undefined)?.directory;
+            const parsed = JSON.parse(body.toString("utf8")) as {
+              findings?: unknown;
+            };
+            const findings = Array.isArray(parsed?.findings)
+              ? parsed.findings.length
+              : 0;
+            const target =
+              (
+                request.body as
+                  { target?: unknown; directory?: unknown } | undefined
+              )?.target ??
+              (request.body as { directory?: unknown } | undefined)?.directory;
             await appendScanHistory({
-              targetHash: hashScanTarget(typeof target === "string" ? target : path),
+              targetHash: hashScanTarget(
+                typeof target === "string" ? target : path,
+              ),
               type: path.slice("/v1/scan/".length),
               timestamp: new Date().toISOString(),
               count: findings,
             });
           } catch (err) {
-            server.log.warn({ err, path }, "proxied scan history append failed");
+            server.log.warn(
+              { err, path },
+              "proxied scan history append failed",
+            );
           }
         }
         reply
@@ -257,7 +335,12 @@ export async function buildServer(): Promise<FastifyInstance> {
         return reply;
       } catch (err) {
         server.log.warn({ err }, "Scanner proxy unavailable");
-        return reply.code(503).send({ error: "Scanner backend unavailable", code: "scanner_unavailable" });
+        return reply
+          .code(503)
+          .send({
+            error: "Scanner backend unavailable",
+            code: "scanner_unavailable",
+          });
       }
     });
   }
@@ -283,24 +366,43 @@ if (isStandalone) {
   const start = async () => {
     const server = await buildServer();
     try {
-      if (process.env.NODE_ENV === "production" && !process.env.QTRUST_SCAN_ALLOWED_ROOTS) {
-        server.log.error("Refusing to start: QTRUST_SCAN_ALLOWED_ROOTS is required in production");
+      if (
+        process.env.NODE_ENV === "production" &&
+        !process.env.QTRUST_SCAN_ALLOWED_ROOTS
+      ) {
+        server.log.error(
+          "Refusing to start: QTRUST_SCAN_ALLOWED_ROOTS is required in production",
+        );
         process.exit(1);
       }
       await startIndexer();
       if (!allContractsConfigured()) {
         server.log.warn(
-          "Contract addresses are NOT configured (0x0). On-chain read/write and the indexer are DISABLED — scans/plans still work against local data. Run deploy-contracts.ps1 or set the QTRUST_*_ADDRESS env vars to enable on-chain features."
+          "Contract addresses are NOT configured (0x0). On-chain read/write and the indexer are DISABLED — scans/plans still work against local data. Run deploy-contracts.ps1 or set the QTRUST_*_ADDRESS env vars to enable on-chain features.",
         );
       }
-      await server.listen({ port: Number(process.env.PORT) || 3001, host: "0.0.0.0" });
-      console.log(`Server listening on ${JSON.stringify(server.server.address())}`);
+      await server.listen({
+        port: Number(process.env.PORT) || 3001,
+        host: "0.0.0.0",
+      });
+      console.log(
+        `Server listening on ${JSON.stringify(server.server.address())}`,
+      );
       gracefulShutdown(server, "SIGTERM", async () => {
         stopIndexer();
-        if (redisClient) { try { await redisClient.quit(); } catch {} }
-        if (pgPool) { await pgPool.end(); }
+        if (redisClient) {
+          try {
+            await redisClient.quit();
+          } catch {}
+        }
+        if (pgPool) {
+          await pgPool.end();
+        }
       });
-    } catch (err) { server.log.error(err); process.exit(1); }
+    } catch (err) {
+      server.log.error(err);
+      process.exit(1);
+    }
   };
   await start();
 }

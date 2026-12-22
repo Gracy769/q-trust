@@ -21,6 +21,7 @@ on the repo-disjoint v4 splits (E-14/E-15/E-16).
 
 Run: python scripts/compare_v1_v4_checkpoint.py
 """
+
 from __future__ import annotations
 
 import json
@@ -32,8 +33,12 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
-CORPUS_V3 = Path(r"C:\Users\Devesh tiwari\q-trust-projects\q-trust-datasets\code_corpus_v3.json")
-V1_CKPT = Path(r"C:\Users\Devesh tiwari\q-trust-projects\q-trust-codebert")  # canonical GPU checkpoint
+CORPUS_V3 = Path(
+    r"C:\Users\Devesh tiwari\q-trust-projects\q-trust-datasets\code_corpus_v3.json"
+)
+V1_CKPT = Path(
+    r"C:\Users\Devesh tiwari\q-trust-projects\q-trust-codebert"
+)  # canonical GPU checkpoint
 V3_CKPT = REPO_ROOT / "qtrust_ai" / "artifacts" / "crypto_codebert_v3"
 V4_CKPT = REPO_ROOT / "qtrust_ai" / "artifacts" / "crypto_codebert_v4"
 OUT = REPO_ROOT / "qtrust_ai" / "artifacts" / "v1_v3_v4_same_eval.json"
@@ -47,8 +52,10 @@ def main() -> None:
     _, eval_corpus = _code_splits(v3["corpus"], seed=42)
     eval_src = sorted({r["source"] for r in eval_corpus})
     n_pos = sum(1 for r in eval_corpus if r["is_crypto"])
-    print(f"eval (current digest split of v3): {len(eval_corpus)} files, "
-          f"{n_pos} crypto, {len(eval_src)} repos")
+    print(
+        f"eval (current digest split of v3): {len(eval_corpus)} files, "
+        f"{n_pos} crypto, {len(eval_src)} repos"
+    )
     print(f"  repos: {eval_src}")
 
     # Each released checkpoint is evaluated at the max_len it was trained with.
@@ -71,13 +78,18 @@ def main() -> None:
         if native_max_len is not None:
             det._hf_max_len = native_max_len
         res = det.evaluate(dataset=eval_corpus)  # single inference pass per file
-        keep = {k: round(v, 4) if isinstance(v, float) else v
-                for k, v in res.items() if not isinstance(v, (list, dict))}
+        keep = {
+            k: round(v, 4) if isinstance(v, float) else v
+            for k, v in res.items()
+            if not isinstance(v, (list, dict))
+        }
         keep["max_len"] = det._hf_max_len
         headline[name] = keep
-        print(f"  {name} (max_len={det._hf_max_len}): P={keep.get('precision')} "
-              f"R={keep.get('recall')} F1={keep.get('f1')} acc={keep.get('accuracy')} "
-              f"fn_rate={keep.get('fn_rate')}")
+        print(
+            f"  {name} (max_len={det._hf_max_len}): P={keep.get('precision')} "
+            f"R={keep.get('recall')} F1={keep.get('f1')} acc={keep.get('accuracy')} "
+            f"fn_rate={keep.get('fn_rate')}"
+        )
 
         per_lang[name] = res.get("per_language", {})
 
@@ -95,7 +107,7 @@ def main() -> None:
 
     report = {
         "eval_split": "code_corpus_v3 CURRENT digest split (_code_splits seed 42), "
-                      f"{len(eval_corpus)} files, {len(eval_src)} repos",
+        f"{len(eval_corpus)} files, {len(eval_src)} repos",
         "eval_repos": eval_src,
         "ensemble": "full detector.evaluate() (static+AST+dataflow+ML), load_fine_tuned",
         "max_len_per_checkpoint": {k: v.get("max_len") for k, v in headline.items()},
@@ -120,8 +132,10 @@ def main() -> None:
 
     if "v1" in headline and "v4" in headline:
         gain = headline["v4"]["f1"] - headline["v1"]["f1"]
-        print(f"\nv4 F1 {headline['v4']['f1']} vs v1 F1 {headline['v1']['f1']} "
-              f"=> delta {gain:+.4f} on the identical split")
+        print(
+            f"\nv4 F1 {headline['v4']['f1']} vs v1 F1 {headline['v1']['f1']} "
+            f"=> delta {gain:+.4f} on the identical split"
+        )
 
 
 if __name__ == "__main__":

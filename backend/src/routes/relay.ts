@@ -29,139 +29,177 @@ import {
  * routes/{scanner,relay,gpu,webhooks} as claimed in the audit commit.
  */
 export async function registerRelayRoutes(app: FastifyInstance): Promise<void> {
-  app.post("/v1/relay/attestation", {
-    // Audit H-3: requireApiKey on every relay POST — without it anyone can
-    // mint valid EIP-712 signatures for addresses they control and drain the
-    // relayer wallet (per-IP limits are trivially bypassed with a botnet).
-    preHandler: requireApiKey,
-    config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
-    schema: {
-      body: RelayAttestationBodySchema,
-      tags: ["relay"],
-      summary: "Relay an EIP-712-signed vendor attestation",
-      description:
-        "Verifies the vendor's signature against VendorRegistry's domain, checks the on-chain nonce, and submits attestProductSigned via the relayer.",
+  app.post(
+    "/v1/relay/attestation",
+    {
+      // Audit H-3: requireApiKey on every relay POST — without it anyone can
+      // mint valid EIP-712 signatures for addresses they control and drain the
+      // relayer wallet (per-IP limits are trivially bypassed with a botnet).
+      preHandler: requireApiKey,
+      config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
+      schema: {
+        body: RelayAttestationBodySchema,
+        tags: ["relay"],
+        summary: "Relay an EIP-712-signed vendor attestation",
+        description:
+          "Verifies the vendor's signature against VendorRegistry's domain, checks the on-chain nonce, and submits attestProductSigned via the relayer.",
+      },
     },
-  }, async (request, reply) => {
-    const body = request.body as SignedAttestationPayload;
-    try {
-      const result = await relaySignedAttestation(body);
-      return { ...result, relayer: relayerAddress(), chain_id: CHAIN.id };
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      if (/Nonce mismatch|signature verification|must be/.test(msg)) {
-        return reply.status(400).send({ error: msg });
+    async (request, reply) => {
+      const body = request.body as SignedAttestationPayload;
+      try {
+        const result = await relaySignedAttestation(body);
+        return { ...result, relayer: relayerAddress(), chain_id: CHAIN.id };
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        if (/Nonce mismatch|signature verification|must be/.test(msg)) {
+          return reply.status(400).send({ error: msg });
+        }
+        request.log.error(err, "Relay attestation failed");
+        return reply.status(422).send({ error: "Relay submission failed" });
       }
-      request.log.error(err, "Relay attestation failed");
-      return reply.status(422).send({ error: "Relay submission failed" });
-    }
-  });
+    },
+  );
 
   app.get("/v1/relay/nonce/:did", async (request, reply) => {
     try {
-      const nonce = await getVendorNonce((request.params as { did: string }).did as `0x${string}`);
-      return { did: (request.params as { did: string }).did, nonce: nonce.toString() };
+      const nonce = await getVendorNonce(
+        (request.params as { did: string }).did as `0x${string}`,
+      );
+      return {
+        did: (request.params as { did: string }).did,
+        nonce: nonce.toString(),
+      };
     } catch (err) {
       // REG-15: raw provider/RPC error strings are logged, never returned
       // to (anonymous) callers — only a generic validation message.
       request.log.error(err, "Vendor nonce lookup failed");
-      return reply.status(400).send({ error: "Invalid issuer address or vendor not registered" });
+      return reply
+        .status(400)
+        .send({ error: "Invalid issuer address or vendor not registered" });
     }
   });
 
-  app.post("/v1/relay/cbom", {
-    preHandler: requireApiKey, // Audit H-3
-    config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
-    schema: {
-      body: RelayCBOMBodySchema,
-      tags: ["relay"],
-      summary: "Relay an EIP-712-signed CBOM registration",
-      description:
-        "Verifies the org's signature against AssetRegistry's domain, checks the on-chain nonce, and submits registerCBOMSigned via the relayer.",
+  app.post(
+    "/v1/relay/cbom",
+    {
+      preHandler: requireApiKey, // Audit H-3
+      config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
+      schema: {
+        body: RelayCBOMBodySchema,
+        tags: ["relay"],
+        summary: "Relay an EIP-712-signed CBOM registration",
+        description:
+          "Verifies the org's signature against AssetRegistry's domain, checks the on-chain nonce, and submits registerCBOMSigned via the relayer.",
+      },
     },
-  }, async (request, reply) => {
-    const body = request.body as SignedCBOMRegistrationPayload;
-    try {
-      const result = await relaySignedCBOMRegistration(body);
-      return { ...result, relayer: relayerAddress(), chain_id: CHAIN.id };
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      if (/Nonce mismatch|signature verification|must be/.test(msg)) {
-        return reply.status(400).send({ error: msg });
+    async (request, reply) => {
+      const body = request.body as SignedCBOMRegistrationPayload;
+      try {
+        const result = await relaySignedCBOMRegistration(body);
+        return { ...result, relayer: relayerAddress(), chain_id: CHAIN.id };
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        if (/Nonce mismatch|signature verification|must be/.test(msg)) {
+          return reply.status(400).send({ error: msg });
+        }
+        request.log.error(err, "Relay CBOM failed");
+        return reply.status(422).send({ error: "Relay submission failed" });
       }
-      request.log.error(err, "Relay CBOM failed");
-      return reply.status(422).send({ error: "Relay submission failed" });
-    }
-  });
+    },
+  );
 
-  app.post("/v1/relay/migration", {
-    preHandler: requireApiKey, // Audit H-3
-    config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
-    schema: {
-      body: RelayMigrationBodySchema,
-      tags: ["relay"],
-      summary: "Relay an EIP-712-signed migration recording",
-      description:
-        "Verifies the org's signature against MigrationRegistry's domain, checks asset ownership on-chain, and submits recordMigrationSigned via the relayer.",
+  app.post(
+    "/v1/relay/migration",
+    {
+      preHandler: requireApiKey, // Audit H-3
+      config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
+      schema: {
+        body: RelayMigrationBodySchema,
+        tags: ["relay"],
+        summary: "Relay an EIP-712-signed migration recording",
+        description:
+          "Verifies the org's signature against MigrationRegistry's domain, checks asset ownership on-chain, and submits recordMigrationSigned via the relayer.",
+      },
     },
-  }, async (request, reply) => {
-    const body = request.body as SignedMigrationPayload;
-    try {
-      const result = await relaySignedMigration(body);
-      return { ...result, relayer: relayerAddress(), chain_id: CHAIN.id };
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      if (/Nonce mismatch|signature verification|must be/.test(msg)) {
-        return reply.status(400).send({ error: msg });
+    async (request, reply) => {
+      const body = request.body as SignedMigrationPayload;
+      try {
+        const result = await relaySignedMigration(body);
+        return { ...result, relayer: relayerAddress(), chain_id: CHAIN.id };
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        if (/Nonce mismatch|signature verification|must be/.test(msg)) {
+          return reply.status(400).send({ error: msg });
+        }
+        request.log.error(err, "Relay migration failed");
+        return reply.status(422).send({ error: "Relay submission failed" });
       }
-      request.log.error(err, "Relay migration failed");
-      return reply.status(422).send({ error: "Relay submission failed" });
-    }
-  });
+    },
+  );
 
   app.get("/v1/relay/cbom-nonce/:did", async (request, reply) => {
     try {
-      const nonce = await getOrgNonce((request.params as { did: string }).did as `0x${string}`);
-      return { did: (request.params as { did: string }).did, nonce: nonce.toString() };
+      const nonce = await getOrgNonce(
+        (request.params as { did: string }).did as `0x${string}`,
+      );
+      return {
+        did: (request.params as { did: string }).did,
+        nonce: nonce.toString(),
+      };
     } catch (err) {
       // REG-15: sanitized — see vendor nonce route.
       request.log.error(err, "Org nonce lookup failed");
-      return reply.status(400).send({ error: "Invalid issuer address or org not registered" });
+      return reply
+        .status(400)
+        .send({ error: "Invalid issuer address or org not registered" });
     }
   });
 
-  app.post("/v1/relay/audit", {
-    preHandler: requireApiKey, // Audit H-3
-    config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
-    schema: {
-      body: RelayAuditBodySchema,
-      tags: ["relay"],
-      summary: "Relay an EIP-712-signed audit attestation",
-      description:
-        "Verifies the auditor's signature against AuditRegistry's domain, checks the on-chain nonce, and submits postAuditSigned via the relayer. The signer must hold AUDITOR_ROLE; the recorded auditor is the signer.",
+  app.post(
+    "/v1/relay/audit",
+    {
+      preHandler: requireApiKey, // Audit H-3
+      config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
+      schema: {
+        body: RelayAuditBodySchema,
+        tags: ["relay"],
+        summary: "Relay an EIP-712-signed audit attestation",
+        description:
+          "Verifies the auditor's signature against AuditRegistry's domain, checks the on-chain nonce, and submits postAuditSigned via the relayer. The signer must hold AUDITOR_ROLE; the recorded auditor is the signer.",
+      },
     },
-  }, async (request, reply) => {
-    const body = request.body;
-    try {
-      const result = await relaySignedAudit(body as any);
-      return { ...result, relayer: relayerAddress(), chain_id: CHAIN.id };
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      const clientError = /signature|Nonce|must be|invalid|address|reportHash/i.test(msg);
-      if (clientError) return reply.status(400).send({ error: msg });
-      request.log.error(err, "Relay audit failed");
-      return reply.status(422).send({ error: "Relay submission failed" });
-    }
-  });
+    async (request, reply) => {
+      const body = request.body;
+      try {
+        const result = await relaySignedAudit(body as any);
+        return { ...result, relayer: relayerAddress(), chain_id: CHAIN.id };
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        const clientError =
+          /signature|Nonce|must be|invalid|address|reportHash/i.test(msg);
+        if (clientError) return reply.status(400).send({ error: msg });
+        request.log.error(err, "Relay audit failed");
+        return reply.status(422).send({ error: "Relay submission failed" });
+      }
+    },
+  );
 
   app.get("/v1/relay/audit-nonce/:did", async (request, reply) => {
     try {
-      const nonce = await getAuditNonce((request.params as { did: string }).did as `0x${string}`);
-      return { did: (request.params as { did: string }).did, nonce: nonce.toString() };
+      const nonce = await getAuditNonce(
+        (request.params as { did: string }).did as `0x${string}`,
+      );
+      return {
+        did: (request.params as { did: string }).did,
+        nonce: nonce.toString(),
+      };
     } catch (err) {
       // REG-15: sanitized — see vendor nonce route.
       request.log.error(err, "Audit nonce lookup failed");
-      return reply.status(400).send({ error: "Invalid issuer address or auditor not registered" });
+      return reply
+        .status(400)
+        .send({ error: "Invalid issuer address or auditor not registered" });
     }
   });
 }

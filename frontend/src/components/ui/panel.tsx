@@ -46,7 +46,10 @@ export const Panel = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <section
     ref={ref}
-    className={cn("rounded-xl border border-border bg-card shadow-sm", className)}
+    className={cn(
+      "rounded-xl border border-border bg-card shadow-sm",
+      className,
+    )}
     {...props}
   />
 ));
@@ -76,8 +79,7 @@ export function PanelHeading({
   return <div className={cn("min-w-0", className)} {...props} />;
 }
 
-export interface PanelTitleProps
-  extends React.HTMLAttributes<HTMLHeadingElement> {
+export interface PanelTitleProps extends React.HTMLAttributes<HTMLHeadingElement> {
   as?: HeadingTag;
 }
 
@@ -101,7 +103,12 @@ export function PanelDescription({
   className,
   ...props
 }: React.HTMLAttributes<HTMLParagraphElement>) {
-  return <p className={cn("mt-1.5 text-micro text-muted-foreground", className)} {...props} />;
+  return (
+    <p
+      className={cn("mt-1.5 text-micro text-muted-foreground", className)}
+      {...props}
+    />
+  );
 }
 
 /** Right-hand slot of a `PanelHeader`. */
@@ -110,7 +117,10 @@ export function PanelActions({
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn("flex shrink-0 flex-wrap items-center gap-2", className)} {...props} />
+    <div
+      className={cn("flex shrink-0 flex-wrap items-center gap-2", className)}
+      {...props}
+    />
   );
 }
 

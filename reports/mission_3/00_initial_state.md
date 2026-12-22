@@ -6,14 +6,14 @@ memory without re-checking.
 
 ## Repository identity
 
-| Item | Value |
-|---|---|
-| Repo root | `/Users/abhijeetmiskin/AppData/Q trust/q-trust` |
-| Remote | `https://github.com/humoge7502/q-trust.git` |
-| Working branch | `fix/mission3-scientific-integrity` |
-| Branch base | `origin/main` @ `2572c3dcc0962e65ca8d3b0e9263d261e1ac24e0` (Merge PR #185) |
-| Branch HEAD at record time | `7c7ee6a` (carry-over commit, 1 ahead of `origin/main`) |
-| Worktree | clean (`git status --porcelain` empty) |
+| Item                       | Value                                                                      |
+| -------------------------- | -------------------------------------------------------------------------- |
+| Repo root                  | `/Users/abhijeetmiskin/AppData/Q trust/q-trust`                            |
+| Remote                     | `https://github.com/humoge7502/q-trust.git`                                |
+| Working branch             | `fix/mission3-scientific-integrity`                                        |
+| Branch base                | `origin/main` @ `2572c3dcc0962e65ca8d3b0e9263d261e1ac24e0` (Merge PR #185) |
+| Branch HEAD at record time | `7c7ee6a` (carry-over commit, 1 ahead of `origin/main`)                    |
+| Worktree                   | clean (`git status --porcelain` empty)                                     |
 
 Sibling worktree `../q-trust-origin-main/` (branch
 `audit/defy27-trust-integrity` @ `8fbc917`) has pre-existing uncommitted
@@ -22,10 +22,10 @@ inspected read-only and is **not touched** by this mission.
 
 ## PR state
 
-| PR | State | Base | Head | Mergeable |
-|---|---|---|---|---|
-| #185 | MERGED (owner) | `main` | `5d183dd` | — (merge commit `2572c3d`) |
-| #187 | OPEN | `main` | `0422cb4` (`docs/mission2-redteam-addendum`) | MERGEABLE, checks running at record time |
+| PR   | State          | Base   | Head                                         | Mergeable                                |
+| ---- | -------------- | ------ | -------------------------------------------- | ---------------------------------------- |
+| #185 | MERGED (owner) | `main` | `5d183dd`                                    | — (merge commit `2572c3d`)               |
+| #187 | OPEN           | `main` | `0422cb4` (`docs/mission2-redteam-addendum`) | MERGEABLE, checks running at record time |
 
 PR #187 commits (oldest→newest): `b0bb541` Mission-2 evidence package,
 `a1265df` HF gap audit, `ef71770` §12 red-team verdicts + G-11 did fix,
@@ -51,15 +51,15 @@ No content conflict. Mission 3 never merges.
 
 ## Baseline verification (this session, working tree at `7c7ee6a`)
 
-| Check | Command | Result |
-|---|---|---|
-| Backend unit tests | `cd backend && npm test` | **423 passed, 2 skipped** (32 files) |
-| Frontend unit tests | `cd frontend && npm test` | **339 passed** (46 files) |
-| Metric Consistency Gate | `python3 scripts/verify_metric_consistency.py` | **PASS** (rc 0) |
-| Checkpoint manifest | `shasum -a 256 -c models.sha256` | **7/7 OK** (rc 0) |
-| Docker daemon | `docker info` | **down/unavailable** → image builds BLOCKED this session |
-| Next.js version | `frontend/package.json` | `^16.5.1` (installed; advisory-fixed line) |
-| Node / Python | `node --version` / `python3 --version` | v23.9.0 / 3.15.2 (local Python 3.15; CI uses 3.11) |
+| Check                   | Command                                        | Result                                                   |
+| ----------------------- | ---------------------------------------------- | -------------------------------------------------------- |
+| Backend unit tests      | `cd backend && npm test`                       | **423 passed, 2 skipped** (32 files)                     |
+| Frontend unit tests     | `cd frontend && npm test`                      | **339 passed** (46 files)                                |
+| Metric Consistency Gate | `python3 scripts/verify_metric_consistency.py` | **PASS** (rc 0)                                          |
+| Checkpoint manifest     | `shasum -a 256 -c models.sha256`               | **7/7 OK** (rc 0)                                        |
+| Docker daemon           | `docker info`                                  | **down/unavailable** → image builds BLOCKED this session |
+| Next.js version         | `frontend/package.json`                        | `^16.5.1` (installed; advisory-fixed line)               |
+| Node / Python           | `node --version` / `python3 --version`         | v23.9.0 / 3.15.2 (local Python 3.15; CI uses 3.11)       |
 
 ## Known blockers recorded up front (Missions 1–2 + HF audit, re-confirmed)
 

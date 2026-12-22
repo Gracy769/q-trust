@@ -17,8 +17,8 @@ measured is labeled as such.
 ### Where Q-Trust actually wins (verified differentiators)
 
 1. **Evidence-native compliance (the wedge).** OMB M-26-15 (June 2026) + Executive
-   Order 14409 direct federal agencies to produce *phased migration plans with
-   evidence*, aligned to NIST IR 8547 (still a draft; 2030 deprecation / 2035
+   Order 14409 direct federal agencies to produce _phased migration plans with
+   evidence_, aligned to NIST IR 8547 (still a draft; 2030 deprecation / 2035
    disallowance). No commercial vendor ships tamper-evident, chain-anchored evidence
    of a migration plan's execution. Q-Trust's certification fabric (validity-gated
    Ed25519 bundles, Merkle-proof revocation, EIP-712 gasless anchoring on Base) is
@@ -41,12 +41,12 @@ measured is labeled as such.
 
 - IBM's quantum-readiness survey (via QDay Summit field report, Jun 2026):
   **62% of organizations expect vendors to handle PQC migration** — i.e. the buyer
-  is the *vendor*, not just the end enterprise. OEM/SKU distribution (already priced
+  is the _vendor_, not just the end enterprise. OEM/SKU distribution (already priced
   in BUSINESS_MODEL.md from $250k/yr) is the channel this implies; a partner-facing
   "embed the planner in your managed service" narrative is under-told.
 - The 2026 cryptographic-inventory vendor comparisons (Encryption Consulting,
-  QuantumSequrity surveys) evaluate *inventory depth only* — nobody benchmarks
-  migration *sequencing quality* or *evidence*. Q-Trust can define the benchmark
+  QuantumSequrity surveys) evaluate _inventory depth only_ — nobody benchmarks
+  migration _sequencing quality_ or _evidence_. Q-Trust can define the benchmark
   category (publish the QRD simulator spec + the corpus as the eval) and become the
   measuring stick.
 - Strategic implication: the nearest-term wedge is **federal-adjacent primes and
@@ -54,13 +54,13 @@ measured is labeled as such.
 
 ### Measurable improvements to pursue (highest leverage first)
 
-| Opportunity | Metric to move | Why it differentiates |
-|---|---|---|
-| Label-quality program (regex → reviewed labels) | Detector clean F1 beyond 0.9205 (bounded today by regex-label noise, E-14c/E-17 lesson) | Higher recall on real estates = fewer missed crypto assets in the deliverable |
-| Per-asset feature attribution for GNN ordering | "Why this order?" explainability coverage (100% of plans) | No competitor explains the ordering; attribution makes the planner auditable |
-| Near-duplicate (fuzzy) scan beyond exact hashes | Recall on forked/vendored crypto code | Real estates are full of copied code; exact-hash only is a documented gap |
-| SARIF findings surfaced in README/CI recipes | Adoption surface | SARIF export + upload-sarif wiring already ship (inspector `--sarif`, cbom-action) — the gap is discoverability, now fixed in the README hero |
-| Public telemetry data asset | Inbound trust/SEO + benchmark authority | The research recommendation still open; makes Q-Trust the reference dataset |
+| Opportunity                                     | Metric to move                                                                          | Why it differentiates                                                                                                                         |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Label-quality program (regex → reviewed labels) | Detector clean F1 beyond 0.9205 (bounded today by regex-label noise, E-14c/E-17 lesson) | Higher recall on real estates = fewer missed crypto assets in the deliverable                                                                 |
+| Per-asset feature attribution for GNN ordering  | "Why this order?" explainability coverage (100% of plans)                               | No competitor explains the ordering; attribution makes the planner auditable                                                                  |
+| Near-duplicate (fuzzy) scan beyond exact hashes | Recall on forked/vendored crypto code                                                   | Real estates are full of copied code; exact-hash only is a documented gap                                                                     |
+| SARIF findings surfaced in README/CI recipes    | Adoption surface                                                                        | SARIF export + upload-sarif wiring already ship (inspector `--sarif`, cbom-action) — the gap is discoverability, now fixed in the README hero |
+| Public telemetry data asset                     | Inbound trust/SEO + benchmark authority                                                 | The research recommendation still open; makes Q-Trust the reference dataset                                                                   |
 
 ---
 
@@ -69,20 +69,20 @@ measured is labeled as such.
 Severities: Critical = blocks production/claims integrity; High = user/security
 impact; Medium = quality/velocity; Low = hygiene. Effort in focused hours.
 
-| # | Issue | Severity | Priority | Effort | Dependencies | Timeline |
-|---|---|---|---|---|---|---|
-| I-1 | **Production stale**: `main` (late-Sept) lacked /pricing, /evidence, /certify, command palette, v4 artifacts. Fix: PR #133 (launch-video → main) — merge this week | Critical | P0 | 0 (PR open) | CI green on PR head | 2026-10-27/28 |
-| I-2 | **CodeQL alerts (13)**: path-injection (backend scanner route), stack-trace exposure (`/health` + `/plan` returned exception text + absolute server paths), API-key compare hash weakness, TLS version floors. 8 fixed in code (commits 3db7fc7, c7b1778), 5 dismissed with justifications (TLS probers, CLI-only flows, stale) | High | P0 | done this session | CodeQL re-analysis on PR head | verify 2026-10-27 |
-| I-3 | **E2E gate failed deterministically in CI** (wallet-gated a11y): dev-server cold compile of /dashboard + /vendors exceeded budgets; Reown remote-config 403 loop (placeholder project ID). Fixes: e2e/global-setup.ts pre-warms all routes before tests; webServer forces empty WalletConnect ID | High | P0 | done this session | CI re-run on PR head | verify 2026-10-27 |
-| I-4 | **Detector label noise** — regex-derived labels are the binding constraint on F1 (E-14c/E-15 residual: 22 conflicting-label keys in clean eval). NOT a bug; the ceiling | High | P1 | 3–5 d for a reviewed-label pilot (500–1,000 files, dual-annotator on conflicts) | annotation tooling; E-18 result | Nov 2026 |
-| I-5 | **TD-01: scanner-dashboard.tsx ~1,950 lines** — maintainability drag on the flagship UI; every craft pass risks regressions in one file | Medium | P1 | 6–10 h | none | this session / this week |
-| I-6 | **Backend flaky under machine load**: first vitest run showed 5 transient failures (passed 306/306 on two subsequent full runs). Symptom of shared-resource contention, not product code | Medium | P2 | 2–4 h (isolate port/RPC-dependent specs; add retry policy documentation) | none | Nov 2026 |
-| I-7 | **TD-08: operator key browser-held** — accepted risk (documented); real fix is a signing relay with session-bound credentials | Medium | P2 | 3–5 d | backend relay design | Q1 2027 |
-| I-8 | **R-01: no external contract audit** — 11 UUPS contracts carry "external audit pending". Pashov pre-pass cached and recommended | High | P1 | 1 d prep + external engagement | budget/engagement | Nov–Dec 2026 |
-| I-9 | **Mutation testing absent** for frontend TS (backend has a Stryker gate) | Low | P3 | 1 d + CI budget | CI minutes | Dec 2026 |
-| I-10 | **Concurrent-session write hazards**: two agent sessions editing the same working tree overwrote each other's in-flight fixes (recovered this session). Process fix: per-session `git worktree`s + commit early | Medium | P1 (process) | 0.5 h convention + docs | none | immediate convention |
-| I-11 | **Storage-layout baseline not seeded** (Foundry host needed for check-storage-layout.sh) | Low | P3 | 2 h | Foundry install | Dec 2026 |
-| I-12 | **Central experiment tracker unused** (dvc experiments push; MLOps PARTIAL) | Low | P3 | 1 d | remote storage config | Dec 2026 |
+| #    | Issue                                                                                                                                                                                                                                                                                                                           | Severity | Priority     | Effort                                                                          | Dependencies                    | Timeline                 |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------ | ------------------------------------------------------------------------------- | ------------------------------- | ------------------------ |
+| I-1  | **Production stale**: `main` (late-Sept) lacked /pricing, /evidence, /certify, command palette, v4 artifacts. Fix: PR #133 (launch-video → main) — merge this week                                                                                                                                                              | Critical | P0           | 0 (PR open)                                                                     | CI green on PR head             | 2026-10-27/28            |
+| I-2  | **CodeQL alerts (13)**: path-injection (backend scanner route), stack-trace exposure (`/health` + `/plan` returned exception text + absolute server paths), API-key compare hash weakness, TLS version floors. 8 fixed in code (commits 3db7fc7, c7b1778), 5 dismissed with justifications (TLS probers, CLI-only flows, stale) | High     | P0           | done this session                                                               | CodeQL re-analysis on PR head   | verify 2026-10-27        |
+| I-3  | **E2E gate failed deterministically in CI** (wallet-gated a11y): dev-server cold compile of /dashboard + /vendors exceeded budgets; Reown remote-config 403 loop (placeholder project ID). Fixes: e2e/global-setup.ts pre-warms all routes before tests; webServer forces empty WalletConnect ID                                | High     | P0           | done this session                                                               | CI re-run on PR head            | verify 2026-10-27        |
+| I-4  | **Detector label noise** — regex-derived labels are the binding constraint on F1 (E-14c/E-15 residual: 22 conflicting-label keys in clean eval). NOT a bug; the ceiling                                                                                                                                                         | High     | P1           | 3–5 d for a reviewed-label pilot (500–1,000 files, dual-annotator on conflicts) | annotation tooling; E-18 result | Nov 2026                 |
+| I-5  | **TD-01: scanner-dashboard.tsx ~1,950 lines** — maintainability drag on the flagship UI; every craft pass risks regressions in one file                                                                                                                                                                                         | Medium   | P1           | 6–10 h                                                                          | none                            | this session / this week |
+| I-6  | **Backend flaky under machine load**: first vitest run showed 5 transient failures (passed 306/306 on two subsequent full runs). Symptom of shared-resource contention, not product code                                                                                                                                        | Medium   | P2           | 2–4 h (isolate port/RPC-dependent specs; add retry policy documentation)        | none                            | Nov 2026                 |
+| I-7  | **TD-08: operator key browser-held** — accepted risk (documented); real fix is a signing relay with session-bound credentials                                                                                                                                                                                                   | Medium   | P2           | 3–5 d                                                                           | backend relay design            | Q1 2027                  |
+| I-8  | **R-01: no external contract audit** — 11 UUPS contracts carry "external audit pending". Pashov pre-pass cached and recommended                                                                                                                                                                                                 | High     | P1           | 1 d prep + external engagement                                                  | budget/engagement               | Nov–Dec 2026             |
+| I-9  | **Mutation testing absent** for frontend TS (backend has a Stryker gate)                                                                                                                                                                                                                                                        | Low      | P3           | 1 d + CI budget                                                                 | CI minutes                      | Dec 2026                 |
+| I-10 | **Concurrent-session write hazards**: two agent sessions editing the same working tree overwrote each other's in-flight fixes (recovered this session). Process fix: per-session `git worktree`s + commit early                                                                                                                 | Medium   | P1 (process) | 0.5 h convention + docs                                                         | none                            | immediate convention     |
+| I-11 | **Storage-layout baseline not seeded** (Foundry host needed for check-storage-layout.sh)                                                                                                                                                                                                                                        | Low      | P3           | 2 h                                                                             | Foundry install                 | Dec 2026                 |
+| I-12 | **Central experiment tracker unused** (dvc experiments push; MLOps PARTIAL)                                                                                                                                                                                                                                                     | Low      | P3           | 1 d                                                                             | remote storage config           | Dec 2026                 |
 
 ### Deliberately NOT re-opened (with reasons — do not re-litigate without new evidence)
 
@@ -135,12 +135,12 @@ impact; Medium = quality/velocity; Low = hygiene. Effort in focused hours.
 ## 4. Advanced Features (differentiation)
 
 1. **Crypto gate for CI (the "Trivy moment")** — `qtrust-inspector scan-source
-   --fail-on BROKEN --sarif` wired into the existing GitHub Action: a repo-level
-   *policy gate* that blocks merges introducing BROKEN crypto, with the attestation
+--fail-on BROKEN --sarif` wired into the existing GitHub Action: a repo-level
+   _policy gate_ that blocks merges introducing BROKEN crypto, with the attestation
    bundle as the evidence artifact. Nobody in the 2026 survey ships a merge gate.
 2. **Evidence chain timeline** — a public, verifiable page per certification bundle:
    scan → plan → attest → anchor → revoke, each step hash-linked and independently
-   verifiable from /certify. Turns the fabric from a feature into a *demonstration*.
+   verifiable from /certify. Turns the fabric from a feature into a _demonstration_.
 3. **Multi-objective planner** — extend `/v1/plan/objective` from QRD minimization
    to a Pareto front (risk-days vs cost vs deadline-violation), exposing the
    trade-off curve. The DP formulation supports it (lexicographic or
@@ -186,16 +186,16 @@ leakage-safe splits; checkpoint SHA-256 fail-closed verification.
 
 **Gaps and the plan to close them:**
 
-| Layer | Gap | Strategy |
-|---|---|---|
-| Unit | Backend flake under load (I-6); frontend mutation coverage (I-9) | Quarantine port/time-dependent specs behind a `@slow` tag run serially; add Stryker for the scanner-policy module first (highest logic density) |
-| Integration | Contract↔indexer drift not fuzzed | Extend nightly invariant-fuzz with attestation revocation rounds against Anvil fork |
-| Model | No drift/monitoring in production; per-language report cards not persisted | Persist per-language P/R per eval run; alert on any language dropping >0.05 F1 between canonical checkpoints; calibration ECE re-fit each release (already automated) |
-| E2E | Cold-compile nondeterminism (fixed); no visual regression gate | Keep global-setup warm-up; consider Playwright screenshot diffs only for the hero + scanner (bounded, not whole-site) |
-| Security | External contract audit pending (R-01); storage-layout baseline unseeded | Pashov pre-pass this month; seed baseline on a Foundry host (I-11) |
-| Performance | Full Lighthouse not in CI (manual only) | Add Lighthouse CI to the nightly workflow with the existing CWV budgets |
-| UAT | No paying customer yet (honest, on /pricing) | Design-partner pilot: 2 orgs, success = one M-26-15-shaped evidence pack produced end-to-end; instrument time-to-first-evidence as the UAT metric |
-| Data | Corpus eval is repo-disjoint but not time-split | Add a temporal split (train ≤2026-Q2 sources, eval newer snapshots) to measure decay on fresh code |
+| Layer       | Gap                                                                        | Strategy                                                                                                                                                              |
+| ----------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit        | Backend flake under load (I-6); frontend mutation coverage (I-9)           | Quarantine port/time-dependent specs behind a `@slow` tag run serially; add Stryker for the scanner-policy module first (highest logic density)                       |
+| Integration | Contract↔indexer drift not fuzzed                                          | Extend nightly invariant-fuzz with attestation revocation rounds against Anvil fork                                                                                   |
+| Model       | No drift/monitoring in production; per-language report cards not persisted | Persist per-language P/R per eval run; alert on any language dropping >0.05 F1 between canonical checkpoints; calibration ECE re-fit each release (already automated) |
+| E2E         | Cold-compile nondeterminism (fixed); no visual regression gate             | Keep global-setup warm-up; consider Playwright screenshot diffs only for the hero + scanner (bounded, not whole-site)                                                 |
+| Security    | External contract audit pending (R-01); storage-layout baseline unseeded   | Pashov pre-pass this month; seed baseline on a Foundry host (I-11)                                                                                                    |
+| Performance | Full Lighthouse not in CI (manual only)                                    | Add Lighthouse CI to the nightly workflow with the existing CWV budgets                                                                                               |
+| UAT         | No paying customer yet (honest, on /pricing)                               | Design-partner pilot: 2 orgs, success = one M-26-15-shaped evidence pack produced end-to-end; instrument time-to-first-evidence as the UAT metric                     |
+| Data        | Corpus eval is repo-disjoint but not time-split                            | Add a temporal split (train ≤2026-Q2 sources, eval newer snapshots) to measure decay on fresh code                                                                    |
 
 ---
 
@@ -217,9 +217,9 @@ leakage-safe splits; checkpoint SHA-256 fail-closed verification.
 
 ---
 
-*Prepared 2026-10-27. Sources for the market sweep: [QDay Summit field report](https://postquantum.com/post-quantum/qday-summit-pqc-migration-field-report),
+_Prepared 2026-10-27. Sources for the market sweep: [QDay Summit field report](https://postquantum.com/post-quantum/qday-summit-pqc-migration-field-report),
 [Encryption Consulting vendor survey](https://www.encryptionconsulting.com/cryptographic-inventory-vendors),
 [QuantumSequrity inventory survey](https://quantumsequrity.com/blog/crypto-inventory-tools),
 [OMB M-26-15](https://www.whitehouse.gov/wp-content/uploads/2026/06/M-26-15-Execution-of-the-Migration-to-Post-Quantum-Cryptography.pdf),
 [NIST IR 8547 ipd](https://csrc.nist.gov/pubs/ir/8547/ipd),
-[Wiz EO 14409 analysis](https://www.wiz.io/blog/white-house-post-quantum-cryptography-executive-order).*
+[Wiz EO 14409 analysis](https://www.wiz.io/blog/white-house-post-quantum-cryptography-executive-order)._

@@ -27,11 +27,36 @@ import type { ScannerState } from "./use-scanner-state";
 /** Severity bands, in escalating order — the order the rail stacks them.
  *  Bar fills read the same tokens the swatches render from. */
 const SEVERITY_BANDS = [
-  { key: "critical", label: "Critical", swatch: "bg-risk-critical", fill: "var(--color-risk-critical)" },
-  { key: "high", label: "High", swatch: "bg-risk-high", fill: "var(--color-risk-high)" },
-  { key: "medium", label: "Medium", swatch: "bg-risk-medium", fill: "var(--color-risk-medium)" },
-  { key: "low", label: "Low", swatch: "bg-risk-low", fill: "var(--color-risk-low)" },
-  { key: "info", label: "Info", swatch: "bg-risk-none", fill: "var(--color-risk-none)" },
+  {
+    key: "critical",
+    label: "Critical",
+    swatch: "bg-risk-critical",
+    fill: "var(--color-risk-critical)",
+  },
+  {
+    key: "high",
+    label: "High",
+    swatch: "bg-risk-high",
+    fill: "var(--color-risk-high)",
+  },
+  {
+    key: "medium",
+    label: "Medium",
+    swatch: "bg-risk-medium",
+    fill: "var(--color-risk-medium)",
+  },
+  {
+    key: "low",
+    label: "Low",
+    swatch: "bg-risk-low",
+    fill: "var(--color-risk-low)",
+  },
+  {
+    key: "info",
+    label: "Info",
+    swatch: "bg-risk-none",
+    fill: "var(--color-risk-none)",
+  },
 ] as const;
 
 /**
@@ -44,7 +69,10 @@ const SEVERITY_BANDS = [
  */
 function SeveritySummary({ summary }: { summary: ScanSummary }) {
   const total = summary.totalFindings;
-  const bands = SEVERITY_BANDS.map((band) => ({ ...band, count: summary[band.key] }));
+  const bands = SEVERITY_BANDS.map((band) => ({
+    ...band,
+    count: summary[band.key],
+  }));
   const ariaMix = bands
     .filter((band) => band.count > 0)
     .map((band) => `${band.count} ${band.label.toLowerCase()}`)
@@ -88,7 +116,10 @@ function SeveritySummary({ summary }: { summary: ScanSummary }) {
               </div>
               <ul className="mt-3.5 grid grid-cols-2 gap-x-5 gap-y-1.5 sm:grid-cols-3">
                 {bands.map((band) => (
-                  <li key={band.key} className="flex items-center gap-2 text-micro">
+                  <li
+                    key={band.key}
+                    className="flex items-center gap-2 text-micro"
+                  >
                     <span
                       className={`h-1.5 w-1.5 shrink-0 rounded-full ${band.swatch}`}
                       aria-hidden="true"
@@ -127,7 +158,9 @@ function AlgorithmMix({ findings }: { findings: ScanFinding[] }) {
     if (!finding.algorithm) continue;
     counts.set(finding.algorithm, (counts.get(finding.algorithm) ?? 0) + 1);
   }
-  const rows = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const rows = [...counts.entries()].sort(
+    (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
+  );
   if (rows.length === 0) return null;
   const max = rows[0][1];
 
@@ -143,8 +176,14 @@ function AlgorithmMix({ findings }: { findings: ScanFinding[] }) {
       </div>
       <ul className="mt-4 space-y-2.5">
         {rows.map(([algorithm, count]) => (
-          <li key={algorithm} className="grid grid-cols-[minmax(0,10rem)_1fr_2rem] items-center gap-3">
-            <span className="truncate font-mono text-micro text-foreground" title={algorithm}>
+          <li
+            key={algorithm}
+            className="grid grid-cols-[minmax(0,10rem)_1fr_2rem] items-center gap-3"
+          >
+            <span
+              className="truncate font-mono text-micro text-foreground"
+              title={algorithm}
+            >
               {algorithm}
             </span>
             <span className="h-1.5 overflow-hidden rounded-full bg-neutral-surface">
@@ -204,7 +243,9 @@ function CoverageToggle({
       />
       <span
         className={`flex h-3.5 w-3.5 items-center justify-center rounded-[4px] border ${
-          checked ? "border-qtrust-600 bg-qtrust-600" : "border-neutral-border bg-canvas-raised"
+          checked
+            ? "border-qtrust-600 bg-qtrust-600"
+            : "border-neutral-border bg-canvas-raised"
         }`}
         aria-hidden="true"
       >
@@ -273,7 +314,10 @@ export function ScanPanel({ state }: { state: ScannerState }) {
             label above it. */}
         <div className="rounded-xl bg-night p-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="pl-2 font-mono text-sm leading-none text-quantum" aria-hidden="true">
+            <span
+              className="pl-2 font-mono text-sm leading-none text-quantum"
+              aria-hidden="true"
+            >
               ❯
             </span>
             <label htmlFor="scan-target" className="sr-only">
@@ -326,7 +370,11 @@ export function ScanPanel({ state }: { state: ScannerState }) {
 
         <fieldset className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-2">
           <legend className="sr-only">Scan coverage</legend>
-          <CoverageToggle checked={scanSource} onChange={setScanSource} label="Source code" />
+          <CoverageToggle
+            checked={scanSource}
+            onChange={setScanSource}
+            label="Source code"
+          />
           <CoverageToggle
             checked={scanManifest}
             onChange={setScanManifest}
@@ -372,7 +420,10 @@ export function ScanPanel({ state }: { state: ScannerState }) {
           </div>
           {repoError && <p className="mt-2 text-xs text-danger">{repoError}</p>}
           {operatorEndpoint === "/v1/scan/repo" && (
-            <OperatorAccessInline endpoint={operatorEndpoint} onSaved={() => void runRepoScan()} />
+            <OperatorAccessInline
+              endpoint={operatorEndpoint}
+              onSaved={() => void runRepoScan()}
+            />
           )}
         </div>
 
@@ -384,7 +435,8 @@ export function ScanPanel({ state }: { state: ScannerState }) {
               Scan a code snippet
             </h3>
             <p className="text-micro text-muted-foreground">
-              Zero-dependency instant scan · Solidity, Python, TS, Go, Java, Rust, C/C++
+              Zero-dependency instant scan · Solidity, Python, TS, Go, Java,
+              Rust, C/C++
             </p>
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -421,15 +473,23 @@ export function ScanPanel({ state }: { state: ScannerState }) {
             spellCheck={false}
             className="mt-2.5 w-full rounded-lg border border-border bg-card px-3 py-2 font-mono text-xs text-foreground placeholder:text-muted-foreground focus:border-qtrust-600 focus:outline-none focus:ring-2 focus:ring-qtrust-600/20"
           />
-          {snippetError && <p className="mt-2 text-xs text-danger">{snippetError}</p>}
+          {snippetError && (
+            <p className="mt-2 text-xs text-danger">{snippetError}</p>
+          )}
           {operatorEndpoint === "/v1/scan/snippet" && (
-            <OperatorAccessInline endpoint={operatorEndpoint} onSaved={() => void runSnippetScan()} />
+            <OperatorAccessInline
+              endpoint={operatorEndpoint}
+              onSaved={() => void runSnippetScan()}
+            />
           )}
         </div>
 
         {scanError && <p className="mt-3 text-xs text-danger">{scanError}</p>}
         {operatorEndpoint === "/v1/scan/full" && (
-          <OperatorAccessInline endpoint={operatorEndpoint} onSaved={() => void runScan()} />
+          <OperatorAccessInline
+            endpoint={operatorEndpoint}
+            onSaved={() => void runScan()}
+          />
         )}
 
         {scanResult && (
@@ -460,11 +520,21 @@ export function ScanPanel({ state }: { state: ScannerState }) {
                 <caption className="sr-only">Scan findings</caption>
                 <thead>
                   <tr className="border-b border-border bg-canvas text-label uppercase tracking-[0.14em] text-muted-foreground">
-                    <th scope="col" className="px-4 py-2.5 font-semibold">File</th>
-                    <th scope="col" className="px-4 py-2.5 font-semibold">Line</th>
-                    <th scope="col" className="px-4 py-2.5 font-semibold">Algorithm</th>
-                    <th scope="col" className="px-4 py-2.5 font-semibold">Severity</th>
-                    <th scope="col" className="px-4 py-2.5 font-semibold">Message</th>
+                    <th scope="col" className="px-4 py-2.5 font-semibold">
+                      File
+                    </th>
+                    <th scope="col" className="px-4 py-2.5 font-semibold">
+                      Line
+                    </th>
+                    <th scope="col" className="px-4 py-2.5 font-semibold">
+                      Algorithm
+                    </th>
+                    <th scope="col" className="px-4 py-2.5 font-semibold">
+                      Severity
+                    </th>
+                    <th scope="col" className="px-4 py-2.5 font-semibold">
+                      Message
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -482,7 +552,9 @@ export function ScanPanel({ state }: { state: ScannerState }) {
                       <td className="px-4 py-2.5 font-mono text-muted-foreground tabular-nums">
                         {f.line ?? "—"}
                       </td>
-                      <td className="px-4 py-2.5 font-medium text-foreground">{f.algorithm}</td>
+                      <td className="px-4 py-2.5 font-medium text-foreground">
+                        {f.algorithm}
+                      </td>
                       <td className="px-4 py-2.5">
                         <StatusPill tone={severityTone(f.severity ?? "")}>
                           {f.severity ?? "unknown"}
@@ -495,7 +567,10 @@ export function ScanPanel({ state }: { state: ScannerState }) {
                   ))}
                   {scanResult.findings.length === 0 && (
                     <tr>
-                      <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">
+                      <td
+                        colSpan={5}
+                        className="px-4 py-8 text-center text-muted-foreground"
+                      >
                         No findings — no quantum-vulnerable algorithms detected.
                       </td>
                     </tr>
@@ -505,12 +580,17 @@ export function ScanPanel({ state }: { state: ScannerState }) {
             </div>
 
             {/* Mobile card fallback for findings */}
-            <div className="mt-4 space-y-2 md:hidden" role="list" aria-label="Scan findings">
+            <div
+              className="mt-4 space-y-2 md:hidden"
+              role="list"
+              aria-label="Scan findings"
+            >
               {scanResult.findings.map((f, i) => (
                 <div
                   key={i}
                   className={`rounded-xl border border-border border-l-2 bg-canvas-raised p-3 ${
-                    SEVERITY_RAIL[(f.severity ?? "").toLowerCase()] ?? "border-l-neutral-border"
+                    SEVERITY_RAIL[(f.severity ?? "").toLowerCase()] ??
+                    "border-l-neutral-border"
                   }`}
                   role="listitem"
                 >
@@ -518,13 +598,20 @@ export function ScanPanel({ state }: { state: ScannerState }) {
                     <span className="truncate font-mono text-xs font-medium text-foreground">
                       {f.file}:{f.line ?? "—"}
                     </span>
-                    <StatusPill tone={severityTone(f.severity ?? "")} className="shrink-0">
+                    <StatusPill
+                      tone={severityTone(f.severity ?? "")}
+                      className="shrink-0"
+                    >
                       {f.severity ?? "unknown"}
                     </StatusPill>
                   </div>
-                  <div className="mt-1 text-xs font-medium text-foreground">{f.algorithm}</div>
+                  <div className="mt-1 text-xs font-medium text-foreground">
+                    {f.algorithm}
+                  </div>
                   {f.message ? (
-                    <div className="mt-1 text-xs text-muted-foreground">{f.message}</div>
+                    <div className="mt-1 text-xs text-muted-foreground">
+                      {f.message}
+                    </div>
                   ) : null}
                 </div>
               ))}
@@ -583,7 +670,8 @@ export function ScanPanel({ state }: { state: ScannerState }) {
                 Quantum Passport
               </a>
               <span className="text-micro text-muted-foreground">
-                CBOM, SARIF and OSCAL are generated client-side from the returned findings.
+                CBOM, SARIF and OSCAL are generated client-side from the
+                returned findings.
               </span>
             </div>
           </div>

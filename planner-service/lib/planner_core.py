@@ -9,6 +9,7 @@ Model provenance: lib/manifest.json pins the ONNX bytes and records the
 source checkpoint, config and eval metrics. The SHA-256 is verified at cold
 start (fail closed) — the same rule the Python planner applies to .pt files.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -45,21 +46,42 @@ ALGORITHM_TYPE_MAP = {
 _ALGORITHM_UPPER = {k.upper(): v for k, v in ALGORITHM_TYPE_MAP.items()}
 
 CRITICALITY_W = {
-    "Critical": 5, "High": 4, "Medium": 3, "Low": 2, "Info": 1,
-    "critical": 5, "high": 4, "medium": 3, "low": 2, "info": 1,
+    "Critical": 5,
+    "High": 4,
+    "Medium": 3,
+    "Low": 2,
+    "Info": 1,
+    "critical": 5,
+    "high": 4,
+    "medium": 3,
+    "low": 2,
+    "info": 1,
 }
-PQC_FAMILIES = {"ML-KEM", "MLKEM", "ML-DSA", "MLDSA", "SLH-DSA", "SLHDSA", "HQC", "FALCON"}
+PQC_FAMILIES = {
+    "ML-KEM",
+    "MLKEM",
+    "ML-DSA",
+    "MLDSA",
+    "SLH-DSA",
+    "SLHDSA",
+    "HQC",
+    "FALCON",
+}
 
 DEFAULT_MAX_CBOM_ASSETS = 5_000
 try:
-    MAX_CBOM_ASSETS = int(os.environ.get("QTRUST_MAX_CBOM_ASSETS", DEFAULT_MAX_CBOM_ASSETS))
+    MAX_CBOM_ASSETS = int(
+        os.environ.get("QTRUST_MAX_CBOM_ASSETS", DEFAULT_MAX_CBOM_ASSETS)
+    )
 except ValueError:
     MAX_CBOM_ASSETS = DEFAULT_MAX_CBOM_ASSETS
 if MAX_CBOM_ASSETS <= 0:
     MAX_CBOM_ASSETS = DEFAULT_MAX_CBOM_ASSETS
 
 try:
-    _DEADLINES: dict[str, Any] = json.loads((LIB / "algorithms.json").read_text(encoding="utf-8")).get("algorithm_profiles", {})
+    _DEADLINES: dict[str, Any] = json.loads(
+        (LIB / "algorithms.json").read_text(encoding="utf-8")
+    ).get("algorithm_profiles", {})
 except FileNotFoundError:
     _DEADLINES = {}
 
@@ -81,6 +103,7 @@ class ModelIntegrityError(Exception):
 # ---------------------------------------------------------------------------
 # Algorithm encoding + heuristics (mirror qtrust_common.heuristics)
 # ---------------------------------------------------------------------------
+
 
 def encode_algorithm_type(algorithm: str) -> int:
     algorithm = algorithm.upper()
@@ -143,7 +166,9 @@ def pqc_priority(asset: dict[str, Any]) -> float:
 
 
 def pqc_risk(asset: dict[str, Any]) -> float:
-    if bool(asset.get("pqc_ready", False)) or is_pqc_algorithm(str(asset.get("algorithm", ""))):
+    if bool(asset.get("pqc_ready", False)) or is_pqc_algorithm(
+        str(asset.get("algorithm", ""))
+    ):
         return 0.1
     crit = CRITICALITY_W.get(str(asset.get("criticality", "Medium")), 3)
     base = crit / 5.0
@@ -156,6 +181,7 @@ def pqc_risk(asset: dict[str, Any]) -> float:
 # ---------------------------------------------------------------------------
 # Request validation + graph construction (mirror qtrust_planner.predict)
 # ---------------------------------------------------------------------------
+
 
 def parse_assets(cbom: dict[str, Any]) -> list[dict[str, Any]]:
     assets = cbom.get("assets", [])
@@ -171,11 +197,15 @@ def parse_assets(cbom: dict[str, Any]) -> list[dict[str, Any]]:
     parsed: list[dict[str, Any]] = []
     for i, a in enumerate(assets):
         if not isinstance(a, dict):
-            raise ValidationError(f"cbom.assets[{i}] must be an object, got {type(a).__name__}")
+            raise ValidationError(
+                f"cbom.assets[{i}] must be an object, got {type(a).__name__}"
+            )
         try:
             key_size = int(a.get("key_size", 0) or 0)
         except (TypeError, ValueError):
-            raise ValidationError(f"cbom.assets[{i}].key_size must be an integer, got {a.get('key_size')!r}") from None
+            raise ValidationError(
+                f"cbom.assets[{i}].key_size must be an integer, got {a.get('key_size')!r}"
+            ) from None
         parsed.append({**a, "key_size": key_size})
     return parsed
 
@@ -198,7 +228,9 @@ def _dependency_edges(deps: Any, n_assets: int) -> list[list[int]]:
 def build_graph(cbom: dict[str, Any], deps: Any, assets: list[dict[str, Any]]):
     n = len(assets)
     days_to_deadline = float(cbom.get("days_to_deadline", 0) or 0)
-    deadline_pressure = 2.0 if 0 < days_to_deadline < 180 else (1.0 if days_to_deadline > 0 else 0.0)
+    deadline_pressure = (
+        2.0 if 0 < days_to_deadline < 180 else (1.0 if days_to_deadline > 0 else 0.0)
+    )
 
     x = np.zeros((n, 6), dtype=np.float32)
     records: list[dict[str, Any]] = []
@@ -220,19 +252,25 @@ def build_graph(cbom: dict[str, Any], deps: Any, assets: list[dict[str, Any]]):
             min(days_to_deadline / 730.0, 1.0),
             required_rate,
         ]
-        records.append({
-            "index": i,
-            "asset_id": asset.get("asset_id", f"asset-{i:04d}"),
-            "algorithm": algorithm,
-            "host": asset.get("host", ""),
-            "port": asset.get("port", 0),
-            "key_size": key_size,
-            "criticality": asset.get("criticality", "Medium"),
-            "pqc_ready": vendor_pqc_ready,
-        })
+        records.append(
+            {
+                "index": i,
+                "asset_id": asset.get("asset_id", f"asset-{i:04d}"),
+                "algorithm": algorithm,
+                "host": asset.get("host", ""),
+                "port": asset.get("port", 0),
+                "key_size": key_size,
+                "criticality": asset.get("criticality", "Medium"),
+                "pqc_ready": vendor_pqc_ready,
+            }
+        )
 
     edges = _dependency_edges(deps, n)
-    edge_index = np.asarray(edges, dtype=np.int64).T if edges else np.zeros((2, 0), dtype=np.int64)
+    edge_index = (
+        np.asarray(edges, dtype=np.int64).T
+        if edges
+        else np.zeros((2, 0), dtype=np.int64)
+    )
     return x, edge_index, records
 
 
@@ -263,7 +301,9 @@ def _session(kind: str):
         raise ModelIntegrityError(f"missing pinned artifact: {entry['model_file']}")
     actual = _sha256(path)
     if actual != entry["sha256"]:
-        raise ModelIntegrityError(f"{entry['model_file']} sha256 mismatch (expected {entry['sha256'][:12]}…, got {actual[:12]}…)")
+        raise ModelIntegrityError(
+            f"{entry['model_file']} sha256 mismatch (expected {entry['sha256'][:12]}…, got {actual[:12]}…)"
+        )
     session = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
     _SESSIONS[kind] = session
     return session
@@ -293,11 +333,13 @@ def _predict(x: np.ndarray, edge_index: np.ndarray) -> tuple[np.ndarray, np.ndar
 # Scheduling (mirror planner/server.py::_build_schedule)
 # ---------------------------------------------------------------------------
 
+
 def estimate_migrate_days(algorithm: str, key_size: int) -> float:
     family = algorithm.split("-")[0] if "-" in algorithm else algorithm
     for name, profile in _DEADLINES.items():
         if algorithm.upper() == name.upper() or (
-            algorithm.upper().startswith(name.upper()) and len(algorithm) <= len(name) + 4
+            algorithm.upper().startswith(name.upper())
+            and len(algorithm) <= len(name) + 4
         ):
             return float(profile.get("migrate_days", 1.0))
     if family in ("RSA", "ECC", "DSA", "DH", "ECDH", "ECDSA"):
@@ -305,7 +347,9 @@ def estimate_migrate_days(algorithm: str, key_size: int) -> float:
     return 0.5
 
 
-def build_schedule(migration_order: list[dict[str, Any]], deadline: date) -> dict[str, Any]:
+def build_schedule(
+    migration_order: list[dict[str, Any]], deadline: date
+) -> dict[str, Any]:
     today = date.today()
     days_available = max((deadline - today).days, 0)
     total_effort = sum(float(a["migrate_days"]) for a in migration_order)
@@ -317,13 +361,15 @@ def build_schedule(migration_order: list[dict[str, Any]], deadline: date) -> dic
         effort = timedelta(days=float(asset["migrate_days"]))
         start = cursor - effort
         clamped_start = max(start, today)
-        windows.append({
-            "asset_id": asset["asset_id"],
-            "start": clamped_start.isoformat(),
-            "end": cursor.isoformat(),
-            "migrate_days": asset["migrate_days"],
-            "clamped_to_today": clamped_start != start,
-        })
+        windows.append(
+            {
+                "asset_id": asset["asset_id"],
+                "start": clamped_start.isoformat(),
+                "end": cursor.isoformat(),
+                "migrate_days": asset["migrate_days"],
+                "clamped_to_today": clamped_start != start,
+            }
+        )
         cursor = start
     windows.reverse()
     daily_rate = total_effort / max(days_available, 1) if days_available else None
@@ -351,6 +397,7 @@ def _deadline_date(value: str | None) -> date | None:
 # Endpoint handlers
 # ---------------------------------------------------------------------------
 
+
 def handle_plan(payload: dict[str, Any]) -> dict[str, Any]:
     cbom = payload.get("cbom") or {}
     if not isinstance(cbom, dict):
@@ -368,26 +415,34 @@ def handle_plan(payload: dict[str, Any]) -> dict[str, Any]:
         # An ONNX runtime failure must not take planning down. Ordering falls
         # back to the canonical heuristic and the response still reports the
         # model block, so callers can see what served the request.
-        priority_scores = np.asarray([pqc_priority(a) for a in records], dtype=np.float64)
+        priority_scores = np.asarray(
+            [pqc_priority(a) for a in records], dtype=np.float64
+        )
         risk_scores = np.asarray([pqc_risk(a) for a in records], dtype=np.float64)
 
-    sorted_indices = sorted(range(len(records)), key=lambda i: -float(priority_scores[i]))
+    sorted_indices = sorted(
+        range(len(records)), key=lambda i: -float(priority_scores[i])
+    )
     migration_order: list[dict[str, Any]] = []
     for rank, idx in enumerate(sorted_indices):
         asset = records[idx]
-        migration_order.append({
-            "rank": rank + 1,
-            "asset_id": asset["asset_id"],
-            "algorithm": asset["algorithm"],
-            "host": asset.get("host", ""),
-            "port": asset.get("port", 0),
-            "key_size": asset["key_size"],
-            "criticality": asset["criticality"],
-            "pqc_ready": asset["pqc_ready"],
-            "priority_score": float(priority_scores[idx]),
-            "risk_score": float(risk_scores[idx]),
-            "migrate_days": estimate_migrate_days(asset["algorithm"], asset["key_size"]),
-        })
+        migration_order.append(
+            {
+                "rank": rank + 1,
+                "asset_id": asset["asset_id"],
+                "algorithm": asset["algorithm"],
+                "host": asset.get("host", ""),
+                "port": asset.get("port", 0),
+                "key_size": asset["key_size"],
+                "criticality": asset["criticality"],
+                "pqc_ready": asset["pqc_ready"],
+                "priority_score": float(priority_scores[idx]),
+                "risk_score": float(risk_scores[idx]),
+                "migrate_days": estimate_migrate_days(
+                    asset["algorithm"], asset["key_size"]
+                ),
+            }
+        )
 
     return {
         "planner": "qtrust-planner",
@@ -418,15 +473,17 @@ def _rl_order(cbom: dict[str, Any], deps: Any, assets: list[dict[str, Any]]):
             365.0 / 3650.0,
             0.5,
         ]
-        records.append({
-            "asset_id": a.get("asset_id", f"asset-{i:04d}"),
-            "algorithm": algorithm,
-            "host": a.get("host", ""),
-            "port": a.get("port", 0),
-            "key_size": key_size,
-            "criticality": criticality,
-            "pqc_ready": bool(a.get("pqc_ready", False)),
-        })
+        records.append(
+            {
+                "asset_id": a.get("asset_id", f"asset-{i:04d}"),
+                "algorithm": algorithm,
+                "host": a.get("host", ""),
+                "port": a.get("port", 0),
+                "key_size": key_size,
+                "criticality": criticality,
+                "pqc_ready": bool(a.get("pqc_ready", False)),
+            }
+        )
 
     dep_pairs: list[tuple[int, int]] = []
     if isinstance(deps, dict):
@@ -437,7 +494,11 @@ def _rl_order(cbom: dict[str, Any], deps: Any, assets: list[dict[str, Any]]):
                     dep_pairs.append((b, tgt))
             except (TypeError, ValueError, IndexError, KeyError):
                 continue
-    edge_index = np.asarray(dep_pairs, dtype=np.int64).T if dep_pairs else np.zeros((2, 0), dtype=np.int64)
+    edge_index = (
+        np.asarray(dep_pairs, dtype=np.int64).T
+        if dep_pairs
+        else np.zeros((2, 0), dtype=np.int64)
+    )
 
     migrated = [False] * n
     order_idx: list[int] = []
@@ -446,7 +507,9 @@ def _rl_order(cbom: dict[str, Any], deps: Any, assets: list[dict[str, Any]]):
     while len(order_idx) < n:
         if time.time() - start > _RL_BUDGET_SECONDS:
             return None
-        logits = np.asarray(session.run(None, {"x": x, "edge_index": edge_index})[0]).reshape(-1)
+        logits = np.asarray(
+            session.run(None, {"x": x, "edge_index": edge_index})[0]
+        ).reshape(-1)
         last_logits = logits
         masked = np.full(n, -np.inf, dtype=np.float64)
         for i in range(n):
@@ -461,13 +524,19 @@ def _rl_order(cbom: dict[str, Any], deps: Any, assets: list[dict[str, Any]]):
     order: list[dict[str, Any]] = []
     for rank, idx in enumerate(order_idx):
         asset = records[idx]
-        order.append({
-            "rank": rank + 1,
-            **asset,
-            "priority_score": float(last_logits[idx]) if last_logits is not None else 0.0,
-            "risk_score": float(pqc_risk({**asset, "index": idx})),
-            "migrate_days": estimate_migrate_days(asset["algorithm"], asset["key_size"]),
-        })
+        order.append(
+            {
+                "rank": rank + 1,
+                **asset,
+                "priority_score": float(last_logits[idx])
+                if last_logits is not None
+                else 0.0,
+                "risk_score": float(pqc_risk({**asset, "index": idx})),
+                "migrate_days": estimate_migrate_days(
+                    asset["algorithm"], asset["key_size"]
+                ),
+            }
+        )
     return order
 
 
@@ -507,13 +576,17 @@ def handle_rl_plan(payload: dict[str, Any]) -> dict[str, Any]:
         migration_order = []
         for rank, idx in enumerate(sorted_indices):
             asset = records[idx]
-            migration_order.append({
-                "rank": rank + 1,
-                **{k: v for k, v in asset.items() if k != "index"},
-                "priority_score": float(scores[idx]),
-                "risk_score": float(pqc_risk(asset)),
-                "migrate_days": estimate_migrate_days(asset["algorithm"], asset["key_size"]),
-            })
+            migration_order.append(
+                {
+                    "rank": rank + 1,
+                    **{k: v for k, v in asset.items() if k != "index"},
+                    "priority_score": float(scores[idx]),
+                    "risk_score": float(pqc_risk(asset)),
+                    "migrate_days": estimate_migrate_days(
+                        asset["algorithm"], asset["key_size"]
+                    ),
+                }
+            )
         method = "heuristic_fallback"
 
     return {

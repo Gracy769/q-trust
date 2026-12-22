@@ -8,6 +8,7 @@ JSON payload file, writes the same JSON the hosted service returns.
 Usage:
     python3 run_archive_scan.py --payload <payload.json>
 """
+
 from __future__ import annotations
 
 import argparse
@@ -17,7 +18,9 @@ from pathlib import Path
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Scan an uploaded archive with the hosted scan core.")
+    parser = argparse.ArgumentParser(
+        description="Scan an uploaded archive with the hosted scan core."
+    )
     parser.add_argument("--payload", required=True, help="Path to a JSON payload file")
     args = parser.parse_args()
 

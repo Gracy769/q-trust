@@ -12,7 +12,10 @@ import { deriveChain } from "@/lib/config";
 const MAINNET_CHAIN_ID = 8453;
 const SEPOLIA_CHAIN_ID = 84532;
 
-function withEnv(env: Record<string, string | undefined>, fn: () => Promise<void>): Promise<void> {
+function withEnv(
+  env: Record<string, string | undefined>,
+  fn: () => Promise<void>,
+): Promise<void> {
   const saved: Record<string, string | undefined> = {};
   for (const [key, value] of Object.entries(env)) {
     saved[key] = process.env[key];
@@ -56,8 +59,12 @@ describe("config chain derivation (pure)", () => {
   });
 
   it("stays on Base Sepolia for any other QTRUST_USE_MAINNET value", () => {
-    expect(deriveChain({ QTRUST_USE_MAINNET: "false" }).id).toBe(SEPOLIA_CHAIN_ID);
-    expect(deriveChain({ QTRUST_USE_MAINNET: "yes" }).id).toBe(SEPOLIA_CHAIN_ID);
+    expect(deriveChain({ QTRUST_USE_MAINNET: "false" }).id).toBe(
+      SEPOLIA_CHAIN_ID,
+    );
+    expect(deriveChain({ QTRUST_USE_MAINNET: "yes" }).id).toBe(
+      SEPOLIA_CHAIN_ID,
+    );
   });
 
   it("honors QTRUST_BASE_SEPOLIA_RPC for the mainnet RPC override", () => {
@@ -100,13 +107,16 @@ describe("config contract address resolution", () => {
   it("prefers QTRUST_ASSET_REGISTRY_ADDRESS over the legacy QTRUST_REGISTRY_ADDRESS", async () => {
     await withEnv(
       {
-        QTRUST_ASSET_REGISTRY_ADDRESS: "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        QTRUST_ASSET_REGISTRY_ADDRESS:
+          "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         QTRUST_REGISTRY_ADDRESS: "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       },
       async () => {
         vi.resetModules();
         const { CONTRACTS } = await import("@/lib/config");
-        expect(CONTRACTS.assetRegistry).toBe("0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
+        expect(CONTRACTS.assetRegistry).toBe(
+          "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        );
       },
     );
   });
@@ -120,7 +130,9 @@ describe("config contract address resolution", () => {
       async () => {
         vi.resetModules();
         const { CONTRACTS } = await import("@/lib/config");
-        expect(CONTRACTS.assetRegistry).toBe("0xcccccccccccccccccccccccccccccccccccccccc");
+        expect(CONTRACTS.assetRegistry).toBe(
+          "0xcccccccccccccccccccccccccccccccccccccccc",
+        );
       },
     );
   });

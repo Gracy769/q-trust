@@ -9,6 +9,7 @@ Usage:
     python scripts/push_to_hf.py --only model,space  # selected targets
 Targets: model, legacy, corpus, datasets, space
 """
+
 from __future__ import annotations
 
 import argparse
@@ -24,7 +25,9 @@ CKPT = REPO_ROOT / "qtrust_ai" / "artifacts" / "crypto_codebert_v4"
 ART = REPO_ROOT / "qtrust_ai" / "artifacts"
 CARDS = REPO_ROOT / "deploy" / "hf-cards"
 SPACE_DIR = REPO_ROOT / "deploy" / "hf-space"
-DATASETS = Path(os.environ.get("QTRUST_DATASETS_DIR", REPO_ROOT.parent / "q-trust-datasets"))
+DATASETS = Path(
+    os.environ.get("QTRUST_DATASETS_DIR", REPO_ROOT.parent / "q-trust-datasets")
+)
 
 MODEL_ID = "KRISHNAPURI/q-trust-crypto-detector"
 LEGACY_ID = "KRISHNAPURI/q-trust-codebert"
@@ -84,7 +87,9 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def remote_sha(api: HfApi, repo_id: str, filename: str, repo_type: str = "model") -> str | None:
+def remote_sha(
+    api: HfApi, repo_id: str, filename: str, repo_type: str = "model"
+) -> str | None:
     info = api.repo_info(repo_id, repo_type=repo_type, files_metadata=True)
     for sibling in info.siblings:
         if sibling.rfilename == filename and sibling.lfs:
@@ -162,7 +167,9 @@ def upload_corpus(api: HfApi) -> None:
     # it only when explicitly bootstrapping a fresh dataset repo:
     #   HF_TOKEN=... python -c "from huggingface_hub import HfApi; ..."
     if not (DATASETS / "code_corpus_v4.json").exists():
-        print(f"[corpus] note: {DATASETS / 'code_corpus_v4.json'} is not staged locally")
+        print(
+            f"[corpus] note: {DATASETS / 'code_corpus_v4.json'} is not staged locally"
+        )
 
 
 def upload_datasets_card(api: HfApi) -> None:
@@ -205,8 +212,11 @@ TASKS = {
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--only", default=",".join(TASKS),
-                        help="comma-separated subset of: " + ", ".join(TASKS))
+    parser.add_argument(
+        "--only",
+        default=",".join(TASKS),
+        help="comma-separated subset of: " + ", ".join(TASKS),
+    )
     args = parser.parse_args()
     selected = [name.strip() for name in args.only.split(",") if name.strip()]
     unknown = sorted(set(selected) - set(TASKS))

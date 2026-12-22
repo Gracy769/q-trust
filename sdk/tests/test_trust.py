@@ -1,5 +1,6 @@
 # sdk/tests/test_trust.py
 """Tests for Trust Assessment."""
+
 from qtrust.trust import Conflict, EvidenceContribution, TrustAssessment, TrustEvaluator
 
 

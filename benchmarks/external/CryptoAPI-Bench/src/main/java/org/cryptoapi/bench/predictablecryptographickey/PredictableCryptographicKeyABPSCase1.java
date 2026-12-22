@@ -13,7 +13,7 @@ public class PredictableCryptographicKeyABPSCase1 {
             SecureRandom random = new SecureRandom();
             random.nextBytes(keyBytes);
         }
-        
+
         SecretKeySpec keySpec = new SecretKeySpec(keyBytes, "AES");
     }
 

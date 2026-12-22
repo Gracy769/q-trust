@@ -36,9 +36,9 @@ assert exists and active
 - run: pip install qtrust-sdk && crypto-inspector scan . --cyclonedx cbom.json --sarif results.sarif
 - uses: github/codeql-action/upload-sarif@v3
   with: { sarif_file: results.sarif }
-- run: python scripts/register_cbom.py  # uses QTrustClient.hash_cbom + relay
+- run: python scripts/register_cbom.py # uses QTrustClient.hash_cbom + relay
 ```
 
 See `sdk/qtrust/client.py`, `docs/api.md`, `backend/openapi.yaml`.
 
-*Last verified: 2026-08-27 · against commit f02d106 · verifier: ./scripts/verify_all.sh*
+_Last verified: 2026-08-27 · against commit f02d106 · verifier: ./scripts/verify_all.sh_

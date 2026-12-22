@@ -35,7 +35,9 @@ const ALGORITHMS = [
 
 export function PqcLabView() {
   const [algorithm, setAlgorithm] = useState<string>("ML-DSA-65");
-  const [message, setMessage] = useState("Q-Trust DeFy'27 PQC transition attestation evidence #1");
+  const [message, setMessage] = useState(
+    "Q-Trust DeFy'27 PQC transition attestation evidence #1",
+  );
   const [tamperTest, setTamperTest] = useState(true);
   const [bench, setBench] = useState<PqcBenchmarkReport | null>(null);
   const [benchLoading, setBenchLoading] = useState(true);
@@ -50,7 +52,11 @@ export function PqcLabView() {
       const report = await fetchPqcBenchmark(message);
       setBench(report);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to run PQC benchmark suite");
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Failed to run PQC benchmark suite",
+      );
     } finally {
       setBenchLoading(false);
     }
@@ -60,10 +66,16 @@ export function PqcLabView() {
     setError("");
     setProofLoading(true);
     try {
-      const res = await verifyPqcDemo({ algorithm: selectedAlgo, message, tamperTest });
+      const res = await verifyPqcDemo({
+        algorithm: selectedAlgo,
+        message,
+        tamperTest,
+      });
       setProof(res);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to verify PQC operation");
+      setError(
+        err instanceof Error ? err.message : "Failed to verify PQC operation",
+      );
     } finally {
       setProofLoading(false);
     }
@@ -76,7 +88,12 @@ export function PqcLabView() {
         if (active) setBench(report);
       })
       .catch((err) => {
-        if (active) setError(err instanceof Error ? err.message : "Failed to run PQC benchmark suite");
+        if (active)
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Failed to run PQC benchmark suite",
+          );
       })
       .finally(() => {
         if (active) setBenchLoading(false);
@@ -87,7 +104,12 @@ export function PqcLabView() {
         if (active) setProof(res);
       })
       .catch((err) => {
-        if (active) setError(err instanceof Error ? err.message : "Failed to verify PQC operation");
+        if (active)
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Failed to verify PQC operation",
+          );
       })
       .finally(() => {
         if (active) setProofLoading(false);
@@ -106,16 +128,24 @@ export function PqcLabView() {
       <Panel>
         <PanelHeader>
           <PanelHeading>
-            <PanelTitle as="h2">01 / Live NIST FIPS 203 · 204 · 205 Keygen, Sign &amp; Tamper Check</PanelTitle>
+            <PanelTitle as="h2">
+              01 / Live NIST FIPS 203 · 204 · 205 Keygen, Sign &amp; Tamper
+              Check
+            </PanelTitle>
             <PanelDescription>
-              Executes real @noble/post-quantum primitives server-side, compares public-key / artifact sizes against Ed25519 &amp; ECDSA, and tests 1-byte tamper rejection.
+              Executes real @noble/post-quantum primitives server-side, compares
+              public-key / artifact sizes against Ed25519 &amp; ECDSA, and tests
+              1-byte tamper rejection.
             </PanelDescription>
           </PanelHeading>
         </PanelHeader>
         <PanelBody className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
-              <label htmlFor="pqc-algo" className="block text-xs font-medium text-foreground">
+              <label
+                htmlFor="pqc-algo"
+                className="block text-xs font-medium text-foreground"
+              >
                 Algorithm
               </label>
               <select
@@ -132,7 +162,10 @@ export function PqcLabView() {
               </select>
             </div>
             <div className="sm:col-span-2">
-              <label htmlFor="pqc-msg" className="block text-xs font-medium text-foreground">
+              <label
+                htmlFor="pqc-msg"
+                className="block text-xs font-medium text-foreground"
+              >
                 Attestation payload message
               </label>
               <input
@@ -155,13 +188,20 @@ export function PqcLabView() {
               />
               Run negative 1-byte tamper check (must fail closed)
             </label>
-            <Button type="button" onClick={() => void runProof()} disabled={proofLoading}>
+            <Button
+              type="button"
+              onClick={() => void runProof()}
+              disabled={proofLoading}
+            >
               {proofLoading ? "Executing proof…" : "Generate & Verify Proof"}
             </Button>
           </div>
 
           {error ? (
-            <p role="alert" className="rounded-lg border border-risk-critical/30 bg-risk-critical/10 px-3 py-2 text-xs text-risk-critical">
+            <p
+              role="alert"
+              className="rounded-lg border border-risk-critical/30 bg-risk-critical/10 px-3 py-2 text-xs text-risk-critical"
+            >
               {error}
             </p>
           ) : null}
@@ -172,8 +212,12 @@ export function PqcLabView() {
                 <p className="font-mono text-label uppercase tracking-[0.14em] text-muted-foreground">
                   Selected standard
                 </p>
-                <p className="mt-1 font-mono text-sm font-semibold text-foreground">{proof.algorithm}</p>
-                <p className="mt-0.5 text-micro text-muted-foreground">{proof.standard}</p>
+                <p className="mt-1 font-mono text-sm font-semibold text-foreground">
+                  {proof.algorithm}
+                </p>
+                <p className="mt-0.5 text-micro text-muted-foreground">
+                  {proof.standard}
+                </p>
                 <div className="mt-2">
                   <StatusPill tone={proof.quantum_safe ? "success" : "danger"}>
                     {proof.quantum_safe ? "Quantum-safe" : "Shor-vulnerable"}
@@ -185,17 +229,28 @@ export function PqcLabView() {
                   Verification verdict
                 </p>
                 <div className="mt-1.5 flex flex-wrap gap-2">
-                  <StatusPill tone={proof.authentic_verified ? "success" : "danger"}>
+                  <StatusPill
+                    tone={proof.authentic_verified ? "success" : "danger"}
+                  >
                     Authentic: {proof.authentic_verified ? "PASS" : "FAIL"}
                   </StatusPill>
                   {proof.tampered_verified !== null ? (
-                    <StatusPill tone={proof.tampered_verified === false ? "success" : "danger"}>
-                      Tampered: {proof.tampered_verified === false ? "REJECTED" : "ACCEPTED"}
+                    <StatusPill
+                      tone={
+                        proof.tampered_verified === false ? "success" : "danger"
+                      }
+                    >
+                      Tampered:{" "}
+                      {proof.tampered_verified === false
+                        ? "REJECTED"
+                        : "ACCEPTED"}
                     </StatusPill>
                   ) : null}
                 </div>
                 <p className="mt-2 font-mono text-micro text-muted-foreground">
-                  keygen {proof.timings_ms.keygen}ms · op {proof.timings_ms.execute}ms · verify {proof.timings_ms.verify}ms
+                  keygen {proof.timings_ms.keygen}ms · op{" "}
+                  {proof.timings_ms.execute}ms · verify{" "}
+                  {proof.timings_ms.verify}ms
                 </p>
               </div>
               <div>
@@ -203,13 +258,17 @@ export function PqcLabView() {
                   Wire sizes
                 </p>
                 <p className="mt-1 font-mono text-xs text-foreground">
-                  Public key: <strong>{proof.public_key_bytes.toLocaleString()}</strong> B
+                  Public key:{" "}
+                  <strong>{proof.public_key_bytes.toLocaleString()}</strong> B
                 </p>
                 <p className="mt-1 font-mono text-xs text-foreground">
                   {proof.primitive === "kem" ? "Ciphertext" : "Signature"}:{" "}
                   <strong>{proof.artifact_bytes.toLocaleString()}</strong> B
                 </p>
-                <p className="mt-1 truncate font-mono text-[11px] text-muted-foreground" title={proof.artifact_preview}>
+                <p
+                  className="mt-1 truncate font-mono text-[11px] text-muted-foreground"
+                  title={proof.artifact_preview}
+                >
                   {proof.artifact_preview}
                 </p>
               </div>
@@ -217,9 +276,14 @@ export function PqcLabView() {
                 <p className="font-mono text-label uppercase tracking-[0.14em] text-muted-foreground">
                   Evidence commitment
                 </p>
-                <p className="mt-1 break-all font-mono text-[11px] text-foreground">{proof.evidence_hash}</p>
+                <p className="mt-1 break-all font-mono text-[11px] text-foreground">
+                  {proof.evidence_hash}
+                </p>
                 {proof.shared_secret_sha256 ? (
-                  <p className="mt-1 truncate font-mono text-[11px] text-qtrust-600" title={proof.shared_secret_sha256}>
+                  <p
+                    className="mt-1 truncate font-mono text-[11px] text-qtrust-600"
+                    title={proof.shared_secret_sha256}
+                  >
                     KEM secret SHA-256: {proof.shared_secret_sha256}
                   </p>
                 ) : null}
@@ -233,13 +297,22 @@ export function PqcLabView() {
       <Panel>
         <PanelHeader>
           <PanelHeading>
-            <PanelTitle as="h2">02 / Classical vs. NIST PQC Byte &amp; Latency Comparison</PanelTitle>
+            <PanelTitle as="h2">
+              02 / Classical vs. NIST PQC Byte &amp; Latency Comparison
+            </PanelTitle>
             <PanelDescription>
-              Live measured execution across all 9 algorithms in one request — proving practical overhead tradeoffs.
+              Live measured execution across all 9 algorithms in one request —
+              proving practical overhead tradeoffs.
             </PanelDescription>
           </PanelHeading>
           <PanelActions>
-            <Button type="button" variant="outline" size="sm" onClick={() => void runBench()} disabled={benchLoading}>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void runBench()}
+              disabled={benchLoading}
+            >
               {benchLoading ? "Benchmarking…" : "Re-run benchmark"}
             </Button>
           </PanelActions>
@@ -255,18 +328,31 @@ export function PqcLabView() {
                       <th className="px-3 py-2.5 font-semibold">Standard</th>
                       <th className="px-3 py-2.5 font-semibold">Status</th>
                       <th className="px-3 py-2.5 font-semibold">Pub key (B)</th>
-                      <th className="px-3 py-2.5 font-semibold">Sig / CT (B)</th>
-                      <th className="px-3 py-2.5 font-semibold">Keygen + Op + Verify</th>
+                      <th className="px-3 py-2.5 font-semibold">
+                        Sig / CT (B)
+                      </th>
+                      <th className="px-3 py-2.5 font-semibold">
+                        Keygen + Op + Verify
+                      </th>
                       <th className="px-3 py-2.5 font-semibold">Check</th>
                     </tr>
                   </thead>
                   <tbody>
                     {bench.results.map((row) => (
-                      <tr key={row.algorithm} className="border-b border-border last:border-0">
-                        <td className="px-3 py-2.5 font-mono font-semibold text-foreground">{row.algorithm}</td>
-                        <td className="px-3 py-2.5 text-muted-foreground">{row.standard}</td>
+                      <tr
+                        key={row.algorithm}
+                        className="border-b border-border last:border-0"
+                      >
+                        <td className="px-3 py-2.5 font-mono font-semibold text-foreground">
+                          {row.algorithm}
+                        </td>
+                        <td className="px-3 py-2.5 text-muted-foreground">
+                          {row.standard}
+                        </td>
                         <td className="px-3 py-2.5">
-                          <StatusPill tone={row.quantum_safe ? "success" : "danger"}>
+                          <StatusPill
+                            tone={row.quantum_safe ? "success" : "danger"}
+                          >
                             {row.quantum_safe ? "Quantum-safe" : "Shor-broken"}
                           </StatusPill>
                         </td>
@@ -274,13 +360,16 @@ export function PqcLabView() {
                           {row.public_key_bytes.toLocaleString()}
                         </td>
                         <td className="px-3 py-2.5 font-mono tabular-nums text-foreground">
-                          {row.artifact_bytes.toLocaleString()} ({row.artifact_label})
+                          {row.artifact_bytes.toLocaleString()} (
+                          {row.artifact_label})
                         </td>
                         <td className="px-3 py-2.5 font-mono tabular-nums text-muted-foreground">
                           {row.keygen_ms} / {row.op_ms} / {row.verify_ms} ms
                         </td>
                         <td className="px-3 py-2.5">
-                          <StatusPill tone={row.verified ? "success" : "danger"}>
+                          <StatusPill
+                            tone={row.verified ? "success" : "danger"}
+                          >
                             {row.verified ? "PASS" : "FAIL"}
                           </StatusPill>
                         </td>
@@ -291,22 +380,35 @@ export function PqcLabView() {
               </div>
 
               <div className="flex items-start gap-2.5 rounded-xl border border-warning-border bg-warning-surface px-4 py-3 text-xs leading-5 text-warning">
-                <ShieldCheckIcon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <ShieldCheckIcon
+                  className="mt-0.5 h-4 w-4 shrink-0"
+                  aria-hidden="true"
+                />
                 <div>
                   <strong>Scope boundary:</strong> {bench.scope_boundary}
                 </div>
               </div>
             </>
           ) : (
-            <p className="text-xs text-muted-foreground">Running live PQC suite…</p>
+            <p className="text-xs text-muted-foreground">
+              Running live PQC suite…
+            </p>
           )}
 
           <div className="flex flex-wrap gap-4 border-t border-border pt-4 text-xs font-semibold">
-            <Link href="/passport" className="inline-flex items-center gap-1 text-qtrust-600 hover:underline">
-              Open Quantum Readiness Passport <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
+            <Link
+              href="/passport"
+              className="inline-flex items-center gap-1 text-qtrust-600 hover:underline"
+            >
+              Open Quantum Readiness Passport{" "}
+              <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
-            <Link href="/scanner" className="inline-flex items-center gap-1 text-foreground hover:underline">
-              Scan a codebase &amp; plan migration <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
+            <Link
+              href="/scanner"
+              className="inline-flex items-center gap-1 text-foreground hover:underline"
+            >
+              Scan a codebase &amp; plan migration{" "}
+              <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
         </PanelBody>

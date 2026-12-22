@@ -44,12 +44,14 @@ from typing import Any, Dict, List, Optional, Tuple
 
 try:
     from sklearn.metrics import roc_auc_score, average_precision_score  # type: ignore
+
     HAS_SKLEARN = True
 except ImportError:
     HAS_SKLEARN = False
 
 try:
     from sklearn.linear_model import LogisticRegression  # type: ignore
+
     HAS_LR = True
 except ImportError:
     HAS_LR = False
@@ -79,6 +81,7 @@ REASON_LABELS: List[str] = [
 # ---------------------------------------------------------------------------
 # Dataclasses
 # ---------------------------------------------------------------------------
+
 
 @dataclass
 class FailureFeatures:
@@ -113,6 +116,7 @@ class FailureFeatures:
 
     def clamp(self) -> "FailureFeatures":
         import copy
+
         c = copy.copy(self)
         c.cert_chain_depth = max(1, min(10, int(c.cert_chain_depth)))
         c.latency_ms = max(1.0, min(5000.0, float(c.latency_ms)))
@@ -126,11 +130,15 @@ class FailureFeatures:
 class FailurePrediction:
     """Output of :meth:`MigrationFailurePredictor.predict`."""
 
-    failure_prob: float               # 0..1
-    will_break: bool                  # prob >= threshold
+    failure_prob: float  # 0..1
+    will_break: bool  # prob >= threshold
     threshold: float = 0.5
-    top_reasons: List[Tuple[str, float]] = field(default_factory=list)  # (reason, share 0..1) sums ~1
-    all_reason_scores: Dict[str, float] = field(default_factory=dict)   # raw 0..1 per reason
+    top_reasons: List[Tuple[str, float]] = field(
+        default_factory=list
+    )  # (reason, share 0..1) sums ~1
+    all_reason_scores: Dict[str, float] = field(
+        default_factory=dict
+    )  # raw 0..1 per reason
     latency_risk: float = 0.0
     packet_risk: float = 0.0
     explanation: str = ""
@@ -155,6 +163,7 @@ class FailurePredictorConfig:
 # Feature engineering → per-reason raw scores 0..1
 # ---------------------------------------------------------------------------
 
+
 def _lib_age_score(library: str, version: str) -> float:
     lib = library.lower()
     ver = version.strip().lower()
@@ -178,13 +187,30 @@ def _lib_age_score(library: str, version: str) -> float:
 
 def _protocol_risk(protocol: str) -> float:
     p = protocol.lower()
-    table = {"tls1.3": 0.15, "tls1.2": 0.55, "mtls": 0.60, "quic": 0.45, "ssh": 0.35, "ipsec": 0.50, "custom": 0.85, "proprietary": 0.90}
+    table = {
+        "tls1.3": 0.15,
+        "tls1.2": 0.55,
+        "mtls": 0.60,
+        "quic": 0.45,
+        "ssh": 0.35,
+        "ipsec": 0.50,
+        "custom": 0.85,
+        "proprietary": 0.90,
+    }
     return table.get(p, 0.50)
 
 
 def _hardware_risk(hardware: str) -> float:
     h = hardware.lower()
-    table = {"x86": 0.10, "arm": 0.25, "tpm": 0.55, "hsm": 0.70, "iot-mcu": 0.80, "smartcard": 0.85, "fpga": 0.40}
+    table = {
+        "x86": 0.10,
+        "arm": 0.25,
+        "tpm": 0.55,
+        "hsm": 0.70,
+        "iot-mcu": 0.80,
+        "smartcard": 0.85,
+        "fpga": 0.40,
+    }
     return table.get(h, 0.30)
 
 
@@ -235,11 +261,20 @@ def _per_reason_scores(f: FailureFeatures) -> Dict[str, float]:
     lat = _latency_risk(c.latency_ms)
     dep = min(1.0, c.dependency_count / 30.0)  # 30 deps → 1.0
     traffic = min(1.0, math.log1p(c.traffic_rps) / math.log1p(50000))  # log scale
-    app_fragile = {"iot-firmware": 0.85, "hsm": 0.80, "banking-api": 0.60, "payment": 0.55, "tls-gateway": 0.40, "web": 0.15, "mobile": 0.25}.get(c.app_type.lower(), 0.30)
+    app_fragile = {
+        "iot-firmware": 0.85,
+        "hsm": 0.80,
+        "banking-api": 0.60,
+        "payment": 0.55,
+        "tls-gateway": 0.40,
+        "web": 0.15,
+        "mobile": 0.25,
+    }.get(c.app_type.lower(), 0.30)
     chain = min(1.0, (c.cert_chain_depth - 1) / 4.0)  # depth 1→0, 5→1
 
     return {
-        "legacy incompatibility": max(lib_age, proto * 0.8, pqc * 0.6) * (0.7 + dep * 0.3),
+        "legacy incompatibility": max(lib_age, proto * 0.8, pqc * 0.6)
+        * (0.7 + dep * 0.3),
         "library outdated / unsupported PQC": lib_age,
         "cert chain incompatibility": max(chain, lib_age * 0.5) * (0.6 + proto * 0.4),
         "hardware unsupported (HSM/TPM/MCU)": hw * (0.6 + pqc * 0.4),
@@ -266,6 +301,7 @@ def _deterministic_jitter_features(f: FailureFeatures, seed: int) -> float:
 # ---------------------------------------------------------------------------
 # Predictor
 # ---------------------------------------------------------------------------
+
 
 class MigrationFailurePredictor:
     """Migration failure (prod break) predictor.
@@ -295,7 +331,9 @@ class MigrationFailurePredictor:
         True
     """
 
-    def __init__(self, config: Optional[FailurePredictorConfig] = None, seed: int = 42) -> None:
+    def __init__(
+        self, config: Optional[FailurePredictorConfig] = None, seed: int = 42
+    ) -> None:
         self.config = config or FailurePredictorConfig(seed=seed)
         self.config.seed = seed
         random.seed(seed)
@@ -332,12 +370,24 @@ class MigrationFailurePredictor:
             if "features" in ex:
                 raw = ex["features"]
                 if isinstance(raw, dict):
-                    f = FailureFeatures(**{k: v for k, v in raw.items() if k in FailureFeatures.__dataclass_fields__})
+                    f = FailureFeatures(
+                        **{
+                            k: v
+                            for k, v in raw.items()
+                            if k in FailureFeatures.__dataclass_fields__
+                        }
+                    )
                 else:
                     f = raw  # type: ignore
                 label = int(ex.get("label", 0))
             else:
-                f = FailureFeatures(**{k: v for k, v in ex.items() if k in FailureFeatures.__dataclass_fields__})
+                f = FailureFeatures(
+                    **{
+                        k: v
+                        for k, v in ex.items()
+                        if k in FailureFeatures.__dataclass_fields__
+                    }
+                )
                 label = int(ex.get("label", 0))
             pairs.append((f, max(0, min(1, label))))
 
@@ -347,7 +397,10 @@ class MigrationFailurePredictor:
         best_acc = self._accuracy(pairs, best_w, best_b)
         rnd = random.Random(self.config.seed)
         for _ in range(epochs * 12):
-            cand_w = {k: max(0.5, min(2.0, v + rnd.uniform(-0.12, 0.12))) for k, v in best_w.items()}
+            cand_w = {
+                k: max(0.5, min(2.0, v + rnd.uniform(-0.12, 0.12)))
+                for k, v in best_w.items()
+            }
             cand_b = max(-3.0, min(1.0, best_b + rnd.uniform(-0.15, 0.15)))
             acc = self._accuracy(pairs, cand_w, cand_b)
             if acc > best_acc:
@@ -363,11 +416,14 @@ class MigrationFailurePredictor:
                 X = [self._featurize_vec(f) for f, _ in pairs]
                 y = [lbl for _, lbl in pairs]
                 import numpy as np  # type: ignore
+
                 Xn = np.array(X, dtype=float)
                 yn = np.array(y, dtype=int)
                 # Only fit if both classes present
                 if len(set(y)) == 2:
-                    self._lr_model = LogisticRegression(max_iter=400, random_state=self.config.seed)  # type: ignore
+                    self._lr_model = LogisticRegression(
+                        max_iter=400, random_state=self.config.seed
+                    )  # type: ignore
                     self._lr_model.fit(Xn, yn)  # type: ignore
             except Exception:
                 self._lr_model = None
@@ -389,12 +445,16 @@ class MigrationFailurePredictor:
         scores = _per_reason_scores(f)
         return [scores[label] for label in REASON_LABELS]
 
-    def _logit(self, f: FailureFeatures, weights: Dict[str, float], bias: float) -> float:
+    def _logit(
+        self, f: FailureFeatures, weights: Dict[str, float], bias: float
+    ) -> float:
         scores = _per_reason_scores(f)
         # Weighted sum
         s = bias
         for label in REASON_LABELS:
-            s += scores[label] * weights.get(label, 1.0) * 0.55  # 0.55 scales sum to logit range
+            s += (
+                scores[label] * weights.get(label, 1.0) * 0.55
+            )  # 0.55 scales sum to logit range
         # legacy bump: if 3+ high risks (>0.6), push logit up
         high = sum(1 for label in REASON_LABELS if scores[label] > 0.6)
         if high >= 3:
@@ -402,14 +462,21 @@ class MigrationFailurePredictor:
         s += _deterministic_jitter_features(f, self.config.seed) * 0.5
         return s
 
-    def _prob(self, f: FailureFeatures, weights: Dict[str, float], bias: float) -> float:
+    def _prob(
+        self, f: FailureFeatures, weights: Dict[str, float], bias: float
+    ) -> float:
         logit = self._logit(f, weights, bias)
         # Temperature scaling
         if self.config.temperature != 1.0:
             logit = logit / max(0.2, self.config.temperature)
         return _sigmoid(logit)
 
-    def _accuracy(self, pairs: List[Tuple[FailureFeatures, int]], weights: Dict[str, float], bias: float) -> float:
+    def _accuracy(
+        self,
+        pairs: List[Tuple[FailureFeatures, int]],
+        weights: Dict[str, float],
+        bias: float,
+    ) -> float:
         if not pairs:
             return 0.0
         correct = 0
@@ -420,7 +487,9 @@ class MigrationFailurePredictor:
                 correct += 1
         return correct / len(pairs)
 
-    def _auroc_fallback(self, pairs: List[Tuple[FailureFeatures, int]]) -> Optional[float]:
+    def _auroc_fallback(
+        self, pairs: List[Tuple[FailureFeatures, int]]
+    ) -> Optional[float]:
         if not pairs or len(set(lbl for _, lbl in pairs)) < 2:
             return None
         if HAS_SKLEARN:
@@ -444,7 +513,10 @@ class MigrationFailurePredictor:
                         conc += 1
                     elif pairs_sorted[i][1] == 1 and pairs_sorted[j][1] == 0:
                         conc -= 1
-            return max(0.0, min(1.0, 0.5 + conc / (n_pos * n_neg) / 2 if n_pos * n_neg else 0.5))
+            return max(
+                0.0,
+                min(1.0, 0.5 + conc / (n_pos * n_neg) / 2 if n_pos * n_neg else 0.5),
+            )
         except Exception:
             return None
 
@@ -471,6 +543,7 @@ class MigrationFailurePredictor:
         if self._lr_model is not None:
             try:
                 import numpy as np  # type: ignore
+
                 X = np.array([self._featurize_vec(c)], dtype=float)
                 ml_prob = float(self._lr_model.predict_proba(X)[0][1])  # type: ignore
                 prob = heuristic_prob * 0.55 + ml_prob * 0.45
@@ -481,7 +554,10 @@ class MigrationFailurePredictor:
         will_break = prob >= self.config.threshold
 
         # Rank reasons by weighted contribution
-        weighted = {label: raw_scores[label] * self._weights.get(label, 1.0) for label in REASON_LABELS}
+        weighted = {
+            label: raw_scores[label] * self._weights.get(label, 1.0)
+            for label in REASON_LABELS
+        }
         total = sum(weighted.values()) or 1.0
         shares = {k: v / total for k, v in weighted.items()}
         ranked = sorted(shares.items(), key=lambda x: -x[1])
@@ -529,7 +605,9 @@ class MigrationFailurePredictor:
 
     # ---- evaluation -------------------------------------------------------
 
-    def evaluate(self, dataset: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+    def evaluate(
+        self, dataset: Optional[List[Dict[str, Any]]] = None
+    ) -> Dict[str, Any]:
         """Evaluate on a labelled incident dataset.
 
         Reports accuracy, AUROC, AUPRC, Brier, ECE-style.
@@ -543,19 +621,33 @@ class MigrationFailurePredictor:
             ``n``.
         """
         if dataset is None:
-            dataset = self._generate_synthetic_dataset(n=300, seed=self.config.seed + 101)
+            dataset = self._generate_synthetic_dataset(
+                n=300, seed=self.config.seed + 101
+            )
 
         pairs: List[Tuple[FailureFeatures, int]] = []
         for ex in dataset:
             if "features" in ex:
                 raw = ex["features"]
                 if isinstance(raw, dict):
-                    f = FailureFeatures(**{k: v for k, v in raw.items() if k in FailureFeatures.__dataclass_fields__})
+                    f = FailureFeatures(
+                        **{
+                            k: v
+                            for k, v in raw.items()
+                            if k in FailureFeatures.__dataclass_fields__
+                        }
+                    )
                 else:
                     f = raw  # type: ignore
                 label = int(ex.get("label", 0))
             else:
-                f = FailureFeatures(**{k: v for k, v in ex.items() if k in FailureFeatures.__dataclass_fields__})
+                f = FailureFeatures(
+                    **{
+                        k: v
+                        for k, v in ex.items()
+                        if k in FailureFeatures.__dataclass_fields__
+                    }
+                )
                 label = int(ex.get("label", 0))
             pairs.append((f, label))
 
@@ -569,17 +661,29 @@ class MigrationFailurePredictor:
             y_pred.append(1 if p >= self.config.threshold else 0)
 
         # Accuracy
-        acc = sum(1 for t, p in zip(y_true, y_pred) if t == p) / len(y_true) if y_true else 0.0
+        acc = (
+            sum(1 for t, p in zip(y_true, y_pred) if t == p) / len(y_true)
+            if y_true
+            else 0.0
+        )
 
         # Brier
-        brier = sum((s - t) ** 2 for s, t in zip(y_score, y_true)) / len(y_true) if y_true else 0.0
+        brier = (
+            sum((s - t) ** 2 for s, t in zip(y_score, y_true)) / len(y_true)
+            if y_true
+            else 0.0
+        )
 
         # ECE (10 bins)
         ece = 0.0
         num_bins = 10
         for b in range(num_bins):
             lo, hi = b / 10, (b + 1) / 10
-            idx = [i for i, s in enumerate(y_score) if lo <= s < hi or (b == num_bins - 1 and s == 1.0)]
+            idx = [
+                i
+                for i, s in enumerate(y_score)
+                if lo <= s < hi or (b == num_bins - 1 and s == 1.0)
+            ]
             if not idx:
                 continue
             acc_bin = sum(y_true[i] for i in idx) / len(idx)
@@ -607,7 +711,12 @@ class MigrationFailurePredictor:
                             conc += 1
                         elif pairs_sorted[i][1] == 1 and pairs_sorted[j][1] == 0:
                             conc -= 1
-                auroc = max(0.0, min(1.0, 0.5 + conc / (n_pos * n_neg) / 2 if n_pos * n_neg else 0.5))
+                auroc = max(
+                    0.0,
+                    min(
+                        1.0, 0.5 + conc / (n_pos * n_neg) / 2 if n_pos * n_neg else 0.5
+                    ),
+                )
             except Exception:
                 auroc = None
 
@@ -624,14 +733,37 @@ class MigrationFailurePredictor:
 
     # ---- synthetic dataset ------------------------------------------------
 
-    def _generate_synthetic_dataset(self, n: int = 600, seed: int = 42) -> List[Dict[str, Any]]:
+    def _generate_synthetic_dataset(
+        self, n: int = 600, seed: int = 42
+    ) -> List[Dict[str, Any]]:
         rnd = random.Random(seed)
         libs = ["openssl", "boringssl", "mbedtls", "libsodium", "proprietary"]
-        vers_map = {"openssl": ["3.0.8", "3.1.2", "1.1.1w", "1.0.2u"], "mbedtls": ["3.4.0", "2.28.0"], "boringssl": ["head"], "libsodium": ["1.0.18"], "proprietary": ["2.1.0", "1.0.0"]}
+        vers_map = {
+            "openssl": ["3.0.8", "3.1.2", "1.1.1w", "1.0.2u"],
+            "mbedtls": ["3.4.0", "2.28.0"],
+            "boringssl": ["head"],
+            "libsodium": ["1.0.18"],
+            "proprietary": ["2.1.0", "1.0.0"],
+        }
         protocols = ["TLS1.3", "TLS1.2", "mTLS", "SSH", "QUIC", "custom"]
         hws = ["x86", "arm", "hsm", "tpm", "iot-mcu"]
-        pqcs = ["ML-KEM-768", "ML-KEM-1024", "ML-DSA-65", "SLH-DSA-SHA2-128s", "HQC-128", "hybrid"]
-        apps = ["web", "banking-api", "payment", "iot-firmware", "tls-gateway", "hsm", "auth-service"]
+        pqcs = [
+            "ML-KEM-768",
+            "ML-KEM-1024",
+            "ML-DSA-65",
+            "SLH-DSA-SHA2-128s",
+            "HQC-128",
+            "hybrid",
+        ]
+        apps = [
+            "web",
+            "banking-api",
+            "payment",
+            "iot-firmware",
+            "tls-gateway",
+            "hsm",
+            "auth-service",
+        ]
         data: List[Dict[str, Any]] = []
         for i in range(n):
             lib = rnd.choice(libs)
@@ -641,12 +773,17 @@ class MigrationFailurePredictor:
             pqc = rnd.choice(pqcs)
             app = rnd.choice(apps)
             f = FailureFeatures(
-                library=lib, library_version=ver, protocol=proto,
-                cert_chain_depth=rnd.randint(1, 4), pqc_impl=pqc, hardware=hw,
+                library=lib,
+                library_version=ver,
+                protocol=proto,
+                cert_chain_depth=rnd.randint(1, 4),
+                pqc_impl=pqc,
+                hardware=hw,
                 latency_ms=round(rnd.uniform(20, 600), 1),
                 packet_size_bytes=rnd.choice([1200, 1500, 2000, 4000, 8000, 15000]),
                 dependency_count=rnd.randint(0, 50),
-                app_type=app, traffic_rps=rnd.randint(10, 50000),
+                app_type=app,
+                traffic_rps=rnd.randint(10, 50000),
             )
             # Label: heuristic prob > 0.5 → 1 else 0, with noise
             # Use temporary weights (uniform) to generate ground truth
@@ -656,7 +793,12 @@ class MigrationFailurePredictor:
                 logit += 0.6
             true_prob = _sigmoid(logit)
             # Inject some high-risk forced labels
-            if lib == "openssl" and ver.startswith("1.1") and proto in ("TLS1.2", "mTLS") and hw in ("hsm", "iot-mcu"):
+            if (
+                lib == "openssl"
+                and ver.startswith("1.1")
+                and proto in ("TLS1.2", "mTLS")
+                and hw in ("hsm", "iot-mcu")
+            ):
                 true_prob = min(0.95, true_prob + 0.35)
             label = 1 if rnd.random() < true_prob else 0
             # Add 5% label noise
@@ -677,31 +819,137 @@ if __name__ == "__main__":
     print(f"[train] {json.dumps(train_res, indent=2)}")
 
     cases = [
-        FailureFeatures(library="openssl", library_version="3.1.2", protocol="TLS1.3", hardware="x86", pqc_impl="ML-KEM-768", latency_ms=45, packet_size_bytes=1300, dependency_count=3, app_type="web", traffic_rps=1000, cert_chain_depth=2),
-        FailureFeatures(library="openssl", library_version="1.1.1w", protocol="TLS1.2", hardware="hsm", pqc_impl="ML-KEM-768", latency_ms=300, packet_size_bytes=8000, dependency_count=25, app_type="banking-api", traffic_rps=5000, cert_chain_depth=4),
-        FailureFeatures(library="mbedtls", library_version="2.28.0", protocol="custom", hardware="iot-mcu", pqc_impl="SLH-DSA-SHA2-128s", latency_ms=600, packet_size_bytes=15000, dependency_count=35, app_type="iot-firmware", traffic_rps=200, cert_chain_depth=3),
-        FailureFeatures(library="boringssl", library_version="head", protocol="TLS1.3", hardware="x86", pqc_impl="ML-DSA-65", latency_ms=60, packet_size_bytes=1500, dependency_count=8, app_type="payment", traffic_rps=12000, cert_chain_depth=3),
-        FailureFeatures(library="proprietary", library_version="1.0.0", protocol="custom", hardware="smartcard", pqc_impl="HQC-128", latency_ms=800, packet_size_bytes=9000, dependency_count=40, app_type="hsm", traffic_rps=8000, cert_chain_depth=5),
+        FailureFeatures(
+            library="openssl",
+            library_version="3.1.2",
+            protocol="TLS1.3",
+            hardware="x86",
+            pqc_impl="ML-KEM-768",
+            latency_ms=45,
+            packet_size_bytes=1300,
+            dependency_count=3,
+            app_type="web",
+            traffic_rps=1000,
+            cert_chain_depth=2,
+        ),
+        FailureFeatures(
+            library="openssl",
+            library_version="1.1.1w",
+            protocol="TLS1.2",
+            hardware="hsm",
+            pqc_impl="ML-KEM-768",
+            latency_ms=300,
+            packet_size_bytes=8000,
+            dependency_count=25,
+            app_type="banking-api",
+            traffic_rps=5000,
+            cert_chain_depth=4,
+        ),
+        FailureFeatures(
+            library="mbedtls",
+            library_version="2.28.0",
+            protocol="custom",
+            hardware="iot-mcu",
+            pqc_impl="SLH-DSA-SHA2-128s",
+            latency_ms=600,
+            packet_size_bytes=15000,
+            dependency_count=35,
+            app_type="iot-firmware",
+            traffic_rps=200,
+            cert_chain_depth=3,
+        ),
+        FailureFeatures(
+            library="boringssl",
+            library_version="head",
+            protocol="TLS1.3",
+            hardware="x86",
+            pqc_impl="ML-DSA-65",
+            latency_ms=60,
+            packet_size_bytes=1500,
+            dependency_count=8,
+            app_type="payment",
+            traffic_rps=12000,
+            cert_chain_depth=3,
+        ),
+        FailureFeatures(
+            library="proprietary",
+            library_version="1.0.0",
+            protocol="custom",
+            hardware="smartcard",
+            pqc_impl="HQC-128",
+            latency_ms=800,
+            packet_size_bytes=9000,
+            dependency_count=40,
+            app_type="hsm",
+            traffic_rps=8000,
+            cert_chain_depth=5,
+        ),
     ]
     for f in cases:
         r = m.predict(f)
-        print(f"\n{f.library} {f.library_version} {f.protocol} {f.hardware} {f.pqc_impl} deps={f.dependency_count} lat={f.latency_ms:.0f}ms pkt={f.packet_size_bytes}B")
-        print(f"  failure_prob={r.failure_prob:.1%} will_break={r.will_break} (thr {r.threshold:.0%})")
-        print(f"  top_reasons: {', '.join(f'{lbl} {share:.0%}' for lbl, share in r.top_reasons)}")
+        print(
+            f"\n{f.library} {f.library_version} {f.protocol} {f.hardware} {f.pqc_impl} deps={f.dependency_count} lat={f.latency_ms:.0f}ms pkt={f.packet_size_bytes}B"
+        )
+        print(
+            f"  failure_prob={r.failure_prob:.1%} will_break={r.will_break} (thr {r.threshold:.0%})"
+        )
+        print(
+            f"  top_reasons: {', '.join(f'{lbl} {share:.0%}' for lbl, share in r.top_reasons)}"
+        )
         print(f"  explanation: {r.explanation}")
 
     print("\n--- batch ---")
     batch = [
-        FailureFeatures(library="openssl", library_version="3.1.2", protocol="TLS1.3", hardware="x86", pqc_impl="ML-KEM-768"),
-        FailureFeatures(library="openssl", library_version="1.1.1w", protocol="TLS1.2", hardware="hsm", pqc_impl="ML-KEM-1024"),
+        FailureFeatures(
+            library="openssl",
+            library_version="3.1.2",
+            protocol="TLS1.3",
+            hardware="x86",
+            pqc_impl="ML-KEM-768",
+        ),
+        FailureFeatures(
+            library="openssl",
+            library_version="1.1.1w",
+            protocol="TLS1.2",
+            hardware="hsm",
+            pqc_impl="ML-KEM-1024",
+        ),
     ]
     for r in m.predict_batch(batch):
         print(f"  p={r.failure_prob:.1%} break={r.will_break} top={r.top_reasons[0]}")
 
     eval_res = m.evaluate()
-    print(f"\n[evaluate] acc={eval_res['accuracy']} auroc={eval_res['auroc']} auprc={eval_res['auprc']} brier={eval_res['brier']} ece={eval_res['ece']} n={eval_res['n']}")
+    print(
+        f"\n[evaluate] acc={eval_res['accuracy']} auroc={eval_res['auroc']} auprc={eval_res['auprc']} brier={eval_res['brier']} ece={eval_res['ece']} n={eval_res['n']}"
+    )
 
     # Sanity: modern stack should be low risk, legacy HSM should be high
-    low = m.predict(FailureFeatures(library="openssl", library_version="3.1.2", protocol="TLS1.3", hardware="x86", pqc_impl="ML-KEM-768", latency_ms=50, packet_size_bytes=1200, dependency_count=2, app_type="web"))
-    high = m.predict(FailureFeatures(library="openssl", library_version="1.1.1w", protocol="TLS1.2", hardware="hsm", pqc_impl="ML-KEM-768", latency_ms=400, packet_size_bytes=9000, dependency_count=30, app_type="iot-firmware"))
-    print(f"\n[sanity] modern low={low.failure_prob:.1%} vs legacy high={high.failure_prob:.1%} -> {'PASS' if low.failure_prob < high.failure_prob else 'FAIL'}")
+    low = m.predict(
+        FailureFeatures(
+            library="openssl",
+            library_version="3.1.2",
+            protocol="TLS1.3",
+            hardware="x86",
+            pqc_impl="ML-KEM-768",
+            latency_ms=50,
+            packet_size_bytes=1200,
+            dependency_count=2,
+            app_type="web",
+        )
+    )
+    high = m.predict(
+        FailureFeatures(
+            library="openssl",
+            library_version="1.1.1w",
+            protocol="TLS1.2",
+            hardware="hsm",
+            pqc_impl="ML-KEM-768",
+            latency_ms=400,
+            packet_size_bytes=9000,
+            dependency_count=30,
+            app_type="iot-firmware",
+        )
+    )
+    print(
+        f"\n[sanity] modern low={low.failure_prob:.1%} vs legacy high={high.failure_prob:.1%} -> {'PASS' if low.failure_prob < high.failure_prob else 'FAIL'}"
+    )

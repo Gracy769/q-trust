@@ -85,7 +85,7 @@ describe("secret-box fail-closed (audit H-5)", () => {
     process.env.NODE_ENV = "production";
     const { encryptSecret } = await import("../src/services/secret-box.js");
     expect(() => encryptSecret("hmac-secret")).toThrow(
-      /refusing to store webhook secrets unencrypted/i
+      /refusing to store webhook secrets unencrypted/i,
     );
   });
 

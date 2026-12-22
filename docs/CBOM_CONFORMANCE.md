@@ -13,33 +13,33 @@ CycloneDX 1.7 JSON paths produced by `generate_cyclonedx()` in
 
 ## Field mapping: qtrust.cbom.v1 → CycloneDX 1.7
 
-| qtrust.cbom.v1 field | CycloneDX 1.7 JSON path | Notes |
-|---|---|---|
-| *(document root)* | `bomFormat`, `specVersion`, `version` | Always `"CycloneDX"`, `"1.7"`, `1` |
-| *(generated per export)* | `serialNumber` | `urn:uuid:<uuid4>` |
-| `scan_timestamp` | `metadata.timestamp` | ISO-8601 UTC |
-| `scanner` | `metadata.tools[0].{vendor,name,version}` | `qtrust` / `qtrust-inspector` |
-| `target` | — | **Gap:** not emitted into `metadata.component`; see gap list |
-| `asset_count` | — | Derivable from `len(components)` |
-| `assets[].type` | `components[].cryptoProperties.assetType` | Via `ASSET_TYPE_MAP`: `tls_certificate→certificate`, `ssh_host_key/file_key/ssh_private_key→key`, `algorithm→algorithm`, `protocol→protocol`, `library→library` |
-| `assets[].host` | `components[].name` | Emitted as `"<asset_type>:<host>"` |
-| `assets[].port` | — | **Gap:** folded into nothing; location not emitted separately |
-| `assets[].algorithm` | `components[].cryptoProperties.algorithmProperties.name` (+`.scheme`) | Normalized via `ALGORITHM_PROPERTIES`; unknown algorithms pass through verbatim |
-| `assets[].key_size` | `components[].cryptoProperties.algorithmProperties.strength` | Serialized as string |
-| `assets[].key_type` | — | **Gap:** no direct CycloneDX slot; omitted |
-| `assets[].vendor` | — | **Gap:** omitted (no component publisher emitted) |
-| `assets[].criticality` | `components[].properties[name="qtrust:criticality"].value` | Q-Trust extension property |
-| risk score (per host) | `components[].properties[name="qtrust:risk_score"].value` | Q-Trust extension property |
-| quantum-safety verdict | `components[].cryptoProperties.quantumSafe` and top-level `components[].quantumSafe` | Derived from weak-algorithm heuristics (`WEAK_ALGORITHMS`) |
-| `assets[].fingerprint_sha256` | `components[].hashes[{alg:"SHA-256", content}]` | Only when a fingerprint is known |
-| `assets[].issuer` | `components[].cryptoProperties.certificates[0].issuer` | Certificate block, TLS findings only |
-| `assets[].subject` | `components[].cryptoProperties.certificates[0].subject` | |
-| `assets[].serial_number` | `components[].cryptoProperties.certificates[0].serialNumber` | |
-| `assets[].not_before` | `components[].cryptoProperties.certificates[0].notBefore` | |
-| `assets[].not_after` | `components[].cryptoProperties.certificates[0].notAfter` | |
-| `assets[].expired` | `components[].cryptoProperties.certificates[0].expired` | Boolean |
-| `assets[].metadata` | — | Free-form dict; intentionally not mapped |
-| high risk scores (≥7) | `vulnerabilities[]` | `{id: "qtrust-<host>", source, ratings[{score, severity}], description}` |
+| qtrust.cbom.v1 field          | CycloneDX 1.7 JSON path                                                              | Notes                                                                                                                                                           |
+| ----------------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| _(document root)_             | `bomFormat`, `specVersion`, `version`                                                | Always `"CycloneDX"`, `"1.7"`, `1`                                                                                                                              |
+| _(generated per export)_      | `serialNumber`                                                                       | `urn:uuid:<uuid4>`                                                                                                                                              |
+| `scan_timestamp`              | `metadata.timestamp`                                                                 | ISO-8601 UTC                                                                                                                                                    |
+| `scanner`                     | `metadata.tools[0].{vendor,name,version}`                                            | `qtrust` / `qtrust-inspector`                                                                                                                                   |
+| `target`                      | —                                                                                    | **Gap:** not emitted into `metadata.component`; see gap list                                                                                                    |
+| `asset_count`                 | —                                                                                    | Derivable from `len(components)`                                                                                                                                |
+| `assets[].type`               | `components[].cryptoProperties.assetType`                                            | Via `ASSET_TYPE_MAP`: `tls_certificate→certificate`, `ssh_host_key/file_key/ssh_private_key→key`, `algorithm→algorithm`, `protocol→protocol`, `library→library` |
+| `assets[].host`               | `components[].name`                                                                  | Emitted as `"<asset_type>:<host>"`                                                                                                                              |
+| `assets[].port`               | —                                                                                    | **Gap:** folded into nothing; location not emitted separately                                                                                                   |
+| `assets[].algorithm`          | `components[].cryptoProperties.algorithmProperties.name` (+`.scheme`)                | Normalized via `ALGORITHM_PROPERTIES`; unknown algorithms pass through verbatim                                                                                 |
+| `assets[].key_size`           | `components[].cryptoProperties.algorithmProperties.strength`                         | Serialized as string                                                                                                                                            |
+| `assets[].key_type`           | —                                                                                    | **Gap:** no direct CycloneDX slot; omitted                                                                                                                      |
+| `assets[].vendor`             | —                                                                                    | **Gap:** omitted (no component publisher emitted)                                                                                                               |
+| `assets[].criticality`        | `components[].properties[name="qtrust:criticality"].value`                           | Q-Trust extension property                                                                                                                                      |
+| risk score (per host)         | `components[].properties[name="qtrust:risk_score"].value`                            | Q-Trust extension property                                                                                                                                      |
+| quantum-safety verdict        | `components[].cryptoProperties.quantumSafe` and top-level `components[].quantumSafe` | Derived from weak-algorithm heuristics (`WEAK_ALGORITHMS`)                                                                                                      |
+| `assets[].fingerprint_sha256` | `components[].hashes[{alg:"SHA-256", content}]`                                      | Only when a fingerprint is known                                                                                                                                |
+| `assets[].issuer`             | `components[].cryptoProperties.certificates[0].issuer`                               | Certificate block, TLS findings only                                                                                                                            |
+| `assets[].subject`            | `components[].cryptoProperties.certificates[0].subject`                              |                                                                                                                                                                 |
+| `assets[].serial_number`      | `components[].cryptoProperties.certificates[0].serialNumber`                         |                                                                                                                                                                 |
+| `assets[].not_before`         | `components[].cryptoProperties.certificates[0].notBefore`                            |                                                                                                                                                                 |
+| `assets[].not_after`          | `components[].cryptoProperties.certificates[0].notAfter`                             |                                                                                                                                                                 |
+| `assets[].expired`            | `components[].cryptoProperties.certificates[0].expired`                              | Boolean                                                                                                                                                         |
+| `assets[].metadata`           | —                                                                                    | Free-form dict; intentionally not mapped                                                                                                                        |
+| high risk scores (≥7)         | `vulnerabilities[]`                                                                  | `{id: "qtrust-<host>", source, ratings[{score, severity}], description}`                                                                                        |
 
 Conformance of the emitted envelope is asserted by
 `inspector/tests/test_cyclonedx_conformance.py`.

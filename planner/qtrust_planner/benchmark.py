@@ -17,6 +17,7 @@ Usage:
     python -m qtrust_planner.benchmark
     python -m qtrust_planner.benchmark --seeds 42 43 44 --epochs 40
 """
+
 from __future__ import annotations
 
 import argparse
@@ -47,12 +48,16 @@ METRIC_KEYS = ["exact_rank", "top5", "top10", "kendall", "node_rank"]
 def heuristic_order(graph) -> list[int]:
     """Rule-based baseline: replicate the label priority formula from
     data_generator.py using raw asset records and graph in-degree."""
-    records = graph.asset_records  # (algorithm, key_size, vendor_pqc_ready, criticality)
+    records = (
+        graph.asset_records
+    )  # (algorithm, key_size, vendor_pqc_ready, criticality)
     in_degree = np.zeros(len(records), dtype=np.int32)
     for dst in graph.edge_index[1].tolist():
         in_degree[dst] += 1
     days_norm = float(graph.x[0, 4].item()) if graph.x.size(1) > 4 else 0.0
-    deadline_pressure = 2.0 if 0 < days_norm * 730 < 180 else (1.0 if days_norm > 0 else 0.0)
+    deadline_pressure = (
+        2.0 if 0 < days_norm * 730 < 180 else (1.0 if days_norm > 0 else 0.0)
+    )
     priorities = np.zeros(len(records), dtype=np.float32)
     for i, (alg, key_size, vendor_pqc_ready, criticality) in enumerate(records):
         priority = criticality * 2.0
@@ -126,7 +131,8 @@ def score_order(pred_order: list[int], graph) -> dict[str, float]:
         "top10": float(set(pred_order[:10]) == set(true_order[:10])),
         "kendall": float(kt),
         "node_rank": float(
-            sum(1 for i, node in enumerate(pred_order) if i == true_order.index(node)) / n
+            sum(1 for i, node in enumerate(pred_order) if i == true_order.index(node))
+            / n
         ),
     }
 
@@ -137,21 +143,39 @@ def mean_metrics(scores: list[dict[str, float]]) -> dict[str, float]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Benchmark MigrationGNN vs baselines.")
-    parser.add_argument("--seeds", type=int, nargs="+", default=[42, 43, 44], help="Train seeds.")
-    parser.add_argument("--epochs", type=int, default=40, help="Epochs per training run.")
-    parser.add_argument("--n-graphs", type=int, default=1000, help="Graphs per training run.")
-    parser.add_argument("--device", type=str, default="auto",
-                        help="auto | cuda | cpu (default: auto)")
-    parser.add_argument("--losses", type=str, nargs="+", default=["mse", "listmle"],
-                        choices=["mse", "listmle"],
-                        help="Losses to benchmark (default: both).")
-    parser.add_argument("--out-dir", type=str, default=str(BENCH_DIR),
-                        help="Directory for benchmark.json and trained models.")
+    parser.add_argument(
+        "--seeds", type=int, nargs="+", default=[42, 43, 44], help="Train seeds."
+    )
+    parser.add_argument(
+        "--epochs", type=int, default=40, help="Epochs per training run."
+    )
+    parser.add_argument(
+        "--n-graphs", type=int, default=1000, help="Graphs per training run."
+    )
+    parser.add_argument(
+        "--device", type=str, default="auto", help="auto | cuda | cpu (default: auto)"
+    )
+    parser.add_argument(
+        "--losses",
+        type=str,
+        nargs="+",
+        default=["mse", "listmle"],
+        choices=["mse", "listmle"],
+        help="Losses to benchmark (default: both).",
+    )
+    parser.add_argument(
+        "--out-dir",
+        type=str,
+        default=str(BENCH_DIR),
+        help="Directory for benchmark.json and trained models.",
+    )
     args = parser.parse_args()
 
     device = torch.device(
-        "cuda" if args.device == "auto" and torch.cuda.is_available()
-        else "cpu" if args.device == "auto"
+        "cuda"
+        if args.device == "auto" and torch.cuda.is_available()
+        else "cpu"
+        if args.device == "auto"
         else args.device
     )
     out_dir = Path(args.out_dir).resolve()
@@ -165,7 +189,10 @@ def main() -> None:
 
     results: dict[str, dict[str, dict[str, float]]] = {}
     run_metrics: dict[str, list[dict[str, float]]] = {
-        "random": [], "heuristic": [], "gnn-mse": [], "gnn-listmle": []
+        "random": [],
+        "heuristic": [],
+        "gnn-mse": [],
+        "gnn-listmle": [],
     }
 
     for name, order_fn in (("random", random_order), ("heuristic", heuristic_order)):
@@ -202,8 +229,10 @@ def main() -> None:
     for name, runs in run_metrics.items():
         results[name] = {
             "mean": mean_metrics(runs),
-            "std": {k: statistics.stdev([r[k] for r in runs]) if len(runs) > 1 else 0.0
-                    for k in METRIC_KEYS},
+            "std": {
+                k: statistics.stdev([r[k] for r in runs]) if len(runs) > 1 else 0.0
+                for k in METRIC_KEYS
+            },
             "n_runs": len(runs),
         }
 
@@ -215,7 +244,9 @@ def main() -> None:
     print(header)
     print("-" * len(header))
     for name, r in results.items():
-        row = f"{name:<14}" + "".join(f"{r['mean'][k]:>9.3f}±{r['std'][k]:.3f}" for k in METRIC_KEYS)
+        row = f"{name:<14}" + "".join(
+            f"{r['mean'][k]:>9.3f}±{r['std'][k]:.3f}" for k in METRIC_KEYS
+        )
         print(row)
 
 

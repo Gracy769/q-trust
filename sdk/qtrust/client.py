@@ -12,6 +12,7 @@ Relay nonce management (condensed; full guide in sdk/README.md):
   transaction reverts with InvalidNonce/InvalidSignature. On such a failure,
   refetch the nonce, re-sign, and resubmit — never reuse a stale signature.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -116,15 +117,21 @@ class QTrustClient:
             """Return a typed contract handle, or None when unset (properties raise on use)."""
             if not address:
                 return None
-            c: Contract = self.w3.eth.contract(
-                address=Web3.to_checksum_address(address), abi=abi
-            )
+            c: Contract = self.w3.eth.contract(address=Web3.to_checksum_address(address), abi=abi)
             return c
 
-        self._asset_registry: Contract | None = _contract(self.asset_registry_address, ASSET_REGISTRY_ABI)
-        self._vendor_registry: Contract | None = _contract(self.vendor_registry_address, VENDOR_REGISTRY_ABI)
-        self._migration_registry: Contract | None = _contract(self.migration_registry_address, MIGRATION_REGISTRY_ABI)
-        self._audit_registry: Contract | None = _contract(self.audit_registry_address, AUDIT_REGISTRY_ABI)
+        self._asset_registry: Contract | None = _contract(
+            self.asset_registry_address, ASSET_REGISTRY_ABI
+        )
+        self._vendor_registry: Contract | None = _contract(
+            self.vendor_registry_address, VENDOR_REGISTRY_ABI
+        )
+        self._migration_registry: Contract | None = _contract(
+            self.migration_registry_address, MIGRATION_REGISTRY_ABI
+        )
+        self._audit_registry: Contract | None = _contract(
+            self.audit_registry_address, AUDIT_REGISTRY_ABI
+        )
 
         # IPFS client (optional — only used when pin_to_ipfs=True)
         self.ipfs: PinataClient | None = None
@@ -224,13 +231,15 @@ class QTrustClient:
         last_exc: Exception | None = None
         for attempt in range(max_nonce_retries):
             nonce = self.w3.eth.get_transaction_count(account.address)
-            tx = tx_builder.build_transaction({
-                "from": account.address,
-                "nonce": nonce,
-                "gas": gas_limit,
-                "gasPrice": self.w3.eth.gas_price,
-                "chainId": self.chain_id,
-            })
+            tx = tx_builder.build_transaction(
+                {
+                    "from": account.address,
+                    "nonce": nonce,
+                    "gas": gas_limit,
+                    "gasPrice": self.w3.eth.gas_price,
+                    "chainId": self.chain_id,
+                }
+            )
             signed = account.sign_transaction(tx)
             try:
                 tx_hash = self.w3.eth.send_raw_transaction(signed.raw_transaction)
@@ -264,7 +273,9 @@ class QTrustClient:
         return any(m in text for m in markers)
 
     @staticmethod
-    def _event_args(receipt: dict[str, Any], contract: Contract | None, event_name: str) -> dict[str, Any] | None:
+    def _event_args(
+        receipt: dict[str, Any], contract: Contract | None, event_name: str
+    ) -> dict[str, Any] | None:
         if contract is None:
             raise ValueError("contract handle is None — registry address not configured")
         events = getattr(contract.events, event_name)().process_receipt(receipt)
@@ -329,7 +340,10 @@ class QTrustClient:
         }
 
     def sign_cbom_registration(
-        self, cbom_hash: str, metadata_uri: str = "", nonce: int | None = None,
+        self,
+        cbom_hash: str,
+        metadata_uri: str = "",
+        nonce: int | None = None,
     ) -> tuple[dict[str, Any], str]:
         """Sign a CBOM registration as EIP-712 typed data.
 
@@ -339,9 +353,7 @@ class QTrustClient:
         self._require_account()
         assert self.account is not None  # for mypy — _require_account guarantees this
         if nonce is None:
-            nonce_val: int = self.asset_registry.functions.nonces(
-                self.account.address
-            ).call()
+            nonce_val: int = self.asset_registry.functions.nonces(self.account.address).call()
             nonce = nonce_val
         typed_data = {
             "types": {
@@ -370,7 +382,11 @@ class QTrustClient:
         return typed_data, signature
 
     def register_cbom_signed(
-        self, cbom_hash: str, metadata_uri: str, nonce: int, signature: str,
+        self,
+        cbom_hash: str,
+        metadata_uri: str,
+        nonce: int,
+        signature: str,
     ) -> str:
         """Submit a signed CBOM registration (gas paid by the caller).
 
@@ -395,9 +411,7 @@ class QTrustClient:
     def retire_asset(self, asset_id: str) -> str:
         """Retire a CBOM registration (owner or admin). Returns the tx hash."""
         tx_hash: str = self._send_transaction(
-            self.asset_registry.functions.retireAsset(
-                bytes.fromhex(asset_id[2:])
-            ),
+            self.asset_registry.functions.retireAsset(bytes.fromhex(asset_id[2:])),
             gas_limit=150_000,
         )["transactionHash"].hex()
         return tx_hash
@@ -422,9 +436,7 @@ class QTrustClient:
         return result
 
     def get_assets_by_org(self, org_did: str) -> list[str]:
-        ids = self.asset_registry.functions.getAssetsByOrg(
-            Web3.to_checksum_address(org_did)
-        ).call()
+        ids = self.asset_registry.functions.getAssetsByOrg(Web3.to_checksum_address(org_did)).call()
         return ["0x" + i.hex() for i in ids]
 
     def asset_count(self) -> int:
@@ -437,7 +449,9 @@ class QTrustClient:
     def register_vendor(self, vendor_address: str, name: str, metadata_uri: str = "") -> str:
         tx_hash: str = self._send_transaction(
             self.vendor_registry.functions.registerVendor(
-                Web3.to_checksum_address(vendor_address), name, metadata_uri,
+                Web3.to_checksum_address(vendor_address),
+                name,
+                metadata_uri,
             ),
             gas_limit=200_000,
         )["transactionHash"].hex()
@@ -553,19 +567,29 @@ class QTrustClient:
         """
         tx_hash: str = self._send_transaction(
             self.vendor_registry.functions.attestProductSigned(
-                product_id, version, algorithm, supported, evidence_uri,
-                nonce, bytes.fromhex(signature[2:] if signature.startswith("0x") else signature),
+                product_id,
+                version,
+                algorithm,
+                supported,
+                evidence_uri,
+                nonce,
+                bytes.fromhex(signature[2:] if signature.startswith("0x") else signature),
             ),
             gas_limit=500_000,
         )["transactionHash"].hex()
         return tx_hash
 
-    def attest_product(self, product_id: str, version: str, algorithm: str,
-                       supported: bool, evidence_uri: str = "") -> str:
+    def attest_product(
+        self, product_id: str, version: str, algorithm: str, supported: bool, evidence_uri: str = ""
+    ) -> str:
         """Post a product PQC attestation. Returns the attestation ID."""
         receipt = self._send_transaction(
             self.vendor_registry.functions.attestProduct(
-                product_id, version, algorithm, supported, evidence_uri,
+                product_id,
+                version,
+                algorithm,
+                supported,
+                evidence_uri,
             ),
             gas_limit=500_000,
         )
@@ -577,9 +601,7 @@ class QTrustClient:
 
     def revoke_attestation(self, attestation_id: str) -> str:
         tx_hash: str = self._send_transaction(
-            self.vendor_registry.functions.revokeAttestation(
-                bytes.fromhex(attestation_id[2:])
-            ),
+            self.vendor_registry.functions.revokeAttestation(bytes.fromhex(attestation_id[2:])),
             gas_limit=150_000,
         )["transactionHash"].hex()
         return tx_hash
@@ -606,13 +628,17 @@ class QTrustClient:
         ).call()
         return ["0x" + i.hex() for i in ids]
 
-    def get_attestations_by_product(self, product_id: str, version: str, algorithm: str) -> list[str]:
+    def get_attestations_by_product(
+        self, product_id: str, version: str, algorithm: str
+    ) -> list[str]:
         ids = self.vendor_registry.functions.getAttestationsByProduct(
             product_id, version, algorithm
         ).call()
         return ["0x" + i.hex() for i in ids]
 
-    def check_product_support(self, product_id: str, version: str, algorithm: str) -> tuple[bool, str, str]:
+    def check_product_support(
+        self, product_id: str, version: str, algorithm: str
+    ) -> tuple[bool, str, str]:
         """Check if any vendor attests support. Returns (supported, vendor_did, attestation_id)."""
         supported, vendor_did, attestation_id = self.vendor_registry.functions.checkProductSupport(
             product_id, version, algorithm
@@ -625,14 +651,21 @@ class QTrustClient:
     # ------------------------------------------------------------------
     # MigrationRegistry
     # ------------------------------------------------------------------
-    def record_migration(self, migration_id: str, asset_id: str,
-                         from_algorithm: str, to_algorithm: str,
-                         evidence_hash: str, evidence_uri: str = "") -> str:
+    def record_migration(
+        self,
+        migration_id: str,
+        asset_id: str,
+        from_algorithm: str,
+        to_algorithm: str,
+        evidence_hash: str,
+        evidence_uri: str = "",
+    ) -> str:
         tx_hash: str = self._send_transaction(
             self.migration_registry.functions.recordMigration(
                 bytes.fromhex(migration_id[2:]),
                 bytes.fromhex(asset_id[2:]),
-                from_algorithm, to_algorithm,
+                from_algorithm,
+                to_algorithm,
                 bytes.fromhex(evidence_hash[2:]),
                 evidence_uri,
             ),
@@ -669,9 +702,7 @@ class QTrustClient:
         self._require_account()
         assert self.account is not None  # for mypy — _require_account guarantees this
         if nonce is None:
-            nonce_val = self.migration_registry.functions.nonces(
-                self.account.address
-            ).call()
+            nonce_val = self.migration_registry.functions.nonces(self.account.address).call()
             nonce = nonce_val
         typed_data = {
             "types": {
@@ -727,7 +758,8 @@ class QTrustClient:
             self.migration_registry.functions.recordMigrationSigned(
                 bytes.fromhex(migration_id[2:]),
                 bytes.fromhex(asset_id[2:]),
-                from_algorithm, to_algorithm,
+                from_algorithm,
+                to_algorithm,
                 bytes.fromhex(evidence_hash[2:]),
                 evidence_uri,
                 nonce,
@@ -743,17 +775,13 @@ class QTrustClient:
 
     def verify_migration(self, migration_id: str) -> str:
         tx_hash: str = self._send_transaction(
-            self.migration_registry.functions.verifyMigration(
-                bytes.fromhex(migration_id[2:])
-            ),
+            self.migration_registry.functions.verifyMigration(bytes.fromhex(migration_id[2:])),
             gas_limit=150_000,
         )["transactionHash"].hex()
         return tx_hash
 
     def get_migration(self, migration_id: str) -> MigrationRecord:
-        raw = self.migration_registry.functions.getMigration(
-            bytes.fromhex(migration_id[2:])
-        ).call()
+        raw = self.migration_registry.functions.getMigration(bytes.fromhex(migration_id[2:])).call()
         return MigrationRecord(
             migration_id=migration_id,
             asset_id="0x" + raw[0].hex(),
@@ -777,17 +805,26 @@ class QTrustClient:
             Web3.to_checksum_address(org_did)
         ).call()
         return ["0x" + i.hex() for i in ids]
+
     # ------------------------------------------------------------------
     # AuditRegistry
     # ------------------------------------------------------------------
-    def post_audit(self, org_did: str, result: int,
-                   assets_reviewed: int, assets_migrated: int,
-                   report_hash: str, report_uri: str = "") -> str:
+    def post_audit(
+        self,
+        org_did: str,
+        result: int,
+        assets_reviewed: int,
+        assets_migrated: int,
+        report_hash: str,
+        report_uri: str = "",
+    ) -> str:
         """Post an audit attestation. Returns the audit ID."""
         receipt = self._send_transaction(
             self.audit_registry.functions.postAudit(
                 Web3.to_checksum_address(org_did),
-                result, assets_reviewed, assets_migrated,
+                result,
+                assets_reviewed,
+                assets_migrated,
                 bytes.fromhex(report_hash[2:]),
                 report_uri,
             ),
@@ -800,9 +837,7 @@ class QTrustClient:
         return audit_id
 
     def get_audit(self, audit_id: str) -> dict[str, Any]:
-        raw = self.audit_registry.functions.getAudit(
-            bytes.fromhex(audit_id[2:])
-        ).call()
+        raw = self.audit_registry.functions.getAudit(bytes.fromhex(audit_id[2:])).call()
         audit: dict[str, Any] = {
             "audit_id": audit_id,
             "org_did": raw[0],
@@ -817,9 +852,7 @@ class QTrustClient:
         return audit
 
     def get_audits_by_org(self, org_did: str) -> list[str]:
-        ids = self.audit_registry.functions.getAuditsByOrg(
-            Web3.to_checksum_address(org_did)
-        ).call()
+        ids = self.audit_registry.functions.getAuditsByOrg(Web3.to_checksum_address(org_did)).call()
         return ["0x" + i.hex() for i in ids]
 
     def get_audits_by_auditor(self, auditor_did: str) -> list[str]:

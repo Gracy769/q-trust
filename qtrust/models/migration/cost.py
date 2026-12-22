@@ -8,6 +8,7 @@ Train XGBoost/LightGBM first, then graph model.
 Features: source_alg, target_alg, language, framework, library, service_type, dependencies, env, HSM/TLS, etc.
 Outputs: engineering_hours, files_affected, downtime, performance change, failure prob.
 """
+
 from __future__ import annotations
 
 import random
@@ -68,7 +69,10 @@ class MigrationCostPredictor:
         self.model = None
 
     def train(self, outcomes: List[MigrationOutcome]) -> Dict[str, Any]:
-        X = [[o.files_changed, o.loc_changed, o.dependencies, o.tests_changed] for o in outcomes]
+        X = [
+            [o.files_changed, o.loc_changed, o.dependencies, o.tests_changed]
+            for o in outcomes
+        ]
         y = [o.time_hours for o in outcomes]
         try:
             from sklearn.ensemble import RandomForestRegressor
@@ -83,8 +87,19 @@ class MigrationCostPredictor:
 
     def predict(self, req: Dict[str, Any]) -> Dict[str, Any]:
         if self.model:
-            feats = [[req.get("files", 10), req.get("loc", 500), req.get("deps", 5), req.get("tests", 5)]]
+            feats = [
+                [
+                    req.get("files", 10),
+                    req.get("loc", 500),
+                    req.get("deps", 5),
+                    req.get("tests", 5),
+                ]
+            ]
             hours = float(self.model.predict(feats)[0])
         else:
             hours = 43.0
-        return {"engineering_hours": round(hours, 1), "files_affected": req.get("files", 10), "downtime_hours": round(hours * 0.15, 1)}
+        return {
+            "engineering_hours": round(hours, 1),
+            "files_affected": req.get("files", 10),
+            "downtime_hours": round(hours * 0.15, 1),
+        }

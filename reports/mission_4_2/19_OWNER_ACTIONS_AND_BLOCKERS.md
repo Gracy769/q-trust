@@ -9,12 +9,12 @@ or worked around in this mission. No secrets were requested in chat.
 1. **Provide a funded Base Sepolia deployer key** via environment only
    (`QTRUST_DEPLOYER_PRIVATE_KEY`, never paste into chat/code), then:
    a. Register the bound-assessment EAS schema (script:
-      `contracts/script/RegisterSchemas.s.sol`; encoding verified live
-      in §07, selector `0xf17325e7`).
+   `contracts/script/RegisterSchemas.s.sol`; encoding verified live
+   in §07, selector `0xf17325e7`).
    b. Set `QTRUST_EAS_SCHEMA_UID` + `QTRUST_EAS_SIGNER_KEY` (operator env)
-      and submit the first real anchoring for a bound assessment.
+   and submit the first real anchoring for a bound assessment.
    c. Verify with the standalone CLI (`verify-assessment.ts`) end-to-end
-      against the real attestation — the full lifecycle demo.
+   against the real attestation — the full lifecycle demo.
 2. **Timelock UUPS upgrade** of `ComplianceAttestation` to deploy the 4.2
    guards (self-supersession / revoked-bind / revoked-predecessor /
    meaningful revert args) on-chain, via the 7-day timelock + G-2
@@ -52,7 +52,7 @@ or worked around in this mission. No secrets were requested in chat.
 ## Blockers that stop a "90+ / COMPLETE" claim today
 
 - No live EAS attestation exists (owner key) → Public anchor step is
-  *ready + verified encoding*, not *proven end-to-end*.
+  _ready + verified encoding_, not _proven end-to-end_.
 - 4.2 contract guards are not on-chain (timelock upgrade pending).
 - No production deployment (Vercel paused) → hosted-judge path is the
   laptop demo compose (proven) or HF Space (manual check pending).

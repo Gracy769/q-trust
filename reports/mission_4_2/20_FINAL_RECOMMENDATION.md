@@ -57,5 +57,6 @@ hosting (Vercel unpause). All three are documented with exact steps in §19.
 
 Single commit on this branch (authorized):
 `feat(qtrust): complete mission 4.2 release hardening and polish`
-+ `Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>`
-SHA recorded in §00 after push verification.
+
+- `Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>`
+  SHA recorded in §00 after push verification.

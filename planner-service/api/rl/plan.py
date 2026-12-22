@@ -2,7 +2,11 @@ import os
 import sys
 
 _here = os.path.dirname(os.path.abspath(__file__))
-for _candidate in (_here, os.path.dirname(_here), os.path.dirname(os.path.dirname(_here))):
+for _candidate in (
+    _here,
+    os.path.dirname(_here),
+    os.path.dirname(os.path.dirname(_here)),
+):
     _lib = os.path.join(_candidate, "lib")
     if os.path.isdir(_lib):
         sys.path.insert(0, _lib)

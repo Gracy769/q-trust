@@ -53,45 +53,52 @@ export function HorizontalTour({ clips, heading }: HorizontalTourProps) {
         const { gsap } = await loadGsap();
         if (cancelled) return;
         mm = gsap.matchMedia();
-        mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
-          const section = sectionRef.current;
-          const track = trackRef.current;
-          const viewport = track?.parentElement;
-          if (!section || !track || !viewport) return;
+        mm.add(
+          "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
+          () => {
+            const section = sectionRef.current;
+            const track = trackRef.current;
+            const viewport = track?.parentElement;
+            if (!section || !track || !viewport) return;
 
-          section.classList.add("tour-live");
-          const total = clips.length;
-          const distance = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
+            section.classList.add("tour-live");
+            const total = clips.length;
+            const distance = () =>
+              Math.max(0, track.scrollWidth - viewport.clientWidth);
 
-          const tween = gsap.to(track, {
-            x: () => -distance(),
-            ease: "none",
-            scrollTrigger: {
-              trigger: section,
-              start: "top top",
-              end: () => `+=${distance()}`,
-              pin: true,
-              scrub: 0.6,
-              anticipatePin: 1,
-              invalidateOnRefresh: true,
-              onUpdate: (self) => {
-                if (progressRef.current) {
-                  progressRef.current.style.transform = `scaleX(${self.progress})`;
-                }
-                if (counterRef.current) {
-                  const slide = Math.min(total, Math.max(1, Math.round(self.progress * (total - 1)) + 1));
-                  counterRef.current.textContent = `${String(slide).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
-                }
+            const tween = gsap.to(track, {
+              x: () => -distance(),
+              ease: "none",
+              scrollTrigger: {
+                trigger: section,
+                start: "top top",
+                end: () => `+=${distance()}`,
+                pin: true,
+                scrub: 0.6,
+                anticipatePin: 1,
+                invalidateOnRefresh: true,
+                onUpdate: (self) => {
+                  if (progressRef.current) {
+                    progressRef.current.style.transform = `scaleX(${self.progress})`;
+                  }
+                  if (counterRef.current) {
+                    const slide = Math.min(
+                      total,
+                      Math.max(1, Math.round(self.progress * (total - 1)) + 1),
+                    );
+                    counterRef.current.textContent = `${String(slide).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+                  }
+                },
               },
-            },
-          });
+            });
 
-          return () => {
-            tween.scrollTrigger?.kill();
-            tween.kill();
-            section.classList.remove("tour-live");
-          };
-        });
+            return () => {
+              tween.scrollTrigger?.kill();
+              tween.kill();
+              section.classList.remove("tour-live");
+            };
+          },
+        );
       } catch {
         // GSAP failed to load: the static grid — already the no-JS state — is
         // the fallback. Fail silent, per lib/motion.ts convention.
@@ -145,11 +152,19 @@ export function HorizontalTour({ clips, heading }: HorizontalTourProps) {
         >
           {clips.map((clip) => (
             <article key={clip.src} className="tour-slide flex h-full flex-col">
-              <VideoFrame src={clip.src} title={clip.title} className="aspect-video">
+              <VideoFrame
+                src={clip.src}
+                title={clip.title}
+                className="aspect-video"
+              >
                 {clip.title}
               </VideoFrame>
-              <h3 className="mt-4 text-lg font-semibold tracking-[-0.03em]">{clip.title}</h3>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">{clip.copy}</p>
+              <h3 className="mt-4 text-lg font-semibold tracking-[-0.03em]">
+                {clip.title}
+              </h3>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                {clip.copy}
+              </p>
             </article>
           ))}
         </div>

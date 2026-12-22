@@ -54,7 +54,7 @@ Two interlocking layers sharing one shell and type system:
 ## Primitives
 
 `StatusPill`, `Panel`, `State`, `CodeBlock`, `VideoFrame` (poster required),
-`MigrationRace` (signature; every number simulator-emitted), 
+`MigrationRace` (signature; every number simulator-emitted),
 `DeadlineCountdown` (hydration-safe), `Reveal`, `VerifyBox`. App-layer
 components consume the token layer — no raw palette utilities in new code
 (the scanner dashboard was reduced from 101 to 4 as the proof).

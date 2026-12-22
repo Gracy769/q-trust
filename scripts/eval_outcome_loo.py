@@ -38,6 +38,7 @@ Usage:
     python scripts/eval_outcome_loo.py                  # full 42 folds
     python scripts/eval_outcome_loo.py --epochs 40 --n-synthetic 200
 """
+
 from __future__ import annotations
 
 import argparse
@@ -55,8 +56,9 @@ CBOM_DIR = REPO_ROOT / "planner" / "data" / "real_cboms"
 RESULT_PATH = REPO_ROOT / "planner" / "results" / "outcome_loo_42.json"
 
 
-def _train_fold(train_graphs, epochs: int, batch_size: int, lr: float,
-                seed: int, device):
+def _train_fold(
+    train_graphs, epochs: int, batch_size: int, lr: float, seed: int, device
+):
     """Train a fresh MigrationGNNv3 on outcome-optimal labels (ListMLE)."""
     import torch
     from torch_geometric.loader import DataLoader
@@ -65,21 +67,30 @@ def _train_fold(train_graphs, epochs: int, batch_size: int, lr: float,
 
     torch.manual_seed(seed)
     model = MigrationGNNv3(
-        input_features=10, hidden_dim=128, embedding_dim=64, heads=4,
-        dropout=0.1, norm="layer",
+        input_features=10,
+        hidden_dim=128,
+        embedding_dim=64,
+        heads=4,
+        dropout=0.1,
+        norm="layer",
     ).to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
 
     gen = torch.Generator().manual_seed(seed)
-    loader = DataLoader(train_graphs, batch_size=batch_size, shuffle=True,
-                        generator=gen if str(device) == "cpu" else None)
+    loader = DataLoader(
+        train_graphs,
+        batch_size=batch_size,
+        shuffle=True,
+        generator=gen if str(device) == "cpu" else None,
+    )
     model.train()
     for _ in range(epochs):
         for batch in loader:
             batch = batch.to(device)
             order_logits, _ = model(batch)
-            loss = per_graph_listMLE_loss(order_logits, batch.y_order,
-                                          getattr(batch, "batch", None))
+            loss = per_graph_listMLE_loss(
+                order_logits, batch.y_order, getattr(batch, "batch", None)
+            )
             opt.zero_grad()
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 5.0)
@@ -89,6 +100,7 @@ def _train_fold(train_graphs, epochs: int, batch_size: int, lr: float,
 
 def _gnn_scores(model, graph, device) -> list[float]:
     import torch
+
     g = graph.to(device)
     with torch.no_grad():
         logits, _ = model(g)
@@ -101,6 +113,7 @@ def _tau_b(order: list[int], estate) -> float:
     is 1.0 — no tie pathology."""
     from scipy.stats import kendalltau
     from qtrust_planner.outcome_sim import optimal_order
+
     n = estate.n
     if n < 2:
         return 1.0
@@ -119,11 +132,15 @@ def _wilcoxon(deltas: list[float]) -> dict:
     (positive = method better); H1: deltas centred ABOVE zero."""
     try:
         from scipy.stats import wilcoxon
+
         if len(deltas) < 5 or all(abs(d) < 1e-12 for d in deltas):
             return {"statistic": None, "p_value": None, "n": len(deltas)}
         res = wilcoxon(deltas, alternative="greater")
-        return {"statistic": float(res.statistic),
-                "p_value": float(res.pvalue), "n": len(deltas)}
+        return {
+            "statistic": float(res.statistic),
+            "p_value": float(res.pvalue),
+            "n": len(deltas),
+        }
     except Exception as exc:  # pragma: no cover - stats nicety only
         return {"error": str(exc)}
 
@@ -143,9 +160,13 @@ def _bootstrap_ci(vals: list[float], seed: int = 0, n_boot: int = 5000):
 def run(args) -> dict:
     import torch
     from qtrust_planner.outcome_sim import (
-        SIM_SPEC_VERSION, build_outcome_graph, feasible_projection,
-        generate_synthetic_estates, heuristic_priority_scores,
-        load_estates, optimal_order,
+        SIM_SPEC_VERSION,
+        build_outcome_graph,
+        feasible_projection,
+        generate_synthetic_estates,
+        heuristic_priority_scores,
+        load_estates,
+        optimal_order,
     )
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -153,8 +174,10 @@ def run(args) -> dict:
     if args.quick:
         estates = estates[:3]
     n_total = len(estates)
-    print(f"Outcome LOO over {n_total} estates on {device} "
-          f"(sim spec {SIM_SPEC_VERSION})")
+    print(
+        f"Outcome LOO over {n_total} estates on {device} "
+        f"(sim spec {SIM_SPEC_VERSION})"
+    )
 
     # Fixed precedence-generalization probe set (same for every fold).
     probe_estates = generate_synthetic_estates(args.n_probe, seed=777)
@@ -176,13 +199,14 @@ def run(args) -> dict:
         syn = generate_synthetic_estates(args.n_synthetic, seed=seed)
         train_graphs = []
         for e in train_estates:
-            g = build_outcome_graph(e)          # exact optimal labels
+            g = build_outcome_graph(e)  # exact optimal labels
             for _ in range(args.real_repeat):
                 train_graphs.append(g)
         train_graphs += [build_outcome_graph(e) for e in syn]
 
-        model = _train_fold(train_graphs, args.epochs, args.batch_size,
-                            args.lr, seed, device)
+        model = _train_fold(
+            train_graphs, args.epochs, args.batch_size, args.lr, seed, device
+        )
         held_graph = build_outcome_graph(held)
 
         opt = held.total_quantum_risk_days(optimal_order(held))
@@ -190,8 +214,10 @@ def run(args) -> dict:
         scores = {
             "gnn": _gnn_scores(model, held_graph, device),
             "heuristic": heuristic_priority_scores(held),
-            "smith": [held.assets[i].exposure_weight /
-                      held.assets[i].duration_days for i in range(held.n)],
+            "smith": [
+                held.assets[i].exposure_weight / held.assets[i].duration_days
+                for i in range(held.n)
+            ],
             "random": [rng.random() for _ in range(held.n)],
         }
         row: dict = {"n_assets": held.n, "qrd_optimal": round(opt, 4)}
@@ -201,8 +227,11 @@ def run(args) -> dict:
             ratio = qrd / opt if opt > 0 else 1.0
             ratios[m].append(ratio)
             taus[m].append(_tau_b(order, held))
-            row[m] = {"qrd": round(qrd, 4), "ratio": round(ratio, 6),
-                      "tau_b": round(taus[m][-1], 6)}
+            row[m] = {
+                "qrd": round(qrd, 4),
+                "ratio": round(ratio, 6),
+                "tau_b": round(taus[m][-1], 6),
+            }
         fold_rows[held.name] = row
 
         # ---- precedence probe on fixed synthetic estates
@@ -213,29 +242,36 @@ def run(args) -> dict:
         pscores = {
             "gnn": _gnn_scores(model, pg, device),
             "heuristic": heuristic_priority_scores(popt),
-            "smith": [popt.assets[i].exposure_weight /
-                      popt.assets[i].duration_days for i in range(popt.n)],
+            "smith": [
+                popt.assets[i].exposure_weight / popt.assets[i].duration_days
+                for i in range(popt.n)
+            ],
             "random": [prng.random() for _ in range(popt.n)],
         }
         for m in methods:
             order = feasible_projection(pscores[m], popt)
             probe_ratios[m].append(
-                popt.total_quantum_risk_days(order) / po if po > 0 else 1.0)
+                popt.total_quantum_risk_days(order) / po if po > 0 else 1.0
+            )
 
-        print(f"  fold {fold+1:>2}/{n_total} {held.name}: "
-              f"gnn={row['gnn']['ratio']:.4f} heur={row['heuristic']['ratio']:.4f} "
-              f"smith={row['smith']['ratio']:.4f} "
-              f"({time.time()-t0:.0f}s)")
+        print(
+            f"  fold {fold+1:>2}/{n_total} {held.name}: "
+            f"gnn={row['gnn']['ratio']:.4f} heur={row['heuristic']['ratio']:.4f} "
+            f"smith={row['smith']['ratio']:.4f} "
+            f"({time.time()-t0:.0f}s)"
+        )
 
     def _summary(vals: dict[str, list[float]]) -> dict:
-        return {m: {
-            "mean": round(statistics.mean(v), 6),
-            "median": round(statistics.median(v), 6),
-            "stdev": round(statistics.stdev(v), 6) if len(v) > 1 else 0.0,
-            "max": round(max(v), 6),
-            "bootstrap": {k: round(x, 6) for k, x in
-                          _bootstrap_ci(v).items()},
-        } for m, v in vals.items()}
+        return {
+            m: {
+                "mean": round(statistics.mean(v), 6),
+                "median": round(statistics.median(v), 6),
+                "stdev": round(statistics.stdev(v), 6) if len(v) > 1 else 0.0,
+                "max": round(max(v), 6),
+                "bootstrap": {k: round(x, 6) for k, x in _bootstrap_ci(v).items()},
+            }
+            for m, v in vals.items()
+        }
 
     report = {
         "protocol": "leave-one-out outcome evaluation (host-disjoint estates)",
@@ -245,14 +281,19 @@ def run(args) -> dict:
             "Simulation-grounded labels from real CBOM structure + documented "
             "assumptions (SIM_SPEC_VERSION); NOT observed org outcomes. "
             "Every ranking executed via the same dependency-feasible "
-            "list-scheduling projection; ratio = QRD / exact-DP optimum."),
+            "list-scheduling projection; ratio = QRD / exact-DP optimum."
+        ),
         "n_estates": n_total,
         "config": {
-            "epochs": args.epochs, "n_synthetic": args.n_synthetic,
-            "n_probe": args.n_probe, "real_repeat": args.real_repeat,
-            "batch_size": args.batch_size, "lr": args.lr, "seed": 42,
+            "epochs": args.epochs,
+            "n_synthetic": args.n_synthetic,
+            "n_probe": args.n_probe,
+            "real_repeat": args.real_repeat,
+            "batch_size": args.batch_size,
+            "lr": args.lr,
+            "seed": 42,
             "model": "MigrationGNNv3(input=10, hidden=128, embed=64, "
-                     "heads=4, norm=layer, dropout=0.1)",
+            "heads=4, norm=layer, dropout=0.1)",
             "loss": "per-graph ListMLE on outcome-optimal ranks",
         },
         "aggregate_qrd_ratio": _summary(ratios),
@@ -260,24 +301,39 @@ def run(args) -> dict:
         "precedence_probe_qrd_ratio": _summary(probe_ratios),
         "paired_vs_heuristic": {
             "gnn": {
-                "delta_mean": round(statistics.mean(
-                    [h - g for g, h in zip(ratios["gnn"], ratios["heuristic"])]), 6),
+                "delta_mean": round(
+                    statistics.mean(
+                        [h - g for g, h in zip(ratios["gnn"], ratios["heuristic"])]
+                    ),
+                    6,
+                ),
                 "wilcoxon_less": _wilcoxon(
-                    [h - g for g, h in zip(ratios["gnn"], ratios["heuristic"])]),
+                    [h - g for g, h in zip(ratios["gnn"], ratios["heuristic"])]
+                ),
                 "wins/ties/losses": _wl(ratios["gnn"], ratios["heuristic"]),
             },
             "smith": {
-                "delta_mean": round(statistics.mean(
-                    [h - s for s, h in zip(ratios["smith"], ratios["heuristic"])]), 6),
+                "delta_mean": round(
+                    statistics.mean(
+                        [h - s for s, h in zip(ratios["smith"], ratios["heuristic"])]
+                    ),
+                    6,
+                ),
                 "wilcoxon_less": _wilcoxon(
-                    [h - s for s, h in zip(ratios["smith"], ratios["heuristic"])]),
+                    [h - s for s, h in zip(ratios["smith"], ratios["heuristic"])]
+                ),
                 "wins/ties/losses": _wl(ratios["smith"], ratios["heuristic"]),
             },
             "random": {
-                "delta_mean": round(statistics.mean(
-                    [h - r for r, h in zip(ratios["random"], ratios["heuristic"])]), 6),
+                "delta_mean": round(
+                    statistics.mean(
+                        [h - r for r, h in zip(ratios["random"], ratios["heuristic"])]
+                    ),
+                    6,
+                ),
                 "wilcoxon_less": _wilcoxon(
-                    [h - r for r, h in zip(ratios["random"], ratios["heuristic"])]),
+                    [h - r for r, h in zip(ratios["random"], ratios["heuristic"])]
+                ),
                 "wins/ties/losses": _wl(ratios["random"], ratios["heuristic"]),
             },
         },
@@ -290,9 +346,11 @@ def run(args) -> dict:
     out.write_text(json.dumps(report, indent=2))
     print(f"\nWrote {out}")
     for m in methods:
-        print(f"  {m:<10} mean QRD ratio {report['aggregate_qrd_ratio'][m]['mean']:.4f}"
-              f"  (Δ vs heuristic "
-              f"{report['paired_vs_heuristic'].get(m, {}).get('delta_mean', 0):+.4f})")
+        print(
+            f"  {m:<10} mean QRD ratio {report['aggregate_qrd_ratio'][m]['mean']:.4f}"
+            f"  (Δ vs heuristic "
+            f"{report['paired_vs_heuristic'].get(m, {}).get('delta_mean', 0):+.4f})"
+        )
     return report
 
 

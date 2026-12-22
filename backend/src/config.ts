@@ -29,7 +29,10 @@ const IS_PRODUCTION = process.env.NODE_ENV === "production";
 // plaintext local HTTP URL, and refuse to boot production against an HTTP
 // (unencrypted, spoofable) RPC.
 function resolveRpcUrl(): string {
-  const url = optionalEnv("QTRUST_BASE_SEPOLIA_RPC", "https://sepolia.base.org");
+  const url = optionalEnv(
+    "QTRUST_BASE_SEPOLIA_RPC",
+    "https://sepolia.base.org",
+  );
   if (IS_PRODUCTION && url.startsWith("http://")) {
     throw new ConfigError(
       "Refusing to start: QTRUST_BASE_SEPOLIA_RPC uses plaintext http:// in production — use an HTTPS endpoint",
@@ -65,14 +68,32 @@ export const publicClient = createPublicClient({
  * chain-id 84532) and must come from the deploy artifact.
  */
 export const CONTRACTS = {
-  assetRegistry: (optionalEnv("QTRUST_ASSET_REGISTRY_ADDRESS", "0x0")) as Address,
-  vendorRegistry: (optionalEnv("QTRUST_VENDOR_REGISTRY_ADDRESS", "0x0")) as Address,
-  migrationRegistry: (optionalEnv("QTRUST_MIGRATION_REGISTRY_ADDRESS", "0x0")) as Address,
-  auditRegistry: (optionalEnv("QTRUST_AUDIT_REGISTRY_ADDRESS", "0x0")) as Address,
-  revocationAnchor: (optionalEnv("QTRUST_REVOCATION_ANCHOR_ADDRESS", "0x0")) as Address,
-  policyCommitment: (optionalEnv("QTRUST_POLICY_COMMITMENT_ADDRESS", "0x0")) as Address,
-  schemaRegistry: (optionalEnv("QTRUST_SCHEMA_REGISTRY_ADDRESS", "0x0")) as Address,
-  trustAnchorRegistry: (optionalEnv("QTRUST_TRUST_ANCHOR_REGISTRY_ADDRESS", "0x0")) as Address,
+  assetRegistry: optionalEnv("QTRUST_ASSET_REGISTRY_ADDRESS", "0x0") as Address,
+  vendorRegistry: optionalEnv(
+    "QTRUST_VENDOR_REGISTRY_ADDRESS",
+    "0x0",
+  ) as Address,
+  migrationRegistry: optionalEnv(
+    "QTRUST_MIGRATION_REGISTRY_ADDRESS",
+    "0x0",
+  ) as Address,
+  auditRegistry: optionalEnv("QTRUST_AUDIT_REGISTRY_ADDRESS", "0x0") as Address,
+  revocationAnchor: optionalEnv(
+    "QTRUST_REVOCATION_ANCHOR_ADDRESS",
+    "0x0",
+  ) as Address,
+  policyCommitment: optionalEnv(
+    "QTRUST_POLICY_COMMITMENT_ADDRESS",
+    "0x0",
+  ) as Address,
+  schemaRegistry: optionalEnv(
+    "QTRUST_SCHEMA_REGISTRY_ADDRESS",
+    "0x0",
+  ) as Address,
+  trustAnchorRegistry: optionalEnv(
+    "QTRUST_TRUST_ANCHOR_REGISTRY_ADDRESS",
+    "0x0",
+  ) as Address,
 } as const;
 
 /** Treat both the shorthand and full 20-byte zero address as unset. */
@@ -89,14 +110,19 @@ export function allContractsConfigured(): boolean {
 /** CORS allowlist. Comma-separated origins; "*" allows all (dev only). */
 export const CORS_ORIGINS: string[] = (() => {
   const raw = process.env.QTRUST_CORS_ORIGINS ?? "*";
-  const origins = raw.split(",").map((s) => s.trim()).filter(Boolean);
+  const origins = raw
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
   if (IS_PRODUCTION && (origins.length === 0 || origins.includes("*"))) {
     throw new ConfigError(
       "CORS_ORIGINS must be set to explicit origins in production — empty or * is not allowed (set QTRUST_CORS_ORIGINS)",
     );
   }
   if (!IS_PRODUCTION && raw === "*") {
-    console.warn("WARNING: CORS defaults to * — set QTRUST_CORS_ORIGINS for production");
+    console.warn(
+      "WARNING: CORS defaults to * — set QTRUST_CORS_ORIGINS for production",
+    );
   }
   return origins;
 })();
@@ -133,7 +159,8 @@ export function operatorSessionTtlSeconds(): number {
 }
 
 /** Postgres connection string (optional — indexer degrades to direct RPC). */
-export const PG_URL = process.env.QTRUST_PG_URL ?? process.env.DATABASE_URL ?? "";
+export const PG_URL =
+  process.env.QTRUST_PG_URL ?? process.env.DATABASE_URL ?? "";
 
 /** Planner microservice URL (optional — /v1/plans returns 503 when absent). */
 export const PLANNER_URL =
@@ -144,18 +171,24 @@ export const PLANNER_URL =
 export const PLANNER_API_KEY = process.env.QTRUST_PLANNER_API_KEY ?? "";
 
 /** Hosted scanner microservice URL (optional — /v1/scan/repo uses it). */
-export const SCANNER_SERVICE_URL = (process.env.QTRUST_SCANNER_SERVICE_URL ?? "").replace(/\/+$/, "");
+export const SCANNER_SERVICE_URL = (
+  process.env.QTRUST_SCANNER_SERVICE_URL ?? ""
+).replace(/\/+$/, "");
 
 /** Shared scanner-service key — sent as X-Api-Key on archive scans. */
 export const SCANNER_SERVICE_API_KEY = process.env.QTRUST_SCANNER_API_KEY ?? "";
 
 /** Block to start indexing from (set to the contract deployment block). */
-export const INDEXER_FROM_BLOCK = Number(process.env.QTRUST_INDEXER_FROM_BLOCK ?? 0);
+export const INDEXER_FROM_BLOCK = Number(
+  process.env.QTRUST_INDEXER_FROM_BLOCK ?? 0,
+);
 
 /** Resolve a 0x-prefixed hex asset ID into a bytes32 for ABI calls. */
 export function parseAssetId(id: string): `0x${string}` {
   if (!/^0x[0-9a-fA-F]{64}$/.test(id)) {
-    throw new Error(`Asset ID must be a 0x-prefixed 64-character hexadecimal value`);
+    throw new Error(
+      `Asset ID must be a 0x-prefixed 64-character hexadecimal value`,
+    );
   }
   return id as `0x${string}`;
 }
@@ -177,7 +210,9 @@ export function toBytes32(hash: string): `0x${string}` {
  * Invalid, fractional, negative, non-decimal, or unsafe integer values are
  * rejected instead of becoming NaN/Infinity or silently changing meaning.
  */
-export function parsePagination(query: unknown): { offset: number; limit: number } | null {
+export function parsePagination(
+  query: unknown,
+): { offset: number; limit: number } | null {
   const q = (query ?? {}) as { offset?: unknown; limit?: unknown };
   const parse = (value: unknown, fallback: number): number | null => {
     if (value === undefined || value === "") return fallback;
@@ -190,6 +225,7 @@ export function parsePagination(query: unknown): { offset: number; limit: number
 
   const offset = parse(q.offset, 0);
   const requestedLimit = parse(q.limit, 50);
-  if (offset === null || requestedLimit === null || requestedLimit === 0) return null;
+  if (offset === null || requestedLimit === null || requestedLimit === 0)
+    return null;
   return { offset, limit: Math.min(200, requestedLimit) };
 }

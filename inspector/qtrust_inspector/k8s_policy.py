@@ -5,6 +5,7 @@ cryptographic configurations in Kubernetes clusters.
 
 Run: crypto-inspector k8s-policy --format kyverno --output pqc-policies.yaml
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -14,6 +15,7 @@ from typing import Any
 @dataclass
 class K8sPolicy:
     """A Kubernetes PQC enforcement policy."""
+
     name: str
     engine: str  # kyverno, gatekeeper, admission
     description: str
@@ -27,17 +29,18 @@ class K8sPolicy:
 def generate_kyverno_policies() -> list[K8sPolicy]:
     """Generate Kyverno policies for PQC enforcement."""
     policies = []
-    
+
     # Policy 1: Block non-PQC TLS in Ingress
-    policies.append(K8sPolicy(
-        name="disallow-classical-tls-ingress",
-        engine="kyverno",
-        description="Block Ingress resources that use classical TLS (TLS 1.2 with non-PQC ciphers)",
-        enforcement_action="enforce",
-        resources=["Ingress"],
-        match_conditions=[{"apiVersion": "networking.k8s.io/v1", "kind": "Ingress"}],
-        validate_message="Ingress must use TLS 1.3 with PQC cipher suites. Classical TLS (RSA, ECDH, ECDSA) is prohibited.",
-        yaml="""
+    policies.append(
+        K8sPolicy(
+            name="disallow-classical-tls-ingress",
+            engine="kyverno",
+            description="Block Ingress resources that use classical TLS (TLS 1.2 with non-PQC ciphers)",
+            enforcement_action="enforce",
+            resources=["Ingress"],
+            match_conditions=[{"apiVersion": "networking.k8s.io/v1", "kind": "Ingress"}],
+            validate_message="Ingress must use TLS 1.3 with PQC cipher suites. Classical TLS (RSA, ECDH, ECDSA) is prohibited.",
+            yaml="""
 apiVersion: kyverno.io/v1
 kind: ClusterPolicy
 metadata:
@@ -83,19 +86,21 @@ spec:
           metadata:
             annotations:
               pqc.qtrust.dev/compliant: "true"
-"""
-    ))
-    
+""",
+        )
+    )
+
     # Policy 2: Block non-PQC ConfigMaps
-    policies.append(K8sPolicy(
-        name="disallow-classical-crypto-configmaps",
-        engine="kyverno",
-        description="Block ConfigMaps containing classical crypto configurations",
-        enforcement_action="audit",
-        resources=["ConfigMap"],
-        match_conditions=[{"apiVersion": "v1", "kind": "ConfigMap"}],
-        validate_message="ConfigMap contains classical crypto references. Migrate to PQC.",
-        yaml="""
+    policies.append(
+        K8sPolicy(
+            name="disallow-classical-crypto-configmaps",
+            engine="kyverno",
+            description="Block ConfigMaps containing classical crypto configurations",
+            enforcement_action="audit",
+            resources=["ConfigMap"],
+            match_conditions=[{"apiVersion": "v1", "kind": "ConfigMap"}],
+            validate_message="ConfigMap contains classical crypto references. Migrate to PQC.",
+            yaml="""
 apiVersion: kyverno.io/v1
 kind: ClusterPolicy
 metadata:
@@ -148,19 +153,21 @@ spec:
         pattern:
           data:
             =(hash*): "!*sha1*"
-"""
-    ))
-    
+""",
+        )
+    )
+
     # Policy 3: Enforce PQC annotations on Deployments
-    policies.append(K8sPolicy(
-        name="require-pqc-annotations",
-        engine="kyverno",
-        description="Require PQC compliance annotations on all Deployments",
-        enforcement_action="enforce",
-        resources=["Deployment"],
-        match_conditions=[{"apiVersion": "apps/v1", "kind": "Deployment"}],
-        validate_message="Deployment must have PQC compliance annotations",
-        yaml="""
+    policies.append(
+        K8sPolicy(
+            name="require-pqc-annotations",
+            engine="kyverno",
+            description="Require PQC compliance annotations on all Deployments",
+            enforcement_action="enforce",
+            resources=["Deployment"],
+            match_conditions=[{"apiVersion": "apps/v1", "kind": "Deployment"}],
+            validate_message="Deployment must have PQC compliance annotations",
+            yaml="""
 apiVersion: kyverno.io/v1
 kind: ClusterPolicy
 metadata:
@@ -206,19 +213,21 @@ spec:
           metadata:
             annotations:
               pqc.qtrust.dev/risk-level: "?*"
-"""
-    ))
-    
+""",
+        )
+    )
+
     # Policy 4: Block secrets with classical crypto
-    policies.append(K8sPolicy(
-        name="block-classical-tls-secrets",
-        engine="kyverno",
-        description="Block Secrets containing classical TLS private keys",
-        enforcement_action="warn",
-        resources=["Secret"],
-        match_conditions=[{"apiVersion": "v1", "kind": "Secret", "subresources": ["tls"]}],
-        validate_message="TLS Secret contains classical crypto. Upgrade to PQC.",
-        yaml="""
+    policies.append(
+        K8sPolicy(
+            name="block-classical-tls-secrets",
+            engine="kyverno",
+            description="Block Secrets containing classical TLS private keys",
+            enforcement_action="warn",
+            resources=["Secret"],
+            match_conditions=[{"apiVersion": "v1", "kind": "Secret", "subresources": ["tls"]}],
+            validate_message="TLS Secret contains classical crypto. Upgrade to PQC.",
+            yaml="""
 apiVersion: kyverno.io/v1
 kind: ClusterPolicy
 metadata:
@@ -246,19 +255,21 @@ spec:
           TLS Secret {{request.object.metadata.name}} may contain classical
           crypto. Migrate to post-quantum certificates.
           See: https://pq-trust.dev/migration-guide
-"""
-    ))
-    
+""",
+        )
+    )
+
     # Policy 5: Require PQC-compliant images
-    policies.append(K8sPolicy(
-        name="require-pqc-compliant-images",
-        engine="kyverno",
-        description="Require container images to use PQC-compliant base images",
-        enforcement_action="audit",
-        resources=["Pod"],
-        match_conditions=[{"apiVersion": "v1", "kind": "Pod"}],
-        validate_message="Container image should use PQC-compliant base",
-        yaml="""
+    policies.append(
+        K8sPolicy(
+            name="require-pqc-compliant-images",
+            engine="kyverno",
+            description="Require container images to use PQC-compliant base images",
+            enforcement_action="audit",
+            resources=["Pod"],
+            match_conditions=[{"apiVersion": "v1", "kind": "Pod"}],
+            validate_message="Container image should use PQC-compliant base",
+            yaml="""
 apiVersion: kyverno.io/v1
 kind: ClusterPolicy
 metadata:
@@ -287,26 +298,28 @@ spec:
             containers:
               - image: "!*openssl:1.*"
                 image: "!*openssl:1.1*"
-"""
-    ))
-    
+""",
+        )
+    )
+
     return policies
 
 
 def generate_gatekeeper_policies() -> list[K8sPolicy]:
     """Generate OPA Gatekeeper constraints for PQC enforcement."""
     policies = []
-    
+
     # Constraint Template: RequirePQCAnnotations
-    policies.append(K8sPolicy(
-        name="require-pqc-annotations-template",
-        engine="gatekeeper",
-        description="OPA Gatekeeper template for PQC annotation enforcement",
-        enforcement_action="enforce",
-        resources=["Deployment", "StatefulSet", "DaemonSet"],
-        match_conditions=[{"apiVersion": "apps/v1"}],
-        validate_message="Resource must have PQC compliance annotations",
-        yaml="""
+    policies.append(
+        K8sPolicy(
+            name="require-pqc-annotations-template",
+            engine="gatekeeper",
+            description="OPA Gatekeeper template for PQC annotation enforcement",
+            enforcement_action="enforce",
+            resources=["Deployment", "StatefulSet", "DaemonSet"],
+            match_conditions=[{"apiVersion": "apps/v1"}],
+            validate_message="Resource must have PQC compliance annotations",
+            yaml="""
 apiVersion: templates.gatekeeper.sh/v1
 kind: ConstraintTemplate
 metadata:
@@ -330,19 +343,19 @@ spec:
     - target: admission.k8s.gatekeeper.sh
       rego: |
         package requirepqcannotations
-        
+
         violation[{"msg": msg}] {
           input.review.object.kind == input.parameters.kind
           not has_annotation(input.review.object, "pqc.qtrust.dev/compliant")
           msg := sprintf("%v/%v must have 'pqc.qtrust.dev/compliant' annotation", [input.review.object.kind, input.review.object.metadata.name])
         }
-        
+
         violation[{"msg": msg}] {
           input.review.object.kind == input.parameters.kind
           not has_annotation(input.review.object, "pqc.qtrust.dev/risk-level")
           msg := sprintf("%v/%v must have 'pqc.qtrust.dev/risk-level' annotation", [input.review.object.kind, input.review.object.metadata.name])
         }
-        
+
         has_annotation(obj, key) {
           obj.metadata.annotations[key]
         }
@@ -360,19 +373,21 @@ spec:
   parameters:
     kind: Deployment
     exemptImages: []
-"""
-    ))
-    
+""",
+        )
+    )
+
     # Constraint Template: BlockClassicalTLS
-    policies.append(K8sPolicy(
-        name="block-classical-tls-template",
-        engine="gatekeeper",
-        description="OPA Gatekeeper template for blocking classical TLS",
-        enforcement_action="enforce",
-        resources=["Ingress"],
-        match_conditions=[{"apiVersion": "networking.k8s.io/v1"}],
-        validate_message="Ingress must not use classical TLS",
-        yaml="""
+    policies.append(
+        K8sPolicy(
+            name="block-classical-tls-template",
+            engine="gatekeeper",
+            description="OPA Gatekeeper template for blocking classical TLS",
+            enforcement_action="enforce",
+            resources=["Ingress"],
+            match_conditions=[{"apiVersion": "networking.k8s.io/v1"}],
+            validate_message="Ingress must not use classical TLS",
+            yaml="""
 apiVersion: templates.gatekeeper.sh/v1
 kind: ConstraintTemplate
 metadata:
@@ -388,7 +403,7 @@ spec:
     - target: admission.k8s.gatekeeper.sh
       rego: |
         package blockclassicaltls
-        
+
         violation[{"msg": msg}] {
           input.review.object.kind == "Ingress"
           tls := input.review.object.spec.tls[_]
@@ -396,7 +411,7 @@ spec:
           not has_pqc_annotation(input.review.object)
           msg := sprintf("Ingress/%v uses classical TLS. Migrate to PQC cipher suites.", [input.review.object.metadata.name])
         }
-        
+
         has_pqc_annotation(obj) {
           obj.metadata.annotations["pqc.qtrust.dev/compliant"] == "true"
         }
@@ -411,9 +426,10 @@ spec:
     kinds:
       - apiGroups: ["networking.k8s.io"]
         kinds: ["Ingress"]
-"""
-    ))
-    
+""",
+        )
+    )
+
     return policies
 
 
@@ -507,7 +523,7 @@ def generate_policy_summary(policies: list[K8sPolicy]) -> dict[str, Any]:
             engines[p.engine] = {"count": 0, "enforce": 0, "audit": 0, "warn": 0}
         engines[p.engine]["count"] += 1
         engines[p.engine][p.enforcement_action] = engines[p.engine].get(p.enforcement_action, 0) + 1
-    
+
     return {
         "total_policies": len(policies),
         "engines": engines,

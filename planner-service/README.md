@@ -4,12 +4,12 @@ The production planner. Serves the canonical v3 GNN and RL agent through ONNX
 Runtime, so planning does not depend on an operator laptop or a Cloudflare
 quick tunnel.
 
-| Route | Auth | Purpose |
-|---|---|---|
-| `GET /api/health` | public | model + integrity status |
-| `POST /api/plan` | `x-api-key` | GNN-ranked migration order (+ optional deadline schedule) |
-| `POST /api/plan/deadline` | `x-api-key` | alias of `/plan` |
-| `POST /api/rl/plan` | `x-api-key` | RL-policy order, honest `method` label |
+| Route                     | Auth        | Purpose                                                   |
+| ------------------------- | ----------- | --------------------------------------------------------- |
+| `GET /api/health`         | public      | model + integrity status                                  |
+| `POST /api/plan`          | `x-api-key` | GNN-ranked migration order (+ optional deadline schedule) |
+| `POST /api/plan/deadline` | `x-api-key` | alias of `/plan`                                          |
+| `POST /api/rl/plan`       | `x-api-key` | RL-policy order, honest `method` label                    |
 
 Request/response shapes match `planner/server.py` exactly; the backend sets
 `QTRUST_PLANNER_URL` to this service's `/api` base.

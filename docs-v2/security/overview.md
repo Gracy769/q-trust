@@ -18,7 +18,7 @@ exists today — including its limits.
   operational roles are held by a 7-day `TimelockController` and the deployer
   renounces `DEFAULT_ADMIN_ROLE` after handover (ADR-0003). Consequence:
   no silent upgrades — but also no instant emergency pause; pausing is a
-  *scheduled* governance action. That trade-off is deliberate and documented.
+  _scheduled_ governance action. That trade-off is deliberate and documented.
 - **Gasless writes are still authorized writes.** Every relayed write
   (CBOM registration, vendor attestation, migration recording) is an EIP-712
   typed-data signature with a **per-signer, per-registry nonce** that
@@ -43,7 +43,7 @@ tampering is detectable without a blockchain write per record.
   (`runs=1000, depth=100, fail_on_revert=true`), including invariant,
   fuzz, attack-scenario and upgrade state-preservation suites
   (see `CHANGELOG.md`).
-- **Symbolic execution:** Halmos runs in CI as a *blocking* check on a
+- **Symbolic execution:** Halmos runs in CI as a _blocking_ check on a
   dedicated `RegistrySymbolicTest` suite (raw implementations, ~1.4 s —
   see `.github/workflows/halmos.yml`); the proxy-based stateful fuzz
   invariants remain covered by forge.
@@ -56,7 +56,7 @@ tampering is detectable without a blockchain write per record.
 ## Reporting vulnerabilities
 
 Please use **GitHub private vulnerability reporting** on this repository
-(Security tab → *Report a vulnerability*); see
+(Security tab → _Report a vulnerability_); see
 [SECURITY.md](https://github.com/humoge7502/q-trust/blob/main/SECURITY.md)
 for scope, what to include, and disclosure coordination. Do not open public
 issues for suspected vulnerabilities.

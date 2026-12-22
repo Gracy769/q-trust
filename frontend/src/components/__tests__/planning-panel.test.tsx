@@ -11,10 +11,42 @@ import { PlanningPanel } from "@/components/planning-panel";
 const PLAN_RESPONSE = {
   planner_mode: "embedded-onnx",
   migration_order: [
-    { rank: 1, asset_id: "asset-0002", algorithm: "ECC-P256", criticality: "High", pqc_ready: false, risk_score: 72, migrate_days: 1.5 },
-    { rank: 2, asset_id: "asset-0001", algorithm: "RSA-2048", criticality: "Critical", pqc_ready: false, risk_score: 84, migrate_days: 1.5 },
-    { rank: 3, asset_id: "asset-0003", algorithm: "AES-256", criticality: "Medium", pqc_ready: true, risk_score: 10, migrate_days: 0 },
-    { rank: 4, asset_id: "asset-0004", algorithm: "SHA-256", criticality: "Low", pqc_ready: true, risk_score: 5, migrate_days: 0.5 },
+    {
+      rank: 1,
+      asset_id: "asset-0002",
+      algorithm: "ECC-P256",
+      criticality: "High",
+      pqc_ready: false,
+      risk_score: 72,
+      migrate_days: 1.5,
+    },
+    {
+      rank: 2,
+      asset_id: "asset-0001",
+      algorithm: "RSA-2048",
+      criticality: "Critical",
+      pqc_ready: false,
+      risk_score: 84,
+      migrate_days: 1.5,
+    },
+    {
+      rank: 3,
+      asset_id: "asset-0003",
+      algorithm: "AES-256",
+      criticality: "Medium",
+      pqc_ready: true,
+      risk_score: 10,
+      migrate_days: 0,
+    },
+    {
+      rank: 4,
+      asset_id: "asset-0004",
+      algorithm: "SHA-256",
+      criticality: "Low",
+      pqc_ready: true,
+      risk_score: 5,
+      migrate_days: 0.5,
+    },
   ],
   schedule: {
     feasible: true,
@@ -56,9 +88,13 @@ describe("PlanningPanel", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Generate plan" }));
 
-    await waitFor(() => expect(screen.getByTestId("plan-result")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByTestId("plan-result")).toBeInTheDocument(),
+    );
     expect(screen.getAllByTestId("plan-row")).toHaveLength(4);
-    expect(screen.getByTestId("plan-result").getAttribute("data-planner-mode")).toBe("embedded-onnx");
+    expect(
+      screen.getByTestId("plan-result").getAttribute("data-planner-mode"),
+    ).toBe("embedded-onnx");
     expect(screen.getAllByText("RSA-2048").length).toBeGreaterThan(0);
 
     const [url, init] = fetchMock.mock.calls[0];
@@ -71,11 +107,15 @@ describe("PlanningPanel", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     render(<PlanningPanel />);
-    fireEvent.change(screen.getByRole("textbox"), { target: { value: "{not json" } });
+    fireEvent.change(screen.getByRole("textbox"), {
+      target: { value: "{not json" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Generate plan" }));
 
     await waitFor(() =>
-      expect(screen.getByTestId("plan-error").textContent).toContain("not valid JSON"),
+      expect(screen.getByTestId("plan-error").textContent).toContain(
+        "not valid JSON",
+      ),
     );
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -91,7 +131,9 @@ describe("PlanningPanel", () => {
         "The planner is temporarily unavailable",
       ),
     );
-    expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Try again" }),
+    ).toBeInTheDocument();
   });
 
   it("renders the Pareto frontier and per-asset why attribution via /v1/plan/objective", async () => {
@@ -116,7 +158,12 @@ describe("PlanningPanel", () => {
               duration_days: 1.5,
               completion_day: 1.5,
               exposure_weight: 4.0,
-              why: { qrd_share: 0.48, smith_ratio: 2.67, unlocks: 0, neighbor_swap_delta_qrd: 1.2 },
+              why: {
+                qrd_share: 0.48,
+                smith_ratio: 2.67,
+                unlocks: 0,
+                neighbor_swap_delta_qrd: 1.2,
+              },
             },
           ],
         },
@@ -130,8 +177,20 @@ describe("PlanningPanel", () => {
         },
       ],
       pareto_frontier: [
-        { parallel_tracks: 1, makespan_days: 3.5, total_qrd: 12.5, estimated_cost_usd: 5250, qrd_reduction_pct: 0 },
-        { parallel_tracks: 2, makespan_days: 2.0, total_qrd: 8.5, estimated_cost_usd: 5670, qrd_reduction_pct: 32 },
+        {
+          parallel_tracks: 1,
+          makespan_days: 3.5,
+          total_qrd: 12.5,
+          estimated_cost_usd: 5250,
+          qrd_reduction_pct: 0,
+        },
+        {
+          parallel_tracks: 2,
+          makespan_days: 2.0,
+          total_qrd: 8.5,
+          estimated_cost_usd: 5670,
+          qrd_reduction_pct: 32,
+        },
       ],
     };
 
@@ -139,9 +198,13 @@ describe("PlanningPanel", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     render(<PlanningPanel />);
-    fireEvent.click(screen.getByRole("button", { name: "Pareto & outcome plan" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Pareto & outcome plan" }),
+    );
 
-    await waitFor(() => expect(screen.getByTestId("objective-pareto-result")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByTestId("objective-pareto-result")).toBeInTheDocument(),
+    );
     expect(screen.getByText(/16\.7% less QRD vs doctrine/)).toBeInTheDocument();
     expect(screen.getByText(/2× teams/)).toBeInTheDocument();
     expect(String(fetchMock.mock.calls[0][0])).toContain("/v1/plan/objective");

@@ -8,14 +8,14 @@ frontend 339p, forge 232/232, SDK 109p/1s, inspector 327p/13s, qtrust_ai
 
 ## External validation progress (this mission's core delta vs M4)
 
-| Gap in M4 | 4.1 status |
-| --- | --- |
-| Trivy never ran (DB download failures) | **FIXED** — GHCR + 20m timeout root-caused (no-resume OCI copy, 5m default deadline); genuine two-engine merge `multi_engine=true`, 20 findings, reproducible digest |
-| Demo compose untested + interpolation-broken | **FIXED (config)** — standalone demo file, zero required vars, `compose config` PASS; frontend image build fixed (native toolchain); container-run proof at freeze |
-| Verifier empty-trust pass-with-warning | **FIXED** — INCOMPLETE refusal; + future-dated check; suite 13→17 |
-| Contract binding lifecycle unproven under fuzz | **PROVEN** — 4 invariants × 256 runs PASS; storage slot-9 append verified; gas measured |
-| EAS live tx | Still owner-gated (key unset) — protocol/encoder validated live-read-only; exact runbook ready; never faked |
-| Competitive position | Refreshed from primary sources (§12) |
+| Gap in M4                                      | 4.1 status                                                                                                                                                           |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Trivy never ran (DB download failures)         | **FIXED** — GHCR + 20m timeout root-caused (no-resume OCI copy, 5m default deadline); genuine two-engine merge `multi_engine=true`, 20 findings, reproducible digest |
+| Demo compose untested + interpolation-broken   | **FIXED (config)** — standalone demo file, zero required vars, `compose config` PASS; frontend image build fixed (native toolchain); container-run proof at freeze   |
+| Verifier empty-trust pass-with-warning         | **FIXED** — INCOMPLETE refusal; + future-dated check; suite 13→17                                                                                                    |
+| Contract binding lifecycle unproven under fuzz | **PROVEN** — 4 invariants × 256 runs PASS; storage slot-9 append verified; gas measured                                                                              |
+| EAS live tx                                    | Still owner-gated (key unset) — protocol/encoder validated live-read-only; exact runbook ready; never faked                                                          |
+| Competitive position                           | Refreshed from primary sources (§12)                                                                                                                                 |
 
 ## Defects found & fixed this mission
 

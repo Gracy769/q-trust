@@ -25,11 +25,16 @@
  * or execute with tsx from source during development.
  */
 import { readFileSync } from "node:fs";
-import { verifyAssessment, type ChainAttestationView } from "../services/assessment-verifier.js";
+import {
+  verifyAssessment,
+  type ChainAttestationView,
+} from "../services/assessment-verifier.js";
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
-  return i >= 0 && i + 1 < process.argv.length ? process.argv[i + 1] : undefined;
+  return i >= 0 && i + 1 < process.argv.length
+    ? process.argv[i + 1]
+    : undefined;
 }
 
 async function main(): Promise<number> {
@@ -42,13 +47,22 @@ async function main(): Promise<number> {
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
-  const actualChainId = Number(arg("actual-chain-id") ?? chainIdArg ?? process.env.QTRUST_CHAIN_ID ?? 84532);
+  const actualChainId = Number(
+    arg("actual-chain-id") ??
+      chainIdArg ??
+      process.env.QTRUST_CHAIN_ID ??
+      84532,
+  );
 
   if (!manifestPath || !attestationPath || !schemaUid || !chainIdArg) {
-    console.log(JSON.stringify({
-      verdict: "INCOMPLETE",
-      reasons: ["usage: --manifest <path> --attestation <path> --schema-uid 0x.. --chain-id <id> [--trusted-issuer 0x..] [--rpc-url <url>]"],
-    }));
+    console.log(
+      JSON.stringify({
+        verdict: "INCOMPLETE",
+        reasons: [
+          "usage: --manifest <path> --attestation <path> --schema-uid 0x.. --chain-id <id> [--trusted-issuer 0x..] [--rpc-url <url>]",
+        ],
+      }),
+    );
     return 2;
   }
 
@@ -67,7 +81,9 @@ async function main(): Promise<number> {
   // trust in Q-Trust services — swap the file source with a direct RPC
   // getAttestation call without changing verification logic.
   if (rpcUrl) {
-    console.error(`note: RPC configured (${rpcUrl}); attestation view still sourced from --attestation file`);
+    console.error(
+      `note: RPC configured (${rpcUrl}); attestation view still sourced from --attestation file`,
+    );
   }
 
   const chain: ChainAttestationView = {
@@ -77,7 +93,9 @@ async function main(): Promise<number> {
     revoked: Boolean(attestation.revoked),
     expirationTime: BigInt(attestation.expirationTime ?? 0),
     attestationTime:
-      attestation.attestationTime === undefined ? undefined : BigInt(attestation.attestationTime),
+      attestation.attestationTime === undefined
+        ? undefined
+        : BigInt(attestation.attestationTime),
   };
 
   const report = verifyAssessment({
@@ -93,13 +111,21 @@ async function main(): Promise<number> {
   console.log(JSON.stringify(report, null, 2));
   if (report.verdict === "VALID") return 0;
   if (report.verdict === "UNVERIFIABLE") return 3;
-  if (report.verdict === "INCOMPLETE" || report.verdict === "UNSUPPORTED") return 2;
+  if (report.verdict === "INCOMPLETE" || report.verdict === "UNSUPPORTED")
+    return 2;
   return 1;
 }
 
 main()
   .then((code) => process.exit(code))
   .catch((err) => {
-    console.log(JSON.stringify({ verdict: "UNVERIFIABLE", reasons: [`verifier failed: ${err instanceof Error ? err.message : String(err)}`] }));
+    console.log(
+      JSON.stringify({
+        verdict: "UNVERIFIABLE",
+        reasons: [
+          `verifier failed: ${err instanceof Error ? err.message : String(err)}`,
+        ],
+      }),
+    );
     process.exit(3);
   });

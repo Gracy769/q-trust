@@ -1,13 +1,20 @@
-
 import type { FastifyInstance } from "fastify";
 import { createHash } from "node:crypto";
 import { Redis } from "ioredis";
-import { bindingAddress, orgScopeViolation, requireApiKey, subjectAddress } from "../middleware/auth.js";
+import {
+  bindingAddress,
+  orgScopeViolation,
+  requireApiKey,
+  subjectAddress,
+} from "../middleware/auth.js";
 import { isPublicHttpsUrl } from "../services/webhook.js"; // REG-19
 import { encryptSecret, decryptSecret } from "../services/secret-box.js";
 import { setSubscriberResolver } from "../services/webhook.js";
 import { isValidAddress } from "../config.js";
-import { WebhookSubscribeSchema, WebhookUnsubscribeSchema } from "../schemas/index.js";
+import {
+  WebhookSubscribeSchema,
+  WebhookUnsubscribeSchema,
+} from "../schemas/index.js";
 
 /**
  * Subscriber storage is Redis-backed when a healthy Redis connection exists
@@ -20,7 +27,10 @@ import { WebhookSubscribeSchema, WebhookUnsubscribeSchema } from "../schemas/ind
  * trade-off of running without Redis. Redis stays authoritative whenever it is
  * configured and ready.
  */
-export async function registerWebhookRoutes(app: FastifyInstance, redis: Redis | null): Promise<void> {
+export async function registerWebhookRoutes(
+  app: FastifyInstance,
+  redis: Redis | null,
+): Promise<void> {
   const redisReady = (): boolean => redis?.status === "ready";
   const useRedis = (): boolean => Boolean(redis) && redisReady();
 
@@ -58,7 +68,13 @@ export async function registerWebhookRoutes(app: FastifyInstance, redis: Redis |
       const keys: string[] = [];
       let cursor = "0";
       do {
-        const [nextCursor, batch] = await redis!.scan(cursor, "MATCH", "subscribers:*", "COUNT", 100);
+        const [nextCursor, batch] = await redis!.scan(
+          cursor,
+          "MATCH",
+          "subscribers:*",
+          "COUNT",
+          100,
+        );
         cursor = nextCursor;
         keys.push(...batch);
       } while (cursor !== "0");
@@ -67,134 +83,208 @@ export async function registerWebhookRoutes(app: FastifyInstance, redis: Redis |
     return Array.from(memoryStore.keys());
   }
 
-  app.post("/v1/webhooks/subscribe", {
-    preHandler: requireApiKey,
-    config: { rateLimit: { max: 20, timeWindow: "1 minute" } },
-    schema: { body: WebhookSubscribeSchema },
-  }, async (request, reply) => {
-    const { address, url, secret, events } = request.body as { address: string; url: string; secret?: string; events?: string[] };
-    if (!address || !url) {
-      return reply.status(400).send({ error: "address and url are required" });
-    }
-    if (!isValidAddress(address)) {
-      return reply.status(400).send({ error: "Invalid address format" });
-    }
-    // A tenant key manages its own organisation's subscriptions only.
-    const scopeError = orgScopeViolation(request.operatorAuth, { address });
-    if (scopeError) {
-      return reply.status(403).send({ error: scopeError, code: "org_scope_mismatch" });
-    }
-    try { new URL(url); } catch { return reply.status(400).send({ error: "Invalid url format" }); }
-    if (!isPublicHttpsUrl(url)) {
-      return reply.status(400).send({ error: "URL must be public HTTPS (no localhost/private)" });
-    }
-    const eventList = events && events.length ? events : ["*"];
-    let stored: string;
-    try {
-      stored = JSON.stringify({
-        url, address,
-        secret: encryptSecret(secret ?? "", () => app.log.warn("QTRUST_WEBHOOK_ENC_KEY not set — webhook secrets are stored UNENCRYPTED")),
-      });
-      for (const event of eventList) {
-        const key = event === "*" ? "subscribers:*" : `subscribers:${event}`;
-        await storeAdd(key, stored);
+  app.post(
+    "/v1/webhooks/subscribe",
+    {
+      preHandler: requireApiKey,
+      config: { rateLimit: { max: 20, timeWindow: "1 minute" } },
+      schema: { body: WebhookSubscribeSchema },
+    },
+    async (request, reply) => {
+      const { address, url, secret, events } = request.body as {
+        address: string;
+        url: string;
+        secret?: string;
+        events?: string[];
+      };
+      if (!address || !url) {
+        return reply
+          .status(400)
+          .send({ error: "address and url are required" });
       }
-    } catch (err) {
-      request.log.warn({ err }, "Webhook subscription storage failed");
-      return reply.status(503).send({ error: "Webhook subscription storage unavailable" });
-    }
-    return {
-      subscribed: true,
-      storage: useRedis() ? "redis" : "memory",
-      subscriber: { address, url, events: eventList, secret: secret ? "•••" : "" },
-    };
-  });
+      if (!isValidAddress(address)) {
+        return reply.status(400).send({ error: "Invalid address format" });
+      }
+      // A tenant key manages its own organisation's subscriptions only.
+      const scopeError = orgScopeViolation(request.operatorAuth, { address });
+      if (scopeError) {
+        return reply
+          .status(403)
+          .send({ error: scopeError, code: "org_scope_mismatch" });
+      }
+      try {
+        new URL(url);
+      } catch {
+        return reply.status(400).send({ error: "Invalid url format" });
+      }
+      if (!isPublicHttpsUrl(url)) {
+        return reply
+          .status(400)
+          .send({ error: "URL must be public HTTPS (no localhost/private)" });
+      }
+      const eventList = events && events.length ? events : ["*"];
+      let stored: string;
+      try {
+        stored = JSON.stringify({
+          url,
+          address,
+          secret: encryptSecret(secret ?? "", () =>
+            app.log.warn(
+              "QTRUST_WEBHOOK_ENC_KEY not set — webhook secrets are stored UNENCRYPTED",
+            ),
+          ),
+        });
+        for (const event of eventList) {
+          const key = event === "*" ? "subscribers:*" : `subscribers:${event}`;
+          await storeAdd(key, stored);
+        }
+      } catch (err) {
+        request.log.warn({ err }, "Webhook subscription storage failed");
+        return reply
+          .status(503)
+          .send({ error: "Webhook subscription storage unavailable" });
+      }
+      return {
+        subscribed: true,
+        storage: useRedis() ? "redis" : "memory",
+        subscriber: {
+          address,
+          url,
+          events: eventList,
+          secret: secret ? "•••" : "",
+        },
+      };
+    },
+  );
 
-  app.post("/v1/webhooks/unsubscribe", {
-    preHandler: requireApiKey,
-    config: { rateLimit: { max: 20, timeWindow: "1 minute" } },
-    schema: { body: WebhookUnsubscribeSchema },
-  }, async (request, reply) => {
-    const { address, url, events } = request.body as { address: string; url: string; events?: string[] };
-    if (!address || !url) {
-      return reply.status(400).send({ error: "address and url are required" });
-    }
-    // A tenant key manages its own organisation's subscriptions only.
-    const scopeError = orgScopeViolation(request.operatorAuth, { address });
-    if (scopeError) {
-      return reply.status(403).send({ error: scopeError, code: "org_scope_mismatch" });
-    }
-    // A subscription is stored under one key per event (`subscribers:<event>`),
-    // so an unsubscribe that omits `events` must sweep every bucket. Touching
-    // only the wildcard key left the real subscription behind and returned
-    // 200 with removed=0 — a silent no-op for any caller that did not echo the
-    // exact event list back.
-    let keys: string[];
-    try {
-      keys = events && events.length
-        ? events.map((event) => (event === "*" ? "subscribers:*" : `subscribers:${event}`))
-        : await storeKeys();
-    } catch (err) {
-      request.log.warn({ err }, "Webhook unsubscription storage failed");
-      return reply.status(503).send({ error: "Webhook storage unavailable" });
-    }
-    let removed = 0;
-    try {
+  app.post(
+    "/v1/webhooks/unsubscribe",
+    {
+      preHandler: requireApiKey,
+      config: { rateLimit: { max: 20, timeWindow: "1 minute" } },
+      schema: { body: WebhookUnsubscribeSchema },
+    },
+    async (request, reply) => {
+      const { address, url, events } = request.body as {
+        address: string;
+        url: string;
+        events?: string[];
+      };
+      if (!address || !url) {
+        return reply
+          .status(400)
+          .send({ error: "address and url are required" });
+      }
+      // A tenant key manages its own organisation's subscriptions only.
+      const scopeError = orgScopeViolation(request.operatorAuth, { address });
+      if (scopeError) {
+        return reply
+          .status(403)
+          .send({ error: scopeError, code: "org_scope_mismatch" });
+      }
+      // A subscription is stored under one key per event (`subscribers:<event>`),
+      // so an unsubscribe that omits `events` must sweep every bucket. Touching
+      // only the wildcard key left the real subscription behind and returned
+      // 200 with removed=0 — a silent no-op for any caller that did not echo the
+      // exact event list back.
+      let keys: string[];
+      try {
+        keys =
+          events && events.length
+            ? events.map((event) =>
+                event === "*" ? "subscribers:*" : `subscribers:${event}`,
+              )
+            : await storeKeys();
+      } catch (err) {
+        request.log.warn({ err }, "Webhook unsubscription storage failed");
+        return reply.status(503).send({ error: "Webhook storage unavailable" });
+      }
+      let removed = 0;
+      try {
+        for (const key of keys) {
+          const records = await storeMembers(key);
+          for (const raw of records) {
+            try {
+              const parsed = JSON.parse(raw) as {
+                url?: string;
+                address?: string;
+              };
+              if (
+                parsed.url === url &&
+                parsed.address?.toLowerCase() === address.toLowerCase()
+              ) {
+                removed += await storeRemove(key, raw);
+              }
+            } catch {
+              continue;
+            }
+          }
+        }
+      } catch (err) {
+        request.log.warn({ err }, "Webhook unsubscription storage failed");
+        return reply.status(503).send({ error: "Webhook storage unavailable" });
+      }
+      return { unsubscribed: removed > 0, removed };
+    },
+  );
+
+  app.get(
+    "/v1/webhooks/subscribers",
+    { preHandler: requireApiKey },
+    async (request) => {
+      let keys: string[] = [];
+      // A tenant key sees its own organisation's subscriptions only. Operator
+      // keys (no binding) see every subscription, as before.
+      const scope = request.operatorAuth?.org;
+      const scopedAddress = scope ? (bindingAddress(scope) ?? "") : null;
+      try {
+        keys = await storeKeys();
+      } catch (err) {
+        app.log.warn({ err }, "Webhook subscriber listing failed");
+        return { subscribers: [], error: "Webhook storage unavailable" };
+      }
+      const byId = new Map<
+        string,
+        { id: string; url: string; address: string; events: string[] }
+      >();
       for (const key of keys) {
+        const event = key.replace("subscribers:", "");
         const records = await storeMembers(key);
         for (const raw of records) {
+          let url = "";
+          let address = "";
           try {
-            const parsed = JSON.parse(raw) as { url?: string; address?: string };
-            if (parsed.url === url && parsed.address?.toLowerCase() === address.toLowerCase()) {
-              removed += await storeRemove(key, raw);
-            }
-          } catch { continue; }
+            const parsed = JSON.parse(raw) as {
+              url?: string;
+              address?: string;
+              secret?: string;
+            };
+            url = typeof parsed.url === "string" ? parsed.url : "";
+            address = typeof parsed.address === "string" ? parsed.address : "";
+          } catch {
+            continue;
+          }
+          if (!url) continue;
+          if (scopedAddress !== null && address.toLowerCase() !== scopedAddress)
+            continue;
+          const id = createHash("sha256")
+            .update(url)
+            .digest("hex")
+            .slice(0, 16);
+          const existing = byId.get(id);
+          if (existing) {
+            if (!existing.events.includes(event)) existing.events.push(event);
+          } else {
+            byId.set(id, { id, url, address, events: [event] });
+          }
         }
       }
-    } catch (err) {
-      request.log.warn({ err }, "Webhook unsubscription storage failed");
-      return reply.status(503).send({ error: "Webhook storage unavailable" });
-    }
-    return { unsubscribed: removed > 0, removed };
-  });
-
-  app.get("/v1/webhooks/subscribers", { preHandler: requireApiKey }, async (request) => {
-    let keys: string[] = [];
-    // A tenant key sees its own organisation's subscriptions only. Operator
-    // keys (no binding) see every subscription, as before.
-    const scope = request.operatorAuth?.org;
-    const scopedAddress = scope ? (bindingAddress(scope) ?? "") : null;
-    try {
-      keys = await storeKeys();
-    } catch (err) {
-      app.log.warn({ err }, "Webhook subscriber listing failed");
-      return { subscribers: [], error: "Webhook storage unavailable" };
-    }
-    const byId = new Map<string, { id: string; url: string; address: string; events: string[] }>();
-    for (const key of keys) {
-      const event = key.replace("subscribers:", "");
-      const records = await storeMembers(key);
-      for (const raw of records) {
-        let url = "";
-        let address = "";
-        try {
-          const parsed = JSON.parse(raw) as { url?: string; address?: string; secret?: string };
-          url = typeof parsed.url === "string" ? parsed.url : "";
-          address = typeof parsed.address === "string" ? parsed.address : "";
-        } catch { continue; }
-        if (!url) continue;
-        if (scopedAddress !== null && address.toLowerCase() !== scopedAddress) continue;
-        const id = createHash("sha256").update(url).digest("hex").slice(0, 16);
-        const existing = byId.get(id);
-        if (existing) {
-          if (!existing.events.includes(event)) existing.events.push(event);
-        } else {
-          byId.set(id, { id, url, address, events: [event] });
-        }
-      }
-    }
-    return { subscribers: Array.from(byId.values()), storage: useRedis() ? "redis" : "memory" };
-  });
+      return {
+        subscribers: Array.from(byId.values()),
+        storage: useRedis() ? "redis" : "memory",
+      };
+    },
+  );
 
   // Delivery fan-out consults the same store the routes write to, so
   // subscriptions work with or without Redis.
@@ -210,14 +300,32 @@ export async function registerWebhookRoutes(app: FastifyInstance, redis: Redis |
       const records = await storeMembers(key);
       for (const raw of records) {
         try {
-          const parsed = JSON.parse(raw) as { url?: string; address?: string; secret?: string };
-          if (!parsed.url || seen.has(`${parsed.address ?? ""}|${parsed.url}`)) continue;
-          if (eventAddress && typeof parsed.address === "string" && parsed.address.toLowerCase() !== eventAddress) continue;
+          const parsed = JSON.parse(raw) as {
+            url?: string;
+            address?: string;
+            secret?: string;
+          };
+          if (!parsed.url || seen.has(`${parsed.address ?? ""}|${parsed.url}`))
+            continue;
+          if (
+            eventAddress &&
+            typeof parsed.address === "string" &&
+            parsed.address.toLowerCase() !== eventAddress
+          )
+            continue;
           seen.add(`${parsed.address ?? ""}|${parsed.url}`);
           let secret: string | undefined;
-          try { secret = parsed.secret ? decryptSecret(parsed.secret) : undefined; } catch { console.warn(`Webhook subscriber ${parsed.url}: undecryptable secret — delivering unsigned`); }
+          try {
+            secret = parsed.secret ? decryptSecret(parsed.secret) : undefined;
+          } catch {
+            console.warn(
+              `Webhook subscriber ${parsed.url}: undecryptable secret — delivering unsigned`,
+            );
+          }
           out.push({ url: parsed.url, secret });
-        } catch { continue; }
+        } catch {
+          continue;
+        }
       }
     }
     return out;

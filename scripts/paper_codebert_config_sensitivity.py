@@ -9,6 +9,7 @@ Full-set CPU inference at 512 tokens costs ~30 min per config, so the sweep runs
 on a label- and language-stratified subsample and reports paired deltas against
 the 256-token baseline on exactly the same files. `--full` runs the whole split.
 """
+
 from __future__ import annotations
 import argparse
 import json
@@ -65,31 +66,59 @@ def main():
         B = 16
         with torch.inference_mode():
             for i in range(0, len(sub), B):
-                batch = sub[i:i + B]
-                texts = [c.get("code", "") if cfg["chars"] is None else c.get("code", "")[:cfg["chars"]]
-                         for c in batch]
-                enc = tok(texts, truncation=True, max_length=cfg["max_length"], padding=True, return_tensors="pt")
-                p = torch.softmax(model(**enc).logits.float(), dim=-1)[:, 1].cpu().numpy()
+                batch = sub[i : i + B]
+                texts = [
+                    c.get("code", "")
+                    if cfg["chars"] is None
+                    else c.get("code", "")[: cfg["chars"]]
+                    for c in batch
+                ]
+                enc = tok(
+                    texts,
+                    truncation=True,
+                    max_length=cfg["max_length"],
+                    padding=True,
+                    return_tensors="pt",
+                )
+                p = (
+                    torch.softmax(model(**enc).logits.float(), dim=-1)[:, 1]
+                    .cpu()
+                    .numpy()
+                )
                 probs.extend(p.tolist())
                 if (i // B) % 20 == 0:
                     print("  batch", i // B, "/", math.ceil(len(sub) / B), flush=True)
         p = np.array(probs)
         pred = (p >= 0.5).astype(int)
-        P, R, F, _ = precision_recall_fscore_support(y, pred, average="binary", zero_division=0)
-        row = {"config": cfg["name"], "n": len(sub), "precision": float(P), "recall": float(R),
-               "f1": float(F), "accuracy": float((pred == y).mean()),
-               "pred_pos_rate": float(pred.mean()),
-               "tp": int(((pred == 1) & (y == 1)).sum()), "fp": int(((pred == 1) & (y == 0)).sum()),
-               "fn": int(((pred == 0) & (y == 1)).sum()), "tn": int(((pred == 0) & (y == 0)).sum())}
+        P, R, F, _ = precision_recall_fscore_support(
+            y, pred, average="binary", zero_division=0
+        )
+        row = {
+            "config": cfg["name"],
+            "n": len(sub),
+            "precision": float(P),
+            "recall": float(R),
+            "f1": float(F),
+            "accuracy": float((pred == y).mean()),
+            "pred_pos_rate": float(pred.mean()),
+            "tp": int(((pred == 1) & (y == 1)).sum()),
+            "fp": int(((pred == 1) & (y == 0)).sum()),
+            "fn": int(((pred == 0) & (y == 1)).sum()),
+            "tn": int(((pred == 0) & (y == 0)).sum()),
+        }
         rows.append(row)
         print(json.dumps(row), flush=True)
     name = "full" if a.full else f"strat{len(sub)}"
-    (OUT / f"codebert_config_sensitivity_{name}.json").write_text(json.dumps(rows, indent=2), encoding="utf-8")
+    (OUT / f"codebert_config_sensitivity_{name}.json").write_text(
+        json.dumps(rows, indent=2), encoding="utf-8"
+    )
     base = rows[0]
     print("\npaired deltas vs 256tok_2048ch:")
     for r in rows[1:]:
-        print(f'  {r["config"]:<15} dF1 {r["f1"]-base["f1"]:+.4f}  dP {r["precision"]-base["precision"]:+.4f}  '
-              f'dR {r["recall"]-base["recall"]:+.4f}  dFP {r["fp"]-base["fp"]:+d}')
+        print(
+            f'  {r["config"]:<15} dF1 {r["f1"]-base["f1"]:+.4f}  dP {r["precision"]-base["precision"]:+.4f}  '
+            f'dR {r["recall"]-base["recall"]:+.4f}  dFP {r["fp"]-base["fp"]:+d}'
+        )
     print("paper target: P 0.952 / R 0.953 / F1 0.9525")
 
 

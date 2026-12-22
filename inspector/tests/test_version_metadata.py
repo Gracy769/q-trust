@@ -14,6 +14,7 @@ Existing tests for it: none.
 Instruction (verbatim): "TELL IS MY PROJECT 100% STARTUP READY OR NOT AND WHAT
 FURTHER IMPLEMENTATIONS DOES IT NEED and then implement everything and then stop".
 """
+
 import re
 import tomllib
 from pathlib import Path
@@ -36,7 +37,9 @@ def _fallback_literal(init_file):
 
 
 def test_inspector_fallback_literal_matches_pyproject():
-    assert _fallback_literal("inspector/qtrust_inspector/__init__.py") == _packaged_version("inspector/pyproject.toml")
+    assert _fallback_literal("inspector/qtrust_inspector/__init__.py") == _packaged_version(
+        "inspector/pyproject.toml"
+    )
 
 
 def test_sdk_fallback_literal_matches_pyproject():

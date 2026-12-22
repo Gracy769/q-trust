@@ -25,7 +25,12 @@ export interface CodeBlockProps extends React.HTMLAttributes<HTMLPreElement> {
   children: React.ReactNode;
 }
 
-export function CodeBlock({ label, className, children, ...props }: CodeBlockProps) {
+export function CodeBlock({
+  label,
+  className,
+  children,
+  ...props
+}: CodeBlockProps) {
   return (
     <pre
       tabIndex={0}

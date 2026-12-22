@@ -83,17 +83,17 @@
 
 ## Component inventory (Mission 4 additions in **bold**)
 
-| Component | File | Role |
-| --- | --- | --- |
-| **Manifest service** | `backend/src/services/assessment-manifest.ts` | Canonical manifest, digest, assessment_id, validation |
-| **Repo scan (SHA-bound)** | `backend/src/services/repo-scan.ts` | Resolve → fetch by SHA → scan → manifest |
-| **EAS anchor** | `backend/src/services/eas-anchor.ts` | Encode bound data; fail-closed attest |
-| **Standalone verifier** | `backend/src/services/assessment-verifier.ts` + `src/scripts/verify-assessment.ts` | 8-verdict taxonomy, CLI exit codes |
-| **SARIF merger** | `backend/src/services/sarif-multi-engine.ts` + `src/scripts/multi-engine-scan.ts` | Identity-preserving merge |
-| **Semgrep rulepack** | `backend/rules/qtrust-crypto.yaml` | Pinned local rules (no registry dependency) |
-| **Contract binding** | `contracts/src/ComplianceAttestation.sol` | `bindAssessmentManifest`, `getAssessmentStatus`, supersession |
-| **EAS schema script** | `contracts/script/RegisterSchemas.s.sol` | Registers bound-assessment schema (revocable) |
-| Certification (hardened) | `backend/src/services/certification.ts` | Default-on revocation root, lifecycle_state |
-| ML detector (fixed) | `qtrust_ai/discovery/code_detector.py` | `ml_origin()`, honest fallback labels |
-| Scanner core (hardened) | `scanner-service/lib/scan_core.py` | Written-bytes budget |
-| Demo profile | `docker-compose.demo.yml`, `docs/DEMO_RUNBOOK.md` | Laptop-independent demo |
+| Component                 | File                                                                               | Role                                                          |
+| ------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| **Manifest service**      | `backend/src/services/assessment-manifest.ts`                                      | Canonical manifest, digest, assessment_id, validation         |
+| **Repo scan (SHA-bound)** | `backend/src/services/repo-scan.ts`                                                | Resolve → fetch by SHA → scan → manifest                      |
+| **EAS anchor**            | `backend/src/services/eas-anchor.ts`                                               | Encode bound data; fail-closed attest                         |
+| **Standalone verifier**   | `backend/src/services/assessment-verifier.ts` + `src/scripts/verify-assessment.ts` | 8-verdict taxonomy, CLI exit codes                            |
+| **SARIF merger**          | `backend/src/services/sarif-multi-engine.ts` + `src/scripts/multi-engine-scan.ts`  | Identity-preserving merge                                     |
+| **Semgrep rulepack**      | `backend/rules/qtrust-crypto.yaml`                                                 | Pinned local rules (no registry dependency)                   |
+| **Contract binding**      | `contracts/src/ComplianceAttestation.sol`                                          | `bindAssessmentManifest`, `getAssessmentStatus`, supersession |
+| **EAS schema script**     | `contracts/script/RegisterSchemas.s.sol`                                           | Registers bound-assessment schema (revocable)                 |
+| Certification (hardened)  | `backend/src/services/certification.ts`                                            | Default-on revocation root, lifecycle_state                   |
+| ML detector (fixed)       | `qtrust_ai/discovery/code_detector.py`                                             | `ml_origin()`, honest fallback labels                         |
+| Scanner core (hardened)   | `scanner-service/lib/scan_core.py`                                                 | Written-bytes budget                                          |
+| Demo profile              | `docker-compose.demo.yml`, `docs/DEMO_RUNBOOK.md`                                  | Laptop-independent demo                                       |

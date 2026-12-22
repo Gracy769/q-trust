@@ -7,25 +7,25 @@ full Mission 4 diff; ran suites in a throwaway venv; live-checked codeload).
 Result: **PASS WITH FINDINGS** — 5 claims CONFIRMED, 2 PARTIAL, 0 refuted;
 no fail-open path found anywhere.
 
-| Claim | Reviewer status |
-| --- | --- |
-| R-3 hash-fallback provenance | CONFIRMED |
-| R-4 written-bytes budget | CONFIRMED |
-| R-1 SHA resolution + manifest + contract | CONFIRMED (ABI gap → F1) |
-| R-2 EAS anchor + 8-verdict verifier | CONFIRMED |
-| Phase 6 revocation + lifecycle | PARTIAL (REVOKED_UNCHECKED untested → F2) |
-| Phase 7 multi-engine honesty | CONFIRMED |
-| Phase 8 demo compose + runbook | CONFIRMED (wording → F4) |
-| Global integrity | PARTIAL (→ F1) |
+| Claim                                    | Reviewer status                           |
+| ---------------------------------------- | ----------------------------------------- |
+| R-3 hash-fallback provenance             | CONFIRMED                                 |
+| R-4 written-bytes budget                 | CONFIRMED                                 |
+| R-1 SHA resolution + manifest + contract | CONFIRMED (ABI gap → F1)                  |
+| R-2 EAS anchor + 8-verdict verifier      | CONFIRMED                                 |
+| Phase 6 revocation + lifecycle           | PARTIAL (REVOKED_UNCHECKED untested → F2) |
+| Phase 7 multi-engine honesty             | CONFIRMED                                 |
+| Phase 8 demo compose + runbook           | CONFIRMED (wording → F4)                  |
+| Global integrity                         | PARTIAL (→ F1)                            |
 
 ## Findings and dispositions (all fixed this session, post-review)
 
-| # | Sev | Finding | Fix | Re-verification |
-| --- | --- | --- | --- | --- |
-| F1 | P2 | No `ComplianceAttestation` ABI binding (new functions unreachable via backend/SDK) | Added `ComplianceAttestation` to `scripts/generate_abis.py` TRUST_INFRA set; regenerated (11 contracts TS+PY); `bindAssessmentManifest` present in both outputs | Idempotent run-over-run (`diff -q` clean); backend build rc=0; full backend suite 466p/2s |
-| F2 | P2 | REVOKED_UNCHECKED never positively asserted (old test landed on INVALID) | Rewrote `certification.test.ts` case: builds a **validly-signed** regulated bundle with `claims.revocation.root=null` (re-digest + Ed25519 re-sign with the test issuer key); asserts digest/signature/validity true, `lifecycle_state === "REVOKED_UNCHECKED"`, `valid === false` | Targeted test PASS; certification suites 63/63 |
-| F3 | P2 | Contract `commitSha` bytes32 comment claimed full 40-hex (lossy: holds 32 chars) | Struct comment corrected: DISPLAY ONLY, authoritative commitment is `manifestDigest` | Comment-only change; ComplianceAttestation forge 12/12 |
-| F4 | P2 | Demo compose/runbook overclaimed ("drops Postgres/Redis/planner…") — base services still start | Runbook + compose header corrected: api is independent; base services still run unless targeting `api frontend` explicitly | Doc-only; text verified |
+| #   | Sev | Finding                                                                                        | Fix                                                                                                                                                                                                                                                                                | Re-verification                                                                           |
+| --- | --- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| F1  | P2  | No `ComplianceAttestation` ABI binding (new functions unreachable via backend/SDK)             | Added `ComplianceAttestation` to `scripts/generate_abis.py` TRUST_INFRA set; regenerated (11 contracts TS+PY); `bindAssessmentManifest` present in both outputs                                                                                                                    | Idempotent run-over-run (`diff -q` clean); backend build rc=0; full backend suite 466p/2s |
+| F2  | P2  | REVOKED_UNCHECKED never positively asserted (old test landed on INVALID)                       | Rewrote `certification.test.ts` case: builds a **validly-signed** regulated bundle with `claims.revocation.root=null` (re-digest + Ed25519 re-sign with the test issuer key); asserts digest/signature/validity true, `lifecycle_state === "REVOKED_UNCHECKED"`, `valid === false` | Targeted test PASS; certification suites 63/63                                            |
+| F3  | P2  | Contract `commitSha` bytes32 comment claimed full 40-hex (lossy: holds 32 chars)               | Struct comment corrected: DISPLAY ONLY, authoritative commitment is `manifestDigest`                                                                                                                                                                                               | Comment-only change; ComplianceAttestation forge 12/12                                    |
+| F4  | P2  | Demo compose/runbook overclaimed ("drops Postgres/Redis/planner…") — base services still start | Runbook + compose header corrected: api is independent; base services still run unless targeting `api frontend` explicitly                                                                                                                                                         | Doc-only; text verified                                                                   |
 
 Reviewer-confirmed positives worth recording: no secrets in diff; no test
 deletions; frozen SDK fixture unmodified; extract/EAS/revocation/redirect

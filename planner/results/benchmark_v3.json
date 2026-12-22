@@ -9,9 +9,7 @@
     "eval_seconds": 0,
     "n_graphs": 150,
     "device": "NVIDIA A100-SXM4-80GB",
-    "seeds": [
-      999
-    ],
+    "seeds": [999],
     "data_hash": "364ef521f6c726ea",
     "suites": {
       "in_dist": {
@@ -38,9 +36,7 @@
         "params": 9282,
         "n_graphs": 150,
         "n_seeds": 1,
-        "seeds": [
-          999
-        ],
+        "seeds": [999],
         "device": "NVIDIA A100-SXM4-80GB",
         "data_hash": "364ef521f6c726ea",
         "meta_epochs": 80,
@@ -60,9 +56,7 @@
     "eval_seconds": 0,
     "n_graphs": 150,
     "device": "NVIDIA A100-SXM4-80GB",
-    "seeds": [
-      999
-    ],
+    "seeds": [999],
     "data_hash": "364ef521f6c726ea",
     "suites": {
       "in_dist": {
@@ -89,9 +83,7 @@
         "params": 237070,
         "n_graphs": 150,
         "n_seeds": 1,
-        "seeds": [
-          999
-        ],
+        "seeds": [999],
         "device": "NVIDIA A100-SXM4-80GB",
         "data_hash": "364ef521f6c726ea",
         "meta_norm": "layer",
@@ -117,9 +109,7 @@
     "eval_seconds": 0,
     "n_graphs": 150,
     "device": "NVIDIA A100-SXM4-80GB",
-    "seeds": [
-      999
-    ],
+    "seeds": [999],
     "data_hash": "364ef521f6c726ea",
     "suites": {
       "in_dist": {
@@ -146,9 +136,7 @@
         "params": 237070,
         "n_graphs": 150,
         "n_seeds": 1,
-        "seeds": [
-          999
-        ],
+        "seeds": [999],
         "device": "NVIDIA A100-SXM4-80GB",
         "data_hash": "364ef521f6c726ea",
         "meta_norm": "batch"

@@ -4,18 +4,18 @@ Captured 2026-12-13 by direct inspection (not carried from Mission 4 reports).
 
 ## Verified state
 
-| Item | Value |
-| --- | --- |
-| Repo path | `/Users/abhijeetmiskin/AppData/Q trust/q-trust` |
-| Branch | `fix/mission3-scientific-integrity` |
-| HEAD | `5ab13ca3b534f4f67787c8b0878806bcf181d602` (docs(mission3) freeze) |
-| Remote | `https://github.com/humoge7502/q-trust.git` |
-| PR #188 | MERGED `afe5f2a564abcb4677b0621fc96819feb10175f0` (2026-12-12T15:49Z) — gh-verified |
-| PR #187 | CLOSED, never merged — gh-verified |
-| Open PRs | 0 |
-| `QTRUST_DEPLOYER_PRIVATE_KEY` | UNSET (live txs impossible this session — owner action) |
-| Docker daemon | DOWN (`docker info` fails) — Phase 6 container run blocked pending daemon start (owner/machine action) |
-| Tools | gh ✓ · semgrep 1.187.0 ✓ · trivy 0.76.2 ✓ · forge needs PATH prefix (`~/.foundry/bin`) |
+| Item                          | Value                                                                                                  |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Repo path                     | `/Users/abhijeetmiskin/AppData/Q trust/q-trust`                                                        |
+| Branch                        | `fix/mission3-scientific-integrity`                                                                    |
+| HEAD                          | `5ab13ca3b534f4f67787c8b0878806bcf181d602` (docs(mission3) freeze)                                     |
+| Remote                        | `https://github.com/humoge7502/q-trust.git`                                                            |
+| PR #188                       | MERGED `afe5f2a564abcb4677b0621fc96819feb10175f0` (2026-12-12T15:49Z) — gh-verified                    |
+| PR #187                       | CLOSED, never merged — gh-verified                                                                     |
+| Open PRs                      | 0                                                                                                      |
+| `QTRUST_DEPLOYER_PRIVATE_KEY` | UNSET (live txs impossible this session — owner action)                                                |
+| Docker daemon                 | DOWN (`docker info` fails) — Phase 6 container run blocked pending daemon start (owner/machine action) |
+| Tools                         | gh ✓ · semgrep 1.187.0 ✓ · trivy 0.76.2 ✓ · forge needs PATH prefix (`~/.foundry/bin`)                 |
 
 ## Working tree (Mission 4 diff, uncommitted — preserved untouched)
 
@@ -37,18 +37,18 @@ No reset, rebase, clean, or overwrite performed. New evidence goes to
 
 ## Fresh baseline re-runs (this session, working tree as-is)
 
-| Suite | Result |
-| --- | --- |
-| Backend vitest | 466 passed, 2 skipped (468) |
-| Frontend vitest | 339 passed |
-| Forge | 232/232 |
-| SDK pytest | 109 passed, 1 skipped |
-| Inspector pytest | 327 passed, 13 skipped |
-| qtrust_ai pytest | 67 passed, 1 skipped |
-| scanner-service pytest | 18 passed |
-| models.sha256 | 7/7 OK (repo root) |
-| metric-consistency gate | PASS |
-| Mission 4 evidence SHA256SUMS | 25/25 OK (in-place) |
+| Suite                         | Result                      |
+| ----------------------------- | --------------------------- |
+| Backend vitest                | 466 passed, 2 skipped (468) |
+| Frontend vitest               | 339 passed                  |
+| Forge                         | 232/232                     |
+| SDK pytest                    | 109 passed, 1 skipped       |
+| Inspector pytest              | 327 passed, 13 skipped      |
+| qtrust_ai pytest              | 67 passed, 1 skipped        |
+| scanner-service pytest        | 18 passed                   |
+| models.sha256                 | 7/7 OK (repo root)          |
+| metric-consistency gate       | PASS                        |
+| Mission 4 evidence SHA256SUMS | 25/25 OK (in-place)         |
 
 All match Mission 4 reported numbers exactly — no drift. Discrepancies vs
 the 4.1 brief's claims: brief says PR #187 work "remains on branch 0422cb4"

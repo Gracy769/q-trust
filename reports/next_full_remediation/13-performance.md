@@ -4,13 +4,13 @@ Discipline: measure first; no optimization claimed without reproducible evidence
 
 ## Baselines measured (local, warm, 2026-12-12)
 
-| Surface | Measurement |
-|---|---|
-| 12 frontend routes (prod build) | HTTP 200, 1.5–11.6 ms each (loopback) |
-| Backend `/health` | <1 ms (×3 runs) |
-| Backend `POST /v1/risk/score` (empty findings) | ~2 ms |
-| Production build | rc=0; 21 static pages in ~0.3 s generation |
-| JS chunks per route | 311–420 KB raw (pre-gzip), from build output |
+| Surface                                        | Measurement                                  |
+| ---------------------------------------------- | -------------------------------------------- |
+| 12 frontend routes (prod build)                | HTTP 200, 1.5–11.6 ms each (loopback)        |
+| Backend `/health`                              | <1 ms (×3 runs)                              |
+| Backend `POST /v1/risk/score` (empty findings) | ~2 ms                                        |
+| Production build                               | rc=0; 21 static pages in ~0.3 s generation   |
+| JS chunks per route                            | 311–420 KB raw (pre-gzip), from build output |
 
 ## Decisions taken on performance grounds
 

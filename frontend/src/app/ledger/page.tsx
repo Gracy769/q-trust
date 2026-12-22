@@ -29,16 +29,18 @@ export default function LedgerPage() {
             Public Trust Ledger.
           </h1>
           <p className="mt-5 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base sm:leading-7">
-            Every claim Q-Trust makes is backed by inspectable state: deployed Base L2 registry
-            proxies, the append-only evidence hash chain, and the issuer&apos;s public key history —
-            open to any auditor without a wallet or account.
+            Every claim Q-Trust makes is backed by inspectable state: deployed
+            Base L2 registry proxies, the append-only evidence hash chain, and
+            the issuer&apos;s public key history — open to any auditor without a
+            wallet or account.
           </p>
           <div className="mt-6 flex flex-wrap gap-3 text-xs">
             <Link
               href="/scanner"
               className="inline-flex items-center gap-1.5 rounded-full bg-qtrust-600 px-4 py-2 font-semibold text-white transition hover:bg-qtrust-700"
             >
-              Run a live scan <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
+              Run a live scan{" "}
+              <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
             <Link
               href="/passport"

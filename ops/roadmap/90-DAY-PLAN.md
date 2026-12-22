@@ -28,12 +28,12 @@ platform, validated by external engineers and at least one paying design partner
 
 ## One product, one promise, one paying customer
 
-| | |
-|---|---|
-| Product | Q-Trust |
-| Promise | Independently verifiable evidence of an organisation's cryptographic posture and post-quantum migration readiness |
-| Initial offer | Q-Trust Validity Report (`OFFER-VALIDITY-REPORT.md`) |
-| Long-term vision | A trusted, decentralised post-quantum security certification fabric |
+|                  |                                                                                                                   |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Product          | Q-Trust                                                                                                           |
+| Promise          | Independently verifiable evidence of an organisation's cryptographic posture and post-quantum migration readiness |
+| Initial offer    | Q-Trust Validity Report (`OFFER-VALIDITY-REPORT.md`)                                                              |
+| Long-term vision | A trusted, decentralised post-quantum security certification fabric                                               |
 
 ---
 
@@ -115,60 +115,60 @@ Eleven items, tracked live in `dashboard.html`. A feature is **not** complete
 because the code exists: it is complete when it works in the deployed product,
 has a reproducible test, and can be demonstrated without founder intervention.
 
-| # | Item | Priority |
-|---|---|---|
-| 1 | Credential and deployment repair | P0 |
-| 2 | Eight-route availability test | P0 |
-| 3 | Clean-clone installation | P0 |
-| 4 | AI detector integrated into the product | P0 |
-| 5 | Evidence verification (signatures, Merkle proofs, integrity, revocation) | P0 |
-| 6 | Dependency vulnerability remediation | P1 |
-| 7 | Model benchmark reconciliation | P1 |
-| 8 | Validity-gated certification (reject incomplete evidence) | P1 |
-| 9 | Adaption model integration (fine-tune, benchmark, demonstrate) | P1 |
-| 10 | Public verifier polish (verify by attestation ID) | P2 |
-| 11 | External security review | P2 |
+| #   | Item                                                                     | Priority |
+| --- | ------------------------------------------------------------------------ | -------- |
+| 1   | Credential and deployment repair                                         | P0       |
+| 2   | Eight-route availability test                                            | P0       |
+| 3   | Clean-clone installation                                                 | P0       |
+| 4   | AI detector integrated into the product                                  | P0       |
+| 5   | Evidence verification (signatures, Merkle proofs, integrity, revocation) | P0       |
+| 6   | Dependency vulnerability remediation                                     | P1       |
+| 7   | Model benchmark reconciliation                                           | P1       |
+| 8   | Validity-gated certification (reject incomplete evidence)                | P1       |
+| 9   | Adaption model integration (fine-tune, benchmark, demonstrate)           | P1       |
+| 10  | Public verifier polish (verify by attestation ID)                        | P2       |
+| 11  | External security review                                                 | P2       |
 
 P0 items gate the DeFy submission. P1 items gate the December evidence claim.
 P2 items are post-submission.
 
 ## Commercial acquisition targets
 
-| Metric | Target |
-|---|---|
-| Named prospects | 20 |
-| Personalised emails | 10 |
-| Discovery calls | 5 |
-| Technical demonstrations | 3 |
-| Paid proposals | 2 |
-| Signed paid pilot | 1 |
+| Metric                   | Target |
+| ------------------------ | ------ |
+| Named prospects          | 20     |
+| Personalised emails      | 10     |
+| Discovery calls          | 5      |
+| Technical demonstrations | 3      |
+| Paid proposals           | 2      |
+| Signed paid pilot        | 1      |
 
 Proposed execution targets, not guaranteed conversion rates.
 
 ## Weekly founder allocation (20 h)
 
-| Area | Hours |
-|---|---|
-| Product engineering | 8 |
-| Customer discovery and sales | 5 |
-| Research and publishing | 3 |
-| Grants and partnerships | 2 |
-| Planning and review | 2 |
+| Area                         | Hours |
+| ---------------------------- | ----- |
+| Product engineering          | 8     |
+| Customer discovery and sales | 5     |
+| Research and publishing      | 3     |
+| Grants and partnerships      | 2     |
+| Planning and review          | 2     |
 
 Adjust around coursework and examinations. The biggest risk is spending the
 whole week coding and never talking to a buyer.
 
 ## Decision rules
 
-| Decision | Trigger | Response |
-|---|---|---|
-| Continue paid-pilot strategy | Buyers engage and paid scope emerges | Keep selling |
-| Repackage the offer | Buyers have the problem but reject scope or price | Narrow the report |
-| Open-core strategy | No paid scope by day 45 (26 January) | Switch focus to open-core |
-| Stop feature expansion | No external user validates new functionality | Freeze development |
-| Reconsider product direction | No meaningful demand after structured testing | Reassess segment and problem |
-| Remove a claim | No evidence behind it | Delete the claim |
-| Do not advertise superiority | No validated benchmark improvement | State parity |
+| Decision                     | Trigger                                           | Response                     |
+| ---------------------------- | ------------------------------------------------- | ---------------------------- |
+| Continue paid-pilot strategy | Buyers engage and paid scope emerges              | Keep selling                 |
+| Repackage the offer          | Buyers have the problem but reject scope or price | Narrow the report            |
+| Open-core strategy           | No paid scope by day 45 (26 January)              | Switch focus to open-core    |
+| Stop feature expansion       | No external user validates new functionality      | Freeze development           |
+| Reconsider product direction | No meaningful demand after structured testing     | Reassess segment and problem |
+| Remove a claim               | No evidence behind it                             | Delete the claim             |
+| Do not advertise superiority | No validated benchmark improvement                | State parity                 |
 
 **Runway rule:** never spend grant money or personal funds against assumed
 future revenue. Track cash, commitments and delivery costs separately.

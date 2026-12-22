@@ -4,6 +4,7 @@ Weak supervision — §26.
 Labeling Functions (LFs) combine CodeQL, Semgrep, AST, dependency, rules.
 Weak labels → training data. Human labels → validation/gold.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -48,8 +49,12 @@ def lf_dead_code(ctx: Dict[str, Any]) -> int:
 
 
 LABELS: List[LabelingFunction] = [
-    LabelingFunction("LF_001_RSA_API", lf_rsa_api, "AST contains RSA.generate() → crypto"),
-    LabelingFunction("LF_002_PYCRYPTODOME", lf_dependency_pycryptodome, "dependency=pycryptodome"),
+    LabelingFunction(
+        "LF_001_RSA_API", lf_rsa_api, "AST contains RSA.generate() → crypto"
+    ),
+    LabelingFunction(
+        "LF_002_PYCRYPTODOME", lf_dependency_pycryptodome, "dependency=pycryptodome"
+    ),
     LabelingFunction("LF_003_CODEQL_SINK", lf_codeql_sink, "CodeQL sink"),
     LabelingFunction("LF_004_README", lf_readme_only, "RSA in README → non-crypto"),
     LabelingFunction("LF_005_DEAD_CODE", lf_dead_code, "dead code → abstain"),
@@ -71,7 +76,12 @@ def apply_lfs(candidate: Dict[str, Any]) -> Dict[str, Any]:
     else:
         label = 1 if sum(votes) / len(votes) > 0.5 else 0
         confidence = max(votes.count(0), votes.count(1)) / len(votes)
-    return {"weak_label": label, "confidence": confidence, "fired": fired, "votes": votes}
+    return {
+        "weak_label": label,
+        "confidence": confidence,
+        "fired": fired,
+        "votes": votes,
+    }
 
 
 def is_weak_training_candidate(candidate: Dict[str, Any]) -> bool:

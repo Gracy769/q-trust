@@ -7,7 +7,7 @@
    to this project only). Name exact; never via chat. Consider pinning `vercel` CLI version
    in the workflow at the same time (§10).
 3. **Rotate governance PROPOSER to a multisig (H-1)**. Design: grant wrapper `PROPOSER_ROLE`
-   to the multisig *before* renouncing deployer (today `scheduleGrantRole*` only allows
+   to the multisig _before_ renouncing deployer (today `scheduleGrantRole*` only allows
    `account == timelock`, so the grant must ride a timelocked op or a deploy-time change).
    Until then the deployer EOA can queue upgrades/cancels behind the 7-day public delay.
 4. **Publish a signed deployment manifest** for the Base Sepolia registries (proxy

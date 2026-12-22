@@ -7,6 +7,7 @@ Subcommands: status | side-channel | analyze is side-channel; anomaly;
 quantum-estimate. All request data arrives via stdin (never argv
 interpolation). Exit codes: 0 ok, 1 generic error, 3 untrained detector.
 """
+
 from __future__ import annotations
 
 import json
@@ -40,7 +41,12 @@ def _read_payload() -> dict:
 
 
 def cmd_status(_payload: dict) -> None:
-    info = {"available": False, "device_name": None, "memory_total_gb": None, "models_loaded": []}
+    info = {
+        "available": False,
+        "device_name": None,
+        "memory_total_gb": None,
+        "models_loaded": [],
+    }
     try:
         import torch
 
@@ -63,7 +69,10 @@ def cmd_status(_payload: dict) -> None:
             for p, label in [
                 (os.environ.get("QTRUST_SIDE_CHANNEL_MODEL", ""), "side_channel"),
                 (os.environ.get("QTRUST_ANOMALY_MODEL", ""), "anomaly"),
-                (_REPO_ROOT / "inspector" / "side_channel_model.pt", "side_channel_default"),
+                (
+                    _REPO_ROOT / "inspector" / "side_channel_model.pt",
+                    "side_channel_default",
+                ),
                 (_REPO_ROOT / "inspector" / "anomaly_model.pt", "anomaly_default"),
                 (_REPO_ROOT / "planner" / "model.pt", "planner_v2_default"),
                 (_REPO_ROOT / "planner" / "model_gpu_v3.pt", "planner_v3_default"),
@@ -71,7 +80,22 @@ def cmd_status(_payload: dict) -> None:
                 (_REPO_ROOT / "planner" / "rl_agent.pt", "rl_agent_default"),
             ]:
                 try:
-                    if str(p) and os.path.exists(str(p)) and str(p) not in [os.environ.get(k, "") for k in ("QTRUST_MODEL_PATH","QTRUST_MODEL_PATH_V3","QTRUST_MODEL_PATH_DDP","QTRUST_PLANNER_MODEL_REAL","QTRUST_SIDE_CHANNEL_MODEL","QTRUST_ANOMALY_MODEL")]:
+                    if (
+                        str(p)
+                        and os.path.exists(str(p))
+                        and str(p)
+                        not in [
+                            os.environ.get(k, "")
+                            for k in (
+                                "QTRUST_MODEL_PATH",
+                                "QTRUST_MODEL_PATH_V3",
+                                "QTRUST_MODEL_PATH_DDP",
+                                "QTRUST_PLANNER_MODEL_REAL",
+                                "QTRUST_SIDE_CHANNEL_MODEL",
+                                "QTRUST_ANOMALY_MODEL",
+                            )
+                        ]
+                    ):
                         # Avoid duplicates, only add if file exists and not already counted via env var
                         models_loaded.append(label)
                 except Exception:
@@ -79,6 +103,7 @@ def cmd_status(_payload: dict) -> None:
             # Also try importing and checking loaded state
             try:
                 from qtrust_inspector.side_channel import SideChannelAnalyzer
+
                 # Check if default model would load
                 default_sc = str(_REPO_ROOT / "inspector" / "side_channel_model.pt")
                 if os.path.exists(default_sc):
@@ -108,7 +133,10 @@ def cmd_status(_payload: dict) -> None:
             for p, label in [
                 (os.environ.get("QTRUST_SIDE_CHANNEL_MODEL", ""), "side_channel_cpu"),
                 (os.environ.get("QTRUST_ANOMALY_MODEL", ""), "anomaly_cpu"),
-                (str(_REPO_ROOT / "inspector" / "side_channel_model.pt"), "side_channel_cpu"),
+                (
+                    str(_REPO_ROOT / "inspector" / "side_channel_model.pt"),
+                    "side_channel_cpu",
+                ),
                 (str(_REPO_ROOT / "inspector" / "anomaly_model.pt"), "anomaly_cpu"),
                 (str(_REPO_ROOT / "planner" / "model.pt"), "planner_v2_cpu"),
                 (str(_REPO_ROOT / "planner" / "model_gpu_v3.pt"), "planner_v3_cpu"),
@@ -166,7 +194,11 @@ def cmd_side_channel(payload: dict) -> None:
 
     if not simulated:
         cmd = payload.get("implementation_cmd")
-        if not isinstance(cmd, list) or not cmd or not all(isinstance(c, str) for c in cmd):
+        if (
+            not isinstance(cmd, list)
+            or not cmd
+            or not all(isinstance(c, str) for c in cmd)
+        ):
             raise ValueError("implementation_cmd must be a non-empty array of strings")
         if not _is_allowed_side_channel_command(cmd):
             raise PermissionError(
@@ -187,15 +219,17 @@ def cmd_side_channel(payload: dict) -> None:
         # The command was validated against the operator-owned allowlist above.
         result = analyzer.analyze_implementation(cmd, n_traces=n_traces)
 
-    _emit({
-        "implementation": result.implementation,
-        "traces_collected": result.traces_collected,
-        "leakage_probability": result.leakage_probability,
-        "verdict": result.verdict,
-        "evidence_hash": result.evidence_hash,
-        "timestamp": result.timestamp,
-        "gpu_used": result.gpu_used,
-    })
+    _emit(
+        {
+            "implementation": result.implementation,
+            "traces_collected": result.traces_collected,
+            "leakage_probability": result.leakage_probability,
+            "verdict": result.verdict,
+            "evidence_hash": result.evidence_hash,
+            "timestamp": result.timestamp,
+            "gpu_used": result.gpu_used,
+        }
+    )
 
 
 def cmd_anomaly(payload: dict) -> None:
@@ -208,15 +242,17 @@ def cmd_anomaly(payload: dict) -> None:
         _emit({"error": "untrained_detector"}, 3)
 
     result = detector.score_cbom(cbom)
-    _emit({
-        "anomaly_score": result.anomaly_score,
-        "is_anomalous": result.is_anomalous,
-        "threshold": result.threshold,
-        "asset_count": result.asset_count,
-        "top_anomalous_assets": result.top_anomalous_assets,
-        "evidence_hash": result.evidence_hash,
-        "timestamp": result.timestamp,
-    })
+    _emit(
+        {
+            "anomaly_score": result.anomaly_score,
+            "is_anomalous": result.is_anomalous,
+            "threshold": result.threshold,
+            "asset_count": result.asset_count,
+            "top_anomalous_assets": result.top_anomalous_assets,
+            "evidence_hash": result.evidence_hash,
+            "timestamp": result.timestamp,
+        }
+    )
 
 
 def cmd_quantum_estimate(payload: dict) -> None:
@@ -224,46 +260,60 @@ def cmd_quantum_estimate(payload: dict) -> None:
 
     bits = int(payload.get("bits", 0))
     est = QuantumThreatEstimator().estimate_qubits_for_rsa(bits)
-    _emit({
-        "rsa_key_size": est.rsa_key_size,
-        "logical_qubits_needed": est.logical_qubits_needed,
-        "physical_qubits_needed": est.physical_qubits_needed,
-        "estimated_breakable_year": est.estimated_breakable_year,
-        "based_on": est.based_on,
-    })
+    _emit(
+        {
+            "rsa_key_size": est.rsa_key_size,
+            "logical_qubits_needed": est.logical_qubits_needed,
+            "physical_qubits_needed": est.physical_qubits_needed,
+            "estimated_breakable_year": est.estimated_breakable_year,
+            "based_on": est.based_on,
+        }
+    )
 
 
 # P2-11: warm model cache so repeated spawns within same process don't reload weights
 _SIDE_CHANNEL_CACHE: dict = {}
 _ANOMALY_CACHE: dict = {}
 
+
 def _get_side_channel_analyzer():
     """Return cached analyzer, loading once."""
-    key = os.environ.get("QTRUST_SIDE_CHANNEL_MODEL", "") or str(_REPO_ROOT / "inspector" / "side_channel_model.pt")
+    key = os.environ.get("QTRUST_SIDE_CHANNEL_MODEL", "") or str(
+        _REPO_ROOT / "inspector" / "side_channel_model.pt"
+    )
     if key in _SIDE_CHANNEL_CACHE:
         return _SIDE_CHANNEL_CACHE[key]
     from qtrust_inspector.side_channel import SideChannelAnalyzer
+
     # Try explicit env path first
     model_path = os.environ.get("QTRUST_SIDE_CHANNEL_MODEL", "")
     if model_path and os.path.exists(model_path):
         a = SideChannelAnalyzer(model_path=model_path)
     elif os.path.exists(str(_REPO_ROOT / "inspector" / "side_channel_model.pt")):
-        a = SideChannelAnalyzer(model_path=str(_REPO_ROOT / "inspector" / "side_channel_model.pt"))
+        a = SideChannelAnalyzer(
+            model_path=str(_REPO_ROOT / "inspector" / "side_channel_model.pt")
+        )
     else:
         a = SideChannelAnalyzer()
     _SIDE_CHANNEL_CACHE[key] = a
     return a
 
+
 def _get_anomaly_detector():
-    key = os.environ.get("QTRUST_ANOMALY_MODEL", "") or str(_REPO_ROOT / "inspector" / "anomaly_model.pt")
+    key = os.environ.get("QTRUST_ANOMALY_MODEL", "") or str(
+        _REPO_ROOT / "inspector" / "anomaly_model.pt"
+    )
     if key in _ANOMALY_CACHE:
         return _ANOMALY_CACHE[key]
     from qtrust_inspector.anomaly_detector import CBOMAnomalyDetector
+
     model_path = os.environ.get("QTRUST_ANOMALY_MODEL", "")
     if model_path and os.path.exists(model_path):
         d = CBOMAnomalyDetector(model_path=model_path)
     elif os.path.exists(str(_REPO_ROOT / "inspector" / "anomaly_model.pt")):
-        d = CBOMAnomalyDetector(model_path=str(_REPO_ROOT / "inspector" / "anomaly_model.pt"))
+        d = CBOMAnomalyDetector(
+            model_path=str(_REPO_ROOT / "inspector" / "anomaly_model.pt")
+        )
     else:
         d = CBOMAnomalyDetector()
     _ANOMALY_CACHE[key] = d
@@ -279,6 +329,7 @@ def cmd_daemon(_payload: dict) -> None:
     The daemon keeps models loaded between requests; torch import and CUDA init happen once.
     """
     import sys
+
     # Warm models eagerly so first request is fast
     try:
         _get_side_channel_analyzer()
@@ -298,20 +349,28 @@ def cmd_daemon(_payload: dict) -> None:
             cmd = msg.get("cmd")
             payload = msg.get("payload", {})
             if cmd not in _COMMANDS:
-                resp = {"id": req_id, "code": 1, "result": {"error": f"unknown cmd {cmd}"}}
+                resp = {
+                    "id": req_id,
+                    "code": 1,
+                    "result": {"error": f"unknown cmd {cmd}"},
+                }
             else:
                 # Capture _emit without exiting
                 import io
+
                 old_stdout = sys.stdout
                 buf = io.StringIO()
                 try:
                     # Temporarily redirect _emit to capture
                     def _capture(payload: dict, code: int = 0):
                         raise StopIteration((payload, code))
+
                     # Monkey-patch _emit locally
                     saved_emit = globals()["_emit"]
+
                     def _capturing_emit(payload: dict, code: int = 0):
                         raise StopIteration((payload, code))
+
                     globals()["_emit"] = _capturing_emit
                     try:
                         _COMMANDS[cmd](payload)
@@ -327,10 +386,20 @@ def cmd_daemon(_payload: dict) -> None:
             sys.stdout.flush()
         except Exception as exc:
             try:
-                sys.stdout.write(json.dumps({"id": msg.get("id", "0") if 'msg' in locals() else "0", "code": 1, "result": {"error": f"{type(exc).__name__}: {exc}"}}) + "\n")
+                sys.stdout.write(
+                    json.dumps(
+                        {
+                            "id": msg.get("id", "0") if "msg" in locals() else "0",
+                            "code": 1,
+                            "result": {"error": f"{type(exc).__name__}: {exc}"},
+                        }
+                    )
+                    + "\n"
+                )
                 sys.stdout.flush()
             except Exception:
                 pass
+
 
 _COMMANDS = {
     "status": cmd_status,
@@ -343,7 +412,12 @@ _COMMANDS = {
 
 def main() -> None:
     if len(sys.argv) != 2 or sys.argv[1] not in _COMMANDS:
-        _emit({"error": "usage: gpu_bridge.py {status|side-channel|anomaly|quantum-estimate|daemon}"}, 1)
+        _emit(
+            {
+                "error": "usage: gpu_bridge.py {status|side-channel|anomaly|quantum-estimate|daemon}"
+            },
+            1,
+        )
     try:
         if sys.argv[1] == "daemon":
             # daemon reads line-delimited JSON, not single stdin payload

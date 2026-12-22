@@ -23,7 +23,9 @@ import { auditPage, seriousViolations } from "./axe-audit";
 test.use({ contextOptions: { reducedMotion: "reduce" } });
 
 test.describe("home page a11y", () => {
-  test("/ has no critical or serious wcag2a/wcag2aa/best-practice violations", async ({ page }) => {
+  test("/ has no critical or serious wcag2a/wcag2aa/best-practice violations", async ({
+    page,
+  }) => {
     await page.goto("/");
     const violations = await auditPage(page);
     expect(seriousViolations(violations)).toEqual([]);
@@ -31,7 +33,9 @@ test.describe("home page a11y", () => {
 });
 
 test.describe("scanner page a11y", () => {
-  test("/scanner (incl. the operator-access panel) has no critical or serious violations", async ({ page }) => {
+  test("/scanner (incl. the operator-access panel) has no critical or serious violations", async ({
+    page,
+  }) => {
     await page.goto("/scanner");
     const violations = await auditPage(page);
     expect(seriousViolations(violations)).toEqual([]);
@@ -39,7 +43,9 @@ test.describe("scanner page a11y", () => {
 });
 
 test.describe("verification page a11y", () => {
-  test("/v/[id] has no critical or serious wcag2a/wcag2aa/best-practice violations", async ({ page }) => {
+  test("/v/[id] has no critical or serious wcag2a/wcag2aa/best-practice violations", async ({
+    page,
+  }) => {
     // This test previously skipped itself whenever the response was not 200.
     // That is a gate that disables itself precisely when the page is broken,
     // and it hid a real 500: `/v/[id]` is a server component, `lib/api.ts`
@@ -60,7 +66,9 @@ test.describe("verification page a11y", () => {
 });
 
 test.describe("certification page a11y", () => {
-  test("/certify has no critical or serious wcag2a/wcag2aa/best-practice violations", async ({ page }) => {
+  test("/certify has no critical or serious wcag2a/wcag2aa/best-practice violations", async ({
+    page,
+  }) => {
     // The policy list is fetched server-side and may be absent when the
     // backend is down; the verifier itself is client-side, so the route always
     // has something to audit.
@@ -74,7 +82,9 @@ test.describe("certification page a11y", () => {
 });
 
 test.describe("pricing page a11y", () => {
-  test("/pricing has no critical or serious wcag2a/wcag2aa/best-practice violations", async ({ page }) => {
+  test("/pricing has no critical or serious wcag2a/wcag2aa/best-practice violations", async ({
+    page,
+  }) => {
     // The page alternates a light document surface with a dark tier card and a
     // dark band, so it exercises contrast in both directions. It also ships a
     // native <details> disclosure for each FAQ row; this catches a summary that
@@ -94,7 +104,9 @@ test.describe("pricing page a11y", () => {
 });
 
 test.describe("trust ledger page a11y", () => {
-  test("/ledger has no critical or serious wcag2a/wcag2aa/best-practice violations", async ({ page }) => {
+  test("/ledger has no critical or serious wcag2a/wcag2aa/best-practice violations", async ({
+    page,
+  }) => {
     const response = await page.goto("/ledger");
     expect(response, "no response from /ledger").not.toBeNull();
     expect(response!.status(), "server error on /ledger").toBeLessThan(500);
@@ -103,7 +115,9 @@ test.describe("trust ledger page a11y", () => {
     expect(seriousViolations(violations)).toEqual([]);
   });
 
-  test("/passport and /pqc-lab have no critical or serious wcag2a/wcag2aa/best-practice violations", async ({ page }) => {
+  test("/passport and /pqc-lab have no critical or serious wcag2a/wcag2aa/best-practice violations", async ({
+    page,
+  }) => {
     for (const path of ["/passport", "/pqc-lab"]) {
       const response = await page.goto(path);
       expect(response, `no response from ${path}`).not.toBeNull();

@@ -82,7 +82,12 @@ function makeDeps(
       latest_audit: audit({ org_address: org }),
       source: "indexer",
     }),
-    assets: async () => ({ items: [{ ...ASSET, org_did: org }], total: 1, offset: 0, limit: 200 }),
+    assets: async () => ({
+      items: [{ ...ASSET, org_did: org }],
+      total: 1,
+      offset: 0,
+      limit: 200,
+    }),
     migrations: async () => ({ items: [], total: 1, offset: 0, limit: 200 }),
     attestations: async () => ({ items: [], total: 0, offset: 0, limit: 200 }),
     audit: async () => audit({ org_address: org }),
@@ -146,9 +151,15 @@ describe("policy registry", () => {
   }
 
   it("describes each policy so a refusal can be explained to a customer", () => {
-    expect(getCertificationPolicy("default").description).toMatch(/Baseline assurance/);
-    expect(getCertificationPolicy("regulated").description).toMatch(/current audit/);
-    expect(getCertificationPolicy("strict").description).toMatch(/>=90% verified migrations/);
+    expect(getCertificationPolicy("default").description).toMatch(
+      /Baseline assurance/,
+    );
+    expect(getCertificationPolicy("regulated").description).toMatch(
+      /current audit/,
+    );
+    expect(getCertificationPolicy("strict").description).toMatch(
+      />=90% verified migrations/,
+    );
   });
 
   it("hands out copies, never the registry itself", () => {
@@ -184,7 +195,9 @@ describe("policy registry", () => {
   });
 
   it("rejects an unknown policy and names the choices", () => {
-    expect(() => getCertificationPolicy("nope")).toThrow(CertificationPolicyError);
+    expect(() => getCertificationPolicy("nope")).toThrow(
+      CertificationPolicyError,
+    );
     expect(() => getCertificationPolicy("nope")).toThrow(
       /Unknown certification policy 'nope'.*default, regulated, strict/,
     );
@@ -204,28 +217,51 @@ describe("validity window limits", () => {
         { org: ORG, policy, validity_days: days, now: NOW },
         makeDeps(),
       );
-      expect(new Date(bundle.valid_until).getTime() - new Date(bundle.valid_from).getTime()).toBe(
-        days * DAY,
-      );
+      expect(
+        new Date(bundle.valid_until).getTime() -
+          new Date(bundle.valid_from).getTime(),
+      ).toBe(days * DAY);
     }
   });
 
-  it.each(LIMITS)("refuses 0, negative, NaN, infinite and max+1 for %s", async (policy, max) => {
-    for (const days of [0, -1, Number.NaN, Number.POSITIVE_INFINITY, max + 1]) {
-      // A string argument does substring matching — no dynamic RegExp
-      // (Semgrep detect-non-literal-regexp; the message is asserted verbatim).
-      await expect(
-        issueCertification({ org: ORG, policy, validity_days: days, now: NOW }, makeDeps()),
-      ).rejects.toThrow(`validity_days must be between 1 and ${max} for policy`);
-    }
-  });
+  it.each(LIMITS)(
+    "refuses 0, negative, NaN, infinite and max+1 for %s",
+    async (policy, max) => {
+      for (const days of [
+        0,
+        -1,
+        Number.NaN,
+        Number.POSITIVE_INFINITY,
+        max + 1,
+      ]) {
+        // A string argument does substring matching — no dynamic RegExp
+        // (Semgrep detect-non-literal-regexp; the message is asserted verbatim).
+        await expect(
+          issueCertification(
+            { org: ORG, policy, validity_days: days, now: NOW },
+            makeDeps(),
+          ),
+        ).rejects.toThrow(
+          `validity_days must be between 1 and ${max} for policy`,
+        );
+      }
+    },
+  );
 
   it("uses the policy default when the caller asks for none", async () => {
-    for (const [policy, days] of [["default", 30], ["regulated", 30], ["strict", 14]] as const) {
-      const bundle = await issueCertification({ org: ORG, policy, now: NOW }, makeDeps());
-      expect(new Date(bundle.valid_until).getTime() - new Date(bundle.issued_at).getTime()).toBe(
-        days * DAY,
+    for (const [policy, days] of [
+      ["default", 30],
+      ["regulated", 30],
+      ["strict", 14],
+    ] as const) {
+      const bundle = await issueCertification(
+        { org: ORG, policy, now: NOW },
+        makeDeps(),
       );
+      expect(
+        new Date(bundle.valid_until).getTime() -
+          new Date(bundle.issued_at).getTime(),
+      ).toBe(days * DAY);
     }
   });
 });
@@ -277,7 +313,10 @@ describe("refusals per gate", () => {
     overrides: Partial<CertificationDeps>,
   ): Promise<string[]> {
     try {
-      await issueCertification({ org: ORG, policy, now: NOW }, makeDeps(overrides));
+      await issueCertification(
+        { org: ORG, policy, now: NOW },
+        makeDeps(overrides),
+      );
     } catch (err) {
       if (err instanceof CertificationRefusedError) return err.reasons;
       throw err;
@@ -289,14 +328,19 @@ describe("refusals per gate", () => {
     for (const policy of ["default", "regulated", "strict"]) {
       // Exact, not `toContain`: a refusal that names an extra gate the evidence
       // does not fail is a refusal an auditor cannot act on.
-      expect(await refuse(policy, { assets: async () => ({ items: [], total: 0, offset: 0, limit: 200 }) })).toEqual([
-        "no registered assets — nothing to certify",
-      ]);
+      expect(
+        await refuse(policy, {
+          assets: async () => ({ items: [], total: 0, offset: 0, limit: 200 }),
+        }),
+      ).toEqual(["no registered assets — nothing to certify"]);
     }
   });
 
   it("requires a recorded audit only where the policy says so", async () => {
-    const missing = { audit: async () => audit({ exists: false, result: "None", result_code: 0, timestamp: 0 }) };
+    const missing = {
+      audit: async () =>
+        audit({ exists: false, result: "None", result_code: 0, timestamp: 0 }),
+    };
     expect(await refuse("regulated", missing)).toEqual([
       "policy requires an audit, but none has been recorded",
     ]);
@@ -304,15 +348,24 @@ describe("refusals per gate", () => {
       "policy requires an audit, but none has been recorded",
     ]);
     // default has no audit requirement: it issues, with a caveat.
-    const bundle = await issueCertification({ org: ORG, now: NOW }, makeDeps(missing));
-    expect(bundle.caveats).toEqual(["no audit recorded; this bundle asserts registry state only"]);
+    const bundle = await issueCertification(
+      { org: ORG, now: NOW },
+      makeDeps(missing),
+    );
+    expect(bundle.caveats).toEqual([
+      "no audit recorded; this bundle asserts registry state only",
+    ]);
     expect(bundle.claims.latest_audit).toBeNull();
     // …and no audit leaf, because there is no audit to embed.
-    expect(bundle.evidence.leaves.filter((leaf) => leaf.kind === "audit")).toEqual([]);
+    expect(
+      bundle.evidence.leaves.filter((leaf) => leaf.kind === "audit"),
+    ).toEqual([]);
   });
 
   it("refuses a failed audit under every policy", async () => {
-    const failed = { audit: async () => audit({ result: "Failed", result_code: 2 }) };
+    const failed = {
+      audit: async () => audit({ result: "Failed", result_code: 2 }),
+    };
     for (const policy of ["default", "regulated", "strict"]) {
       expect(await refuse(policy, failed)).toEqual([
         "latest audit failed — certification cannot be issued",
@@ -322,7 +375,8 @@ describe("refusals per gate", () => {
 
   it("treats an audit older than the policy window as a refusal or a caveat", async () => {
     const old = (days: number) => ({
-      audit: async () => audit({ timestamp: Math.floor(NOW.getTime() / 1000) - days * 86_400 }),
+      audit: async () =>
+        audit({ timestamp: Math.floor(NOW.getTime() / 1000) - days * 86_400 }),
     });
     expect(await refuse("regulated", old(400))).toEqual([
       "latest audit is 400 days old (policy allows 365)",
@@ -331,11 +385,19 @@ describe("refusals per gate", () => {
       "latest audit is 200 days old (policy allows 180)",
     ]);
     // default: same age, caveat instead of refusal, and the bundle still issues.
-    const bundle = await issueCertification({ org: ORG, now: NOW }, makeDeps(old(400)));
+    const bundle = await issueCertification(
+      { org: ORG, now: NOW },
+      makeDeps(old(400)),
+    );
     expect(bundle.verdict).toBe("CONDITIONAL");
-    expect(bundle.caveats).toEqual(["latest audit is 400 days old (policy allows 365)"]);
+    expect(bundle.caveats).toEqual([
+      "latest audit is 400 days old (policy allows 365)",
+    ]);
     // Inside the window: no caveat at all.
-    const fresh = await issueCertification({ org: ORG, now: NOW }, makeDeps(old(1)));
+    const fresh = await issueCertification(
+      { org: ORG, now: NOW },
+      makeDeps(old(1)),
+    );
     expect(fresh.caveats).toEqual([]);
   });
 
@@ -349,16 +411,23 @@ describe("refusals per gate", () => {
       ["strict", 180],
     ];
     const aged = (days: number) => ({
-      audit: async () => audit({ timestamp: Math.floor(NOW.getTime() / 1000) - days * 86_400 }),
+      audit: async () =>
+        audit({ timestamp: Math.floor(NOW.getTime() / 1000) - days * 86_400 }),
     });
     for (const [policy, max] of boundary) {
-      const atLimit = await issueCertification({ org: ORG, policy, now: NOW }, makeDeps(aged(max)));
+      const atLimit = await issueCertification(
+        { org: ORG, policy, now: NOW },
+        makeDeps(aged(max)),
+      );
       expect(atLimit.verdict, policy).toBe("CERTIFIED");
       expect(atLimit.caveats, policy).toEqual([]);
       const oneDayMore = `latest audit is ${max + 1} days old (policy allows ${max})`;
       if (policy === "default") {
         // default warns instead of refusing.
-        const stale = await issueCertification({ org: ORG, policy, now: NOW }, makeDeps(aged(max + 1)));
+        const stale = await issueCertification(
+          { org: ORG, policy, now: NOW },
+          makeDeps(aged(max + 1)),
+        );
         expect(stale.verdict).toBe("CONDITIONAL");
         expect(stale.caveats).toEqual([oneDayMore]);
       } else {
@@ -375,16 +444,26 @@ describe("refusals per gate", () => {
     ["negatively infinite", Number.NEGATIVE_INFINITY],
   ];
 
-  it.each(UNDATEABLE)("refuses an audit whose timestamp is %s only when an audit is required", async (_label, timestamp) => {
-    const broken = { audit: async () => audit({ timestamp }) };
-    expect(await refuse("regulated", broken)).toEqual(["latest audit has no usable timestamp"]);
-    expect(await refuse("strict", broken)).toEqual(["latest audit has no usable timestamp"]);
-    // default: an undateable audit is not a claim about currency, so the bundle
-    // issues with no caveat and a CERTIFIED verdict.
-    const bundle = await issueCertification({ org: ORG, now: NOW }, makeDeps(broken));
-    expect(bundle.verdict).toBe("CERTIFIED");
-    expect(bundle.caveats).toEqual([]);
-  });
+  it.each(UNDATEABLE)(
+    "refuses an audit whose timestamp is %s only when an audit is required",
+    async (_label, timestamp) => {
+      const broken = { audit: async () => audit({ timestamp }) };
+      expect(await refuse("regulated", broken)).toEqual([
+        "latest audit has no usable timestamp",
+      ]);
+      expect(await refuse("strict", broken)).toEqual([
+        "latest audit has no usable timestamp",
+      ]);
+      // default: an undateable audit is not a claim about currency, so the bundle
+      // issues with no caveat and a CERTIFIED verdict.
+      const bundle = await issueCertification(
+        { org: ORG, now: NOW },
+        makeDeps(broken),
+      );
+      expect(bundle.verdict).toBe("CERTIFIED");
+      expect(bundle.caveats).toEqual([]);
+    },
+  );
 
   it("enforces the verified-migration floor of the strict policy", async () => {
     const counts = (total: number, verified: number) => ({
@@ -400,14 +479,18 @@ describe("refusals per gate", () => {
       "verified migration ratio 80.0% is below the policy floor of 90%",
     );
     // Exactly at the floor it passes; no migrations is not a failure.
-    expect(await issueCertification(
-      { org: ORG, policy: "strict", now: NOW },
-      makeDeps(counts(10, 9)),
-    )).toBeTruthy();
-    expect(await issueCertification(
-      { org: ORG, policy: "strict", now: NOW },
-      makeDeps(counts(0, 0)),
-    )).toBeTruthy();
+    expect(
+      await issueCertification(
+        { org: ORG, policy: "strict", now: NOW },
+        makeDeps(counts(10, 9)),
+      ),
+    ).toBeTruthy();
+    expect(
+      await issueCertification(
+        { org: ORG, policy: "strict", now: NOW },
+        makeDeps(counts(0, 0)),
+      ),
+    ).toBeTruthy();
   });
 
   it("caveats unverified migrations without refusing under default", async () => {
@@ -423,12 +506,16 @@ describe("refusals per gate", () => {
         }),
       }),
     );
-    expect(bundle.caveats).toContain("7 migration(s) are recorded but unverified");
+    expect(bundle.caveats).toContain(
+      "7 migration(s) are recorded but unverified",
+    );
     expect(bundle.verdict).toBe("CONDITIONAL");
   });
 
   it("requires a published revocation root under every policy (Mission 4 Phase 6)", async () => {
-    const none = { revocation: async () => ({ checked: true, root: null, configured: true }) };
+    const none = {
+      revocation: async () => ({ checked: true, root: null, configured: true }),
+    };
     for (const policy of ["default", "regulated", "strict"]) {
       expect(await refuse(policy, none)).toContain(
         "policy requires a published revocation root, but none is available",
@@ -439,7 +526,13 @@ describe("refusals per gate", () => {
   it("refuses to issue when the revocation check itself could not be completed", async () => {
     // Fail-closed: an unreadable/unchecked revocation read must refuse, not
     // sign a bundle whose revocation state is unknown (Mission 4 Phase 6).
-    const unchecked = { revocation: async () => ({ checked: false, root: null, configured: true }) };
+    const unchecked = {
+      revocation: async () => ({
+        checked: false,
+        root: null,
+        configured: true,
+      }),
+    };
     for (const policy of ["default", "regulated", "strict"]) {
       expect(await refuse(policy, unchecked)).toContain(
         "revocation status could not be checked — refusing to issue without proof",
@@ -447,7 +540,11 @@ describe("refusals per gate", () => {
     }
     // Even with a root present, an unchecked read is not proof.
     const uncheckedWithRoot = {
-      revocation: async () => ({ checked: false, root: `0x${"9".repeat(64)}`, configured: true }),
+      revocation: async () => ({
+        checked: false,
+        root: `0x${"9".repeat(64)}`,
+        configured: true,
+      }),
     };
     expect(await refuse("default", uncheckedWithRoot)).toContain(
       "revocation status could not be checked — refusing to issue without proof",
@@ -458,7 +555,12 @@ describe("refusals per gate", () => {
     const bundle = await issueCertification(
       { org: ORG, now: NOW },
       makeDeps({
-        anchor: async () => ({ ...ANCHORED, anchored: false, block_hash: null, block_number: null }),
+        anchor: async () => ({
+          ...ANCHORED,
+          anchored: false,
+          block_hash: null,
+          block_number: null,
+        }),
       }),
     );
     expect(bundle.anchor.anchored).toBe(false);
@@ -469,9 +571,14 @@ describe("refusals per gate", () => {
   });
 
   it("refuses with the policy attached and never signs a refusal", async () => {
-    const failed = { audit: async () => audit({ result: "Failed", result_code: 2 }) };
+    const failed = {
+      audit: async () => audit({ result: "Failed", result_code: 2 }),
+    };
     try {
-      await issueCertification({ org: ORG, policy: "regulated", now: NOW }, makeDeps(failed));
+      await issueCertification(
+        { org: ORG, policy: "regulated", now: NOW },
+        makeDeps(failed),
+      );
       throw new Error("expected the regulated policy to refuse a failed audit");
     } catch (err) {
       expect(err).toBeInstanceOf(CertificationRefusedError);
@@ -503,7 +610,9 @@ describe("refusals per gate", () => {
       { org: ORG, now: NOW },
       makeDeps(unreadable),
     );
-    expect(bundle.caveats).toContain("no audit recorded; this bundle asserts registry state only");
+    expect(bundle.caveats).toContain(
+      "no audit recorded; this bundle asserts registry state only",
+    );
     expect(bundle.claims.latest_audit).toBeNull();
     expect(bundle.verdict).toBe("CONDITIONAL");
   });
@@ -517,11 +626,18 @@ describe("evidence snapshot", () => {
       { org: mixed, now: NOW },
       makeDeps({
         audit: async () => audit({ org_address: mixed }),
-        assets: async () => ({ items: [{ ...ASSET, org_did: mixed }], total: 1, offset: 0, limit: 200 }),
+        assets: async () => ({
+          items: [{ ...ASSET, org_did: mixed }],
+          total: 1,
+          offset: 0,
+          limit: 200,
+        }),
       }),
     );
     expect(bundle.subject.org).toBe(lower);
-    const auditLeaf = bundle.evidence.leaves.find((leaf) => leaf.kind === "audit");
+    const auditLeaf = bundle.evidence.leaves.find(
+      (leaf) => leaf.kind === "audit",
+    );
     expect(auditLeaf?.id).toBe(`audit:${lower}`);
     // The record inside the leaf is normalised too: a mixed-case org in the
     // embedded evidence would not match what the registry itself stores.
@@ -531,11 +647,16 @@ describe("evidence snapshot", () => {
       result_code: 1,
       timestamp: Math.floor(NOW.getTime() / 1000) - DAY / 1000,
     });
-    expect(bundle.evidence.leaves.filter((leaf) => leaf.kind === "asset")).toHaveLength(1);
+    expect(
+      bundle.evidence.leaves.filter((leaf) => leaf.kind === "asset"),
+    ).toHaveLength(1);
   });
 
   it("reports a missing audit as null and a present one in full", async () => {
-    const present = await issueCertification({ org: ORG, now: NOW }, makeDeps());
+    const present = await issueCertification(
+      { org: ORG, now: NOW },
+      makeDeps(),
+    );
     expect(present.claims.latest_audit).toEqual({
       exists: true,
       result: "Passed",
@@ -548,12 +669,21 @@ describe("evidence snapshot", () => {
     const bundle = await issueCertification(
       { org: ORG, now: NOW },
       makeDeps({
-        attestations: async () => ({ items: [], total: 3, offset: 0, limit: 200 }),
+        attestations: async () => ({
+          items: [],
+          total: 3,
+          offset: 0,
+          limit: 200,
+        }),
       }),
     );
     expect(bundle.claims.attestation_count).toBe(3);
     expect(bundle.claims.asset_count).toBe(1);
-    expect(bundle.claims.migration_counts).toEqual({ total: 1, verified: 1, unverified: 0 });
+    expect(bundle.claims.migration_counts).toEqual({
+      total: 1,
+      verified: 1,
+      unverified: 0,
+    });
     // The summary object is copied, not aliased to the reader's result.
     expect(bundle.claims.migration_counts).not.toBe(
       (await makeDeps().summary(ORG)).migration_counts,
@@ -578,7 +708,9 @@ describe("evidence snapshot", () => {
   it("names the bundle after what it asserts, not after the roll of a die", async () => {
     const ids = await Promise.all(
       Array.from({ length: 3 }, () =>
-        issueCertification({ org: ORG, now: NOW }, makeDeps()).then((b) => b.bundle_id),
+        issueCertification({ org: ORG, now: NOW }, makeDeps()).then(
+          (b) => b.bundle_id,
+        ),
       ),
     );
     expect(new Set(ids).size).toBe(1);

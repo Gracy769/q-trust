@@ -6,15 +6,15 @@ baseline. Full snapshot: `baseline/REGRESSION_SNAPSHOT.md`.
 
 ## Suite results (fresh)
 
-| # | Suite | Command (essence) | Result |
-| --- | --- | --- | --- |
-| 1 | Backend vitest | `npm test` (in `backend/`) | **466 passed, 2 skipped** (468), 36 files |
-| 2 | Frontend vitest | `npm --prefix frontend test` | **339 passed**, 46 files |
-| 3 | Forge | `forge test --root contracts` (PATH += ~/.foundry/bin) | **232 passed, 0 failed**, 20 suites |
-| 4 | SDK pytest | `/tmp/qt-venv/bin/python -m pytest sdk/tests` | **109 passed, 1 skipped** |
-| 5 | Inspector pytest | `… inspector/tests` | **327 passed, 13 skipped** |
-| 6 | qtrust_ai pytest | `… qtrust_ai/tests` | **67 passed, 1 skipped** |
-| 7 | scanner-service pytest | `… scanner-service/tests` | **18 passed** |
+| #   | Suite                  | Command (essence)                                      | Result                                    |
+| --- | ---------------------- | ------------------------------------------------------ | ----------------------------------------- |
+| 1   | Backend vitest         | `npm test` (in `backend/`)                             | **466 passed, 2 skipped** (468), 36 files |
+| 2   | Frontend vitest        | `npm --prefix frontend test`                           | **339 passed**, 46 files                  |
+| 3   | Forge                  | `forge test --root contracts` (PATH += ~/.foundry/bin) | **232 passed, 0 failed**, 20 suites       |
+| 4   | SDK pytest             | `/tmp/qt-venv/bin/python -m pytest sdk/tests`          | **109 passed, 1 skipped**                 |
+| 5   | Inspector pytest       | `… inspector/tests`                                    | **327 passed, 13 skipped**                |
+| 6   | qtrust_ai pytest       | `… qtrust_ai/tests`                                    | **67 passed, 1 skipped**                  |
+| 7   | scanner-service pytest | `… scanner-service/tests`                              | **18 passed**                             |
 
 Sub-suite highlights run during development (all included above):
 certification family 186/186 · eas-verifier 13/13 · assessment-manifest +
@@ -23,25 +23,25 @@ repo-scan 22/22 · sarif-multi-engine 9/9 · frontend certification-verifier
 
 ## Builds & gates
 
-| Check | Result |
-| --- | --- |
-| `npm run build` (backend tsc) | rc=0 |
-| `npm --prefix frontend run build` | **PASS** only with `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID=demo NEXT_PUBLIC_QTRUST_ALLOW_DEMO_WALLETCONNECT=1` — by-design refusal otherwise (`wagmi.ts` guard); the pair is the documented demo opt-in |
-| `python3 scripts/generate_abis.py` ×2 | Idempotent (2nd run no diff). Note: `ComplianceAttestation` is not in the generator's 10-contract set and no backend/frontend code binds it directly, so its new functions correctly do not appear in generated ABIs (§16, finding class checked) |
-| `shasum -a 256 -c models.sha256` (repo root) | **7/7 OK** |
-| `python3 scripts/verify_metric_consistency.py` | **PASS** (v4 F1=0.9205 @0.5; no stale claims) |
-| scanner-service parity test | included in 18p above |
+| Check                                          | Result                                                                                                                                                                                                                                            |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run build` (backend tsc)                  | rc=0                                                                                                                                                                                                                                              |
+| `npm --prefix frontend run build`              | **PASS** only with `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID=demo NEXT_PUBLIC_QTRUST_ALLOW_DEMO_WALLETCONNECT=1` — by-design refusal otherwise (`wagmi.ts` guard); the pair is the documented demo opt-in                                             |
+| `python3 scripts/generate_abis.py` ×2          | Idempotent (2nd run no diff). Note: `ComplianceAttestation` is not in the generator's 10-contract set and no backend/frontend code binds it directly, so its new functions correctly do not appear in generated ABIs (§16, finding class checked) |
+| `shasum -a 256 -c models.sha256` (repo root)   | **7/7 OK**                                                                                                                                                                                                                                        |
+| `python3 scripts/verify_metric_consistency.py` | **PASS** (v4 F1=0.9205 @0.5; no stale claims)                                                                                                                                                                                                     |
+| scanner-service parity test                    | included in 18p above                                                                                                                                                                                                                             |
 
 ## Live tool executions
 
-| Tool | Result |
-| --- | --- |
-| semgrep 1.187.0 (`backend/rules/qtrust-crypto.yaml`) on fixture | 2 findings (md5 in .py + .js) |
-| trivy fs SARIF | DB download failed 3× (OCI EOF/deadline, 148.35 MiB) → honestly **unavailable** |
-| `dist/scripts/multi-engine-scan.js` on fixture | `multi_engine=false findings=2 run=[semgrep@1.187.0:2] unavailable=[trivy] digest=981859ec…` (§10, `evidence/qt-multi.json`) |
-| `dist/scripts/verify-assessment.js` torn manifest | INCOMPLETE, exit 2 (§06) |
-| `dist/scripts/verify-assessment.js` missing attestation | UNVERIFIABLE, exit 3 (§06) |
-| Manifest sample generation | Deterministic digest `85c22095…` (§04) |
+| Tool                                                            | Result                                                                                                                       |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| semgrep 1.187.0 (`backend/rules/qtrust-crypto.yaml`) on fixture | 2 findings (md5 in .py + .js)                                                                                                |
+| trivy fs SARIF                                                  | DB download failed 3× (OCI EOF/deadline, 148.35 MiB) → honestly **unavailable**                                              |
+| `dist/scripts/multi-engine-scan.js` on fixture                  | `multi_engine=false findings=2 run=[semgrep@1.187.0:2] unavailable=[trivy] digest=981859ec…` (§10, `evidence/qt-multi.json`) |
+| `dist/scripts/verify-assessment.js` torn manifest               | INCOMPLETE, exit 2 (§06)                                                                                                     |
+| `dist/scripts/verify-assessment.js` missing attestation         | UNVERIFIABLE, exit 3 (§06)                                                                                                   |
+| Manifest sample generation                                      | Deterministic digest `85c22095…` (§04)                                                                                       |
 
 ## Mission 4 behavior checks (the 16-behavior acceptance list, abbreviated)
 

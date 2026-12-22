@@ -3,19 +3,19 @@
 Three capabilities that were named as gaps in the external review, built and
 tested. Each one answers a question a judge can ask and then check.
 
-| Gap from the review | Status | Where |
-|---|---|---|
-| C. "Add actual post-quantum cryptographic verification" | **Built** — real FIPS 203/204/205 operations, measured | `qtrust pqc` |
-| B. "Build the Quantum Readiness Passport" | **Built** — signed, self-verifying, recomputable score | `qtrust passport` |
-| E. "Integrate Adaption AI" | **Built** — provider-agnostic, with a working offline fallback | `qtrust explain` |
-| A. "Make the Base L2 deployment publicly accessible" | Already live (8 registries, `assetCount()` = 4) | see `08-GAP-VERIFICATION.md` |
-| D. "Introduce decentralised verification" | Already live — on-chain evidence, revocation, issuer-signed records | `/v/[id]` page, `RevocationAnchor.sol` |
+| Gap from the review                                     | Status                                                              | Where                                  |
+| ------------------------------------------------------- | ------------------------------------------------------------------- | -------------------------------------- |
+| C. "Add actual post-quantum cryptographic verification" | **Built** — real FIPS 203/204/205 operations, measured              | `qtrust pqc`                           |
+| B. "Build the Quantum Readiness Passport"               | **Built** — signed, self-verifying, recomputable score              | `qtrust passport`                      |
+| E. "Integrate Adaption AI"                              | **Built** — provider-agnostic, with a working offline fallback      | `qtrust explain`                       |
+| A. "Make the Base L2 deployment publicly accessible"    | Already live (8 registries, `assetCount()` = 4)                     | see `08-GAP-VERIFICATION.md`           |
+| D. "Introduce decentralised verification"               | Already live — on-chain evidence, revocation, issuer-signed records | `/v/[id]` page, `RevocationAnchor.sol` |
 
 ---
 
 ## 1. `qtrust pqc` — the algorithm actually runs
 
-A CBOM records what an estate *declares*. It does not prove the replacement
+A CBOM records what an estate _declares_. It does not prove the replacement
 works, what it costs, or whether the library agrees with the standard. This
 command runs the real thing.
 
@@ -28,13 +28,13 @@ python -m qtrust_inspector.cli pqc verify pqc-transition.json
 
 Measured on this machine (PQClean backend, 20 samples, median):
 
-| Algorithm | Standard | Public key | Signature / ciphertext | Sign / encaps | Verify |
-|---|---|---|---|---|---|
-| RSA-2048 *(baseline)* | PKCS#1 v1.5 | — | 256 B | 2.0 ms | 0.2 ms |
-| ECDSA-P256 *(baseline)* | FIPS 186-5 | — | 71 B | 0.1 ms | 0.3 ms |
-| ML-KEM-768 | FIPS 203 | 1,184 B | 1,088 B | 0.1 ms | 0.2 ms |
-| ML-DSA-65 | FIPS 204 | 1,952 B | 3,309 B | 16.4 ms | 0.3 ms |
-| SLH-DSA-SHA2-128s | FIPS 205 | 32 B | 7,856 B | 549 ms | 0.4 ms |
+| Algorithm               | Standard    | Public key | Signature / ciphertext | Sign / encaps | Verify |
+| ----------------------- | ----------- | ---------- | ---------------------- | ------------- | ------ |
+| RSA-2048 _(baseline)_   | PKCS#1 v1.5 | —          | 256 B                  | 2.0 ms        | 0.2 ms |
+| ECDSA-P256 _(baseline)_ | FIPS 186-5  | —          | 71 B                   | 0.1 ms        | 0.3 ms |
+| ML-KEM-768              | FIPS 203    | 1,184 B    | 1,088 B                | 0.1 ms        | 0.2 ms |
+| ML-DSA-65               | FIPS 204    | 1,952 B    | 3,309 B                | 16.4 ms       | 0.3 ms |
+| SLH-DSA-SHA2-128s       | FIPS 205    | 32 B       | 7,856 B                | 549 ms        | 0.4 ms |
 
 Every run checks four things per algorithm, not just "it returned bytes":
 
@@ -71,18 +71,18 @@ python -m qtrust_inspector.cli passport verify passport.json \
     --trust-anchor <issuer-public-key-hex>
 ```
 
-A passport is the public, minimal statement: *this project had these assets,
+A passport is the public, minimal statement: _this project had these assets,
 this many need migration, this many migrations were verified, and nothing has
-been edited since.* It deliberately does not contain the CBOM.
+been edited since._ It deliberately does not contain the CBOM.
 
 ### The score is arithmetic you can redo
 
-| Component | Weight | Definition |
-|---|---|---|
-| `pqc_coverage` | 45% | Share of **asymmetric** assets already on a PQC algorithm |
-| `migration_progress` | 25% | Verified migrations ÷ migration candidates |
-| `classical_hygiene` | 20% | Share of assets satisfying NIST SP 800-131A |
-| `evidence_integrity` | 10% | 100 anchored on-chain, 50 hashed locally, 0 absent |
+| Component            | Weight | Definition                                                |
+| -------------------- | ------ | --------------------------------------------------------- |
+| `pqc_coverage`       | 45%    | Share of **asymmetric** assets already on a PQC algorithm |
+| `migration_progress` | 25%    | Verified migrations ÷ migration candidates                |
+| `classical_hygiene`  | 20%    | Share of assets satisfying NIST SP 800-131A               |
+| `evidence_integrity` | 10%    | 100 anchored on-chain, 50 hashed locally, 0 absent        |
 
 Weights and definitions ship inside the document under `methodology`, so a
 judge can recompute the number from the counts in the same file. `test_passport.py`

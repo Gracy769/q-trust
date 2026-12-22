@@ -23,7 +23,7 @@ project already ships a trained model with a public corpus:
 - `KRISHNAPURI/q-trust-crypto-detector` — CodeBERTa v4, clean F1 0.9205 at 0%
   train/eval overlap, quantised ONNX for in-browser inference.
 - `KRISHNAPURI/q-trust-datasets` — the training corpus, ~940 downloads.
-- The model is *load-bearing*: it is the discovery layer of the pipeline, not a
+- The model is _load-bearing_: it is the discovery layer of the pipeline, not a
   demo ornament.
 
 So "train a model on Adaption" is a re-run of a task the team has already done
@@ -54,7 +54,7 @@ published F1 that the new checkpoint must match.
 
 > "Best project built with ElevenLabs: 3 months of Scale per member ($897 each)."
 
-**The genuine integration.** Q-Trust produces a *certificate* — a verdict about
+**The genuine integration.** Q-Trust produces a _certificate_ — a verdict about
 whether an organisation is quantum-ready. The people who must act on that
 verdict include auditors, and some of them cannot read a dense HTML table. An
 **audio attestation** — the verdict, the asset count, the revocation status,

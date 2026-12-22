@@ -19,7 +19,9 @@ SESSION_DIGEST = "sha256"
 def generate_termination_key():
     """RSA-2048 key used by the public TLS listener."""
     # Deliberately classical-only demo target for the scanner (see module docstring).
-    return rsa.generate_private_key(public_exponent=65537, key_size=TLS_KEY_SIZE)  # nosemgrep: python.cryptography.security.insufficient-rsa-key-size.insufficient-rsa-key-size
+    return rsa.generate_private_key(
+        public_exponent=65537, key_size=TLS_KEY_SIZE
+    )  # nosemgrep: python.cryptography.security.insufficient-rsa-key-size.insufficient-rsa-key-size
 
 
 def load_certificate_chain(path: str) -> bytes:
@@ -44,4 +46,3 @@ def export_public_key(key) -> bytes:
         encoding=serialization.Encoding.PEM,
         format=serialization.PublicFormat.SubjectPublicKeyInfo,
     )
-

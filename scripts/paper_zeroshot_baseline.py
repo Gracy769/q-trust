@@ -5,6 +5,7 @@ leave-one-out fine-tuning protocol is inert on this corpus: the reported
 score measures what the checkpoint already encodes (key size), not what the
 fold-specific training learns.
 """
+
 from __future__ import annotations
 import json
 import math
@@ -49,8 +50,11 @@ def main():
         "cohort_42": DATA / "real_cboms",
         "cohort_38": DATA / "real_cboms_v2_2026_09_18",
     }
-    out = {"checkpoint": str(BASE), "prior_lineage": payload.get("prior_lineage"),
-           "cohorts": {}}
+    out = {
+        "checkpoint": str(BASE),
+        "prior_lineage": payload.get("prior_lineage"),
+        "cohorts": {},
+    }
     for cname, cdir in cohorts.items():
         rows = []
         for p in sorted(cdir.glob("*.json")):
@@ -63,28 +67,56 @@ def main():
             h = score_order(heuristic_order(g), g)
             # key-size-only score (same convention as the doctrine)
             ks = np.array([r[1] for r in g.asset_records], dtype=float)
-            pqc = np.array([0.0 if str(r[0]).upper().startswith(
-                ("ML-KEM", "ML-DSA", "SLH-DSA", "HQC", "FALCON")) else math.log1p(k)
-                for r, k in zip(g.asset_records, ks)])
+            pqc = np.array(
+                [
+                    0.0
+                    if str(r[0])
+                    .upper()
+                    .startswith(("ML-KEM", "ML-DSA", "SLH-DSA", "HQC", "FALCON"))
+                    else math.log1p(k)
+                    for r, k in zip(g.asset_records, ks)
+                ]
+            )
             korder = list(np.argsort(-pqc, kind="stable"))
             k = score_order(korder, g)
-            rows.append({"name": p.name, "n": int(g.num_nodes),
-                         "model": m["kendall"], "doctrine": h["kendall"],
-                         "keysize": k["kendall"], "top1": m["top5"]})
+            rows.append(
+                {
+                    "name": p.name,
+                    "n": int(g.num_nodes),
+                    "model": m["kendall"],
+                    "doctrine": h["kendall"],
+                    "keysize": k["kendall"],
+                    "top1": m["top5"],
+                }
+            )
         out["cohorts"][cname] = {
             "n_estates": len(rows),
             "n_assets": sum(r["n"] for r in rows),
             "model_mean": statistics.mean(r["model"] for r in rows),
             "doctrine_mean": statistics.mean(r["doctrine"] for r in rows),
             "keysize_mean": statistics.mean(r["keysize"] for r in rows),
-            "folds_model_equals_doctrine": sum(1 for r in rows if abs(r["model"] - r["doctrine"]) < 1e-6),
-            "folds_model_equals_keysize": sum(1 for r in rows if abs(r["model"] - r["keysize"]) < 1e-6),
+            "folds_model_equals_doctrine": sum(
+                1 for r in rows if abs(r["model"] - r["doctrine"]) < 1e-6
+            ),
+            "folds_model_equals_keysize": sum(
+                1 for r in rows if abs(r["model"] - r["keysize"]) < 1e-6
+            ),
             "folds": rows,
         }
         a = out["cohorts"][cname]
-        print(cname, "model", round(a["model_mean"], 6), "doctrine", round(a["doctrine_mean"], 6),
-              "keysize", round(a["keysize_mean"], 6),
-              "model==doctrine", a["folds_model_equals_doctrine"], "/", a["n_estates"])
+        print(
+            cname,
+            "model",
+            round(a["model_mean"], 6),
+            "doctrine",
+            round(a["doctrine_mean"], 6),
+            "keysize",
+            round(a["keysize_mean"], 6),
+            "model==doctrine",
+            a["folds_model_equals_doctrine"],
+            "/",
+            a["n_estates"],
+        )
     OUT.write_text(json.dumps(out, indent=2), encoding="utf-8")
     print("wrote", OUT)
 

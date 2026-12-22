@@ -13,18 +13,18 @@ _Last updated: 2026-10-21_
 
 ## Live now
 
-| Component | Where | URL / reference |
-|---|---|---|
-| Frontend | Vercel (`q-trust`, team `devesh-tiwari-p-projects1`) | https://q-trust-nu.vercel.app |
-| Backend API | **Vercel serverless** (`qtrust-backend`) — Fastify bridge at `backend/api/index.mjs` | https://qtrust-backend.vercel.app/api |
-| Indexer | Docker on this machine (`qtrust-api`), writing to hosted Postgres | polls every 4 s; reorg check still runs |
-| Python scanner + evidence chain | Docker on this machine, exposed through a Cloudflare quick tunnel; the hosted API proxies `/v1/scan/*` and `/v1/evidence/*` there | see `QTRUST_SCANNER_PROXY_URL` in `.env` |
-| ML bridge (side-channel, anomaly, RL, quantum) | Same `qtrust-api` container, CPU-only torch + copied model weights (`/opt/qtrust-models`) | hosted API proxies `/v1/gpu/*` to it |
-| GNN planner (v3 + RL) | Docker on this machine (`qtrust-planner:2.2.0`), exposed with a second Cloudflare quick tunnel | see `QTRUST_PLANNER_TUNNEL_URL` in `.env` |
-| Postgres (hosted) | Neon, provisioned through the Vercel Marketplace | resource `quiet-sound-15608005`; pooled URL in `frontend/.env.local`, unpooled in `.env` |
-| Postgres (local) | Docker on this machine (fallback/demo only) | `qtrust-postgres` (127.0.0.1:5433) |
-| Redis | Docker on this machine (local API only; the hosted API uses an in-memory webhook fallback) | `qtrust-redis` (127.0.0.1:6379) |
-| Contracts | Base Sepolia (chain 84532) | see `deploy/logs/contracts-deploy.log` and `.env` |
+| Component                                      | Where                                                                                                                             | URL / reference                                                                          |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Frontend                                       | Vercel (`q-trust`, team `devesh-tiwari-p-projects1`)                                                                              | https://q-trust-nu.vercel.app                                                            |
+| Backend API                                    | **Vercel serverless** (`qtrust-backend`) — Fastify bridge at `backend/api/index.mjs`                                              | https://qtrust-backend.vercel.app/api                                                    |
+| Indexer                                        | Docker on this machine (`qtrust-api`), writing to hosted Postgres                                                                 | polls every 4 s; reorg check still runs                                                  |
+| Python scanner + evidence chain                | Docker on this machine, exposed through a Cloudflare quick tunnel; the hosted API proxies `/v1/scan/*` and `/v1/evidence/*` there | see `QTRUST_SCANNER_PROXY_URL` in `.env`                                                 |
+| ML bridge (side-channel, anomaly, RL, quantum) | Same `qtrust-api` container, CPU-only torch + copied model weights (`/opt/qtrust-models`)                                         | hosted API proxies `/v1/gpu/*` to it                                                     |
+| GNN planner (v3 + RL)                          | Docker on this machine (`qtrust-planner:2.2.0`), exposed with a second Cloudflare quick tunnel                                    | see `QTRUST_PLANNER_TUNNEL_URL` in `.env`                                                |
+| Postgres (hosted)                              | Neon, provisioned through the Vercel Marketplace                                                                                  | resource `quiet-sound-15608005`; pooled URL in `frontend/.env.local`, unpooled in `.env` |
+| Postgres (local)                               | Docker on this machine (fallback/demo only)                                                                                       | `qtrust-postgres` (127.0.0.1:5433)                                                       |
+| Redis                                          | Docker on this machine (local API only; the hosted API uses an in-memory webhook fallback)                                        | `qtrust-redis` (127.0.0.1:6379)                                                          |
+| Contracts                                      | Base Sepolia (chain 84532)                                                                                                        | see `deploy/logs/contracts-deploy.log` and `.env`                                        |
 
 Vercel Deployment Protection is **disabled** for the `q-trust` project so the
 site is publicly reachable.
@@ -122,11 +122,11 @@ ML-KEM-768 migration, waits for the indexer, and writes
 page imports the latter to render its "Live on-chain records" strip, so redeploy
 the frontend after reseeding).
 
-| Target | Asset ID | Metadata |
-|---|---|---|
+| Target                                                         | Asset ID                                                             | Metadata                    |
+| -------------------------------------------------------------- | -------------------------------------------------------------------- | --------------------------- |
 | `/workspace/projects/inspector/qtrust_inspector` (23 findings) | `0x125fad1d7f435ea1dfeb014bdcbbbe0636fe7043b1e4e4ac90975768e3d1a349` | `/demo/cbom-inspector.json` |
-| `/workspace/projects/planner/qtrust_planner` (7 findings) | `0xd30d41f474522329945e5927ba1e28c0ce376fba80942b1e80b7cdc3c74f7cac` | `/demo/cbom-planner.json` |
-| `/workspace/projects/backend/src` (0 findings, clean) | `0xbc5464cb3f08b7984fcf6392a0ab12f01759ca3a4f654f6b070a2e3d2f7eddd7` | `/demo/cbom-backend.json` |
+| `/workspace/projects/planner/qtrust_planner` (7 findings)      | `0xd30d41f474522329945e5927ba1e28c0ce376fba80942b1e80b7cdc3c74f7cac` | `/demo/cbom-planner.json`   |
+| `/workspace/projects/backend/src` (0 findings, clean)          | `0xbc5464cb3f08b7984fcf6392a0ab12f01759ca3a4f654f6b070a2e3d2f7eddd7` | `/demo/cbom-backend.json`   |
 
 Migration record: `0xec0e55de99ddcb18b9a394be9f704c703e7d5ade53b29e16c4fc0a60264d3984`
 (tx `0x014e6d93c8ded0e535ebecf11985736f867ea0708a949983c5b3ad16a794fe8e`).
@@ -148,11 +148,11 @@ inventory rows (18 / 30 / 45) rather than critical algorithm findings.
 
 ### Launch films
 
-| File | What it is |
-|---|---|
-| `brag-output/brag.mp4` | 21.5 s teaser, no narration, -18.7 LUFS |
+| File                        | What it is                                                         |
+| --------------------------- | ------------------------------------------------------------------ |
+| `brag-output/brag.mp4`      | 21.5 s teaser, no narration, -18.7 LUFS                            |
 | `brag-output/explainer.mp4` | 92.6 s narrated explainer (9 scenes), -18.0 LUFS, real UI captures |
-| `brag-output/explainer.jpg` | Explainer poster (finale with the live URL) |
+| `brag-output/explainer.jpg` | Explainer poster (finale with the live URL)                        |
 
 Both are HyperFrames compositions; see `brag-output/README.md` for the scene
 tables, voiceover settings and re-render commands.
@@ -186,15 +186,15 @@ current.
 
 ## Base Sepolia contracts
 
-| Contract | Address |
-|---|---|
-| AssetRegistry | `0x98727508C2ca1dba85DbB10A1b1DBAc255c232BC` |
-| VendorRegistry | `0xd8Bb8E02B2680A8C7D3b4788c038b6c727BD5607` |
-| MigrationRegistry | `0xe5c71e228d49752434dA9D8Ec8F078d1bA45287D` |
-| AuditRegistry | `0xDA8CFE63e53400ad6146A04C1dfBBfb1Dc17EA82` |
-| RevocationAnchor | `0x2bb1F82E36554e22C3772e0f7a4E68d9ea16974f` |
-| PolicyCommitment | `0xde9cBe5A3bC07A87F8BD0C0759CdbF53185C3187` |
-| SchemaRegistry | `0x6d8d2B0018e4Df6599c9E39dE539D1CA6A908850` |
+| Contract            | Address                                      |
+| ------------------- | -------------------------------------------- |
+| AssetRegistry       | `0x98727508C2ca1dba85DbB10A1b1DBAc255c232BC` |
+| VendorRegistry      | `0xd8Bb8E02B2680A8C7D3b4788c038b6c727BD5607` |
+| MigrationRegistry   | `0xe5c71e228d49752434dA9D8Ec8F078d1bA45287D` |
+| AuditRegistry       | `0xDA8CFE63e53400ad6146A04C1dfBBfb1Dc17EA82` |
+| RevocationAnchor    | `0x2bb1F82E36554e22C3772e0f7a4E68d9ea16974f` |
+| PolicyCommitment    | `0xde9cBe5A3bC07A87F8BD0C0759CdbF53185C3187` |
+| SchemaRegistry      | `0x6d8d2B0018e4Df6599c9E39dE539D1CA6A908850` |
 | TrustAnchorRegistry | `0xF89B94cC31725CF004Bbad8faA0cE64F58e7e15d` |
 
 Indexer start block: `48333836`. Operational roles were granted to the relayer

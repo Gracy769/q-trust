@@ -16,7 +16,10 @@ function release(): string | undefined {
   try {
     // Resolves to backend/package.json both via tsx (src/) and node (dist/).
     const pkgUrl = new URL("../../package.json", import.meta.url);
-    const pkg = JSON.parse(readFileSync(pkgUrl, "utf8")) as { name?: string; version?: string };
+    const pkg = JSON.parse(readFileSync(pkgUrl, "utf8")) as {
+      name?: string;
+      version?: string;
+    };
     return pkg.name && pkg.version ? `${pkg.name}@${pkg.version}` : pkg.version;
   } catch {
     return undefined;

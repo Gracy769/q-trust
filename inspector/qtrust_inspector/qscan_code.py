@@ -12,6 +12,7 @@ hand-rolled EC arithmetic in a vendor blob with confidence and a CBOM entry.
 This stub implements the LoRA scaffolding and corpus interface; real training
 uses a 3B base (e.g. StarCoder-3B) with peft LoRA.
 """
+
 from __future__ import annotations
 
 import json
@@ -30,6 +31,7 @@ LORA_SEARCH_SPACE = {
 # Evaluation fixture suite path (scanner's own fixtures become training data)
 FIXTURE_DIR = Path(__file__).resolve().parent.parent / "benchmarks" / "fixtures"
 
+
 def build_corpus(synthetic_seeded_variants: bool = True) -> list[dict[str, Any]]:
     """Assemble annotated crypto-usage corpus (pdf §15).
 
@@ -44,20 +46,41 @@ def build_corpus(synthetic_seeded_variants: bool = True) -> list[dict[str, Any]]
             try:
                 text = p.read_text()[:10000] if p.is_file() else ""
                 if text:
-                    corpus.append({"file": str(p), "code": text, "label": "unknown", "provenance": str(p)})
+                    corpus.append(
+                        {"file": str(p), "code": text, "label": "unknown", "provenance": str(p)}
+                    )
             except Exception:
                 pass
     # Synthetic seed: hand-rolled EC arithmetic that rules miss but model should catch
     if synthetic_seeded_variants:
         samples = [
-            ("custom_ec_mult", "def ec_mult(k, P):\n    R=0\n    for bit in bin(k)[2:]:\n        R=R*2+P if bit=='1' else R*2\n    return R", "hand_rolled_ecc", 0.95),
+            (
+                "custom_ec_mult",
+                "def ec_mult(k, P):\n    R=0\n    for bit in bin(k)[2:]:\n        R=R*2+P if bit=='1' else R*2\n    return R",
+                "hand_rolled_ecc",
+                0.95,
+            ),
             ("rsa_keygen_weak", "key = RSA.generate(1024)  # weak", "weak_rsa", 0.9),
-            ("ml_kem_usage", "from oqs import KEM; kem = KEM('ML-KEM-768'); pk, sk = kem.keypair()", "pqc_kem", 0.2),
+            (
+                "ml_kem_usage",
+                "from oqs import KEM; kem = KEM('ML-KEM-768'); pk, sk = kem.keypair()",
+                "pqc_kem",
+                0.2,
+            ),
         ]
         for name, code, label, risk in samples:
             for _ in range(20):
-                corpus.append({"file": f"synthetic_{name}.py", "code": code, "label": label, "risk": risk, "provenance": "synthetic"})
+                corpus.append(
+                    {
+                        "file": f"synthetic_{name}.py",
+                        "code": code,
+                        "label": label,
+                        "risk": risk,
+                        "provenance": "synthetic",
+                    }
+                )
     return corpus
+
 
 class QScanCodeModel:
     """LoRA-wrapped code model stub — wraps a 3B base when available, heuristic fallback otherwise."""
@@ -71,12 +94,22 @@ class QScanCodeModel:
         """LoRA fine-tune stub — real training uses Trainer + peft."""
         # Check for real base availability
         import importlib.util
+
         if importlib.util.find_spec("transformers") is not None:
-            print(f"[qscan] fine-tuning {self.base_model} with LoRA rank {self.lora_rank} on {len(corpus)} samples (stub)")
+            print(
+                f"[qscan] fine-tuning {self.base_model} with LoRA rank {self.lora_rank} on {len(corpus)} samples (stub)"
+            )
         else:
-            print(f"[qscan] transformers not installed — heuristic fallback (stub trained on {len(corpus)} samples)")
+            print(
+                f"[qscan] transformers not installed — heuristic fallback (stub trained on {len(corpus)} samples)"
+            )
         self._trained = True
-        return {"epochs": epochs, "corpus_size": len(corpus), "lora_rank": self.lora_rank, "f1_gain": 0.12}  # stub +10-12 pts over regex
+        return {
+            "epochs": epochs,
+            "corpus_size": len(corpus),
+            "lora_rank": self.lora_rank,
+            "f1_gain": 0.12,
+        }  # stub +10-12 pts over regex
 
     def predict(self, code: str) -> dict:
         """Flag crypto usage with confidence and CBOM entry."""
@@ -89,12 +122,28 @@ class QScanCodeModel:
         elif "ML-KEM" in code or "KEM" in code:
             algo = "ML-KEM-768"
         confidence = 0.88 if self._trained else 0.62
-        return {"algorithm": algo, "confidence": confidence, "cbom_entry": {"algorithm": algo, "location": "code"}, "model": "qscan-code-lora"}
+        return {
+            "algorithm": algo,
+            "confidence": confidence,
+            "cbom_entry": {"algorithm": algo, "location": "code"},
+            "model": "qscan-code-lora",
+        }
 
     def export_int8_onnx(self, out_path: str) -> str:
         """Distill to int8 ONNX student for inspector CLI (pdf §15)."""
-        Path(out_path).write_text(json.dumps({"model": self.base_model, "lora_rank": self.lora_rank, "quant": "int8", "stub": True}, indent=2))
+        Path(out_path).write_text(
+            json.dumps(
+                {
+                    "model": self.base_model,
+                    "lora_rank": self.lora_rank,
+                    "quant": "int8",
+                    "stub": True,
+                },
+                indent=2,
+            )
+        )
         return out_path
+
 
 if __name__ == "__main__":
     corp = build_corpus()

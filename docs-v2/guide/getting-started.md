@@ -11,12 +11,12 @@ the tour below runs offline against hosts you already control.
 
 ## Prerequisites
 
-| Tool | Version | Needed for |
-| --- | --- | --- |
-| Node.js | 20+ | backend / frontend / this docs site |
-| Python | 3.10+ (3.11 recommended) | inspector, SDK, planner |
-| [Foundry](https://getfoundry.sh) | latest (`foundryup`) | contracts, invariant tests |
-| Docker | any recent | full-stack compose profile |
+| Tool                             | Version                  | Needed for                          |
+| -------------------------------- | ------------------------ | ----------------------------------- |
+| Node.js                          | 20+                      | backend / frontend / this docs site |
+| Python                           | 3.10+ (3.11 recommended) | inspector, SDK, planner             |
+| [Foundry](https://getfoundry.sh) | latest (`foundryup`)     | contracts, invariant tests          |
+| Docker                           | any recent               | full-stack compose profile          |
 
 ## 5-minute tour: scan a TLS endpoint
 

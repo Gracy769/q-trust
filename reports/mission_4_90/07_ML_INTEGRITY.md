@@ -33,7 +33,7 @@ checkpoint was loaded, and the ensemble could then:
 - Determinism preserved (same input → same output across calls).
 
 Note on `test_ensemble_gate.py`: its fixture stubbed `_ml_layer` but not
-the origin, so it was encoding the defect (tests passed *because* the
+the origin, so it was encoding the defect (tests passed _because_ the
 fallback was allowed to act like a model). The fixture now stubs
 `ml_origin()` explicitly (`real_ml=True` for gate-logic tests) and a new
 test asserts the hash fallback cannot decisive-flag. No assertion was

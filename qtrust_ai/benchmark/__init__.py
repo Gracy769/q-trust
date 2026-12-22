@@ -51,7 +51,11 @@ except ImportError:  # pragma: no cover
     BenchmarkUsage = None  # type: ignore
 
 try:
-    from .adversarial import AdversarialCaseGenerator, AdversarialCase, ADVERSARIAL_TYPES
+    from .adversarial import (
+        AdversarialCaseGenerator,
+        AdversarialCase,
+        ADVERSARIAL_TYPES,
+    )
 except ImportError:  # pragma: no cover
     AdversarialCaseGenerator = None  # type: ignore
     AdversarialCase = None  # type: ignore
@@ -76,12 +80,28 @@ BENCHMARK_MODULES: List[str] = [
 
 # §28 sample fields (each usage record must carry all of these)
 SAMPLE_FIELDS: List[str] = [
-    "asset", "algorithm", "protocol", "purpose", "business_criticality",
-    "data_sensitivity", "data_lifetime_years", "vendor", "hardware",
-    "pqc_compatible", "migration_cost_hours", "migration_result", "failure_mode",
+    "asset",
+    "algorithm",
+    "protocol",
+    "purpose",
+    "business_criticality",
+    "data_sensitivity",
+    "data_lifetime_years",
+    "vendor",
+    "hardware",
+    "pqc_compatible",
+    "migration_cost_hours",
+    "migration_result",
+    "failure_mode",
 ]
 
-SPLIT_NAMES: List[str] = ["train", "val", "test", "enterprise_holdout", "adversarial_holdout"]
+SPLIT_NAMES: List[str] = [
+    "train",
+    "val",
+    "test",
+    "enterprise_holdout",
+    "adversarial_holdout",
+]
 
 
 def get_benchmark_info() -> Dict[str, Any]:
@@ -108,14 +128,22 @@ if __name__ == "__main__":
         bench = QTrustBenchmark(BenchmarkConfig(n_orgs=30, seed=42))  # type: ignore
         bench.generate()
         sp = bench.splits()  # type: ignore
-        print(f"\norgs={len(bench.orgs)} usages={bench.usage_count()} edges={bench.edge_count()}")
+        print(
+            f"\norgs={len(bench.orgs)} usages={bench.usage_count()} edges={bench.edge_count()}"
+        )
         print(f"split records: { {k: len(v['records']) for k, v in sp.items()} }")
-        leak = sum(len(set(sp[a]['org_ids']) & set(sp[b]['org_ids'])) for i, a in enumerate(SPLIT_NAMES) for b in SPLIT_NAMES[i + 1:])  # type: ignore
+        leak = sum(
+            len(set(sp[a]["org_ids"]) & set(sp[b]["org_ids"]))
+            for i, a in enumerate(SPLIT_NAMES)
+            for b in SPLIT_NAMES[i + 1 :]
+        )  # type: ignore
         print(f"cross-split org leakage: {leak}")
         if AdversarialCaseGenerator is not None:
             gen = AdversarialCaseGenerator(seed=42)  # type: ignore
             cases = gen.generate(n=22)  # type: ignore
-            print(f"adversarial cases: {len(cases)} across {len({c.adversarial_type for c in cases})} categories")
+            print(
+                f"adversarial cases: {len(cases)} across {len({c.adversarial_type for c in cases})} categories"
+            )
         assert leak == 0
         print("\n✓ benchmark package demo passed (no leakage)")
     else:

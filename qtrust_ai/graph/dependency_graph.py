@@ -52,6 +52,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 # Optional networkx — fallback to dict adjacency
 try:
     import networkx as nx  # type: ignore
+
     HAS_NX = True
 except ImportError:
     HAS_NX = False
@@ -61,6 +62,7 @@ except ImportError:
 # ---------------------------------------------------------------------------
 # Types
 # ---------------------------------------------------------------------------
+
 
 class NodeType(str, Enum):
     """6-layer node taxonomy per architecture doc."""
@@ -89,30 +91,50 @@ class EdgeType(str, Enum):
 
 # Heuristic mappings for graph enrichment
 _CRYPTO_TO_PROTOCOL: Dict[str, str] = {
-    "RSA": "TLS", "RSA-2048": "TLS", "RSA-4096": "TLS",
-    "ECDSA": "TLS", "ECDSA-P256": "TLS", "ECDH": "TLS",
-    "X25519": "TLS", "Ed25519": "SSH",
-    "AES-256": "TLS", "AES-128": "TLS", "ChaCha20-Poly1305": "TLS",
-    "ML-KEM-768": "TLS-PQC", "ML-KEM-1024": "TLS-PQC",
-    "ML-DSA-65": "mTLS-PQC", "ML-DSA-87": "mTLS-PQC",
+    "RSA": "TLS",
+    "RSA-2048": "TLS",
+    "RSA-4096": "TLS",
+    "ECDSA": "TLS",
+    "ECDSA-P256": "TLS",
+    "ECDH": "TLS",
+    "X25519": "TLS",
+    "Ed25519": "SSH",
+    "AES-256": "TLS",
+    "AES-128": "TLS",
+    "ChaCha20-Poly1305": "TLS",
+    "ML-KEM-768": "TLS-PQC",
+    "ML-KEM-1024": "TLS-PQC",
+    "ML-DSA-65": "mTLS-PQC",
+    "ML-DSA-87": "mTLS-PQC",
 }
 
 _CRYPTO_TO_DATA_SENSITIVITY: Dict[str, int] = {
-    "RSA": 4, "ECDSA": 4, "ECDH": 4, "ML-KEM-768": 2, "AES-256": 3,
-    "SHA-256": 1, "HMAC-SHA256": 2,
+    "RSA": 4,
+    "ECDSA": 4,
+    "ECDH": 4,
+    "ML-KEM-768": 2,
+    "AES-256": 3,
+    "SHA-256": 1,
+    "HMAC-SHA256": 2,
 }
 
 _LIBRARY_HINTS: Dict[str, str] = {
-    "cryptography": "python-cryptography", "Crypto": "pycryptodome",
-    "openssl": "openssl", "boringssl": "boringssl", "ring": "ring",
-    "rustls": "rustls", "golang.org/x/crypto": "go-x-crypto",
-    "BouncyCastle": "bouncycastle", "CryptoKit": "cryptokit",
+    "cryptography": "python-cryptography",
+    "Crypto": "pycryptodome",
+    "openssl": "openssl",
+    "boringssl": "boringssl",
+    "ring": "ring",
+    "rustls": "rustls",
+    "golang.org/x/crypto": "go-x-crypto",
+    "BouncyCastle": "bouncycastle",
+    "CryptoKit": "cryptokit",
 }
 
 
 # ---------------------------------------------------------------------------
 # Dataclasses
 # ---------------------------------------------------------------------------
+
 
 @dataclass
 class GraphNode:
@@ -145,7 +167,9 @@ class GraphEdge:
 
     def to_dict(self) -> Dict[str, Any]:
         d = asdict(self)
-        d["relation"] = self.relation.value if isinstance(self.relation, Enum) else self.relation
+        d["relation"] = (
+            self.relation.value if isinstance(self.relation, Enum) else self.relation
+        )
         return d
 
 
@@ -161,6 +185,7 @@ def _node_id(node_type: str, name: str) -> str:
 # ---------------------------------------------------------------------------
 # DependencyGraph
 # ---------------------------------------------------------------------------
+
 
 class DependencyGraph:
     """Crypto dependency graph (6-layer model).
@@ -229,8 +254,12 @@ class DependencyGraph:
                 self.nodes[nid].metadata.update(metadata)
             return nid
         node = GraphNode(
-            id=nid, type=type, name=name,  # type: ignore
-            criticality=criticality, metadata=metadata or {}, **kwargs  # type: ignore
+            id=nid,
+            type=type,
+            name=name,  # type: ignore
+            criticality=criticality,
+            metadata=metadata or {},
+            **kwargs,  # type: ignore
         )
         self.nodes[nid] = node
         if self._nx is not None:
@@ -270,7 +299,13 @@ class DependencyGraph:
         for e in self.edges:
             if e.src == src_id and e.dst == dst_id and e.relation == relation:
                 return
-        edge = GraphEdge(src=src_id, dst=dst_id, relation=relation, weight=weight, metadata=metadata or {})  # type: ignore
+        edge = GraphEdge(
+            src=src_id,
+            dst=dst_id,
+            relation=relation,
+            weight=weight,
+            metadata=metadata or {},
+        )  # type: ignore
         self.edges.append(edge)
         self.adj[src_id].append(dst_id)
         self.rev_adj[dst_id].append(src_id)
@@ -318,7 +353,9 @@ class DependencyGraph:
             ``self`` for chaining.
         """
         # Ensure app node
-        app_id = self.add_node(app_name, type=NodeType.APPLICATION, criticality=app_criticality)
+        app_id = self.add_node(
+            app_name, type=NodeType.APPLICATION, criticality=app_criticality
+        )
 
         for f in findings:
             # Normalize to dict
@@ -328,8 +365,16 @@ class DependencyGraph:
                 crit = f.get("criticality", "medium")
                 key_size = f.get("key_size")
             else:
-                algo = getattr(f, "algorithm", None) or getattr(f, "algo", None) or "UNKNOWN"
-                file_path = getattr(f, "file", None) or getattr(f, "host", None) or getattr(f, "host", "unknown")
+                algo = (
+                    getattr(f, "algorithm", None)
+                    or getattr(f, "algo", None)
+                    or "UNKNOWN"
+                )
+                file_path = (
+                    getattr(f, "file", None)
+                    or getattr(f, "host", None)
+                    or getattr(f, "host", "unknown")
+                )
                 crit = getattr(f, "criticality", "medium")
                 key_size = getattr(f, "key_size", None)
 
@@ -343,22 +388,36 @@ class DependencyGraph:
 
             # Crypto primitive
             prim_id = self.add_node(
-                algo_norm, type=NodeType.CRYPTO_PRIMITIVE,
-                algorithm=algo_norm, key_size=key_size, criticality=crit,
+                algo_norm,
+                type=NodeType.CRYPTO_PRIMITIVE,
+                algorithm=algo_norm,
+                key_size=key_size,
+                criticality=crit,
             )
 
             # Protocol
-            proto_name = _CRYPTO_TO_PROTOCOL.get(algo_norm, _CRYPTO_TO_PROTOCOL.get(algo_norm.split("-")[0], "TLS"))
+            proto_name = _CRYPTO_TO_PROTOCOL.get(
+                algo_norm, _CRYPTO_TO_PROTOCOL.get(algo_norm.split("-")[0], "TLS")
+            )
             proto_id = self.add_node(proto_name, type=NodeType.PROTOCOL)
 
             # Certificate / Key synthetic
             cert_name = f"{algo_norm}-cert"
-            cert_id = self.add_node(cert_name, type=NodeType.CERTIFICATE, algorithm=algo_norm, key_size=key_size)
+            cert_id = self.add_node(
+                cert_name,
+                type=NodeType.CERTIFICATE,
+                algorithm=algo_norm,
+                key_size=key_size,
+            )
 
             # Data asset synthetic
-            data_sens = _CRYPTO_TO_DATA_SENSITIVITY.get(algo_norm, _CRYPTO_TO_DATA_SENSITIVITY.get(algo_norm.split("-")[0], 2))
+            data_sens = _CRYPTO_TO_DATA_SENSITIVITY.get(
+                algo_norm, _CRYPTO_TO_DATA_SENSITIVITY.get(algo_norm.split("-")[0], 2)
+            )
             data_name = f"data:{algo_norm.lower()}"
-            data_id = self.add_node(data_name, type=NodeType.DATA, sensitivity=data_sens, criticality=crit)
+            data_id = self.add_node(
+                data_name, type=NodeType.DATA, sensitivity=data_sens, criticality=crit
+            )
 
             # Edges: App → Lib → Primitive → Protocol → Cert → Data
             self.add_edge(app_id, lib_id, EdgeType.DEPENDS_ON)
@@ -381,9 +440,14 @@ class DependencyGraph:
         # fallback by language extension
         ext = Path(file_path).suffix.lower()
         ext_lib = {
-            ".py": "python-cryptography", ".java": "bouncycastle",
-            ".go": "go-x-crypto", ".rs": "ring", ".js": "node-crypto",
-            ".ts": "node-crypto", ".cs": "dotnet-crypto", ".php": "php-openssl",
+            ".py": "python-cryptography",
+            ".java": "bouncycastle",
+            ".go": "go-x-crypto",
+            ".rs": "ring",
+            ".js": "node-crypto",
+            ".ts": "node-crypto",
+            ".cs": "dotnet-crypto",
+            ".php": "php-openssl",
         }.get(ext)
         if ext_lib:
             return ext_lib
@@ -416,7 +480,9 @@ class DependencyGraph:
         return json.dumps(self.to_dict(), indent=indent)
 
     def find_nodes(
-        self, type: Optional[NodeType | str] = None, algorithm: Optional[str] = None  # noqa: A002
+        self,
+        type: Optional[NodeType | str] = None,
+        algorithm: Optional[str] = None,  # noqa: A002
     ) -> List[GraphNode]:
         """Find nodes by type and/or algorithm."""
         result: List[GraphNode] = []
@@ -474,14 +540,20 @@ class DependencyGraph:
             ``critical_services``, ``datasets``.
         """
         prim_nodes = [
-            n for n in self.nodes.values()
-            if n.type == NodeType.CRYPTO_PRIMITIVE and (
-                n.algorithm == primitive_algo or n.algorithm and primitive_algo in n.algorithm
+            n
+            for n in self.nodes.values()
+            if n.type == NodeType.CRYPTO_PRIMITIVE
+            and (
+                n.algorithm == primitive_algo
+                or n.algorithm
+                and primitive_algo in n.algorithm
             )
         ]
         if not prim_nodes and primitive_algo.upper() == "RSA":
             # broaden: any RSA variant
-            prim_nodes = [n for n in self.nodes.values() if n.algorithm and "RSA" in n.algorithm]
+            prim_nodes = [
+                n for n in self.nodes.values() if n.algorithm and "RSA" in n.algorithm
+            ]
 
         direct: Set[str] = set()
         indirect: Set[str] = set()
@@ -503,7 +575,11 @@ class DependencyGraph:
                 if nid not in direct:
                     indirect.add(nid)
                 node = self.nodes.get(nid)
-                if node and node.criticality in ("high", "critical") and node.type in (NodeType.APPLICATION, NodeType.DATA):
+                if (
+                    node
+                    and node.criticality in ("high", "critical")
+                    and node.type in (NodeType.APPLICATION, NodeType.DATA)
+                ):
                     critical.add(nid)
                 if node and node.type == NodeType.DATA:
                     datasets.add(nid)
@@ -527,10 +603,18 @@ if __name__ == "__main__":
     # Manual construction
     app = g.add_node("payment-api", NodeType.APPLICATION, criticality="critical")
     lib = g.add_node("openssl", NodeType.LIBRARY)
-    prim = g.add_node("RSA-2048", NodeType.CRYPTO_PRIMITIVE, algorithm="RSA-2048", key_size=2048, criticality="critical")
+    prim = g.add_node(
+        "RSA-2048",
+        NodeType.CRYPTO_PRIMITIVE,
+        algorithm="RSA-2048",
+        key_size=2048,
+        criticality="critical",
+    )
     proto = g.add_node("TLS", NodeType.PROTOCOL)
     cert = g.add_node("cert-payment-rsa", NodeType.CERTIFICATE, algorithm="RSA-2048")
-    data = g.add_node("payment_records", NodeType.DATA, sensitivity=5, criticality="critical")
+    data = g.add_node(
+        "payment_records", NodeType.DATA, sensitivity=5, criticality="critical"
+    )
     g.add_edge(app, lib, EdgeType.DEPENDS_ON)
     g.add_edge(lib, prim, EdgeType.IMPLEMENTS)
     g.add_edge(prim, proto, EdgeType.NEGOTIATES)
@@ -541,17 +625,26 @@ if __name__ == "__main__":
     print(f"Stats: {json.dumps(g.stats(), indent=2)}")
     print(f"Downstream of {prim}: {g.downstream(prim)}")
     print(f"Upstream of {data}: {g.upstream(data)}")
-    print(f"Blast inputs for RSA-2048: { {k: len(v) if isinstance(v, set) else v for k,v in g.blast_radius_inputs('RSA-2048').items()} }")
+    print(
+        f"Blast inputs for RSA-2048: { {k: len(v) if isinstance(v, set) else v for k,v in g.blast_radius_inputs('RSA-2048').items()} }"
+    )
     print("\n--- build_from_findings ---")
     g2 = DependencyGraph()
     findings = [
-        {"algorithm": "RSA-2048", "file": "src/auth.py", "criticality": "critical", "key_size": 2048},
+        {
+            "algorithm": "RSA-2048",
+            "file": "src/auth.py",
+            "criticality": "critical",
+            "key_size": 2048,
+        },
         {"algorithm": "AES-256", "file": "src/crypto.java", "criticality": "high"},
         {"algorithm": "ECDSA-P256", "file": "src/tls.go", "criticality": "high"},
         {"algorithm": "SHA-256", "file": "src/hash.py", "criticality": "medium"},
         {"algorithm": "ML-KEM-768", "file": "src/pqc.rs", "criticality": "medium"},
     ]
-    g2.build_from_findings(findings, app_name="checkout-service", app_criticality="critical")
+    g2.build_from_findings(
+        findings, app_name="checkout-service", app_criticality="critical"
+    )
     print(f"Stats: {json.dumps(g2.stats(), indent=2)}")
     print(g2.to_json()[:800] + "...")
 
@@ -560,17 +653,25 @@ if __name__ == "__main__":
         from qtrust_ai.discovery.code_detector import CryptoCodeDetector
         import tempfile
         from pathlib import Path
+
         det = CryptoCodeDetector(seed=0)
         with tempfile.TemporaryDirectory() as tmpdir:
-            Path(tmpdir, "app.py").write_text("import hashlib\nimport rsa\nrsa.newkeys(2048)\n")
+            Path(tmpdir, "app.py").write_text(
+                "import hashlib\nimport rsa\nrsa.newkeys(2048)\n"
+            )
             Path(tmpdir, "server.go").write_text('package main\nimport "crypto/tls"\n')
             findings2 = det.scan_repo(tmpdir)
             g3 = DependencyGraph()
             # Convert CryptoFinding to dict
-            dicts = [{"algorithm": f.algorithm, "file": f.file, "criticality": "high"} for f in findings2]
+            dicts = [
+                {"algorithm": f.algorithm, "file": f.file, "criticality": "high"}
+                for f in findings2
+            ]
             if dicts:
                 g3.build_from_findings(dicts, app_name="demo-app")
-                print(f"\n[detector->graph] {len(findings2)} findings -> graph {g3.stats()}")
+                print(
+                    f"\n[detector->graph] {len(findings2)} findings -> graph {g3.stats()}"
+                )
             else:
                 print("\n[detector->graph] no findings (expected for tiny repo)")
     except Exception as e:

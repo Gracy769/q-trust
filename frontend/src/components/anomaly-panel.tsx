@@ -81,7 +81,9 @@ export default function AnomalyPanel() {
         throw new Error("CBOM is not valid JSON");
       }
       try {
-        return await apiPostJson<AnomalyResponse>("/v1/gpu/anomaly/score", { cbom });
+        return await apiPostJson<AnomalyResponse>("/v1/gpu/anomaly/score", {
+          cbom,
+        });
       } catch (e) {
         // Re-throw the operator error untouched so the hook routes it to the
         // operator prompt instead of the error text.
@@ -134,7 +136,10 @@ export default function AnomalyPanel() {
       )}
 
       {operatorEndpoint && (
-        <OperatorAccessInline endpoint={operatorEndpoint} onSaved={() => void run()} />
+        <OperatorAccessInline
+          endpoint={operatorEndpoint}
+          onSaved={() => void run()}
+        />
       )}
 
       {result && (
@@ -156,7 +161,9 @@ export default function AnomalyPanel() {
           </div>
           <p className="mt-2 text-micro text-muted-foreground">
             {result.asset_count} assets · evidence{" "}
-            <span className="font-mono">{result.evidence_hash.slice(0, 14)}…</span>
+            <span className="font-mono">
+              {result.evidence_hash.slice(0, 14)}…
+            </span>
           </p>
           {result.top_anomalous_assets.length > 0 && (
             <ul className="mt-2 space-y-1">

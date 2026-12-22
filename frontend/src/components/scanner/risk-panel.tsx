@@ -18,13 +18,8 @@ import { basename, severityTone } from "./shared";
 import type { ScannerState } from "./use-scanner-state";
 
 export function RiskPanel({ state }: { state: ScannerState }) {
-  const {
-    scanResult,
-    riskScores,
-    riskLoading,
-    riskError,
-    fetchRiskScores,
-  } = state;
+  const { scanResult, riskScores, riskLoading, riskError, fetchRiskScores } =
+    state;
 
   const riskMix = (() => {
     const counts = new Map<string, number>();
@@ -65,7 +60,11 @@ export function RiskPanel({ state }: { state: ScannerState }) {
             {riskError && <p className="text-xs text-danger">{riskError}</p>}
 
             {riskLoading && (
-              <div aria-busy="true" aria-label="Calculating risk scores" className="mt-4 space-y-3">
+              <div
+                aria-busy="true"
+                aria-label="Calculating risk scores"
+                className="mt-4 space-y-3"
+              >
                 <Skeleton className="h-5 w-40" />
                 <Skeleton className="h-24 w-full" />
                 <Skeleton className="h-40 w-full" />
@@ -80,7 +79,10 @@ export function RiskPanel({ state }: { state: ScannerState }) {
                   </span>
                   <span className="h-3 w-px bg-border" aria-hidden="true" />
                   {riskMix.map((entry) => (
-                    <StatusPill key={entry.level} tone={severityTone(entry.level)}>
+                    <StatusPill
+                      key={entry.level}
+                      tone={severityTone(entry.level)}
+                    >
                       {entry.count} {entry.level.toLowerCase()}
                     </StatusPill>
                   ))}
@@ -91,14 +93,33 @@ export function RiskPanel({ state }: { state: ScannerState }) {
                     <caption className="sr-only">Quantum risk scores</caption>
                     <thead>
                       <tr className="border-b border-border bg-canvas text-label uppercase tracking-[0.14em] text-muted-foreground">
-                        <th scope="col" className="px-4 py-2.5 font-semibold">File</th>
-                        <th scope="col" className="px-4 py-2.5 font-semibold">Line</th>
-                        <th scope="col" className="px-4 py-2.5 font-semibold">Algorithm</th>
-                        <th scope="col" className="px-4 py-2.5 font-semibold">Quantum vulnerable</th>
-                        <th scope="col" className="px-4 py-2.5 font-semibold">Classification</th>
-                        <th scope="col" className="px-4 py-2.5 font-semibold">Risk level</th>
-                        <th scope="col" className="px-4 py-2.5 text-right font-semibold">Score</th>
-                        <th scope="col" className="px-4 py-2.5 font-semibold">Message</th>
+                        <th scope="col" className="px-4 py-2.5 font-semibold">
+                          File
+                        </th>
+                        <th scope="col" className="px-4 py-2.5 font-semibold">
+                          Line
+                        </th>
+                        <th scope="col" className="px-4 py-2.5 font-semibold">
+                          Algorithm
+                        </th>
+                        <th scope="col" className="px-4 py-2.5 font-semibold">
+                          Quantum vulnerable
+                        </th>
+                        <th scope="col" className="px-4 py-2.5 font-semibold">
+                          Classification
+                        </th>
+                        <th scope="col" className="px-4 py-2.5 font-semibold">
+                          Risk level
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-4 py-2.5 text-right font-semibold"
+                        >
+                          Score
+                        </th>
+                        <th scope="col" className="px-4 py-2.5 font-semibold">
+                          Message
+                        </th>
                       </tr>
                     </thead>
                     <tbody>
@@ -120,15 +141,25 @@ export function RiskPanel({ state }: { state: ScannerState }) {
                             <td className="px-4 py-2.5 font-mono text-muted-foreground tabular-nums">
                               {r.line ?? "—"}
                             </td>
-                            <td className="px-4 py-2.5 font-medium text-foreground">{r.algorithm}</td>
+                            <td className="px-4 py-2.5 font-medium text-foreground">
+                              {r.algorithm}
+                            </td>
                             <td className="px-4 py-2.5">
                               {broken ? (
                                 <span className="inline-flex items-center gap-1 text-danger">
-                                  <XCircleIcon className="h-3.5 w-3.5" aria-hidden="true" /> Yes
+                                  <XCircleIcon
+                                    className="h-3.5 w-3.5"
+                                    aria-hidden="true"
+                                  />{" "}
+                                  Yes
                                 </span>
                               ) : (
                                 <span className="inline-flex items-center gap-1 text-success">
-                                  <ShieldCheckIcon className="h-3.5 w-3.5" aria-hidden="true" /> No
+                                  <ShieldCheckIcon
+                                    className="h-3.5 w-3.5"
+                                    aria-hidden="true"
+                                  />{" "}
+                                  No
                                 </span>
                               )}
                             </td>
@@ -136,7 +167,9 @@ export function RiskPanel({ state }: { state: ScannerState }) {
                               {r.algorithmClassification}
                             </td>
                             <td className="px-4 py-2.5">
-                              <StatusPill tone={severityTone(r.riskLevel)}>{r.riskLevel}</StatusPill>
+                              <StatusPill tone={severityTone(r.riskLevel)}>
+                                {r.riskLevel}
+                              </StatusPill>
                             </td>
                             <td className="px-4 py-2.5 text-right font-mono font-semibold text-foreground tabular-nums">
                               {r.riskScore.toFixed(0)}
@@ -152,7 +185,11 @@ export function RiskPanel({ state }: { state: ScannerState }) {
                 </div>
 
                 {/* Mobile cards */}
-                <div className="space-y-2 md:hidden" role="list" aria-label="Risk scores">
+                <div
+                  className="space-y-2 md:hidden"
+                  role="list"
+                  aria-label="Risk scores"
+                >
                   {riskScores.map((r, i) => {
                     const broken =
                       r.algorithmClassification === "BROKEN" ||
@@ -167,7 +204,9 @@ export function RiskPanel({ state }: { state: ScannerState }) {
                           <span className="truncate font-mono text-xs text-foreground">
                             {r.file}:{r.line ?? "—"}
                           </span>
-                          <StatusPill tone={severityTone(r.riskLevel)}>{r.riskLevel}</StatusPill>
+                          <StatusPill tone={severityTone(r.riskLevel)}>
+                            {r.riskLevel}
+                          </StatusPill>
                         </div>
                         <div className="mt-1 text-xs font-medium text-foreground">
                           {r.algorithm} · {r.algorithmClassification}
@@ -175,11 +214,19 @@ export function RiskPanel({ state }: { state: ScannerState }) {
                         <div className="mt-1 flex items-center gap-2 text-xs">
                           {broken ? (
                             <span className="inline-flex items-center gap-1 text-danger">
-                              <XCircleIcon className="h-3 w-3" aria-hidden="true" /> Vulnerable
+                              <XCircleIcon
+                                className="h-3 w-3"
+                                aria-hidden="true"
+                              />{" "}
+                              Vulnerable
                             </span>
                           ) : (
                             <span className="inline-flex items-center gap-1 text-success">
-                              <ShieldCheckIcon className="h-3 w-3" aria-hidden="true" /> Safe
+                              <ShieldCheckIcon
+                                className="h-3 w-3"
+                                aria-hidden="true"
+                              />{" "}
+                              Safe
                             </span>
                           )}
                           <span className="font-mono text-muted-foreground tabular-nums">
@@ -187,7 +234,9 @@ export function RiskPanel({ state }: { state: ScannerState }) {
                           </span>
                         </div>
                         {r.message ? (
-                          <div className="mt-1 truncate text-xs text-muted-foreground">{r.message}</div>
+                          <div className="mt-1 truncate text-xs text-muted-foreground">
+                            {r.message}
+                          </div>
                         ) : null}
                       </div>
                     );

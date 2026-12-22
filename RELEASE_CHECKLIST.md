@@ -5,6 +5,7 @@ Re-run each gate before tagging a release; do not check boxes from memory.
 Addendum 2026-09-18: model retrain (E-06/E-07), external head-to-head (E-08), ACVP oracle tests (E-09), 42-CBOM corpus (42/277/0-overlap), and 323+1 pytest re-run verified on branch `data/external-benchmarks-acvp-estates` (unmerged — open PR to `main` before tagging).
 
 ## Build
+
 - [x] `forge build` — clean (contracts)
 - [x] `cd backend && npm run build` — tsc clean
 - [x] `cd frontend && NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID=<real id> npm run build` —
@@ -17,6 +18,7 @@ Addendum 2026-09-18: model retrain (E-06/E-07), external head-to-head (E-08), AC
 - [x] `mkdocs build --strict` — clean
 
 ## Tests
+
 - [x] `forge test -C contracts` — 213 passed (incl. invariant + adversarial suites)
 - [x] `pytest planner/tests inspector/tests sdk/tests qtrust_ai/tests` — 378 passed, 2 skipped
 - [x] `pytest planner inspector` re-run 2026-09-18 — 323 passed, 1 skipped (was 309+1 on 2026-09-12; +12 ACVP/liboqs oracle tests +2 corpus tests, all green)
@@ -36,6 +38,7 @@ Addendum 2026-09-18: model retrain (E-06/E-07), external head-to-head (E-08), AC
 - [x] `bash sdk/tests/run_e2e.sh` — full on-chain SDK flow on anvil
 
 ## Static analysis & lint
+
 - [x] `ruff check .` — clean
 - [x] `cd sdk && python3 -m mypy qtrust` — strict, clean
 - [x] `cd backend && npm run typecheck` — clean
@@ -43,6 +46,7 @@ Addendum 2026-09-18: model retrain (E-06/E-07), external head-to-head (E-08), AC
 - [x] Slither — no critical/high findings in project sources (vendored OZ triaged)
 
 ## Security
+
 - [x] Secret sweep — clean (heuristic git-grep; CI gitleaks job green)
 - [x] `npm audit --omit=dev` — backend + frontend clean
 - [x] pip-audit CI jobs — green (one transient network failure re-run green)
@@ -56,16 +60,19 @@ Addendum 2026-09-18: model retrain (E-06/E-07), external head-to-head (E-08), AC
 - [x] Pin SHA256 of model checkpoints at deploy (TM-PL-02) — startup verification vs `models.sha256` (image-baked), fail closed under `QTRUST_ENFORCE_MODEL_MANIFEST=1` (2026-09-08)
 
 ## Model & data
+
 - [x] Checkpoints load; `/health` reports model provenance (variant, config, eval metrics)
 - [x] Dataset split reproduction: seed 42 → 30/8 repos, 11,558/2,415 files, zero overlap
 - [x] Leakage audit recorded in `docs/TRUTH_AUDIT.md`
-- [x] Full retrain executed 2026-09-18 (CLOSED R-03): CodeBERTa CUDA fine-tune F1 0.9395 *(later superseded — v1 eval had 87.6 % path leakage; clean v4 is 0.9205/0.9235, see EXPERIMENTS.md E-14)*; GNN 42-fold LOO τ-b 0.7168 on 2×A100 (42 CBOMs / 277 hosts, 0 overlaps); side-channel retrain on 54 trace sets — see EXPERIMENTS.md E-06/E-07
+- [x] Full retrain executed 2026-09-18 (CLOSED R-03): CodeBERTa CUDA fine-tune F1 0.9395 _(later superseded — v1 eval had 87.6 % path leakage; clean v4 is 0.9205/0.9235, see EXPERIMENTS.md E-14)_; GNN 42-fold LOO τ-b 0.7168 on 2×A100 (42 CBOMs / 277 hosts, 0 overlaps); side-channel retrain on 54 trace sets — see EXPERIMENTS.md E-06/E-07
 
 ## Performance
+
 - [x] Planner `/plan` p50/p95 measured and recorded (`docs/PERFORMANCE.md`)
 - [x] Core Web Vitals budget (LCP ≤ 2.5 s, CLS ≤ 0.1) in the e2e job (TD-06) — Playwright-driven, same metrics/budgets Lighthouse audits (2026-09-08)
 
 ## API & UX
+
 - [x] Planner `/health`, `/plan`, `/plan/deadline`, `/rl/plan` probed (happy + malformed + auth paths)
 - [x] Same-origin proxy authorization probed live on a production build (2026-09-12):
       anonymous privileged call → 403 `operator_key_required` with zero upstream requests;
@@ -85,24 +92,27 @@ Addendum 2026-09-18: model retrain (E-06/E-07), external head-to-head (E-08), AC
       them needs a connected wallet, which the suite does not fake end-to-end
 
 ## Documentation
+
 - [x] README claims traced to artifacts; SDK quick-start locked by `sdk/tests/test_readme_contract.py`
 - [x] `docs/TRUTH_AUDIT.md` synchronized with empirical findings
 - [x] `mkdocs build --strict` + docs-v2 build pass
 
 ## Reproducibility
+
 - [x] `_code_splits(seed=42)` bit-identical reproduction
 - [x] dvc evaluate stage honest-failure verified (`not_available` on empty splits)
 - [x] `./scripts/verify_all.sh` — all 12 steps pass
 
 ## Deployment
+
 - [x] planner image: build + run + live probe
 - [x] backend image: build + run through fail-closed gates to healthy `/health`
 - [ ] GHCR publish (BLOCKED on release tag — workflow `publish-docker.yml` is tag-triggered)
 
 ## Repository hygiene
+
 - [x] No untracked project files committed (`.agents/` skill tooling intentionally uncommitted)
 - [x] CHANGELOG entries for every change in this engagement
 - [x] `./scripts/check_golive_blockers.sh` — passed
-
 
 > **Metric-correction note (2026-10-23):** the discovery F1 quoted above as `0.9525` was corrected to **0.9395** (P 0.9279 / R 0.9514) by the re-audit in `paper/REANALYSIS.md` (no threshold reaches 0.9525). Update any downstream value accordingly.

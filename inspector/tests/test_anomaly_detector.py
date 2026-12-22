@@ -1,4 +1,5 @@
 """Smoke tests for the CBOM anomaly detector (VAE)."""
+
 import pytest
 
 torch = pytest.importorskip("torch")
@@ -22,12 +23,26 @@ def test_feature_extraction_shape():
     detector = CBOMAnomalyDetector()
     cbom = {
         "assets": [
-            {"algorithm": "RSA-2048", "key_size": 2048, "criticality": "high",
-             "expired": False, "vendor": "DigiCert", "self_signed": False,
-             "days_until_expiry": 90, "location": "host1.com"},
-            {"algorithm": "ML-KEM-768", "key_size": 768, "criticality": "medium",
-             "expired": False, "vendor": None, "self_signed": False,
-             "days_until_expiry": 30, "location": "host2.com"},
+            {
+                "algorithm": "RSA-2048",
+                "key_size": 2048,
+                "criticality": "high",
+                "expired": False,
+                "vendor": "DigiCert",
+                "self_signed": False,
+                "days_until_expiry": 90,
+                "location": "host1.com",
+            },
+            {
+                "algorithm": "ML-KEM-768",
+                "key_size": 768,
+                "criticality": "medium",
+                "expired": False,
+                "vendor": None,
+                "self_signed": False,
+                "days_until_expiry": 30,
+                "location": "host2.com",
+            },
         ]
     }
     features = detector._extract_features(cbom)
@@ -42,12 +57,26 @@ def test_feature_extraction_handles_null_fields_from_real_scans():
     detector = CBOMAnomalyDetector()
     cbom = {
         "assets": [
-            {"algorithm": None, "key_size": None, "criticality": None,
-             "expired": False, "vendor": None, "self_signed": False,
-             "days_until_expiry": None, "location": "uic.edu"},
-            {"algorithm": "sha256WithRSAEncryption", "key_size": 2048,
-             "criticality": "medium", "expired": False, "vendor": None,
-             "self_signed": False, "days_until_expiry": 90, "location": "h2"},
+            {
+                "algorithm": None,
+                "key_size": None,
+                "criticality": None,
+                "expired": False,
+                "vendor": None,
+                "self_signed": False,
+                "days_until_expiry": None,
+                "location": "uic.edu",
+            },
+            {
+                "algorithm": "sha256WithRSAEncryption",
+                "key_size": 2048,
+                "criticality": "medium",
+                "expired": False,
+                "vendor": None,
+                "self_signed": False,
+                "days_until_expiry": 90,
+                "location": "h2",
+            },
         ]
     }
     features = detector._extract_features(cbom)
@@ -60,11 +89,22 @@ def test_feature_extraction_handles_null_fields_from_real_scans():
 def test_score_requires_training():
     detector = CBOMAnomalyDetector()
     with pytest.raises(RuntimeError, match="not trained"):
-        detector.score_cbom({"assets": [
-            {"algorithm": "RSA-2048", "key_size": 2048, "criticality": "high",
-             "expired": False, "vendor": None, "self_signed": False,
-             "days_until_expiry": 90, "location": "h"},
-        ]})
+        detector.score_cbom(
+            {
+                "assets": [
+                    {
+                        "algorithm": "RSA-2048",
+                        "key_size": 2048,
+                        "criticality": "high",
+                        "expired": False,
+                        "vendor": None,
+                        "self_signed": False,
+                        "days_until_expiry": 90,
+                        "location": "h",
+                    },
+                ]
+            }
+        )
 
 
 def test_train_and_detect_weak_key_anomaly(tmp_path):
@@ -78,9 +118,16 @@ def test_train_and_detect_weak_key_anomaly(tmp_path):
 
     weak_key_cbom = {
         "assets": [
-            {"algorithm": "RSA-512", "key_size": 512, "criticality": "critical",
-             "expired": True, "vendor": None, "self_signed": True,
-             "days_until_expiry": 0, "location": f"h{i}"}
+            {
+                "algorithm": "RSA-512",
+                "key_size": 512,
+                "criticality": "critical",
+                "expired": True,
+                "vendor": None,
+                "self_signed": True,
+                "days_until_expiry": 0,
+                "location": f"h{i}",
+            }
             for i in range(15)
         ]
     }

@@ -8,6 +8,7 @@ real allocation probe and falls back to CPU when CUDA cannot actually be
 used right now. Benchmark artifacts that record ``device`` therefore report
 where the numbers were actually produced.
 """
+
 from __future__ import annotations
 
 from typing import Optional

@@ -52,12 +52,18 @@ export function EvidencePanel({ state }: { state: ScannerState }) {
               className="rounded-lg bg-qtrust-600 px-4 text-white hover:bg-qtrust-700"
             >
               {evidenceLoading && <Spinner />}
-              {!scanResult ? "Run a scan first" : evidenceLoading ? "Creating…" : "Create evidence record"}
+              {!scanResult
+                ? "Run a scan first"
+                : evidenceLoading
+                  ? "Creating…"
+                  : "Create evidence record"}
             </Button>
           </div>
         }
       >
-        {evidenceError && <p className="text-xs text-danger">{evidenceError}</p>}
+        {evidenceError && (
+          <p className="text-xs text-danger">{evidenceError}</p>
+        )}
         {operatorEndpoint === "/v1/evidence/create" && (
           <OperatorAccessInline
             endpoint={operatorEndpoint}
@@ -77,11 +83,17 @@ export function EvidencePanel({ state }: { state: ScannerState }) {
                     {evidenceLedger.integrityHash.slice(0, 16)}…
                   </span>
                   {evidenceVerify?.valid ? (
-                    <StatusPill tone="success" icon={<ShieldCheckIcon className="h-3 w-3" />}>
+                    <StatusPill
+                      tone="success"
+                      icon={<ShieldCheckIcon className="h-3 w-3" />}
+                    >
                       verified
                     </StatusPill>
                   ) : evidenceVerify && !evidenceVerify.valid ? (
-                    <StatusPill tone="danger" icon={<XCircleIcon className="h-3 w-3" />}>
+                    <StatusPill
+                      tone="danger"
+                      icon={<XCircleIcon className="h-3 w-3" />}
+                    >
                       mismatch
                     </StatusPill>
                   ) : (
@@ -110,7 +122,8 @@ export function EvidencePanel({ state }: { state: ScannerState }) {
                   <div className="flex gap-1.5">
                     <dt className="text-muted-foreground">Version</dt>
                     <dd className="font-mono text-foreground">
-                      v{evidenceLedger.version}, index #{evidenceLedger.chainIndex}
+                      v{evidenceLedger.version}, index #
+                      {evidenceLedger.chainIndex}
                     </dd>
                   </div>
                 </dl>
@@ -128,7 +141,11 @@ export function EvidencePanel({ state }: { state: ScannerState }) {
                   className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-canvas-raised px-3 py-1.5 text-xs font-semibold text-foreground transition hover:border-success hover:text-success focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600 disabled:opacity-50"
                 >
                   {verifyLoading ? <Spinner /> : null}
-                  {evidenceVerify?.valid ? "Verified" : verifyLoading ? "Verifying…" : "Verify"}
+                  {evidenceVerify?.valid
+                    ? "Verified"
+                    : verifyLoading
+                      ? "Verifying…"
+                      : "Verify"}
                 </button>
               </div>
             </div>
@@ -137,11 +154,13 @@ export function EvidencePanel({ state }: { state: ScannerState }) {
 
         {!evidenceLedger && !evidenceError && (
           <div className="rounded-xl border border-dashed border-border px-5 py-10 text-center">
-            <p className="text-sm font-medium text-foreground">No evidence record yet</p>
+            <p className="text-sm font-medium text-foreground">
+              No evidence record yet
+            </p>
             <p className="mx-auto mt-1.5 max-w-sm text-micro leading-5 text-muted-foreground">
-              An evidence record hashes the latest scan result into an append-only
-              ledger entry, so the findings can be checked later without being
-              republished. Run a scan, then create the record.
+              An evidence record hashes the latest scan result into an
+              append-only ledger entry, so the findings can be checked later
+              without being republished. Run a scan, then create the record.
             </p>
           </div>
         )}

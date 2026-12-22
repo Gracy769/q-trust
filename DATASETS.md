@@ -20,69 +20,69 @@ Honest-labeling policy (per `docs/TRUTH_AUDIT.md`): every directory below carrie
 
 ---
 
-## 1. `qtrust_ai/artifacts/real_datasets/` — core real-dataset artifacts  [REAL]
+## 1. `qtrust_ai/artifacts/real_datasets/` — core real-dataset artifacts [REAL]
 
 Was **missing** from the repo; rebuilt by actually running the project's own builders.
 
-| File | What it is | Status |
-|---|---|---|
-| `code_corpus.json` | **12,462 real code files (6,636 crypto-labeled)** from 34 GitHub repos (openssl, boringssl, aws-lc, mbedtls, wolfssl, botan, libgcrypt, liboqs, circl, bc-java, pycryptodome, … + non-crypto: numpy, pandas, react, go, node …) + Q-Trust_Dataset_Collection expansion (SolidiFI, SmartBugs, EIPs, WebAuthn) + OpenZeppelin/contracts + contracts/src. Labeled by the deterministic `CryptoCodeDetector` (seed 42) | REAL |
-| `tls_scan.json` + `tls_scan.summary.json` | **Live TLS scan of 283 curated hosts, 275 succeeded (97%)** — run 2026-09-18 with `scripts/scan_hosts.py` | REAL (fresh) |
-| `tls_inventory.json` | Per-host CBOMs derived from the live scan (schema = `build_real_datasets.scan_real_hosts`) | REAL (fresh) |
-| `hosts.txt` | The 283 curated hosts (v1.1 list) | REAL |
-| `nvd_cves.json` | **407 real CVEs (398 unique IDs) across 16 crypto libraries** (openssl, mbedtls, wolfssl, libsodium, bouncy-castle, python-cryptography, boringssl, aws-lc, botan, libgcrypt, cryptopp, gnupg, libressl, nettle, gnutls, nss) from NVD API 2.0, fetched 2026-09-18 | REAL (fresh) |
-| `vendor_dataset.json` | 16 vendor-readiness records (real CVE counts × deterministic PQC KB) | REAL |
-| `manifest.json` | Builder manifest with counts + provenance | — |
+| File                                      | What it is                                                                                                                                                                                                                                                                                                                                                                                                         | Status       |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ |
+| `code_corpus.json`                        | **12,462 real code files (6,636 crypto-labeled)** from 34 GitHub repos (openssl, boringssl, aws-lc, mbedtls, wolfssl, botan, libgcrypt, liboqs, circl, bc-java, pycryptodome, … + non-crypto: numpy, pandas, react, go, node …) + Q-Trust_Dataset_Collection expansion (SolidiFI, SmartBugs, EIPs, WebAuthn) + OpenZeppelin/contracts + contracts/src. Labeled by the deterministic `CryptoCodeDetector` (seed 42) | REAL         |
+| `tls_scan.json` + `tls_scan.summary.json` | **Live TLS scan of 283 curated hosts, 275 succeeded (97%)** — run 2026-09-18 with `scripts/scan_hosts.py`                                                                                                                                                                                                                                                                                                          | REAL (fresh) |
+| `tls_inventory.json`                      | Per-host CBOMs derived from the live scan (schema = `build_real_datasets.scan_real_hosts`)                                                                                                                                                                                                                                                                                                                         | REAL (fresh) |
+| `hosts.txt`                               | The 283 curated hosts (v1.1 list)                                                                                                                                                                                                                                                                                                                                                                                  | REAL         |
+| `nvd_cves.json`                           | **407 real CVEs (398 unique IDs) across 16 crypto libraries** (openssl, mbedtls, wolfssl, libsodium, bouncy-castle, python-cryptography, boringssl, aws-lc, botan, libgcrypt, cryptopp, gnupg, libressl, nettle, gnutls, nss) from NVD API 2.0, fetched 2026-09-18                                                                                                                                                 | REAL (fresh) |
+| `vendor_dataset.json`                     | 16 vendor-readiness records (real CVE counts × deterministic PQC KB)                                                                                                                                                                                                                                                                                                                                               | REAL         |
+| `manifest.json`                           | Builder manifest with counts + provenance                                                                                                                                                                                                                                                                                                                                                                          | —            |
 
 `cache/` (2.9 GB of repo tarballs used to build the corpus) is intentionally NOT in the
 package — rebuildable with `python scripts/build_real_datasets.py --parts code`.
 
-## 2. `Q-Trust_Dataset_Collection/` — real-world code corpora  [REAL]
+## 2. `Q-Trust_Dataset_Collection/` — real-world code corpora [REAL]
 
 Was **missing**; restored from the upstream public sources, directory names exactly as
 `scripts/expand_real_corpus.py` expects (already merged into `code_corpus.json` above,
 kept here as the primary source material):
 
-| Directory | Contents |
-|---|---|
-| `SolidiFI-benchmark-master/` | 3,734 files — injected-bug Solidity benchmark contracts |
-| `smartbugs-curated-main/` | SmartBugs curated vulnerable contracts (143 .sol) |
-| `EIPs-master/` | Ethereum Improvement Proposals (asset contracts, 1,354 files) |
-| `webauthn-main/` | W3C WebAuthn specification + test vectors |
+| Directory                    | Contents                                                      |
+| ---------------------------- | ------------------------------------------------------------- |
+| `SolidiFI-benchmark-master/` | 3,734 files — injected-bug Solidity benchmark contracts       |
+| `smartbugs-curated-main/`    | SmartBugs curated vulnerable contracts (143 .sol)             |
+| `EIPs-master/`               | Ethereum Improvement Proposals (asset contracts, 1,354 files) |
+| `webauthn-main/`             | W3C WebAuthn specification + test vectors                     |
 
 ## 3. `qtrust_data/` — the data lake (was empty: only `.gitkeep`)
 
-| Layer | Contents | Status |
-|---|---|---|
-| `raw/` | 51 pristine immutable captures: all 42 real CBOMs, 5 liboqs trace files, uni/top500 CBOMs, cbom_for_planner, tls_scan (SHA-256 per file in MANIFEST) | REAL |
-| `bronze/` | 277 normalized per-asset records (`train_real_models.normalize_asset`) | REAL |
-| `silver/` | 277 feature rows in the **frozen 6-dim schema** (DATA_CARD Phase 0): alg_type/14, key_size/4096, vendor_pqc_ready, criticality/5, days_to_deadline/730, required_rate | REAL (derived) |
-| `gold/cboms/` | The 42 real host-disjoint enterprise CBOMs (277 unique hosts, cross-CBOM overlap verified = 0) + MANIFEST — layout expected by `scripts/expand_real_cbom.py` | REAL |
-| `gold/riskbench-v1/` | `pairs.jsonl` (10,000 pairs over 277 real-derived assets), `experts.json`, `manifest.json` — **exact `QTrustRiskBench.load_real()` schema**; **SYNTHETIC_DEMO** (QTRUST-001): generated with the project's own `generate_qtrust_risk_bench(seed=42)`, explicitly marked NOT human annotation. Real v1 still needs 5–10 human experts (schema + structure is ready) | SYNTHETIC_DEMO |
-| `gold/migration-outcomes/` | 5,000 records in the exact `MigrationOutcome` schema (cost/failure predictor training shape). No public dataset exists for this — labeled SYNTHETIC_DEMO, replaceable via `mine_git_history()` | SYNTHETIC_DEMO |
-| `gold/temporal/` | 200 org histories × 24 monthly `Snapshot`s (day/nodes/edges/risk) for TemporalGNN — SYNTHETIC_DEMO (QTRUST-003) | SYNTHETIC_DEMO |
-| `splits/` | **REAL host-disjoint train/val/test over the 42 real CBOMs** (33/4/5, `repository_split` seed 42, 80/10/10, **host overlap verified = 0**). Makes `dvc repro` / `qtrust.evaluation.run_all` run with `is_demo: false` (verified) | REAL |
-| `annotations/` | 277 weak labels over real TLS assets (LF name + confidence + expert-review flag per row) | REAL (weak) |
+| Layer                      | Contents                                                                                                                                                                                                                                                                                                                                                           | Status         |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------- |
+| `raw/`                     | 51 pristine immutable captures: all 42 real CBOMs, 5 liboqs trace files, uni/top500 CBOMs, cbom_for_planner, tls_scan (SHA-256 per file in MANIFEST)                                                                                                                                                                                                               | REAL           |
+| `bronze/`                  | 277 normalized per-asset records (`train_real_models.normalize_asset`)                                                                                                                                                                                                                                                                                             | REAL           |
+| `silver/`                  | 277 feature rows in the **frozen 6-dim schema** (DATA_CARD Phase 0): alg_type/14, key_size/4096, vendor_pqc_ready, criticality/5, days_to_deadline/730, required_rate                                                                                                                                                                                              | REAL (derived) |
+| `gold/cboms/`              | The 42 real host-disjoint enterprise CBOMs (277 unique hosts, cross-CBOM overlap verified = 0) + MANIFEST — layout expected by `scripts/expand_real_cbom.py`                                                                                                                                                                                                       | REAL           |
+| `gold/riskbench-v1/`       | `pairs.jsonl` (10,000 pairs over 277 real-derived assets), `experts.json`, `manifest.json` — **exact `QTrustRiskBench.load_real()` schema**; **SYNTHETIC_DEMO** (QTRUST-001): generated with the project's own `generate_qtrust_risk_bench(seed=42)`, explicitly marked NOT human annotation. Real v1 still needs 5–10 human experts (schema + structure is ready) | SYNTHETIC_DEMO |
+| `gold/migration-outcomes/` | 5,000 records in the exact `MigrationOutcome` schema (cost/failure predictor training shape). No public dataset exists for this — labeled SYNTHETIC_DEMO, replaceable via `mine_git_history()`                                                                                                                                                                     | SYNTHETIC_DEMO |
+| `gold/temporal/`           | 200 org histories × 24 monthly `Snapshot`s (day/nodes/edges/risk) for TemporalGNN — SYNTHETIC_DEMO (QTRUST-003)                                                                                                                                                                                                                                                    | SYNTHETIC_DEMO |
+| `splits/`                  | **REAL host-disjoint train/val/test over the 42 real CBOMs** (33/4/5, `repository_split` seed 42, 80/10/10, **host overlap verified = 0**). Makes `dvc repro` / `qtrust.evaluation.run_all` run with `is_demo: false` (verified)                                                                                                                                   | REAL           |
+| `annotations/`             | 277 weak labels over real TLS assets (LF name + confidence + expert-review flag per row)                                                                                                                                                                                                                                                                           | REAL (weak)    |
 
-## 4. `planner/data/estates_v1/` — enterprise synthetic estates  [SYNTHETIC, deterministic]
+## 4. `planner/data/estates_v1/` — enterprise synthetic estates [SYNTHETIC, deterministic]
 
 500 migration graphs with `enterprise_topology=True` (DATA_CARD: "enterprise generator
 switched on"; DVC path `planner/data/estates_v1`), native `.pt` (torch_geometric `Data`),
 seed 42, 20–100 assets each, frozen 6-dim features. Generated by the project's own
 `planner/qtrust_planner/data_generator.py`.
 
-## 5. `planner/data/real_cboms_v2_2026_09_18/` — fresh CBOM corpus  [REAL]
+## 5. `planner/data/real_cboms_v2_2026_09_18/` — fresh CBOM corpus [REAL]
 
 38 new host-disjoint CBOMs packed from **today's live scan** (industry-grouped, 8 hosts/CBOM,
 provenance per file) — extends the original 42-CBOM corpus with 275 fresh hosts.
 
-## 6. `data/traces_v1/` + `inspector/data/traces_v1/` — side-channel traces  [REAL]
+## 6. `data/traces_v1/` + `inspector/data/traces_v1/` — side-channel traces [REAL]
 
 The 5 real liboqs timing captures (ML-KEM-512 encaps/decaps, ML-KEM-768 decaps,
 ML-DSA-44 sign/verify; 10K samples each) copied to both canonical DVC paths
 (DATA_CARD: `data/traces_v1`; `inspector/data/` is DVC-locked).
 
-## 7. `qtrust/data/gold/gold.json` — discovery gold  [REAL code, scanner-labeled]
+## 7. `qtrust/data/gold/gold.json` — discovery gold [REAL code, scanner-labeled]
 
 2,000 `GoldSample`-schema records sampled (seed 42) from the real code corpus — feeds
 `scripts/train_factory.py --phase discovery`.
@@ -91,13 +91,13 @@ ML-DSA-44 sign/verify; 10K samples each) copied to both canonical DVC paths
 
 ## Existing repo data (assessment — already good, keep as-is)
 
-| Data | Verdict |
-|---|---|
-| `planner/data/real_cboms/*.json` (42 CBOMs) | **REAL, host-disjoint, leakage-free** (builder fixed 2026-08-29; verified host_overlap=0) |
-| `research/data/real/traces_*.txt` (5 × 10K) | **REAL liboqs captures** — but only 3.5/10+ NIST parameter sets vs the DATA_CARD program target |
-| `research/data/real/uni_cbom.json`, `top500_cbom.json`, `cbom_for_planner.json` | REAL single-estate scans |
-| `inspector/benchmarks/corpus/*` (4 fixtures + ground truth) | REAL by design (small benchmark fixture set) |
-| `planner/data/algorithms.json` | REAL NIST catalog |
+| Data                                                                            | Verdict                                                                                         |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `planner/data/real_cboms/*.json` (42 CBOMs)                                     | **REAL, host-disjoint, leakage-free** (builder fixed 2026-08-29; verified host_overlap=0)       |
+| `research/data/real/traces_*.txt` (5 × 10K)                                     | **REAL liboqs captures** — but only 3.5/10+ NIST parameter sets vs the DATA_CARD program target |
+| `research/data/real/uni_cbom.json`, `top500_cbom.json`, `cbom_for_planner.json` | REAL single-estate scans                                                                        |
+| `inspector/benchmarks/corpus/*` (4 fixtures + ground truth)                     | REAL by design (small benchmark fixture set)                                                    |
+| `planner/data/algorithms.json`                                                  | REAL NIST catalog                                                                               |
 
 ## Known gaps that no dataset package can fully close
 
@@ -146,7 +146,7 @@ record is corpus v4 at **F1 0.9205 de-duplicated / 0.9235 native** (E-15/E-16).
 ### Protocol correction (2026-10-24)
 
 The v3 report above used the **legacy** split in
-`scripts/train_qtrust_all._code_splits`, which shuffled the *source list* and
+`scripts/train_qtrust_all._code_splits`, which shuffled the _source list_ and
 therefore reshuffled every repository when the corpus grew. That made the v3
 report and any later corpus non-comparable, and allowed the shipped v3
 checkpoint to have seen 9 of the 12 repositories in an independently computed
@@ -164,16 +164,16 @@ scaling and threshold selection.
 Superset of v3 (untouched original): **17,171 files / 58 sources** (+1,071
 files from 8 additional PQC-dense / modern-crypto repositories):
 
-| Source | Files | Crypto | Why it was added |
-|---|---:|---:|---|
-| `PQClean/PQClean` | 220 | 126 | reference ML-KEM / ML-DSA / SPHINCS+ / Falcon / HQC implementations |
-| `nss-dev/nss` | 200 | 91 | Mozilla NSS `freebl` / `softoken` / `ssl` — mature C crypto |
-| `gnutls/gnutls` | 200 | 171 | GnuTLS C TLS implementation |
-| `bitcoin-core/secp256k1` | 128 | 69 | C ECC anchor (ECDSA/ECDH) |
-| `dalek-cryptography/curve25519-dalek` | 77 | 36 | Rust Ed25519 / X25519 |
-| `panva/jose` | 47 | 20 | Node JWE/JWS/JWK |
-| `RustCrypto/AEADs` | 39 | 18 | Rust AES-GCM / ChaCha20-Poly1305 |
-| `ethers-io/ethers.js` | 160 | 17 | Ethereum / Solidity-ecosystem JS crypto |
+| Source                                | Files | Crypto | Why it was added                                                    |
+| ------------------------------------- | ----: | -----: | ------------------------------------------------------------------- |
+| `PQClean/PQClean`                     |   220 |    126 | reference ML-KEM / ML-DSA / SPHINCS+ / Falcon / HQC implementations |
+| `nss-dev/nss`                         |   200 |     91 | Mozilla NSS `freebl` / `softoken` / `ssl` — mature C crypto         |
+| `gnutls/gnutls`                       |   200 |    171 | GnuTLS C TLS implementation                                         |
+| `bitcoin-core/secp256k1`              |   128 |     69 | C ECC anchor (ECDSA/ECDH)                                           |
+| `dalek-cryptography/curve25519-dalek` |    77 |     36 | Rust Ed25519 / X25519                                               |
+| `panva/jose`                          |    47 |     20 | Node JWE/JWS/JWK                                                    |
+| `RustCrypto/AEADs`                    |    39 |     18 | Rust AES-GCM / ChaCha20-Poly1305                                    |
+| `ethers-io/ethers.js`                 |   160 |     17 | Ethereum / Solidity-ecosystem JS crypto                             |
 
 Transparent keyword labelling; provenance in the `stats.expansion` block of
 the corpus; builder: `scripts/expand_code_corpus_v4.py`. The builder reports

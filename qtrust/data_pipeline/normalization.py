@@ -4,6 +4,7 @@ Data normalizer — §25.
 Standardizes CycloneDX 1.7 CBOM output (software, hardware, services, crypto assets + dependencies)
 into unified schema for training. Enforces ECMA-424.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -24,5 +25,7 @@ def normalize_cbom(cbom: Dict[str, Any]) -> Dict[str, Any]:
             }
         )
     norm = {"schema_version": "qtrust.cbom.v1", "assets": assets}
-    norm["_hash"] = hashlib.sha256(json.dumps(norm, sort_keys=True).encode()).hexdigest()[:16]
+    norm["_hash"] = hashlib.sha256(
+        json.dumps(norm, sort_keys=True).encode()
+    ).hexdigest()[:16]
     return norm

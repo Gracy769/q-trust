@@ -249,8 +249,12 @@ function sha256Hex(input: string): string {
   return createHash("sha256").update(input, "utf8").digest("hex");
 }
 
-export function evidenceLeafHash(leaf: Pick<EvidenceLeaf, "kind" | "id" | "digest">): string {
-  return sha256Hex(canonicalJson({ kind: leaf.kind, id: leaf.id, digest: leaf.digest }));
+export function evidenceLeafHash(
+  leaf: Pick<EvidenceLeaf, "kind" | "id" | "digest">,
+): string {
+  return sha256Hex(
+    canonicalJson({ kind: leaf.kind, id: leaf.id, digest: leaf.digest }),
+  );
 }
 
 /**
@@ -305,7 +309,8 @@ function bundleId(content: Record<string, unknown>): string {
 }
 
 function auditTimestamp(value: { timestamp: number } | null): number | null {
-  if (!value || !Number.isFinite(value.timestamp) || value.timestamp <= 0) return null;
+  if (!value || !Number.isFinite(value.timestamp) || value.timestamp <= 0)
+    return null;
   return value.timestamp;
 }
 
@@ -372,7 +377,11 @@ export async function issueCertification(
   const policy = getCertificationPolicy(input.policy ?? "default");
   const now = input.now ?? new Date();
   const validityDays = input.validity_days ?? policy.default_validity_days;
-  if (!Number.isFinite(validityDays) || validityDays <= 0 || validityDays > policy.max_validity_days) {
+  if (
+    !Number.isFinite(validityDays) ||
+    validityDays <= 0 ||
+    validityDays > policy.max_validity_days
+  ) {
     throw new CertificationPolicyError(
       `validity_days must be between 1 and ${policy.max_validity_days} for policy '${policy.id}'`,
     );
@@ -386,15 +395,13 @@ export async function issueCertification(
     deps.attestations(org, 0, evidenceLimit),
     // A registry read that throws must not skip the audit gate. Absent and
     // unreadable are the same statement to a policy: no audit is recorded.
-    deps.audit(org).catch(
-      (): LatestAuditInfo => ({
-        org_address: org,
-        exists: false,
-        result: "None",
-        result_code: 0,
-        timestamp: 0,
-      }),
-    ),
+    deps.audit(org).catch((): LatestAuditInfo => ({
+      org_address: org,
+      exists: false,
+      result: "None",
+      result_code: 0,
+      timestamp: 0,
+    })),
   ]);
   const revocation = await deps.revocation(org);
   const anchor = await deps.anchor();
@@ -410,8 +417,12 @@ export async function issueCertification(
   }
 
   if (!audit.exists) {
-    if (policy.require_audit) refusals.push("policy requires an audit, but none has been recorded");
-    else caveats.push("no audit recorded; this bundle asserts registry state only");
+    if (policy.require_audit)
+      refusals.push("policy requires an audit, but none has been recorded");
+    else
+      caveats.push(
+        "no audit recorded; this bundle asserts registry state only",
+      );
   } else {
     if (policy.reject_failed_audit && audit.result === "Failed") {
       refusals.push("latest audit failed — certification cannot be issued");
@@ -421,7 +432,8 @@ export async function issueCertification(
       // An audit that cannot be dated is no audit at all: it cannot satisfy a
       // policy that demands a current one, and it is not old enough to warn
       // about where the policy does not.
-      if (policy.require_audit) refusals.push("latest audit has no usable timestamp");
+      if (policy.require_audit)
+        refusals.push("latest audit has no usable timestamp");
     } else {
       const ageDays = (now.getTime() / 1000 - auditedAt) / 86_400;
       if (ageDays > policy.max_audit_age_days) {
@@ -447,13 +459,19 @@ export async function issueCertification(
     );
   }
   if (totalMigrations > verified) {
-    caveats.push(`${totalMigrations - verified} migration(s) are recorded but unverified`);
+    caveats.push(
+      `${totalMigrations - verified} migration(s) are recorded but unverified`,
+    );
   }
 
   if (policy.require_revocation_root && !revocation.root) {
-    refusals.push("policy requires a published revocation root, but none is available");
+    refusals.push(
+      "policy requires a published revocation root, but none is available",
+    );
   } else if (!revocation.root) {
-    caveats.push("no revocation root published — revocation status is asserted, not proven");
+    caveats.push(
+      "no revocation root published — revocation status is asserted, not proven",
+    );
   }
   // Mission 4 Phase 6: when a required revocation check cannot be completed
   // (not checked, or read failed), issuance must fail closed with an explicit
@@ -461,11 +479,15 @@ export async function issueCertification(
   // current policies require the root; this guard keeps the invariant even if
   // a future policy relaxes the root requirement.
   if (policy.require_revocation_root && !revocation.checked) {
-    refusals.push("revocation status could not be checked — refusing to issue without proof");
+    refusals.push(
+      "revocation status could not be checked — refusing to issue without proof",
+    );
   }
 
   if (!anchor.anchored) {
-    caveats.push("chain anchor unavailable at issuance — bundle proves registry snapshot only");
+    caveats.push(
+      "chain anchor unavailable at issuance — bundle proves registry snapshot only",
+    );
   }
 
   if (refusals.length > 0) {
@@ -481,11 +503,24 @@ export async function issueCertification(
   // ------------------------------------------------------------------
   const redactValue = (val: unknown): string =>
     `sha256:${sha256Hex(String(val ?? "")).slice(0, 24)}`;
-  const redactRecord = (record: Record<string, unknown>): Record<string, unknown> => {
+  const redactRecord = (
+    record: Record<string, unknown>,
+  ): Record<string, unknown> => {
     if (!input.redacted) return record;
     const out: Record<string, unknown> = { ...record };
-    for (const sensitiveKey of ["metadata_uri", "evidence_uri", "target", "host", "org_did", "vendor_did"]) {
-      if (out[sensitiveKey] !== undefined && out[sensitiveKey] !== null && out[sensitiveKey] !== "") {
+    for (const sensitiveKey of [
+      "metadata_uri",
+      "evidence_uri",
+      "target",
+      "host",
+      "org_did",
+      "vendor_did",
+    ]) {
+      if (
+        out[sensitiveKey] !== undefined &&
+        out[sensitiveKey] !== null &&
+        out[sensitiveKey] !== ""
+      ) {
         out[sensitiveKey] = redactValue(out[sensitiveKey]);
       }
     }
@@ -494,10 +529,19 @@ export async function issueCertification(
   };
 
   const leaves: EvidenceLeaf[] = [];
-  const addLeaf = (kind: EvidenceKind, id: string, record: Record<string, unknown>) => {
+  const addLeaf = (
+    kind: EvidenceKind,
+    id: string,
+    record: Record<string, unknown>,
+  ) => {
     const cleanRecord = redactRecord(record);
     const leafId = input.redacted ? redactValue(id) : id;
-    leaves.push({ kind, id: leafId, digest: sha256Hex(canonicalJson(cleanRecord)), record: cleanRecord });
+    leaves.push({
+      kind,
+      id: leafId,
+      digest: sha256Hex(canonicalJson(cleanRecord)),
+      record: cleanRecord,
+    });
   };
 
   for (const asset of assetPage.items) {
@@ -536,29 +580,32 @@ export async function issueCertification(
   };
 
   const issuedAt = now.toISOString();
-  const validUntil = new Date(now.getTime() + validityDays * 86_400_000).toISOString();
+  const validUntil = new Date(
+    now.getTime() + validityDays * 86_400_000,
+  ).toISOString();
 
   const { privateKey, did } = issuerKeyPair();
-  const asserted: Omit<CertificationBundle, "digest" | "proof" | "bundle_id"> = {
-    schema: BUNDLE_SCHEMA,
-    issued_at: issuedAt,
-    valid_from: issuedAt,
-    valid_until: validUntil,
-    issuer: did,
-    subject: { org: org.toLowerCase(), chain_id: CHAIN.id },
-    verdict: caveats.length > 0 ? "CONDITIONAL" : "CERTIFIED",
-    ...(input.redacted ? { redacted: true } : {}),
-    policy,
-    claims,
-    evidence: {
-      hash_algorithm: "sha256",
-      leaf_count: leaves.length,
-      merkle_root: root,
-      leaves,
-    },
-    anchor,
-    caveats,
-  };
+  const asserted: Omit<CertificationBundle, "digest" | "proof" | "bundle_id"> =
+    {
+      schema: BUNDLE_SCHEMA,
+      issued_at: issuedAt,
+      valid_from: issuedAt,
+      valid_until: validUntil,
+      issuer: did,
+      subject: { org: org.toLowerCase(), chain_id: CHAIN.id },
+      verdict: caveats.length > 0 ? "CONDITIONAL" : "CERTIFIED",
+      ...(input.redacted ? { redacted: true } : {}),
+      policy,
+      claims,
+      evidence: {
+        hash_algorithm: "sha256",
+        leaf_count: leaves.length,
+        merkle_root: root,
+        leaves,
+      },
+      anchor,
+      caveats,
+    };
 
   const { schema, ...body } = asserted;
   const unsigned: Omit<CertificationBundle, "digest" | "proof"> = {
@@ -573,7 +620,10 @@ export async function issueCertification(
 
   const digest = bundleDigest(unsigned as unknown as Record<string, unknown>);
   const withDigest = { ...unsigned, digest };
-  const signature = ed25519.sign(Buffer.from(canonicalJson(withDigest), "utf8"), privateKey);
+  const signature = ed25519.sign(
+    Buffer.from(canonicalJson(withDigest), "utf8"),
+    privateKey,
+  );
   const proof: BundleProof = {
     type: "Ed25519Signature2020",
     created: issuedAt,
@@ -628,7 +678,8 @@ export interface BundleVerification {
    * requires revocation proof but the snapshot carries none — the verifier
    * must say revocation was not proven, not imply it passed.
    */
-  lifecycle_state: "ACTIVE" | "EXPIRED" | "NOT_YET_VALID" | "INVALID" | "REVOKED_UNCHECKED";
+  lifecycle_state:
+    "ACTIVE" | "EXPIRED" | "NOT_YET_VALID" | "INVALID" | "REVOKED_UNCHECKED";
   checked: VerificationChecklist;
   chain_anchor: "verified" | "mismatch" | "unavailable" | "skipped";
   timestamp: string;
@@ -660,7 +711,13 @@ export async function verifyCertificationBundle(
     valid_until: null,
     expired: false,
     lifecycle_state: "INVALID",
-    checked: { structure: false, digest: false, merkle: false, signature: false, validity: false },
+    checked: {
+      structure: false,
+      digest: false,
+      merkle: false,
+      signature: false,
+      validity: false,
+    },
     chain_anchor: "skipped",
     timestamp: now.toISOString(),
   };
@@ -694,10 +751,14 @@ export async function verifyCertificationBundle(
   result.subject = bundle.subject.org;
   result.verdict = typeof bundle.verdict === "string" ? bundle.verdict : null;
   result.valid_until = bundle.valid_until;
-  result.caveats = Array.isArray(bundle.caveats) ? bundle.caveats.filter((c) => typeof c === "string") : [];
+  result.caveats = Array.isArray(bundle.caveats)
+    ? bundle.caveats.filter((c) => typeof c === "string")
+    : [];
 
   // 2. Digest
-  const computedDigest = bundleDigest(bundle as unknown as Record<string, unknown>);
+  const computedDigest = bundleDigest(
+    bundle as unknown as Record<string, unknown>,
+  );
   // A `digest` that is not a string cannot equal the computed one, so a single
   // strict comparison covers both the missing field and the modified content.
   if (bundle.digest !== computedDigest) {
@@ -708,13 +769,19 @@ export async function verifyCertificationBundle(
 
   // 3. Merkle commitment over the embedded evidence records
   let merkleOk = false;
-  if (bundle.evidence.hash_algorithm === "sha256" && Array.isArray(bundle.evidence.leaves)) {
+  if (
+    bundle.evidence.hash_algorithm === "sha256" &&
+    Array.isArray(bundle.evidence.leaves)
+  ) {
     merkleOk = true;
     const hashes: string[] = [];
     for (const leaf of bundle.evidence.leaves) {
       if (
         !isRecord(leaf) ||
-        (leaf.kind !== "asset" && leaf.kind !== "migration" && leaf.kind !== "attestation" && leaf.kind !== "audit") ||
+        (leaf.kind !== "asset" &&
+          leaf.kind !== "migration" &&
+          leaf.kind !== "attestation" &&
+          leaf.kind !== "audit") ||
         typeof leaf.id !== "string" ||
         typeof leaf.digest !== "string" ||
         !isRecord(leaf.record)
@@ -725,7 +792,9 @@ export async function verifyCertificationBundle(
       }
       if (sha256Hex(canonicalJson(leaf.record)) !== leaf.digest) {
         merkleOk = false;
-        result.reasons.push(`evidence record tampered: ${leaf.kind}:${leaf.id}`);
+        result.reasons.push(
+          `evidence record tampered: ${leaf.kind}:${leaf.id}`,
+        );
         break;
       }
       hashes.push(evidenceLeafHash(leaf));
@@ -733,7 +802,9 @@ export async function verifyCertificationBundle(
     if (merkleOk) {
       if (hashes.length !== bundle.evidence.leaf_count) {
         merkleOk = false;
-        result.reasons.push("evidence leaf count does not match the committed count");
+        result.reasons.push(
+          "evidence leaf count does not match the committed count",
+        );
       } else if (merkleRoot(hashes) !== bundle.evidence.merkle_root) {
         merkleOk = false;
         result.reasons.push("Merkle root mismatch — evidence set was altered");
@@ -749,7 +820,9 @@ export async function verifyCertificationBundle(
     options.trust_anchor_did || options.trust_anchor_dids !== undefined
       ? [
           ...(options.trust_anchor_did ? [options.trust_anchor_did] : []),
-          ...(Array.isArray(options.trust_anchor_dids) ? options.trust_anchor_dids : []),
+          ...(Array.isArray(options.trust_anchor_dids)
+            ? options.trust_anchor_dids
+            : []),
         ]
       : null;
 
@@ -764,7 +837,10 @@ export async function verifyCertificationBundle(
     result.reasons.push("issuer does not match the pinned trust anchor");
   } else {
     try {
-      const publicKey = await resolveIssuerKey(bundle.issuer, bundle.proof.verificationMethod);
+      const publicKey = await resolveIssuerKey(
+        bundle.issuer,
+        bundle.proof.verificationMethod,
+      );
       if (!publicKey || publicKey.length !== 32) {
         result.reasons.push("issuer DID resolved to no usable Ed25519 key");
       } else {
@@ -772,10 +848,19 @@ export async function verifyCertificationBundle(
         if (signature.length !== 64) {
           result.reasons.push("invalid Ed25519 signature length");
         } else {
-          const payload: Record<string, unknown> = { ...(bundle as unknown as Record<string, unknown>) };
+          const payload: Record<string, unknown> = {
+            ...(bundle as unknown as Record<string, unknown>),
+          };
           delete payload.proof;
-          signatureOk = ed25519.verify(signature, Buffer.from(canonicalJson(payload), "utf8"), publicKey);
-          if (!signatureOk) result.reasons.push("Ed25519 signature does not verify against the issuer key");
+          signatureOk = ed25519.verify(
+            signature,
+            Buffer.from(canonicalJson(payload), "utf8"),
+            publicKey,
+          );
+          if (!signatureOk)
+            result.reasons.push(
+              "Ed25519 signature does not verify against the issuer key",
+            );
         }
       }
     } catch (err) {
@@ -809,8 +894,12 @@ export async function verifyCertificationBundle(
       result.reasons.push("bundle carries no chain anchor");
     } else {
       try {
-        const block = await publicClient.getBlock({ blockNumber: BigInt(bundle.anchor.block_number ?? 0) });
-        if (block.hash?.toLowerCase() === bundle.anchor.block_hash.toLowerCase()) {
+        const block = await publicClient.getBlock({
+          blockNumber: BigInt(bundle.anchor.block_number ?? 0),
+        });
+        if (
+          block.hash?.toLowerCase() === bundle.anchor.block_hash.toLowerCase()
+        ) {
           result.chain_anchor = "verified";
         } else {
           result.chain_anchor = "mismatch";
@@ -835,9 +924,20 @@ export async function verifyCertificationBundle(
   // callers and UIs, so "expired" and "revocation unproven" are never
   // silently folded into a boolean. Precedence: structural/crypto failure →
   // INVALID; window failures next; then the revocation-proof gap; else ACTIVE.
-  const policyRequiresRevocation = (bundle.policy as CertificationPolicy | undefined)?.require_revocation_root === true;
-  const revocationProven = isRecord(bundle.claims) && isRecord(bundle.claims.revocation) && bundle.claims.revocation.root !== null && bundle.claims.revocation.root !== undefined;
-  if (!result.checked.structure || !result.checked.digest || !result.checked.merkle || !result.checked.signature) {
+  const policyRequiresRevocation =
+    (bundle.policy as CertificationPolicy | undefined)
+      ?.require_revocation_root === true;
+  const revocationProven =
+    isRecord(bundle.claims) &&
+    isRecord(bundle.claims.revocation) &&
+    bundle.claims.revocation.root !== null &&
+    bundle.claims.revocation.root !== undefined;
+  if (
+    !result.checked.structure ||
+    !result.checked.digest ||
+    !result.checked.merkle ||
+    !result.checked.signature
+  ) {
     result.lifecycle_state = "INVALID";
   } else if (result.expired) {
     result.lifecycle_state = "EXPIRED";
@@ -845,7 +945,9 @@ export async function verifyCertificationBundle(
     result.lifecycle_state = "NOT_YET_VALID";
   } else if (policyRequiresRevocation && !revocationProven) {
     result.lifecycle_state = "REVOKED_UNCHECKED";
-    result.reasons.push("bundle policy requires revocation proof, but the snapshot carries no revocation root — revocation status is unproven");
+    result.reasons.push(
+      "bundle policy requires revocation proof, but the snapshot carries no revocation root — revocation status is unproven",
+    );
     result.valid = false;
   } else {
     result.lifecycle_state = "ACTIVE";
@@ -859,13 +961,20 @@ export function isBytes32Hex(value: string): boolean {
 }
 
 /** Minimal listing used by the API route. */
-export function certificationPolicySummary(): Array<Pick<CertificationPolicy, "id" | "version" | "description" | "max_validity_days">> {
-  return listCertificationPolicies().map(({ id, version, description, max_validity_days }) => ({
-    id,
-    version,
-    description,
-    max_validity_days,
-  }));
+export function certificationPolicySummary(): Array<
+  Pick<
+    CertificationPolicy,
+    "id" | "version" | "description" | "max_validity_days"
+  >
+> {
+  return listCertificationPolicies().map(
+    ({ id, version, description, max_validity_days }) => ({
+      id,
+      version,
+      description,
+      max_validity_days,
+    }),
+  );
 }
 
 /**
@@ -893,7 +1002,10 @@ export interface CertificationIssuerIdentity {
   key_history: IssuerKeyHistoryEntry[];
 }
 
-function loadIssuerKeyHistory(currentIssuer: string, currentFingerprint: string): IssuerKeyHistoryEntry[] {
+function loadIssuerKeyHistory(
+  currentIssuer: string,
+  currentFingerprint: string,
+): IssuerKeyHistoryEntry[] {
   const raw = process.env.QTRUST_VC_ISSUER_KEY_HISTORY?.trim();
   if (raw) {
     try {
@@ -905,8 +1017,11 @@ function loadIssuerKeyHistory(currentIssuer: string, currentFingerprint: string)
             typeof item.issuer === "string" &&
             typeof item.key_fingerprint === "string" &&
             typeof item.valid_from === "string" &&
-            (item.valid_until === null || typeof item.valid_until === "string") &&
-            (item.status === "active" || item.status === "retired" || item.status === "compromised"),
+            (item.valid_until === null ||
+              typeof item.valid_until === "string") &&
+            (item.status === "active" ||
+              item.status === "retired" ||
+              item.status === "compromised"),
         );
         if (validEntries.length > 0) return validEntries;
       }

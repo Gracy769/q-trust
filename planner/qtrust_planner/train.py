@@ -18,6 +18,7 @@ Usage:
     python -m qtrust_planner.train --epochs 100 --n-graphs 2000
     python -m qtrust_planner.train --loss mse
 """
+
 from __future__ import annotations
 
 import argparse
@@ -128,7 +129,9 @@ def train(
     except Exception:
         model_cfg = {"input_features": 6, "hidden_dim": 64, "embedding_dim": 32}
 
-    optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate, weight_decay=weight_decay)
+    optimizer = torch.optim.AdamW(
+        model.parameters(), lr=learning_rate, weight_decay=weight_decay
+    )
 
     order_loss_fn = nn.MSELoss()
     risk_loss_fn = nn.MSELoss()
@@ -179,7 +182,13 @@ def train(
     for epoch in range(1, epochs + 1):
         avg_order, avg_risk, avg_total = run_epoch(train_loader, train_mode=True)
 
-        val_metrics = {"exact_rank": 0.0, "top5": 0.0, "top10": 0.0, "kendall": 0.0, "node_rank": 0.0}
+        val_metrics = {
+            "exact_rank": 0.0,
+            "top5": 0.0,
+            "top10": 0.0,
+            "kendall": 0.0,
+            "node_rank": 0.0,
+        }
         val_loss = 0.0
         for graph in val_dataset:
             graph_device = graph.to(device)
@@ -213,19 +222,22 @@ def train(
     # Save the best model
     model_path_abs = os.path.abspath(model_path)
     Path(os.path.dirname(model_path_abs) or ".").mkdir(parents=True, exist_ok=True)
-    torch.save({
-        "model_state_dict": best_val["state"],
-        "model_config": model_cfg,
-        "epochs": epochs,
-        "n_graphs": n_graphs,
-        "loss": loss,
-        "seed": seed,
-        "final_loss": avg_total,
-        "best_val_loss": best_val["loss"],
-        "best_val_accuracy": best_val["metrics"]["node_rank"],
-        "final_accuracy": best_val["metrics"]["node_rank"],
-        "eval_metrics": best_val["metrics"],
-    }, model_path_abs)
+    torch.save(
+        {
+            "model_state_dict": best_val["state"],
+            "model_config": model_cfg,
+            "epochs": epochs,
+            "n_graphs": n_graphs,
+            "loss": loss,
+            "seed": seed,
+            "final_loss": avg_total,
+            "best_val_loss": best_val["loss"],
+            "best_val_accuracy": best_val["metrics"]["node_rank"],
+            "final_accuracy": best_val["metrics"]["node_rank"],
+            "eval_metrics": best_val["metrics"],
+        },
+        model_path_abs,
+    )
 
     print(f"\n✓ Model saved to {model_path_abs}")
     print(f"  Best val loss: {best_val['loss']:.4f}")
@@ -236,17 +248,26 @@ def train(
 def main() -> None:
     """CLI entry point."""
     parser = argparse.ArgumentParser(description="Train the MigrationGNN model.")
-    parser.add_argument("--epochs", type=int, default=50, help="Number of training epochs.")
-    parser.add_argument("--n-graphs", type=int, default=1000, help="Number of synthetic graphs.")
+    parser.add_argument(
+        "--epochs", type=int, default=50, help="Number of training epochs."
+    )
+    parser.add_argument(
+        "--n-graphs", type=int, default=1000, help="Number of synthetic graphs."
+    )
     parser.add_argument("--batch-size", type=int, default=32, help="Mini-batch size.")
     parser.add_argument("--lr", type=float, default=1e-3, help="Learning rate.")
-    parser.add_argument("--weight-decay", type=float, default=1e-4, help="Weight decay.")
+    parser.add_argument(
+        "--weight-decay", type=float, default=1e-4, help="Weight decay."
+    )
     parser.add_argument(
         "--model-path", type=str, default=DEFAULT_MODEL_PATH, help="Output model path."
     )
     parser.add_argument("--seed", type=int, default=42, help="RNG seed.")
     parser.add_argument(
-        "--loss", type=str, default="listmle", choices=["listmle", "mse"],
+        "--loss",
+        type=str,
+        default="listmle",
+        choices=["listmle", "mse"],
         help="Order-head loss: listmle (ranking) or mse (priority regression).",
     )
     args = parser.parse_args()

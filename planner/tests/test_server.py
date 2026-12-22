@@ -12,6 +12,7 @@ checkpoint required) and cover:
 
 Run: pytest planner/tests/test_server.py -q
 """
+
 from __future__ import annotations
 
 import os
@@ -30,18 +31,32 @@ pytest.importorskip("fastapi.testclient")
 
 MINIMAL_CBOM = {
     "components": [
-        {"name": "openssl", "version": "3.0.0", "cryptoProperties": {"algorithms": ["RSA-2048"]}},
-        {"name": "libgcrypt", "version": "1.9", "cryptoProperties": {"algorithms": ["AES-256"]}},
+        {
+            "name": "openssl",
+            "version": "3.0.0",
+            "cryptoProperties": {"algorithms": ["RSA-2048"]},
+        },
+        {
+            "name": "libgcrypt",
+            "version": "1.9",
+            "cryptoProperties": {"algorithms": ["AES-256"]},
+        },
     ],
 }
 
 
 def _make_client(**env):
     """Import server.py fresh under a controlled environment."""
-    saved = {k: os.environ.get(k) for k in (
-        "QTRUST_PLANNER_API_KEY", "NODE_ENV", "QTRUST_ENV",
-        "QTRUST_MODEL_PATH", "QTRUST_REDIS_URL",
-    )}
+    saved = {
+        k: os.environ.get(k)
+        for k in (
+            "QTRUST_PLANNER_API_KEY",
+            "NODE_ENV",
+            "QTRUST_ENV",
+            "QTRUST_MODEL_PATH",
+            "QTRUST_REDIS_URL",
+        )
+    }
     try:
         for k, v in env.items():
             if v is None:
@@ -54,6 +69,7 @@ def _make_client(**env):
                 del sys.modules[mod]
         import server as server_module  # noqa: PLC0415
         from fastapi.testclient import TestClient  # noqa: PLC0415
+
         return TestClient(server_module.app, raise_server_exceptions=False)
     finally:
         for k, v in saved.items():
@@ -145,7 +161,9 @@ def test_api_key_enforced_when_configured():
     assert res.status_code == 401
 
     # Correct key → passes auth (may still 4xx on validation, but not 401)
-    res = client.post("/plan", json=_cbom_payload(), headers={"X-Api-Key": "secret-key-1"})
+    res = client.post(
+        "/plan", json=_cbom_payload(), headers={"X-Api-Key": "secret-key-1"}
+    )
     assert res.status_code != 401
 
     # Health remains unauthenticated.
@@ -166,9 +184,16 @@ def test_plan_malformed_key_size_is_422_not_500():
     into a server error. It must be a 422 validation error.
     """
     client = _make_client()
-    res = client.post("/plan", json={
-        "cbom": {"assets": [{"asset_id": "a", "algorithm": "RSA-2048", "key_size": "abc"}]}
-    })
+    res = client.post(
+        "/plan",
+        json={
+            "cbom": {
+                "assets": [
+                    {"asset_id": "a", "algorithm": "RSA-2048", "key_size": "abc"}
+                ]
+            }
+        },
+    )
     assert res.status_code == 422
     assert "key_size" in res.json()["detail"]
 
@@ -176,9 +201,20 @@ def test_plan_malformed_key_size_is_422_not_500():
 def test_plan_malformed_key_size_is_422_on_rl_plan_too():
     """Regression: /rl/plan shared the same int() crash as /plan."""
     client = _make_client()
-    res = client.post("/rl/plan", json={
-        "cbom": {"assets": [{"asset_id": "a", "algorithm": "RSA-2048", "key_size": "not-a-number"}]}
-    })
+    res = client.post(
+        "/rl/plan",
+        json={
+            "cbom": {
+                "assets": [
+                    {
+                        "asset_id": "a",
+                        "algorithm": "RSA-2048",
+                        "key_size": "not-a-number",
+                    }
+                ]
+            }
+        },
+    )
     assert res.status_code == 422
     assert "key_size" in res.json()["detail"]
 
@@ -207,9 +243,14 @@ def test_plan_caps_assets_over_limit(monkeypatch):
     client = _make_client()
     server_module = sys.modules["server"]
     monkeypatch.setattr(server_module, "MAX_CBOM_ASSETS", 3, raising=False)
-    cbom = {"cbom": {"assets": [
-        {"asset_id": f"a{i}", "algorithm": "RSA-2048", "key_size": 2048} for i in range(4)
-    ]}}
+    cbom = {
+        "cbom": {
+            "assets": [
+                {"asset_id": f"a{i}", "algorithm": "RSA-2048", "key_size": 2048}
+                for i in range(4)
+            ]
+        }
+    }
     res = client.post("/plan", json=cbom)
     assert res.status_code == 422
     assert "caps planning at 3" in res.json()["detail"]
@@ -223,9 +264,16 @@ def test_plan_caps_assets_over_limit(monkeypatch):
 def test_plan_key_size_numeric_string_is_coerced():
     """Integer strings stay accepted (API tolerance), normalized to int."""
     client = _make_client()
-    res = client.post("/plan", json={
-        "cbom": {"assets": [{"asset_id": "a", "algorithm": "RSA-2048", "key_size": "2048"}]}
-    })
+    res = client.post(
+        "/plan",
+        json={
+            "cbom": {
+                "assets": [
+                    {"asset_id": "a", "algorithm": "RSA-2048", "key_size": "2048"}
+                ]
+            }
+        },
+    )
     assert res.status_code == 200
     order = res.json()["migration_order"]
     assert order and isinstance(order[0]["key_size"], int)
@@ -260,6 +308,7 @@ def test_docs_available_in_dev():
 # /v1/plan/objective — outcome-optimized planning (qrd-sim/1.0)
 # ---------------------------------------------------------------------------
 
+
 def test_objective_happy_path_three_lanes():
     client = _make_client()
     res = client.post("/v1/plan/objective", json=_cbom_payload())
@@ -268,9 +317,13 @@ def test_objective_happy_path_three_lanes():
     assert body["sim_spec_version"].startswith("qrd-sim/")
     assert body["n_assets"] == 2
     assert {lane["strategy"] for lane in body["plans"]} == {
-        "outcome_optimal", "smith_rule", "doctrine_formula",
+        "outcome_optimal",
+        "smith_rule",
+        "doctrine_formula",
     }
-    optimal = next(plan for plan in body["plans"] if plan["strategy"] == "outcome_optimal")
+    optimal = next(
+        plan for plan in body["plans"] if plan["strategy"] == "outcome_optimal"
+    )
     # The only exposed asset is the RSA-1024 (ML-KEM has zero exposure), so
     # the optimum is unique and the ratio must be exactly 1.
     assert optimal["qrd_ratio_vs_optimal"] == 1.0
@@ -290,14 +343,20 @@ def test_objective_empty_cbom_is_422():
 def test_objective_beam_path_completes_large_estate():
     client = _make_client()
     assets = [
-        {"id": f"a-{i}", "algorithm": "RSA-2048", "key_size": 2048,
-         "criticality": ["low", "medium", "high", "critical"][i % 4]}
+        {
+            "id": f"a-{i}",
+            "algorithm": "RSA-2048",
+            "key_size": 2048,
+            "criticality": ["low", "medium", "high", "critical"][i % 4],
+        }
         for i in range(18)
     ]
     res = client.post("/v1/plan/objective", json={"cbom": {"assets": assets}})
     assert res.status_code == 200
     body = res.json()
-    optimal = next(plan for plan in body["plans"] if plan["strategy"] == "outcome_optimal")
+    optimal = next(
+        plan for plan in body["plans"] if plan["strategy"] == "outcome_optimal"
+    )
     # Beam path (>14 assets): still a complete, feasible, ratio-honest plan.
     assert len(optimal["schedule"]) == 18
     assert optimal["qrd_ratio_vs_optimal"] >= 1.0
@@ -314,22 +373,36 @@ def test_objective_optimal_lane_carries_why_attribution():
     body = res.json()
     # The schema documents the attribution fields...
     assert set(body["why_fields"]) == {
-        "qrd_share", "smith_ratio", "unlocks", "neighbor_swap_delta_qrd",
+        "qrd_share",
+        "smith_ratio",
+        "unlocks",
+        "neighbor_swap_delta_qrd",
     }
-    optimal = next(plan for plan in body["plans"] if plan["strategy"] == "outcome_optimal")
+    optimal = next(
+        plan for plan in body["plans"] if plan["strategy"] == "outcome_optimal"
+    )
     smith = next(plan for plan in body["plans"] if plan["strategy"] == "smith_rule")
     # ...and only the optimal lane's steps carry per-asset facts.
     for step in optimal["schedule"]:
         why = step["why"]
-        assert set(why) == {"asset_idx", "qrd_share", "exposure_weight",
-                            "duration_days", "smith_ratio", "unlocks",
-                            "neighbor_swap_delta_qrd"}
+        assert set(why) == {
+            "asset_idx",
+            "qrd_share",
+            "exposure_weight",
+            "duration_days",
+            "smith_ratio",
+            "unlocks",
+            "neighbor_swap_delta_qrd",
+        }
         assert 0.0 <= why["qrd_share"] <= 1.0
         assert why["unlocks"] >= 0
-        assert why["neighbor_swap_delta_qrd"] is None or \
-            why["neighbor_swap_delta_qrd"] >= 0
+        assert (
+            why["neighbor_swap_delta_qrd"] is None
+            or why["neighbor_swap_delta_qrd"] >= 0
+        )
     for step in smith["schedule"]:
         assert "why" not in step
     # Every asset's own term is some of the objective: shares sum to 1.
-    assert sum(s["why"]["qrd_share"] for s in optimal["schedule"]) == \
-        pytest.approx(1.0, abs=1e-3)
+    assert sum(s["why"]["qrd_share"] for s in optimal["schedule"]) == pytest.approx(
+        1.0, abs=1e-3
+    )

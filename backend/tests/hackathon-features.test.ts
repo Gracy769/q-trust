@@ -56,7 +56,10 @@ describe("snippet scanner (POST /v1/scan/snippet)", () => {
       {
         code: "import hashlib; hashlib.md5(b'x')",
         filename: "a.py",
-        detector: { model_id: "KRISHNAPURI/q-trust-crypto-detector", clean_eval_f1: 0.9205 },
+        detector: {
+          model_id: "KRISHNAPURI/q-trust-crypto-detector",
+          clean_eval_f1: 0.9205,
+        },
       },
       {
         code: "import hashlib; hashlib.md5(b'x')",
@@ -66,7 +69,11 @@ describe("snippet scanner (POST /v1/scan/snippet)", () => {
       },
     ];
     for (const payload of forgedPayloads) {
-      const res = await app.inject({ method: "POST", url: "/v1/scan/snippet", payload });
+      const res = await app.inject({
+        method: "POST",
+        url: "/v1/scan/snippet",
+        payload,
+      });
       // Extra body fields are rejected or ignored — either way the response
       // identity is server-assigned and carries no model claim.
       expect([200, 400]).toContain(res.statusCode);
@@ -96,7 +103,10 @@ describe("snippet scanner (POST /v1/scan/snippet)", () => {
     expect(scanRes.statusCode).toBe(200);
     expect(scanRes.json().findings.length).toBeGreaterThanOrEqual(1);
 
-    const ledgerRes = await app.inject({ method: "GET", url: "/v1/evidence/ledger" });
+    const ledgerRes = await app.inject({
+      method: "GET",
+      url: "/v1/evidence/ledger",
+    });
     expect(ledgerRes.statusCode).toBe(200);
     expect(ledgerRes.json().valid).toBe(true);
     expect(Array.isArray(ledgerRes.json().entries)).toBe(true);
@@ -110,9 +120,27 @@ describe("objective Pareto planner (POST /v1/plan/objective)", () => {
     const plan = await planObjectiveEmbedded({
       cbom: {
         assets: [
-          { asset_id: "slow-low", algorithm: "AES-128", key_size: 128, criticality: "Low", pqc_ready: false },
-          { asset_id: "fast-crit", algorithm: "RSA-2048", key_size: 2048, criticality: "Critical", pqc_ready: false },
-          { asset_id: "med-high", algorithm: "ECDSA-P256", key_size: 256, criticality: "High", pqc_ready: false },
+          {
+            asset_id: "slow-low",
+            algorithm: "AES-128",
+            key_size: 128,
+            criticality: "Low",
+            pqc_ready: false,
+          },
+          {
+            asset_id: "fast-crit",
+            algorithm: "RSA-2048",
+            key_size: 2048,
+            criticality: "Critical",
+            pqc_ready: false,
+          },
+          {
+            asset_id: "med-high",
+            algorithm: "ECDSA-P256",
+            key_size: 256,
+            criticality: "High",
+            pqc_ready: false,
+          },
         ],
       },
       daily_rate: 1000,
@@ -120,15 +148,25 @@ describe("objective Pareto planner (POST /v1/plan/objective)", () => {
 
     expect(plan.solver).toBe("exact_subset_dp");
     expect(plan.sim_spec_version).toBe("qrd-sim/1.0");
-    const plans = plan.plans as Array<{ strategy: string; total_qrd: number; schedule: Array<{ asset_id: string; why?: unknown }> }>;
+    const plans = plan.plans as Array<{
+      strategy: string;
+      total_qrd: number;
+      schedule: Array<{ asset_id: string; why?: unknown }>;
+    }>;
     const optimal = plans.find((p) => p.strategy === "outcome_optimal")!;
     const doctrine = plans.find((p) => p.strategy === "doctrine_formula")!;
     expect(optimal.total_qrd).toBeLessThanOrEqual(doctrine.total_qrd);
     expect(optimal.schedule[0]!.why).toBeDefined();
 
-    const pareto = plan.pareto_frontier as Array<{ parallel_tracks: number; makespan_days: number; total_qrd: number }>;
+    const pareto = plan.pareto_frontier as Array<{
+      parallel_tracks: number;
+      makespan_days: number;
+      total_qrd: number;
+    }>;
     expect(pareto.length).toBe(3);
-    expect(pareto[2]!.makespan_days).toBeLessThanOrEqual(pareto[0]!.makespan_days);
+    expect(pareto[2]!.makespan_days).toBeLessThanOrEqual(
+      pareto[0]!.makespan_days,
+    );
     expect(pareto[2]!.total_qrd).toBeLessThanOrEqual(pareto[0]!.total_qrd);
   });
 
@@ -143,8 +181,20 @@ describe("objective Pareto planner (POST /v1/plan/objective)", () => {
       payload: {
         cbom: {
           assets: [
-            { asset_id: "a1", algorithm: "RSA-2048", key_size: 2048, criticality: "Critical", pqc_ready: false },
-            { asset_id: "a2", algorithm: "AES-256", key_size: 256, criticality: "Low", pqc_ready: true },
+            {
+              asset_id: "a1",
+              algorithm: "RSA-2048",
+              key_size: 2048,
+              criticality: "Critical",
+              pqc_ready: false,
+            },
+            {
+              asset_id: "a2",
+              algorithm: "AES-256",
+              key_size: 256,
+              criticality: "Low",
+              pqc_ready: true,
+            },
           ],
         },
       },
@@ -152,7 +202,10 @@ describe("objective Pareto planner (POST /v1/plan/objective)", () => {
     expect(objRes.statusCode).toBe(200);
     expect(objRes.json().qrd_optimal).toBeGreaterThan(0);
 
-    const trustRes = await app.inject({ method: "GET", url: "/v1/trust-ledger" });
+    const trustRes = await app.inject({
+      method: "GET",
+      url: "/v1/trust-ledger",
+    });
     expect(trustRes.statusCode).toBe(200);
     expect(trustRes.json().contracts.total_protocol_contracts).toBe(11);
     expect(Array.isArray(trustRes.json().policies)).toBe(true);
@@ -168,7 +221,13 @@ describe("certification TD-14 redaction & TD-16 key history / multi-anchor", () 
       org: ORG,
       asset_count: 1,
       migration_counts: { total: 1, verified: 1, unverified: 0 },
-      latest_audit: { org_address: ORG, exists: true, result: "Passed", result_code: 1, timestamp: 1_760_000_000 },
+      latest_audit: {
+        org_address: ORG,
+        exists: true,
+        result: "Passed",
+        result_code: 1,
+        timestamp: 1_760_000_000,
+      },
       source: "indexer",
     }),
     assets: async () => ({
@@ -189,9 +248,26 @@ describe("certification TD-14 redaction & TD-16 key history / multi-anchor", () 
     }),
     migrations: async () => ({ items: [], total: 0, offset: 0, limit: 200 }),
     attestations: async () => ({ items: [], total: 0, offset: 0, limit: 200 }),
-    audit: async () => ({ org_address: ORG, exists: true, result: "Passed", result_code: 1, timestamp: 1_760_000_000 }),
-    revocation: async () => ({ checked: true, root: "0x" + "11".repeat(32), configured: true }),
-    anchor: async () => ({ chain_id: 84532, chain_name: "Base Sepolia", block_number: 1, block_hash: "0x" + "22".repeat(32), block_timestamp: 1_760_000_000, anchored: true }),
+    audit: async () => ({
+      org_address: ORG,
+      exists: true,
+      result: "Passed",
+      result_code: 1,
+      timestamp: 1_760_000_000,
+    }),
+    revocation: async () => ({
+      checked: true,
+      root: "0x" + "11".repeat(32),
+      configured: true,
+    }),
+    anchor: async () => ({
+      chain_id: 84532,
+      chain_name: "Base Sepolia",
+      block_number: 1,
+      block_hash: "0x" + "22".repeat(32),
+      block_timestamp: 1_760_000_000,
+      anchored: true,
+    }),
   };
 
   it("publishes key_history and verifies against trust_anchor_dids overlap list", async () => {
@@ -200,9 +276,14 @@ describe("certification TD-14 redaction & TD-16 key history / multi-anchor", () 
     expect(id.key_history[0]?.status).toBe("active");
 
     const now = new Date("2026-10-24T12:00:00.000Z");
-    const bundle = await issueCertification({ org: ORG, policy: "default", now, redacted: true }, stubDeps);
+    const bundle = await issueCertification(
+      { org: ORG, policy: "default", now, redacted: true },
+      stubDeps,
+    );
     expect(bundle.redacted).toBe(true);
-    expect(JSON.stringify(bundle.evidence)).not.toContain("secret-host-cbom.json");
+    expect(JSON.stringify(bundle.evidence)).not.toContain(
+      "secret-host-cbom.json",
+    );
 
     const ok = await verifyCertificationBundle(bundle, {
       now: new Date("2026-10-24T13:00:00.000Z"),
@@ -215,7 +296,9 @@ describe("certification TD-14 redaction & TD-16 key history / multi-anchor", () 
       trust_anchor_dids: ["did:key:z6MkOtherKey"],
     });
     expect(rejected.valid).toBe(false);
-    expect(rejected.reasons).toContain("issuer does not match the pinned trust anchor");
+    expect(rejected.reasons).toContain(
+      "issuer does not match the pinned trust anchor",
+    );
   });
 });
 
@@ -225,13 +308,18 @@ describe("NIST PQC lab, Quantum Passport, AI Advisor, and Tx hash validation", (
     await registerReadRoutes(app);
     await app.ready();
 
-    const benchRes = await app.inject({ method: "GET", url: "/v1/pqc/benchmark" });
+    const benchRes = await app.inject({
+      method: "GET",
+      url: "/v1/pqc/benchmark",
+    });
     expect(benchRes.statusCode).toBe(200);
     const bench = benchRes.json();
     expect(bench.results).toHaveLength(9);
     const mlKem = bench.results.find((r: any) => r.algorithm === "ML-KEM-768");
     const mlDsa = bench.results.find((r: any) => r.algorithm === "ML-DSA-65");
-    const slh = bench.results.find((r: any) => r.algorithm === "SLH-DSA-SHA2-128f");
+    const slh = bench.results.find(
+      (r: any) => r.algorithm === "SLH-DSA-SHA2-128f",
+    );
     expect(mlKem?.verified).toBe(true);
     expect(mlKem?.public_key_bytes).toBe(1184);
     expect(mlDsa?.verified).toBe(true);
@@ -241,7 +329,11 @@ describe("NIST PQC lab, Quantum Passport, AI Advisor, and Tx hash validation", (
     const verifyRes = await app.inject({
       method: "POST",
       url: "/v1/pqc/verify",
-      payload: { algorithm: "ML-DSA-65", message: "defy27-test", tamperTest: true },
+      payload: {
+        algorithm: "ML-DSA-65",
+        message: "defy27-test",
+        tamperTest: true,
+      },
     });
     expect(verifyRes.statusCode).toBe(200);
     expect(verifyRes.json().authentic_verified).toBe(true);
@@ -279,7 +371,12 @@ describe("NIST PQC lab, Quantum Passport, AI Advisor, and Tx hash validation", (
         assets: [
           { asset_id: "a1", algorithm: "ECDSA-secp256k1", pqc_ready: false },
           { asset_id: "a2", algorithm: "RSA-2048", pqc_ready: false },
-          { asset_id: "a3", algorithm: "ML-DSA-65", pqc_ready: true, verified_migration: true },
+          {
+            asset_id: "a3",
+            algorithm: "ML-DSA-65",
+            pqc_ready: true,
+            verified_migration: true,
+          },
         ],
       },
     });
@@ -295,8 +392,18 @@ describe("NIST PQC lab, Quantum Passport, AI Advisor, and Tx hash validation", (
       url: "/v1/advise",
       payload: {
         assets: [
-          { asset_id: "signer", algorithm: "ECDSA-secp256k1", criticality: "Critical", pqc_ready: false },
-          { asset_id: "tls", algorithm: "RSA-2048", criticality: "High", pqc_ready: false },
+          {
+            asset_id: "signer",
+            algorithm: "ECDSA-secp256k1",
+            criticality: "Critical",
+            pqc_ready: false,
+          },
+          {
+            asset_id: "tls",
+            algorithm: "RSA-2048",
+            criticality: "High",
+            pqc_ready: false,
+          },
         ],
       },
     });

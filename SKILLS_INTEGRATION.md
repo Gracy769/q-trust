@@ -18,40 +18,40 @@ cp -r .agents/skills/* .workbuddy-ai/skills/      # bridge into WorkBuddy
 
 ### Design / frontend (13)
 
-| Skill | Source | Contributes to Q-Trust | Applied |
-|---|---|---|---|
-| **impeccable** | `pbakaus/impeccable` (user-level) | 30-reference design toolkit: audit, critique, harden, optimize, polish, a11y, motion, typography, color | Design review of `/scanner`, `/research`, `/compare` |
-| **design-taste-frontend** | `Leonxlnx/taste-skill` | Anti-slop art direction from 247 gallery sites; real-browser inspector; look-and-fix loop | Section composition + house-style check on marketing pages |
-| **hallmark** | `nutlope/hallmark` | 16-rule "Floor" (token-only colour, no `transition: all`, no `100vw`, focus-visible, reduced-motion, no invented metrics) + `sloplint.mjs` | **Ran `sloplint` on `frontend/src` → 214 → 194 fails**; fixed gate 33 |
-| **emil-design-eng** | `emilkowalski/skills` | Design-engineering craft bar (spacing, states, micro-interaction) | Motion/state review of interactive panels |
-| **mobile-native** | `emilkowalski/skills` | The CSS/meta fixes that make a web app feel native (sticky hover, 100vh, tap highlight, safe-area) | Mobile pass on `/scanner`, bottom nav |
-| **animate** / **animation-performance** / **animation-vocabulary** | `emilkowalski/skills` | Motion vocabulary + perf (transform/opacity only) | Motion audit of the scanner + demo |
-| **find-animation-opportunities** | `emilkowalski/skills` | Proposes where motion adds meaning (read-only) | Candidate list for `/research` + `/compare` |
-| **improve-animations** / **review-animations** | `emilkowalski/skills` | Prioritized motion audit + review against a craft bar | Review of existing transitions |
-| **apple-design** | `emilkowalski/skills` | Apple HIG patterns for polish/consistency | Reference for control states |
-| **break-ui** | `emilkowalski/skills` | Stress-test layouts at breakpoints | Responsive stress test |
-| **ask-sonner** | `emilkowalski/skills` | Toast/notification patterns | Toast UX review |
-| **prototype** / **pick-ui-library** | `emilkowalski/skills` | Multi-variant UI prototypes; library selection | Component-choice reference |
+| Skill                                                              | Source                            | Contributes to Q-Trust                                                                                                                     | Applied                                                               |
+| ------------------------------------------------------------------ | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| **impeccable**                                                     | `pbakaus/impeccable` (user-level) | 30-reference design toolkit: audit, critique, harden, optimize, polish, a11y, motion, typography, color                                    | Design review of `/scanner`, `/research`, `/compare`                  |
+| **design-taste-frontend**                                          | `Leonxlnx/taste-skill`            | Anti-slop art direction from 247 gallery sites; real-browser inspector; look-and-fix loop                                                  | Section composition + house-style check on marketing pages            |
+| **hallmark**                                                       | `nutlope/hallmark`                | 16-rule "Floor" (token-only colour, no `transition: all`, no `100vw`, focus-visible, reduced-motion, no invented metrics) + `sloplint.mjs` | **Ran `sloplint` on `frontend/src` → 214 → 194 fails**; fixed gate 33 |
+| **emil-design-eng**                                                | `emilkowalski/skills`             | Design-engineering craft bar (spacing, states, micro-interaction)                                                                          | Motion/state review of interactive panels                             |
+| **mobile-native**                                                  | `emilkowalski/skills`             | The CSS/meta fixes that make a web app feel native (sticky hover, 100vh, tap highlight, safe-area)                                         | Mobile pass on `/scanner`, bottom nav                                 |
+| **animate** / **animation-performance** / **animation-vocabulary** | `emilkowalski/skills`             | Motion vocabulary + perf (transform/opacity only)                                                                                          | Motion audit of the scanner + demo                                    |
+| **find-animation-opportunities**                                   | `emilkowalski/skills`             | Proposes where motion adds meaning (read-only)                                                                                             | Candidate list for `/research` + `/compare`                           |
+| **improve-animations** / **review-animations**                     | `emilkowalski/skills`             | Prioritized motion audit + review against a craft bar                                                                                      | Review of existing transitions                                        |
+| **apple-design**                                                   | `emilkowalski/skills`             | Apple HIG patterns for polish/consistency                                                                                                  | Reference for control states                                          |
+| **break-ui**                                                       | `emilkowalski/skills`             | Stress-test layouts at breakpoints                                                                                                         | Responsive stress test                                                |
+| **ask-sonner**                                                     | `emilkowalski/skills`             | Toast/notification patterns                                                                                                                | Toast UX review                                                       |
+| **prototype** / **pick-ui-library**                                | `emilkowalski/skills`             | Multi-variant UI prototypes; library selection                                                                                             | Component-choice reference                                            |
 
 ### Security / testing / stack (8)
 
-| Skill | Source | Contributes to Q-Trust | Applied |
-|---|---|---|---|
-| **solidity-security** | `wshobson/agents` | Solidity threat model: reentrancy, upgrade safety, access control, oracle/price, signature replay | **SEC-04/SEC-05** recommendations (slither/echidna, storage-layout diff) |
-| **property-based-testing** | `trailofbits/skills` | Hypothesis/property methodology from Trail of Bits | **QUAL-02**: deepen inspector evidence-chain + parser tests |
-| **vercel-react-best-practices** | `vercel-labs/agent-skills` | React 19 / Next.js 15 patterns (server/client split, memo, streaming, data fetching) | **QUAL-01/PERF**: `any` cleanup, `scanner-dashboard` split guidance |
-| **supabase-postgres-best-practices** | `supabase/agent-skills` | Postgres schema/index/query patterns, RLS, connection pooling | **ARCH-03**: indexer leader-election + idempotent upserts |
-| **impeccable** (also design) | — | — | — |
+| Skill                                | Source                     | Contributes to Q-Trust                                                                            | Applied                                                                  |
+| ------------------------------------ | -------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| **solidity-security**                | `wshobson/agents`          | Solidity threat model: reentrancy, upgrade safety, access control, oracle/price, signature replay | **SEC-04/SEC-05** recommendations (slither/echidna, storage-layout diff) |
+| **property-based-testing**           | `trailofbits/skills`       | Hypothesis/property methodology from Trail of Bits                                                | **QUAL-02**: deepen inspector evidence-chain + parser tests              |
+| **vercel-react-best-practices**      | `vercel-labs/agent-skills` | React 19 / Next.js 15 patterns (server/client split, memo, streaming, data fetching)              | **QUAL-01/PERF**: `any` cleanup, `scanner-dashboard` split guidance      |
+| **supabase-postgres-best-practices** | `supabase/agent-skills`    | Postgres schema/index/query patterns, RLS, connection pooling                                     | **ARCH-03**: indexer leader-election + idempotent upserts                |
+| **impeccable** (also design)         | —                          | —                                                                                                 | —                                                                        |
 
 > Count: 13 design + 8 stack = 21 entries (impeccable counted once in design).
 
 ## Where each audit's output lives
 
-| Artifact | Produced by | Content |
-|---|---|---|
-| `.hallmark/sloplint.json` | `hallmark/scripts/sloplint.mjs` | Full 194-finding Floor audit (gate, file, line, evidence, fix) |
-| `.hallmark/token-baseline.json` | `scripts/lint_tokens.mjs` | Raw-palette ratchet baseline (847) |
-| `COMPREHENSIVE_ANALYSIS_AND_ROADMAP.md` | synthesis | All findings mapped to severity/priority/effort/timeline |
+| Artifact                                | Produced by                     | Content                                                        |
+| --------------------------------------- | ------------------------------- | -------------------------------------------------------------- |
+| `.hallmark/sloplint.json`               | `hallmark/scripts/sloplint.mjs` | Full 194-finding Floor audit (gate, file, line, evidence, fix) |
+| `.hallmark/token-baseline.json`         | `scripts/lint_tokens.mjs`       | Raw-palette ratchet baseline (847)                             |
+| `COMPREHENSIVE_ANALYSIS_AND_ROADMAP.md` | synthesis                       | All findings mapped to severity/priority/effort/timeline       |
 
 ## What was actually changed this pass (skill-driven)
 

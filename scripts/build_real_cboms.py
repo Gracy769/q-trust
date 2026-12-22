@@ -25,6 +25,7 @@ Usage:
     python scripts/build_real_cboms.py --scan path.json   # explicit scan file
     python scripts/build_real_cboms.py --hosts-per-cbom 8 --seed 7
 """
+
 from __future__ import annotations
 
 import argparse
@@ -41,36 +42,193 @@ OUT_DIR = REPO_ROOT / "planner" / "data" / "real_cboms"
 # Industry classification — deterministic keyword rules over the hostname.
 # Order matters: first match wins (finance beats tech for bank domains, etc.).
 _INDUSTRY_RULES: list[tuple[str, tuple[str, ...]]] = [
-    ("finance", ("bank", "paypal", "stripe", "squareup", "visa", "mastercard",
-                 "chase", "wellsfargo", "hsbc", "jpmorgan", "goldmansachs",
-                 "bloomberg", "capitalone", "amex", "americanexpress", "citi",
-                 "barclays", "ubs", "reuters")),
-    ("gov_edu", (".gov", ".edu", ".ac.uk", ".ac.at", "nist.gov", "cisa.gov",
-                 "fbi.gov", "whitehouse.gov", "state.gov", "who.int", "un.org",
-                 "esa.int", "cern.ch", "mit.edu", "stanford.edu", "harvard.edu",
-                 "ox.ac.uk", "cam.ac.uk", "ethz.ch", "tum.de", "berkeley.edu",
-                 "parliament", "europa.eu")),
-    ("media", ("nytimes", "cnn", "bbc", "guardian", "economist", "forbes",
-               "wsj", "ft.com", "reuters", "npr", "bloomberg", "theguardian",
-               "washingtonpost", "theverge", "techcrunch")),
-    ("security", ("1password", "lastpass", "bitwarden", "dashlane", "nordvpn",
-                  "expressvpn", "proton", "tutanota", "signal", "sentry",
-                  "splunk", "datadog", "cloudflare", "akamai", "fastly",
-                  "imperva", "auth0", "okta", "duo", "cyberark", "crowdstrike")),
-    ("infra", ("aws", "azure", "gcp", "cloud.google", "oracle", "ibm", "intel",
-               "amd", "nvidia", "samsung", "hashicorp", "mongodb", "postgres",
-               "mysql", "redis", "elastic", "docker", "kubernetes", "github",
-               "gitlab", "bitbucket", "vercel", "netlify", "digitalocean",
-               "heroku", "cloudflare-nginx", "akamai")),
-    ("tech", ("google", "youtube", "microsoft", "apple", "amazon", "meta",
-              "facebook", "netflix", "openai", "anthropic", "linkedin", "x.com",
-              "twitter", "reddit", "medium", "quora", "spotify", "soundcloud",
-              "dropbox", "box", "salesforce", "workday", "sap", "adobe",
-              "autodesk", "figma", "canva", "notion", "slack", "zoom", "webex",
-              "discord", "telegram", "duckduckgo", "brave", "mozilla", "apache",
-              "kernel.org", "debian", "ubuntu", "archlinux", "fedora", "redhat",
-              "suse", "python.org", "pypi.org", "npmjs", "crates.io", "golang",
-              "nodejs.org", "java.com", "rust-lang")),
+    (
+        "finance",
+        (
+            "bank",
+            "paypal",
+            "stripe",
+            "squareup",
+            "visa",
+            "mastercard",
+            "chase",
+            "wellsfargo",
+            "hsbc",
+            "jpmorgan",
+            "goldmansachs",
+            "bloomberg",
+            "capitalone",
+            "amex",
+            "americanexpress",
+            "citi",
+            "barclays",
+            "ubs",
+            "reuters",
+        ),
+    ),
+    (
+        "gov_edu",
+        (
+            ".gov",
+            ".edu",
+            ".ac.uk",
+            ".ac.at",
+            "nist.gov",
+            "cisa.gov",
+            "fbi.gov",
+            "whitehouse.gov",
+            "state.gov",
+            "who.int",
+            "un.org",
+            "esa.int",
+            "cern.ch",
+            "mit.edu",
+            "stanford.edu",
+            "harvard.edu",
+            "ox.ac.uk",
+            "cam.ac.uk",
+            "ethz.ch",
+            "tum.de",
+            "berkeley.edu",
+            "parliament",
+            "europa.eu",
+        ),
+    ),
+    (
+        "media",
+        (
+            "nytimes",
+            "cnn",
+            "bbc",
+            "guardian",
+            "economist",
+            "forbes",
+            "wsj",
+            "ft.com",
+            "reuters",
+            "npr",
+            "bloomberg",
+            "theguardian",
+            "washingtonpost",
+            "theverge",
+            "techcrunch",
+        ),
+    ),
+    (
+        "security",
+        (
+            "1password",
+            "lastpass",
+            "bitwarden",
+            "dashlane",
+            "nordvpn",
+            "expressvpn",
+            "proton",
+            "tutanota",
+            "signal",
+            "sentry",
+            "splunk",
+            "datadog",
+            "cloudflare",
+            "akamai",
+            "fastly",
+            "imperva",
+            "auth0",
+            "okta",
+            "duo",
+            "cyberark",
+            "crowdstrike",
+        ),
+    ),
+    (
+        "infra",
+        (
+            "aws",
+            "azure",
+            "gcp",
+            "cloud.google",
+            "oracle",
+            "ibm",
+            "intel",
+            "amd",
+            "nvidia",
+            "samsung",
+            "hashicorp",
+            "mongodb",
+            "postgres",
+            "mysql",
+            "redis",
+            "elastic",
+            "docker",
+            "kubernetes",
+            "github",
+            "gitlab",
+            "bitbucket",
+            "vercel",
+            "netlify",
+            "digitalocean",
+            "heroku",
+            "cloudflare-nginx",
+            "akamai",
+        ),
+    ),
+    (
+        "tech",
+        (
+            "google",
+            "youtube",
+            "microsoft",
+            "apple",
+            "amazon",
+            "meta",
+            "facebook",
+            "netflix",
+            "openai",
+            "anthropic",
+            "linkedin",
+            "x.com",
+            "twitter",
+            "reddit",
+            "medium",
+            "quora",
+            "spotify",
+            "soundcloud",
+            "dropbox",
+            "box",
+            "salesforce",
+            "workday",
+            "sap",
+            "adobe",
+            "autodesk",
+            "figma",
+            "canva",
+            "notion",
+            "slack",
+            "zoom",
+            "webex",
+            "discord",
+            "telegram",
+            "duckduckgo",
+            "brave",
+            "mozilla",
+            "apache",
+            "kernel.org",
+            "debian",
+            "ubuntu",
+            "archlinux",
+            "fedora",
+            "redhat",
+            "suse",
+            "python.org",
+            "pypi.org",
+            "npmjs",
+            "crates.io",
+            "golang",
+            "nodejs.org",
+            "java.com",
+            "rust-lang",
+        ),
+    ),
 ]
 
 
@@ -135,7 +293,7 @@ def build_cboms(
     for industry in sorted(industry_groups):
         hosts = industry_groups[industry]
         for start in range(0, len(hosts), hosts_per_cbom):
-            chunk = hosts[start:start + hosts_per_cbom]
+            chunk = hosts[start : start + hosts_per_cbom]
             assets: list[dict] = []
             for host in chunk:
                 assets.extend(_normalize_algorithm(a) for a in by_host[host])
@@ -147,22 +305,24 @@ def build_cboms(
                     cboms[-1]["_hosts"].sort()
                 continue
             target = f"acme-{industry.replace('_', '-')}.example"
-            cboms.append({
-                "schema_version": "qtrust.cbom.v1",
-                "target": target,
-                "industry": industry,
-                "assets": assets,
-                "_hosts": sorted(chunk),
-                "_provenance": {
-                    "scan": scan_path.name,
-                    "scan_timestamp": scan.get("scan_timestamp"),
-                    "n_findings": len(findings),
-                    "builder": "scripts/build_real_cboms.py",
-                    "builder_version": "1.0.0",
-                    "seed": seed,
-                    "hosts_per_cbom": hosts_per_cbom,
-                },
-            })
+            cboms.append(
+                {
+                    "schema_version": "qtrust.cbom.v1",
+                    "target": target,
+                    "industry": industry,
+                    "assets": assets,
+                    "_hosts": sorted(chunk),
+                    "_provenance": {
+                        "scan": scan_path.name,
+                        "scan_timestamp": scan.get("scan_timestamp"),
+                        "n_findings": len(findings),
+                        "builder": "scripts/build_real_cboms.py",
+                        "builder_version": "1.0.0",
+                        "seed": seed,
+                        "hosts_per_cbom": hosts_per_cbom,
+                    },
+                }
+            )
 
     return cboms
 
@@ -195,19 +355,28 @@ def main() -> None:
         path = args.out / f"real_{industry}_{idx}.json"
         # Verify host-disjointness as we write.
         for h in cbom["_hosts"]:
-            assert h not in hosts_seen, f"host {h} appears in two CBOMs — corpus not disjoint"
+            assert (
+                h not in hosts_seen
+            ), f"host {h} appears in two CBOMs — corpus not disjoint"
             hosts_seen.add(h)
-        path.write_text(json.dumps({k: v for k, v in cbom.items() if not k.startswith("_")},
-                                   indent=1) + "\n")
+        path.write_text(
+            json.dumps(
+                {k: v for k, v in cbom.items() if not k.startswith("_")}, indent=1
+            )
+            + "\n"
+        )
 
     # Sanity report
     n_assets = sum(len(c["assets"]) for c in cboms)
     print(f"Wrote {len(cboms)} CBOMs to {args.out}")
     print(f"  hosts: {len(hosts_seen)} (unique, disjoint) | assets: {n_assets}")
     from collections import Counter
+
     print(f"  industries: {dict(Counter(c['industry'] for c in cboms))}")
     sizes = [len(c["assets"]) for c in cboms]
-    print(f"  assets/CBOM: min={min(sizes)} max={max(sizes)} mean={sum(sizes)/len(sizes):.1f}")
+    print(
+        f"  assets/CBOM: min={min(sizes)} max={max(sizes)} mean={sum(sizes)/len(sizes):.1f}"
+    )
     print("  Provenance recorded per CBOM (scan timestamp, seed, builder).")
 
 

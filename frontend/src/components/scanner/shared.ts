@@ -73,7 +73,11 @@ export interface SnippetDetectorIdentity {
   schema_version: 1;
   engine_id: "qtrust-pattern-ast-v1";
   engine_type: "pattern";
-  inference: { ran: false; location: "backend"; method: "regex_pattern_matching" };
+  inference: {
+    ran: false;
+    location: "backend";
+    method: "regex_pattern_matching";
+  };
   model: null;
 }
 
@@ -163,7 +167,15 @@ export interface EvidenceVerifyResult {
 /*  Tab configuration                                                          */
 /* -------------------------------------------------------------------------- */
 
-export type TabId = "scan" | "risk" | "compliance" | "roadmap" | "evidence" | "sidechannel" | "planner" | "lab";
+export type TabId =
+  | "scan"
+  | "risk"
+  | "compliance"
+  | "roadmap"
+  | "evidence"
+  | "sidechannel"
+  | "planner"
+  | "lab";
 
 type TabIcon = ComponentType<SVGProps<SVGSVGElement>>;
 
@@ -329,14 +341,21 @@ export function downloadBlob(content: string, filename: string, mime: string) {
 }
 
 export function safeName(input: string): string {
-  return input.replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "scan";
+  return (
+    input.replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "scan"
+  );
 }
 
 export async function sha256Hex(input: string): Promise<string> {
   if (typeof crypto === "undefined" || !crypto.subtle) {
-    throw new Error("Web Crypto is unavailable in this context — cannot hash scan evidence.");
+    throw new Error(
+      "Web Crypto is unavailable in this context — cannot hash scan evidence.",
+    );
   }
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(input));
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(input),
+  );
   return Array.from(new Uint8Array(digest))
     .map((b) => b.toString(16).padStart(2, "0"))
     .join("");
@@ -392,14 +411,21 @@ function describeFinding(finding: ScanFinding): string {
  * /v1/risk/score and /v1/compliance/evaluate, which read `algorithm`,
  * `key_size` and `first_seen` directly.
  */
-export function normalizeFinding(finding: ScanFinding, root: string): ScanFinding {
+export function normalizeFinding(
+  finding: ScanFinding,
+  root: string,
+): ScanFinding {
   const file = finding.file ?? finding.host ?? "";
   return {
     ...finding,
     type: finding.type ?? finding.asset_type,
     file: relativeToRoot(file, root),
     line: finding.line ?? firstReportedLine(finding),
-    severity: (finding.severity ?? finding.criticality ?? "unknown").toLowerCase(),
+    severity: (
+      finding.severity ??
+      finding.criticality ??
+      "unknown"
+    ).toLowerCase(),
     message: finding.message ?? describeFinding(finding),
   };
 }
@@ -455,9 +481,18 @@ export function buildCbom(result: ScanResult): Record<string, unknown> {
     serialNumber: `urn:uuid:${crypto.randomUUID()}`,
     metadata: {
       timestamp: new Date().toISOString(),
-      tools: [{ vendor: "Q-Trust", name: "Q-Trust Scanner Dashboard", version: "1.0" }],
+      tools: [
+        {
+          vendor: "Q-Trust",
+          name: "Q-Trust Scanner Dashboard",
+          version: "1.0",
+        },
+      ],
       properties: [
-        { name: "qtrust:generatedBy", value: "client-side export from scan findings" },
+        {
+          name: "qtrust:generatedBy",
+          value: "client-side export from scan findings",
+        },
         { name: "qtrust:scanTarget", value: result.target },
         { name: "qtrust:scanTimestamp", value: result.timestamp },
       ],
@@ -468,7 +503,9 @@ export function buildCbom(result: ScanResult): Record<string, unknown> {
       name: f.algorithm,
       properties: [
         ...(f.file ? [{ name: "qtrust:file", value: f.file }] : []),
-        ...(f.line !== undefined ? [{ name: "qtrust:line", value: String(f.line) }] : []),
+        ...(f.line !== undefined
+          ? [{ name: "qtrust:line", value: String(f.line) }]
+          : []),
         ...(f.severity ? [{ name: "qtrust:severity", value: f.severity }] : []),
         ...(f.message ? [{ name: "qtrust:message", value: f.message }] : []),
       ],
@@ -486,7 +523,9 @@ export function buildSarif(result: ScanResult): Record<string, unknown> {
           driver: {
             name: "Q-Trust PQC Scanner",
             version: "1.0",
-            properties: { generatedBy: "client-side export from scan findings" },
+            properties: {
+              generatedBy: "client-side export from scan findings",
+            },
           },
         },
         invocations: [{ endTimeUtc: new Date().toISOString() }],
@@ -503,7 +542,9 @@ export function buildSarif(result: ScanResult): Record<string, unknown> {
             {
               physicalLocation: {
                 artifactLocation: { uri: f.file },
-                ...(f.line !== undefined ? { region: { startLine: f.line } } : {}),
+                ...(f.line !== undefined
+                  ? { region: { startLine: f.line } }
+                  : {}),
               },
             },
           ],
@@ -526,7 +567,10 @@ export function buildOscalAssessmentResults(
 ): Record<string, unknown> {
   const now = new Date().toISOString();
   const reportByKey = new Map(
-    (compliance?.results ?? []).map((r) => [`${r.file}:${r.line ?? ""}:${r.algorithm}`, r]),
+    (compliance?.results ?? []).map((r) => [
+      `${r.file}:${r.line ?? ""}:${r.algorithm}`,
+      r,
+    ]),
   );
 
   return {
@@ -540,7 +584,10 @@ export function buildOscalAssessmentResults(
         props: [
           { name: "qtrust-scan-target", value: result.target },
           { name: "qtrust-scan-type", value: result.scanType },
-          { name: "qtrust-framework", value: compliance?.framework ?? "NIST-SP-800-131A / CNSA-2.0" },
+          {
+            name: "qtrust-framework",
+            value: compliance?.framework ?? "NIST-SP-800-131A / CNSA-2.0",
+          },
         ],
       },
       "import-ap": {
@@ -567,23 +614,31 @@ export function buildOscalAssessmentResults(
           observations: result.findings.map((f) => ({
             uuid: crypto.randomUUID(),
             title: `${f.algorithm} detected in ${f.file}`,
-            description: f.message ?? `${f.algorithm} cryptographic primitive usage`,
+            description:
+              f.message ?? `${f.algorithm} cryptographic primitive usage`,
             methods: ["EXAMINE", "TEST"],
             types: ["finding"],
             collected: result.timestamp,
             props: [
               { name: "algorithm", value: f.algorithm },
               { name: "severity", value: f.severity ?? "unknown" },
-              { name: "location", value: f.line !== undefined ? `${f.file}:${f.line}` : f.file },
+              {
+                name: "location",
+                value: f.line !== undefined ? `${f.file}:${f.line}` : f.file,
+              },
             ],
           })),
           findings: result.findings.map((f) => {
-            const matched = reportByKey.get(`${f.file}:${f.line ?? ""}:${f.algorithm}`);
+            const matched = reportByKey.get(
+              `${f.file}:${f.line ?? ""}:${f.algorithm}`,
+            );
             const compliant = matched?.compliance?.compliant;
             const satisfied =
               compliant !== undefined
                 ? compliant
-                : f.severity === "low" || f.severity === "info" || f.key_type === "pqc";
+                : f.severity === "low" ||
+                  f.severity === "info" ||
+                  f.key_type === "pqc";
             return {
               uuid: crypto.randomUUID(),
               title: `${f.algorithm} (${f.file}${f.line !== undefined ? `:${f.line}` : ""})`,

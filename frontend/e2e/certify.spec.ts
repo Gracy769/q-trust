@@ -20,23 +20,39 @@ const VALID_RESULT = {
   caveats: [],
   valid_until: "2026-11-23T12:00:00.000Z",
   expired: false,
-  checked: { structure: true, digest: true, merkle: true, signature: true, validity: true },
+  checked: {
+    structure: true,
+    digest: true,
+    merkle: true,
+    signature: true,
+    validity: true,
+  },
   chain_anchor: "skipped",
   timestamp: "2026-10-25T00:00:00.000Z",
 };
 
 test.describe("/certify", () => {
-  test("verifies a pasted bundle and reports every passing check", async ({ page }) => {
+  test("verifies a pasted bundle and reports every passing check", async ({
+    page,
+  }) => {
     let sent: unknown = null;
     await page.route(VERIFY_ROUTE, async (route) => {
       sent = route.request().postDataJSON();
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(VALID_RESULT) });
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(VALID_RESULT),
+      });
     });
 
     await page.goto("/certify");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Verify a certification bundle");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(
+      "Verify a certification bundle",
+    );
 
-    await page.getByLabel("Bundle JSON").fill(JSON.stringify({ schema: "qtrust.certification.v1" }));
+    await page
+      .getByLabel("Bundle JSON")
+      .fill(JSON.stringify({ schema: "qtrust.certification.v1" }));
     await page.getByLabel(/Pinned issuer DID/).fill("did:key:z6MkExpected");
     await page.getByRole("button", { name: "Verify bundle" }).click();
 
@@ -44,12 +60,16 @@ test.describe("/certify", () => {
     await expect(page.getByText("Valid", { exact: true })).toBeVisible();
     await expect(page.getByText("Passed", { exact: true })).toHaveCount(5);
     await expect(page.getByText("Evidence Merkle root")).toBeVisible();
-    await expect(page.getByText("Not requested — offline verification only")).toBeVisible();
+    await expect(
+      page.getByText("Not requested — offline verification only"),
+    ).toBeVisible();
 
     // The server component reads /v1/certify/issuer to suggest a pin. No backend
     // runs in this harness, so the suggestion must be absent and manual pinning
     // must still work — a missing public lookup may not disable the verifier.
-    await expect(page.getByRole("button", { name: "Use as pinned issuer" })).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Use as pinned issuer" }),
+    ).toHaveCount(0);
     expect(sent).toEqual({
       bundle: { schema: "qtrust.certification.v1" },
       check_chain: false,
@@ -57,7 +77,9 @@ test.describe("/certify", () => {
     });
   });
 
-  test("shows the verifier's reasons and does not claim validity", async ({ page }) => {
+  test("shows the verifier's reasons and does not claim validity", async ({
+    page,
+  }) => {
     await page.route(VERIFY_ROUTE, async (route) => {
       await route.fulfill({
         status: 200,
@@ -72,12 +94,16 @@ test.describe("/certify", () => {
     });
 
     await page.goto("/certify");
-    await page.getByLabel("Bundle JSON").fill('{"schema":"qtrust.certification.v1"}');
+    await page
+      .getByLabel("Bundle JSON")
+      .fill('{"schema":"qtrust.certification.v1"}');
     await page.getByRole("button", { name: "Verify bundle" }).click();
 
     await expect(page.getByText("Not valid", { exact: true })).toBeVisible();
     await expect(page.getByText("Why this failed")).toBeVisible();
-    await expect(page.getByText("evidence digest mismatch at leaf 2")).toBeVisible();
+    await expect(
+      page.getByText("evidence digest mismatch at leaf 2"),
+    ).toBeVisible();
     await expect(page.getByText("Failed", { exact: true })).toHaveCount(1);
   });
 
@@ -85,14 +111,20 @@ test.describe("/certify", () => {
     let requested = false;
     await page.route(VERIFY_ROUTE, async (route) => {
       requested = true;
-      await route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: "{}",
+      });
     });
 
     await page.goto("/certify");
     await page.getByLabel("Bundle JSON").fill("{ not json");
     await page.getByRole("button", { name: "Verify bundle" }).click();
 
-    await expect(page.locator("p[role='alert']")).toContainText("not valid JSON");
+    await expect(page.locator("p[role='alert']")).toContainText(
+      "not valid JSON",
+    );
     expect(requested).toBe(false);
   });
 });

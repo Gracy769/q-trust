@@ -10,13 +10,13 @@ hide:
 
 - :material-shield-lock: **On-chain coordination for the post-quantum migration**
 
-    ---
+  ***
 
-    Scan → Risk → Compliance → Plan → Attest → Verify on **Base L2**. CBOM 1.7, SARIF 2.1, GNN/RL planning, EIP-712 gasless relay, W3C Verifiable Credentials — audited, 213 Foundry tests, τ 0.975 (synthetic-scale, held-out).
+  Scan → Risk → Compliance → Plan → Attest → Verify on **Base L2**. CBOM 1.7, SARIF 2.1, GNN/RL planning, EIP-712 gasless relay, W3C Verifiable Credentials — audited, 213 Foundry tests, τ 0.975 (synthetic-scale, held-out).
 
-    :material-rocket-launch: [Quickstart](#quickstart){ .md-button .md-button--primary }
-    :material-api: [API Reference](api.md){ .md-button }
-    :material-file-document: [Whitepaper](WHITEPAPER.md){ .md-button }
+  :material-rocket-launch: [Quickstart](#quickstart){ .md-button .md-button--primary }
+  :material-api: [API Reference](api.md){ .md-button }
+  :material-file-document: [Whitepaper](WHITEPAPER.md){ .md-button }
 
 </div>
 
@@ -28,21 +28,21 @@ hide:
 
 ## Where to go next — routing by intent
 
-| I want to… | Go to | What you get |
-|---|---|---|
-| Scan code or a TLS endpoint | [Guides: Scan your first CBOM](guides/scan-first-cbom.md) | 60-second CLI → CycloneDX 1.7 + SARIF |
-| Deploy contracts to testnet | [Guides: Deploy to Base Sepolia](guides/deploy-base-sepolia.md) | Forge deploy + Basescan verify + compose up |
-| Use the SDK in CI | [Guides: Integrate the SDK](guides/integrate-sdk.md) | hash_cbom → IPFS → EIP-712 gasless relay |
-| Run the full stack locally | [Guides: Operate the stack](guides/operate-stack.md) | Docker compose + Prometheus/Grafana + runbooks |
-| Understand the protocol | [Whitepaper](WHITEPAPER.md) | Threat model, GNN planner, on-chain design |
-| See measured performance | [Performance](PERFORMANCE.md) + [_data/metrics.json](_data/metrics.json) | k6 147.8 rps, τ 0.975 (synthetic-scale, held-out), GPU latencies |
-| Evaluate for production | [Architecture](ARCHITECTURE.md) + [Reality check in README](https://github.com/humoge7502/q-trust#-reality-check) | Honest limits: no audit, no public deploy, relayer trust |
-| Developer's roadmap + critical analysis | [Strategic Analysis](STRATEGIC_ANALYSIS.md) | How to take Q-Trust further: audit-first, trust decentralization, real-data moat |
-| Nine specialist sub-audits | [Specialist Audit](SPECIALIST_AUDIT.md) | Per-category reviews: contracts · backend · frontend · ML · SDK · DevOps · compliance · data · competitive |
-| Design vision (images) | [docs/design/](https://github.com/humoge7502/q-trust/tree/main/docs/design) | Target architecture · Control Center · verification portal · PQC Passport · competitive positioning · roadmap |
-| Verify an attestation | `GET /v/{assetId}` or `GET /v1/assets/{id}/verify` | On-chain existence, active, org_did |
+| I want to…                              | Go to                                                                                                             | What you get                                                                                                  |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Scan code or a TLS endpoint             | [Guides: Scan your first CBOM](guides/scan-first-cbom.md)                                                         | 60-second CLI → CycloneDX 1.7 + SARIF                                                                         |
+| Deploy contracts to testnet             | [Guides: Deploy to Base Sepolia](guides/deploy-base-sepolia.md)                                                   | Forge deploy + Basescan verify + compose up                                                                   |
+| Use the SDK in CI                       | [Guides: Integrate the SDK](guides/integrate-sdk.md)                                                              | hash_cbom → IPFS → EIP-712 gasless relay                                                                      |
+| Run the full stack locally              | [Guides: Operate the stack](guides/operate-stack.md)                                                              | Docker compose + Prometheus/Grafana + runbooks                                                                |
+| Understand the protocol                 | [Whitepaper](WHITEPAPER.md)                                                                                       | Threat model, GNN planner, on-chain design                                                                    |
+| See measured performance                | [Performance](PERFORMANCE.md) + [_data/metrics.json](_data/metrics.json)                                          | k6 147.8 rps, τ 0.975 (synthetic-scale, held-out), GPU latencies                                              |
+| Evaluate for production                 | [Architecture](ARCHITECTURE.md) + [Reality check in README](https://github.com/humoge7502/q-trust#-reality-check) | Honest limits: no audit, no public deploy, relayer trust                                                      |
+| Developer's roadmap + critical analysis | [Strategic Analysis](STRATEGIC_ANALYSIS.md)                                                                       | How to take Q-Trust further: audit-first, trust decentralization, real-data moat                              |
+| Nine specialist sub-audits              | [Specialist Audit](SPECIALIST_AUDIT.md)                                                                           | Per-category reviews: contracts · backend · frontend · ML · SDK · DevOps · compliance · data · competitive    |
+| Design vision (images)                  | [docs/design/](https://github.com/humoge7502/q-trust/tree/main/docs/design)                                       | Target architecture · Control Center · verification portal · PQC Passport · competitive positioning · roadmap |
+| Verify an attestation                   | `GET /v/{assetId}` or `GET /v1/assets/{id}/verify`                                                                | On-chain existence, active, org_did                                                                           |
 
-*Last verified: 2026-08-29 · verifier: ./scripts/verify_all.sh*
+_Last verified: 2026-08-29 · verifier: ./scripts/verify_all.sh_
 
 ---
 
@@ -52,108 +52,108 @@ hide:
 
 - :material-sitemap: **Architecture**
 
-    ---
+  ***
 
-    Five-layer design: contracts · indexer · backend · SDK · frontend. Mermaid dependency graph.
+  Five-layer design: contracts · indexer · backend · SDK · frontend. Mermaid dependency graph.
 
-    [:octicons-arrow-right-24: Architecture](ARCHITECTURE.md)
+  [:octicons-arrow-right-24: Architecture](ARCHITECTURE.md)
 
 - :material-file-document-outline: **Whitepaper**
 
-    ---
+  ***
 
-    Protocol thesis, threat model, GNN planner, and on-chain attestation design.
+  Protocol thesis, threat model, GNN planner, and on-chain attestation design.
 
-    [:octicons-arrow-right-24: Whitepaper](WHITEPAPER.md)
+  [:octicons-arrow-right-24: Whitepaper](WHITEPAPER.md)
 
 - :material-api: **API Reference**
 
-    ---
+  ***
 
-    OpenAPI 3.0.3 (`backend/openapi.yaml`), auth, pagination, 32 paths + scan/GPU extras. Swagger at `/docs`.
+  OpenAPI 3.0.3 (`backend/openapi.yaml`), auth, pagination, 32 paths + scan/GPU extras. Swagger at `/docs`.
 
-    [:octicons-arrow-right-24: API](api.md)
+  [:octicons-arrow-right-24: API](api.md)
 
 - :material-certificate: **CBOM Conformance**
 
-    ---
+  ***
 
-    `qtrust.cbom.v1` → CycloneDX 1.7 mapping, extensions, gaps, and test harness.
+  `qtrust.cbom.v1` → CycloneDX 1.7 mapping, extensions, gaps, and test harness.
 
-    [:octicons-arrow-right-24: CBOM Conformance](CBOM_CONFORMANCE.md)
+  [:octicons-arrow-right-24: CBOM Conformance](CBOM_CONFORMANCE.md)
 
 - :material-memory: **GPU Features**
 
-    ---
+  ***
 
-    Six A100-accelerated features — GNN v3, side-channel CNN, quantum simulation, RL agent, parallel scanning, VAE anomaly detection.
+  Six A100-accelerated features — GNN v3, side-channel CNN, quantum simulation, RL agent, parallel scanning, VAE anomaly detection.
 
-    [:octicons-arrow-right-24: GPU Features](GPU_FEATURES.md)
+  [:octicons-arrow-right-24: GPU Features](GPU_FEATURES.md)
 
 - :material-speedometer: **Performance**
 
-    ---
+  ***
 
-    k6 stress: 147.8 req/s @100 VUs, p95 11.3 ms. GPU latencies, reproducibility steps.
+  k6 stress: 147.8 req/s @100 VUs, p95 11.3 ms. GPU latencies, reproducibility steps.
 
-    [:octicons-arrow-right-24: Performance](PERFORMANCE.md)
+  [:octicons-arrow-right-24: Performance](PERFORMANCE.md)
 
 - :material-rocket: **Deployment**
 
-    ---
+  ***
 
-    Base Sepolia end-to-end, multi-chain, go-live checklist, verification via Basescan.
+  Base Sepolia end-to-end, multi-chain, go-live checklist, verification via Basescan.
 
-    [:octicons-arrow-right-24: Base Sepolia](deployment/BASE_SEPOLIA.md) · [Multi-Chain](deployment/MULTI_CHAIN.md) · [Go-Live](deployment/GO_LIVE_CHECKLIST.md)
+  [:octicons-arrow-right-24: Base Sepolia](deployment/BASE_SEPOLIA.md) · [Multi-Chain](deployment/MULTI_CHAIN.md) · [Go-Live](deployment/GO_LIVE_CHECKLIST.md)
 
 - :material-briefcase: **Case Study: example.com**
 
-    ---
+  ***
 
-    Scan → CBOM → on-chain → verify on local chain-id-84532 — validated end-to-end.
+  Scan → CBOM → on-chain → verify on local chain-id-84532 — validated end-to-end.
 
-    [:octicons-arrow-right-24: Case Study](case-studies/CASE_STUDY_EXAMPLE_COM.md)
+  [:octicons-arrow-right-24: Case Study](case-studies/CASE_STUDY_EXAMPLE_COM.md)
 
 - :material-decision: **ADRs**
 
-    ---
+  ***
 
-    Base L2, EIP-712 relay, UUPS+timelock, Postgres read model, VC/DID, content-addressed IDs.
+  Base L2, EIP-712 relay, UUPS+timelock, Postgres read model, VC/DID, content-addressed IDs.
 
-    [:octicons-arrow-right-24: ADR 0000](adr/0000-record-architecture-decisions.md)
+  [:octicons-arrow-right-24: ADR 0000](adr/0000-record-architecture-decisions.md)
 
 - :material-shield-check: **Operations**
 
-    ---
+  ***
 
-    Backup & restore, incident response, SEV1 pause playbooks, issuer key
-    rotation, indexer replay.
+  Backup & restore, incident response, SEV1 pause playbooks, issuer key
+  rotation, indexer replay.
 
-    [:octicons-arrow-right-24: Backup & Restore](runbook/backup-restore.md) · [Incident Response](runbook/incident-response.md) · [Issuer Key Rotation](runbook/issuer-key-rotation.md)
+  [:octicons-arrow-right-24: Backup & Restore](runbook/backup-restore.md) · [Incident Response](runbook/incident-response.md) · [Issuer Key Rotation](runbook/issuer-key-rotation.md)
 
 - :material-hand-heart: **Contributing**
 
-    ---
+  ***
 
-    Fork → branch → test → lint. Code style for Solidity / Python / TS, and PR process.
+  Fork → branch → test → lint. Code style for Solidity / Python / TS, and PR process.
 
-    [:octicons-arrow-right-24: Contributing](CONTRIBUTING.md)
+  [:octicons-arrow-right-24: Contributing](CONTRIBUTING.md)
 
 - :material-security: **Security**
 
-    ---
+  ***
 
-    Supported versions, reporting via GitHub Advisories / `humoge7502.security@gmail.com`, SLAs, controls.
+  Supported versions, reporting via GitHub Advisories / `humoge7502.security@gmail.com`, SLAs, controls.
 
-    [:octicons-arrow-right-24: Security](SECURITY.md)
+  [:octicons-arrow-right-24: Security](SECURITY.md)
 
 - :material-history: **Changelog**
 
-    ---
+  ***
 
-    Keep-a-Changelog, SemVer. Audit remediations, benchmark fixes, and release notes.
+  Keep-a-Changelog, SemVer. Audit remediations, benchmark fixes, and release notes.
 
-    [:octicons-arrow-right-24: Changelog](CHANGELOG.md)
+  [:octicons-arrow-right-24: Changelog](CHANGELOG.md)
 
 </div>
 
@@ -273,8 +273,8 @@ Threat model, SLAs, and controls live in [Security](SECURITY.md) — reports via
 
 ## Next steps
 
-* **Read the whitepaper** for the full protocol thesis ([Whitepaper](WHITEPAPER.md)).
-* **Try the API** live at `http://localhost:3001/docs` — see [API Reference](api.md) for curl examples.
-* **Explore the CBOM mapping** if you integrate with existing SBOM tooling ([CBOM Conformance](CBOM_CONFORMANCE.md)).
-* **Deploy to Base Sepolia** following the [go-live checklist](deployment/GO_LIVE_CHECKLIST.md).
-* **Contribute** — see [Contributing](CONTRIBUTING.md) and the [Changelog](CHANGELOG.md) for what landed in v2.1.
+- **Read the whitepaper** for the full protocol thesis ([Whitepaper](WHITEPAPER.md)).
+- **Try the API** live at `http://localhost:3001/docs` — see [API Reference](api.md) for curl examples.
+- **Explore the CBOM mapping** if you integrate with existing SBOM tooling ([CBOM Conformance](CBOM_CONFORMANCE.md)).
+- **Deploy to Base Sepolia** following the [go-live checklist](deployment/GO_LIVE_CHECKLIST.md).
+- **Contribute** — see [Contributing](CONTRIBUTING.md) and the [Changelog](CHANGELOG.md) for what landed in v2.1.

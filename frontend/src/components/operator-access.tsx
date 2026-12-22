@@ -29,7 +29,10 @@ import { Input } from "@/components/ui/input";
 import { StatusPill } from "@/components/ui/status-pill";
 import { useOperatorKey } from "@/hooks/use-operator-key";
 import { useOperatorSession } from "@/hooks/use-operator-session";
-import { clearOperatorSession, exchangeOperatorKey } from "@/lib/operator-session";
+import {
+  clearOperatorSession,
+  exchangeOperatorKey,
+} from "@/lib/operator-session";
 import { setOperatorKey } from "@/lib/operator-key";
 
 /** Mask a stored key so it is identifiable without being disclosed in full. */
@@ -78,7 +81,8 @@ function KeyField({ onSaved }: { onSaved?: () => void }) {
         // opaque backend error instead of this honest one.
         setFeedback({
           tone: "error",
-          message: "The server rejected this key. Check that it is valid and not revoked.",
+          message:
+            "The server rejected this key. Check that it is valid and not revoked.",
         });
       } else {
         // Session service unavailable (older backend, 503, network): fall back
@@ -88,7 +92,8 @@ function KeyField({ onSaved }: { onSaved?: () => void }) {
         setDraft("");
         setFeedback({
           tone: "success",
-          message: "Session service unavailable — key kept in this tab's storage instead.",
+          message:
+            "Session service unavailable — key kept in this tab's storage instead.",
         });
         onSaved?.();
       }
@@ -108,7 +113,10 @@ function KeyField({ onSaved }: { onSaved?: () => void }) {
 
   return (
     <div className="mt-3">
-      <label htmlFor={keyId} className="block text-micro font-medium text-neutral">
+      <label
+        htmlFor={keyId}
+        className="block text-micro font-medium text-neutral"
+      >
         Q-Trust API key
       </label>
       <div className="mt-1 flex flex-wrap items-center gap-2">
@@ -136,7 +144,11 @@ function KeyField({ onSaved }: { onSaved?: () => void }) {
           }
           className="max-w-xs font-mono"
         />
-        <Button size="sm" onClick={() => void save()} disabled={!draft.trim() || pending}>
+        <Button
+          size="sm"
+          onClick={() => void save()}
+          disabled={!draft.trim() || pending}
+        >
           {pending ? "Exchanging…" : "Save key"}
         </Button>
         {hasCredential ? (
@@ -145,13 +157,17 @@ function KeyField({ onSaved }: { onSaved?: () => void }) {
           </Button>
         ) : null}
       </div>
-      <p id={helpId} className="mt-2 max-w-prose text-micro leading-5 text-muted-foreground">
-        Your key is exchanged once for a short-lived session token and is not stored in
-        the browser; the token is sent to the same-origin API proxy and forwarded as the
-        backend <code className="rounded bg-neutral-surface px-1">x-api-key</code>. If the
-        session service is unavailable, the key is kept in this tab&rsquo;s session
-        storage only. The server-side admin key is never used for privileged routes, so
-        each operator should use their own key.
+      <p
+        id={helpId}
+        className="mt-2 max-w-prose text-micro leading-5 text-muted-foreground"
+      >
+        Your key is exchanged once for a short-lived session token and is not
+        stored in the browser; the token is sent to the same-origin API proxy
+        and forwarded as the backend{" "}
+        <code className="rounded bg-neutral-surface px-1">x-api-key</code>. If
+        the session service is unavailable, the key is kept in this tab&rsquo;s
+        session storage only. The server-side admin key is never used for
+        privileged routes, so each operator should use their own key.
       </p>
       {feedback ? (
         <p
@@ -187,7 +203,11 @@ export function OperatorAccessPanel({
   const current = useOperatorKey();
   const session = useOperatorSession();
   const hasCredential = Boolean(session) || Boolean(current);
-  const credentialLabel = session ? "session active" : current ? "key set" : "optional";
+  const credentialLabel = session
+    ? "session active"
+    : current
+      ? "key set"
+      : "optional";
 
   if (variant === "strip") {
     return (
@@ -199,7 +219,9 @@ export function OperatorAccessPanel({
           />
           Operator access
           <span aria-hidden="true">·</span>
-          <span className="font-normal">{hasCredential ? credentialLabel : "optional"}</span>
+          <span className="font-normal">
+            {hasCredential ? credentialLabel : "optional"}
+          </span>
         </summary>
         <div className="mt-3 rounded-xl border border-border bg-white p-4">
           <p className="max-w-prose text-micro leading-6 text-muted-foreground">
@@ -222,7 +244,10 @@ export function OperatorAccessPanel({
     >
       <summary className="cursor-pointer text-sm font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600">
         Operator access
-        <StatusPill tone={hasCredential ? "success" : "neutral"} className="ml-2">
+        <StatusPill
+          tone={hasCredential ? "success" : "neutral"}
+          className="ml-2"
+        >
           {hasCredential ? credentialLabel : "no key"}
         </StatusPill>
       </summary>
@@ -259,14 +284,15 @@ export function OperatorAccessInline({
     >
       <p className="font-semibold">Operator access required</p>
       <p className="mt-1 leading-5">
-        <code className="rounded bg-card/70 px-1 font-mono">{endpoint}</code> mutates
-        on-chain state or spends relayer gas, so it needs an API key. Add your Q-Trust API
-        key to continue, or call the API directly with your own key.
+        <code className="rounded bg-card/70 px-1 font-mono">{endpoint}</code>{" "}
+        mutates on-chain state or spends relayer gas, so it needs an API key.
+        Add your Q-Trust API key to continue, or call the API directly with your
+        own key.
       </p>
       {current ? (
         <p className="mt-2 leading-5">
-          A key is already set for this tab, so the request was rejected by the backend.
-          Check that the key is valid and not revoked.
+          A key is already set for this tab, so the request was rejected by the
+          backend. Check that the key is valid and not revoked.
         </p>
       ) : (
         <KeyField onSaved={onSaved} />

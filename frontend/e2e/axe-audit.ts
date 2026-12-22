@@ -21,14 +21,18 @@ export const A11Y_TAGS = ["wcag2a", "wcag2aa", "best-practice"] as const;
  */
 export async function waitForSettledAnimations(page: Page): Promise<void> {
   await page
-    .waitForFunction(() => {
-      const stillRunning = document.getAnimations().filter((animation) => {
-        if (animation.playState !== "running") return false;
-        const timing = animation.effect?.getComputedTiming();
-        return timing ? timing.iterations !== Infinity : true;
-      });
-      return stillRunning.length === 0;
-    }, undefined, { timeout: 15_000 })
+    .waitForFunction(
+      () => {
+        const stillRunning = document.getAnimations().filter((animation) => {
+          if (animation.playState !== "running") return false;
+          const timing = animation.effect?.getComputedTiming();
+          return timing ? timing.iterations !== Infinity : true;
+        });
+        return stillRunning.length === 0;
+      },
+      undefined,
+      { timeout: 15_000 },
+    )
     .catch(() => undefined);
 }
 

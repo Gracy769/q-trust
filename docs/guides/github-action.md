@@ -10,7 +10,7 @@ on: [push, pull_request]
 
 permissions:
   contents: read
-  security-events: write   # required for SARIF upload
+  security-events: write # required for SARIF upload
 
 jobs:
   qtrust:
@@ -34,20 +34,20 @@ The checkout step is required: the action scans the caller's workspace. The acti
 
 ## Inputs
 
-| Input | Default | Description |
-|---|---|---|
-| `path` | `.` | Directory to scan, relative to the workspace |
-| `threshold` | `high` | Fail on findings at or above `critical`, `high` or `medium`; `none` reports without failing |
-| `upload` | `true` | Upload SARIF to code scanning; requires `security-events: write` |
-| `sarif-file` | `qtrust-results.sarif` | Where to write the report, relative to the workspace |
-| `python-version` | `3.12` | Interpreter used to install the inspector |
+| Input            | Default                | Description                                                                                 |
+| ---------------- | ---------------------- | ------------------------------------------------------------------------------------------- |
+| `path`           | `.`                    | Directory to scan, relative to the workspace                                                |
+| `threshold`      | `high`                 | Fail on findings at or above `critical`, `high` or `medium`; `none` reports without failing |
+| `upload`         | `true`                 | Upload SARIF to code scanning; requires `security-events: write`                            |
+| `sarif-file`     | `qtrust-results.sarif` | Where to write the report, relative to the workspace                                        |
+| `python-version` | `3.12`                 | Interpreter used to install the inspector                                                   |
 
 ## Outputs
 
-| Output | Description |
-|---|---|
-| `sarif-file` | Path to the generated SARIF report |
-| `exit-code` | `0` = passed, `1` = gate tripped, `2` = invalid threshold or target |
+| Output       | Description                                                         |
+| ------------ | ------------------------------------------------------------------- |
+| `sarif-file` | Path to the generated SARIF report                                  |
+| `exit-code`  | `0` = passed, `1` = gate tripped, `2` = invalid threshold or target |
 
 ## Gate semantics
 
@@ -63,15 +63,15 @@ An unknown threshold exits `2` rather than silently passing.
 Code scanning upload needs `security-events: write`, which fork pull requests do not receive. Set `upload: 'false'` there and keep the report as an artifact instead:
 
 ```yaml
-      - id: qtrust
-        uses: humoge7502/q-trust/.github/actions/qtrust-scan@main
-        with:
-          upload: 'false'
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: qtrust-sarif
-          path: ${{ steps.qtrust.outputs.sarif-file }}
+- id: qtrust
+  uses: humoge7502/q-trust/.github/actions/qtrust-scan@main
+  with:
+    upload: "false"
+- uses: actions/upload-artifact@v4
+  if: always()
+  with:
+    name: qtrust-sarif
+    path: ${{ steps.qtrust.outputs.sarif-file }}
 ```
 
 ## Run the same scan locally
@@ -91,4 +91,4 @@ crypto-inspector scan . --sarif qtrust-results.sarif --ci-gate high
 
 The fixtures under `.github/actions/qtrust-scan/test-fixtures/` reproduce both outcomes: the clean fixture passes, and the weak-crypto fixture exits `1` at the `high` threshold while still producing SARIF. The CLI behaviour behind the gate is covered by `inspector/tests/test_scanner.py`.
 
-*Last verified: 2026-10-29 · gate behaviour covered by `inspector/tests/test_scanner.py` and a local run of the action's scan commands against both fixtures.*
+_Last verified: 2026-10-29 · gate behaviour covered by `inspector/tests/test_scanner.py` and a local run of the action's scan commands against both fixtures._

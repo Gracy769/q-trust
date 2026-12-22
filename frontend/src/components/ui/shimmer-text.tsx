@@ -9,6 +9,12 @@
  */
 import type { ReactNode } from "react";
 
-export function ShimmerText({ children, className = "" }: { children: ReactNode; className?: string }) {
+export function ShimmerText({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
   return <span className={`shimmer-text ${className}`.trim()}>{children}</span>;
 }

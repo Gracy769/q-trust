@@ -42,4 +42,4 @@ docker compose logs -f api
 
 Global `120/min/IP` (`QTRUST_RATE_LIMIT_MAX`, `0` disables — for edge-proxy fronted prod). Per-route `30/min` on writes, `5/min` on `/v1/evidence/create`.
 
-*Last verified: 2026-08-27 · against commit f02d106 · verifier: ./scripts/verify_all.sh*
+_Last verified: 2026-08-27 · against commit f02d106 · verifier: ./scripts/verify_all.sh_

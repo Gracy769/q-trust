@@ -41,6 +41,7 @@ from typing import Any, Dict, List, Optional
 # Downstream intelligence models — all optional, all with deterministic fallbacks
 try:
     from qtrust_ai.graph.dependency_graph import DependencyGraph  # type: ignore
+
     HAS_DEPENDENCY_GRAPH = True
 except Exception:  # pragma: no cover
     DependencyGraph = None  # type: ignore
@@ -48,6 +49,7 @@ except Exception:  # pragma: no cover
 
 try:
     from qtrust_ai.graph.blast_radius import BlastRadius, BlastRadiusResult  # type: ignore
+
     HAS_BLAST_RADIUS = True
 except Exception:  # pragma: no cover
     BlastRadius = None  # type: ignore
@@ -56,6 +58,7 @@ except Exception:  # pragma: no cover
 
 try:
     from qtrust_ai.risk.quantum_exposure import QuantumExposureModel, ExposureFactors  # type: ignore
+
     HAS_QUANTUM_EXPOSURE = True
 except Exception:  # pragma: no cover
     QuantumExposureModel = None  # type: ignore
@@ -64,13 +67,18 @@ except Exception:  # pragma: no cover
 
 try:
     from qtrust_ai.migration.replacement_recommender import PQCRecommender  # type: ignore
+
     HAS_RECOMMENDER = True
 except Exception:  # pragma: no cover
     PQCRecommender = None  # type: ignore
     HAS_RECOMMENDER = False
 
 try:
-    from qtrust_ai.migration.cost_predictor import MigrationCostPredictor, MigrationCostFeatures  # type: ignore
+    from qtrust_ai.migration.cost_predictor import (
+        MigrationCostPredictor,
+        MigrationCostFeatures,
+    )  # type: ignore
+
     HAS_COST = True
 except Exception:  # pragma: no cover
     MigrationCostPredictor = None  # type: ignore
@@ -79,6 +87,7 @@ except Exception:  # pragma: no cover
 
 try:
     from qtrust_ai.migration.failure_predictor import MigrationFailurePredictor  # type: ignore
+
     HAS_FAILURE = True
 except Exception:  # pragma: no cover
     MigrationFailurePredictor = None  # type: ignore
@@ -86,6 +95,7 @@ except Exception:  # pragma: no cover
 
 try:
     from qtrust_ai.migration.interoperability import InteroperabilityPredictor  # type: ignore
+
     HAS_INTEROP = True
 except Exception:  # pragma: no cover
     InteroperabilityPredictor = None  # type: ignore
@@ -93,6 +103,7 @@ except Exception:  # pragma: no cover
 
 try:
     from qtrust_ai.discovery.algorithm_classifier import AlgorithmPurposeClassifier  # type: ignore
+
     HAS_PURPOSE = True
 except Exception:  # pragma: no cover
     AlgorithmPurposeClassifier = None  # type: ignore
@@ -100,6 +111,7 @@ except Exception:  # pragma: no cover
 
 try:
     from qtrust_ai.graph.temporal_gnn import TemporalGNN, GraphSnapshot  # type: ignore
+
     HAS_TEMPORAL = True
 except Exception:  # pragma: no cover
     TemporalGNN = None  # type: ignore
@@ -108,23 +120,68 @@ except Exception:  # pragma: no cover
 
 
 # Heuristic purpose map used when AlgorithmPurposeClassifier is unavailable.
-_SIGNATURE_ALGOS = {"RSA", "RSA-PSS", "ECDSA", "ED25519", "ED448", "DSA", "ML-DSA", "SLH-DSA"}
+_SIGNATURE_ALGOS = {
+    "RSA",
+    "RSA-PSS",
+    "ECDSA",
+    "ED25519",
+    "ED448",
+    "DSA",
+    "ML-DSA",
+    "SLH-DSA",
+}
 _KEM_ALGOS = {"ECDH", "X25519", "X448", "DH", "ML-KEM", "HQC", "KYBER"}
-_SYMMETRIC_ALGOS = {"AES", "AES-128", "AES-192", "AES-256", "CHACHA20", "CHACHA20-POLY1305", "3DES", "DES"}
-_HASH_ALGOS = {"SHA-1", "SHA-256", "SHA-384", "SHA-512", "SHA3-256", "MD5", "BLAKE2", "HMAC"}
+_SYMMETRIC_ALGOS = {
+    "AES",
+    "AES-128",
+    "AES-192",
+    "AES-256",
+    "CHACHA20",
+    "CHACHA20-POLY1305",
+    "3DES",
+    "DES",
+}
+_HASH_ALGOS = {
+    "SHA-1",
+    "SHA-256",
+    "SHA-384",
+    "SHA-512",
+    "SHA3-256",
+    "MD5",
+    "BLAKE2",
+    "HMAC",
+}
 
 
 # Family → purpose defaults (dual-use algorithms get their modern primary
 # purpose; matches the recommender's ``_CLASSICAL_PURPOSE_PRIORS`` so that
 # e.g. RSA-2048 → ML-DSA, ECDH → ML-KEM, AES → AES-256).
 _PURPOSE_DEFAULTS: List[tuple] = [
-    ("RSA", "signature"), ("DSA", "signature"), ("ECDSA", "signature"),
-    ("ED25519", "signature"), ("ED448", "signature"),
-    ("ML-DSA", "signature"), ("SLH-DSA", "signature"), ("FALCON", "signature"), ("FN-DSA", "signature"),
-    ("ECDH", "key-establishment"), ("X25519", "key-establishment"), ("X448", "key-establishment"),
-    ("DH", "key-establishment"), ("ML-KEM", "key-establishment"), ("HQC", "key-establishment"), ("KYBER", "key-establishment"),
-    ("AES", "encryption"), ("CHACHA20", "encryption"), ("3DES", "encryption"), ("DES", "encryption"),
-    ("SHA", "hashing"), ("SHA3", "hashing"), ("HMAC", "hashing"), ("MD5", "hashing"), ("BLAKE2", "hashing"),
+    ("RSA", "signature"),
+    ("DSA", "signature"),
+    ("ECDSA", "signature"),
+    ("ED25519", "signature"),
+    ("ED448", "signature"),
+    ("ML-DSA", "signature"),
+    ("SLH-DSA", "signature"),
+    ("FALCON", "signature"),
+    ("FN-DSA", "signature"),
+    ("ECDH", "key-establishment"),
+    ("X25519", "key-establishment"),
+    ("X448", "key-establishment"),
+    ("DH", "key-establishment"),
+    ("ML-KEM", "key-establishment"),
+    ("HQC", "key-establishment"),
+    ("KYBER", "key-establishment"),
+    ("AES", "encryption"),
+    ("CHACHA20", "encryption"),
+    ("3DES", "encryption"),
+    ("DES", "encryption"),
+    ("SHA", "hashing"),
+    ("SHA3", "hashing"),
+    ("HMAC", "hashing"),
+    ("MD5", "hashing"),
+    ("BLAKE2", "hashing"),
 ]
 
 
@@ -138,7 +195,9 @@ def infer_purpose(algorithm: str, context: str = "") -> str:
     """
     if context.strip() and HAS_PURPOSE and AlgorithmPurposeClassifier is not None:
         try:
-            res = AlgorithmPurposeClassifier(seed=42).predict(algorithm, context=context)  # type: ignore
+            res = AlgorithmPurposeClassifier(seed=42).predict(
+                algorithm, context=context
+            )  # type: ignore
             return res.purpose.value
         except Exception:
             pass
@@ -157,6 +216,7 @@ def infer_purpose(algorithm: str, context: str = "") -> str:
 # Evidence dataclasses
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class AssetEvidence:
     """Structured, trusted evidence for one asset (spec §21, §26 q1-q5)."""
@@ -168,7 +228,9 @@ class AssetEvidence:
     criticality: str = "medium"
     risk_score: float = 0.0
     risk_level: str = "unknown"
-    risk_factors: List[Dict[str, Any]] = field(default_factory=list)  # [{factor, contribution}]
+    risk_factors: List[Dict[str, Any]] = field(
+        default_factory=list
+    )  # [{factor, contribution}]
     blast_radius_score: float = 0.0
     blast_radius_level: str = "unknown"
     direct_dependencies: int = 0
@@ -216,6 +278,7 @@ class OrgEvidence:
 # EvidenceExtractor
 # ---------------------------------------------------------------------------
 
+
 class EvidenceExtractor:
     """Gather deterministic evidence from the intelligence stack.
 
@@ -255,12 +318,21 @@ class EvidenceExtractor:
     # -- lazy model factories ----------------------------------------------
 
     def _ensure_models(self) -> None:
-        if self._blast is None and self._graph is not None and HAS_BLAST_RADIUS and BlastRadius is not None:
+        if (
+            self._blast is None
+            and self._graph is not None
+            and HAS_BLAST_RADIUS
+            and BlastRadius is not None
+        ):
             try:
                 self._blast = BlastRadius(self._graph)  # type: ignore
             except Exception:
                 self._blast = False  # type: ignore
-        if self._exposure is None and HAS_QUANTUM_EXPOSURE and QuantumExposureModel is not None:
+        if (
+            self._exposure is None
+            and HAS_QUANTUM_EXPOSURE
+            and QuantumExposureModel is not None
+        ):
             try:
                 self._exposure = QuantumExposureModel()  # type: ignore
             except Exception:
@@ -275,12 +347,20 @@ class EvidenceExtractor:
                 self._cost = MigrationCostPredictor(seed=self.seed)  # type: ignore
             except Exception:
                 self._cost = False  # type: ignore
-        if self._failure is None and HAS_FAILURE and MigrationFailurePredictor is not None:
+        if (
+            self._failure is None
+            and HAS_FAILURE
+            and MigrationFailurePredictor is not None
+        ):
             try:
                 self._failure = MigrationFailurePredictor(seed=self.seed)  # type: ignore
             except Exception:
                 self._failure = False  # type: ignore
-        if self._interop is None and HAS_INTEROP and InteroperabilityPredictor is not None:
+        if (
+            self._interop is None
+            and HAS_INTEROP
+            and InteroperabilityPredictor is not None
+        ):
             try:
                 self._interop = InteroperabilityPredictor(seed=self.seed)  # type: ignore
             except Exception:
@@ -322,11 +402,17 @@ class EvidenceExtractor:
             ntype = str(getattr(node, "type", "")).lower()
             if "data" in ntype:
                 continue
-            if ref_l in str(nid).lower() or ref_l in str(getattr(node, "name", "")).lower():
+            if (
+                ref_l in str(nid).lower()
+                or ref_l in str(getattr(node, "name", "")).lower()
+            ):
                 return node
         # Any substring as last resort
         for nid, node in nodes.items():
-            if ref_l in str(nid).lower() or ref_l in str(getattr(node, "name", "")).lower():
+            if (
+                ref_l in str(nid).lower()
+                or ref_l in str(getattr(node, "name", "")).lower()
+            ):
                 return node
         return None
 
@@ -413,7 +499,9 @@ class EvidenceExtractor:
                 ev.direct_dependencies = int(counts.get("direct", 0) or 0)
                 ev.indirect_dependencies = int(counts.get("indirect", 0) or 0)
                 ev.critical_services = int(counts.get("critical", 0) or 0)
-                ev.sensitive_datasets = self._dataset_names(getattr(br, "affected_nodes", []) or [])
+                ev.sensitive_datasets = self._dataset_names(
+                    getattr(br, "affected_nodes", []) or []
+                )
                 ev.dependency_count = ev.direct_dependencies + ev.indirect_dependencies
                 sources.append("blast-radius")
             except Exception:
@@ -434,7 +522,9 @@ class EvidenceExtractor:
                 res = self._exposure.predict(factors)  # type: ignore
                 ev.risk_score = round(float(res.score), 1)
                 ev.risk_level = str(res.level)
-                ev.risk_factors = _top_factors(res, prim, criticality, ev.dependency_count)
+                ev.risk_factors = _top_factors(
+                    res, prim, criticality, ev.dependency_count
+                )
                 sources.append("quantum-exposure")
             except Exception:
                 pass
@@ -442,10 +532,14 @@ class EvidenceExtractor:
         # PQC replacement recommendation (purpose-aware)
         if self._recommender:
             try:
-                rec = self._recommender.recommend(prim, purpose=purpose, context=context)  # type: ignore
+                rec = self._recommender.recommend(
+                    prim, purpose=purpose, context=context
+                )  # type: ignore
                 ev.recommended_pqc = str(rec.primary_pqc)
                 ev.hybrid = bool(getattr(rec, "hybrid", False))
-                ev.recommendation_rationale = str(getattr(rec, "rationale", "") or getattr(rec, "explanation", ""))
+                ev.recommendation_rationale = str(
+                    getattr(rec, "rationale", "") or getattr(rec, "explanation", "")
+                )
                 sources.append("pqc-recommender")
             except Exception:
                 pass
@@ -463,7 +557,13 @@ class EvidenceExtractor:
                     target_pqc="hybrid",
                     dependency_count=max(1, ev.dependency_count),
                 )
-                feats = MigrationCostFeatures(**{k: v for k, v in kwargs.items() if k in MigrationCostFeatures.__dataclass_fields__})  # type: ignore
+                feats = MigrationCostFeatures(
+                    **{
+                        k: v
+                        for k, v in kwargs.items()
+                        if k in MigrationCostFeatures.__dataclass_fields__
+                    }
+                )  # type: ignore
                 pred = self._cost.predict(feats)  # type: ignore
                 ev.engineering_hours = round(float(pred.engineering_hours), 1)
                 ev.testing_hours = round(float(pred.testing_hours), 1)
@@ -486,7 +586,9 @@ class EvidenceExtractor:
                     pqc_impl=ev.recommended_pqc or "ML-KEM-768",
                 )
                 fres = self._failure.predict(**_failure_kwargs(ffeats))  # type: ignore
-                ev.failure_probability = round(float(getattr(fres, "failure_prob", 0.0) or 0.0), 4)
+                ev.failure_probability = round(
+                    float(getattr(fres, "failure_prob", 0.0) or 0.0), 4
+                )
                 reasons = list(getattr(fres, "top_reasons", None) or [])
                 ev.failure_reasons = [_reason_entry(r) for r in reasons]
                 sources.append("failure-predictor")
@@ -495,19 +597,30 @@ class EvidenceExtractor:
 
         # Interop (only meaningful when the target is an asymmetric PQC)
         _pqc_target = ev.recommended_pqc.upper()
-        _interop_relevant = any(x in _pqc_target for x in ("ML-KEM", "ML-DSA", "SLH", "HQC", "FALCON", "HYBRID", "X25519"))
+        _interop_relevant = any(
+            x in _pqc_target
+            for x in ("ML-KEM", "ML-DSA", "SLH", "HQC", "FALCON", "HYBRID", "X25519")
+        )
         if self._interop and _interop_relevant:
             try:
                 ikwargs = dict(
-                    client_library="openssl", client_version="3.0.8",
-                    server_library="openssl", server_version="3.0.8",
-                    client_hardware="x86", server_hardware="x86",
-                    protocol=_protocol_for(prim), pqc_alg=ev.recommended_pqc,
+                    client_library="openssl",
+                    client_version="3.0.8",
+                    server_library="openssl",
+                    server_version="3.0.8",
+                    client_hardware="x86",
+                    server_hardware="x86",
+                    protocol=_protocol_for(prim),
+                    pqc_alg=ev.recommended_pqc,
                     baseline_latency_ms=30.0,
                 )
                 ires = self._interop.predict(**_interop_kwargs(ikwargs))  # type: ignore
-                ev.interop_compatibility = round(float(getattr(ires, "compatibility_prob", 0.0) or 0.0), 4)
-                ev.interop_latency_increase = round(float(getattr(ires, "latency_delta_percent", 0.0) or 0.0), 3)
+                ev.interop_compatibility = round(
+                    float(getattr(ires, "compatibility_prob", 0.0) or 0.0), 4
+                )
+                ev.interop_latency_increase = round(
+                    float(getattr(ires, "latency_delta_percent", 0.0) or 0.0), 3
+                )
                 sources.append("interop-predictor")
             except Exception:
                 pass
@@ -517,7 +630,9 @@ class EvidenceExtractor:
 
     # -- org-wide extraction ------------------------------------------------
 
-    def org_evidence(self, org_name: str = "enterprise", top_k: int = 10) -> OrgEvidence:
+    def org_evidence(
+        self, org_name: str = "enterprise", top_k: int = 10
+    ) -> OrgEvidence:
         """Aggregate evidence across the attached graph (q1 + q2)."""
         graph = self._graph
         org = OrgEvidence(org_name=org_name)
@@ -542,7 +657,11 @@ class EvidenceExtractor:
                 org.pqc_asset_count += 1
 
         # Per-asset scan: application nodes (or all nodes when no apps exist)
-        apps = [n for n in nodes.values() if "application" in str(getattr(n, "type", "")).lower()]
+        apps = [
+            n
+            for n in nodes.values()
+            if "application" in str(getattr(n, "type", "")).lower()
+        ]
         scan_nodes = apps or list(nodes.values())
 
         per_asset: List[Dict[str, Any]] = []
@@ -559,23 +678,38 @@ class EvidenceExtractor:
             if ev.criticality in ("high", "critical"):
                 org.critical_asset_count += 1
             org.total_risk += ev.risk_score
-            level = ev.risk_level if ev.risk_level in ("NONE", "LOW", "MEDIUM", "HIGH", "CRITICAL") else "UNKNOWN"
+            level = (
+                ev.risk_level
+                if ev.risk_level in ("NONE", "LOW", "MEDIUM", "HIGH", "CRITICAL")
+                else "UNKNOWN"
+            )
             org.risk_by_level[level] = org.risk_by_level.get(level, 0) + 1
-            per_asset.append({"asset": ev.asset_name, "risk": ev.risk_score, "level": ev.risk_level,
-                              "algorithm": ev.algorithm, "pqc_target": ev.recommended_pqc})
+            per_asset.append(
+                {
+                    "asset": ev.asset_name,
+                    "risk": ev.risk_score,
+                    "level": ev.risk_level,
+                    "algorithm": ev.algorithm,
+                    "pqc_target": ev.recommended_pqc,
+                }
+            )
 
         per_asset.sort(key=lambda d: d["risk"], reverse=True)
         org.top_risky_assets = per_asset[:top_k]
         return org
 
-    def temporal_evidence(self, horizon_days: Optional[List[int]] = None) -> Dict[str, Any]:
+    def temporal_evidence(
+        self, horizon_days: Optional[List[int]] = None
+    ) -> Dict[str, Any]:
         """Forecast risk evolution from the graph (q6 — WHAT will happen?)."""
         self._ensure_models()
         if not self._gnn or GraphSnapshot is None:
             return {}
         try:
             snap = GraphSnapshot.from_graph(self._graph, t=0, day=0)  # type: ignore
-            traj = self._gnn.predict_trajectory([snap], horizon_days=horizon_days or [30, 90, 180])  # type: ignore
+            traj = self._gnn.predict_trajectory(
+                [snap], horizon_days=horizon_days or [30, 90, 180]
+            )  # type: ignore
             return {
                 "current_risk": traj.current_risk,
                 "risks": traj.risks,
@@ -591,6 +725,7 @@ class EvidenceExtractor:
 # ---------------------------------------------------------------------------
 # Small deterministic helpers
 # ---------------------------------------------------------------------------
+
 
 def _prim_rank(algo: str) -> int:
     """Security-relevance rank for deterministic primitive ordering.
@@ -628,20 +763,52 @@ def _attractiveness(criticality: str) -> int:
     return {"low": 2, "medium": 3, "high": 4, "critical": 5}.get(criticality, 3)
 
 
-def _top_factors(res: Any, algorithm: str, criticality: str, deps: int) -> List[Dict[str, Any]]:
+def _top_factors(
+    res: Any, algorithm: str, criticality: str, deps: int
+) -> List[Dict[str, Any]]:
     """Deterministic top contributing factors (spec §15: +32 quantum vuln, ...)."""
     factors: List[Dict[str, Any]] = []
     vuln_map = {
-        "RSA": 32, "RSA-2048": 32, "RSA-4096": 22, "ECDSA": 26, "ECDSA-P256": 26,
-        "ECDH": 26, "X25519": 26, "DSA": 35, "DES": 30, "3DES": 30,
+        "RSA": 32,
+        "RSA-2048": 32,
+        "RSA-4096": 22,
+        "ECDSA": 26,
+        "ECDSA-P256": 26,
+        "ECDH": 26,
+        "X25519": 26,
+        "DSA": 35,
+        "DES": 30,
+        "3DES": 30,
     }
-    vuln = vuln_map.get(algorithm.upper(), 8 if ("ML-" in algorithm or "SLH" in algorithm or "HQC" in algorithm) else 20)
+    vuln = vuln_map.get(
+        algorithm.upper(),
+        8 if ("ML-" in algorithm or "SLH" in algorithm or "HQC" in algorithm) else 20,
+    )
     factors.append({"factor": "quantum vulnerability", "contribution": vuln})
-    factors.append({"factor": "business criticality", "contribution": {"low": 6, "medium": 12, "high": 19, "critical": 24}.get(criticality, 12)})
+    factors.append(
+        {
+            "factor": "business criticality",
+            "contribution": {"low": 6, "medium": 12, "high": 19, "critical": 24}.get(
+                criticality, 12
+            ),
+        }
+    )
     lifetime = float(getattr(res, "hndl_risk", 0.0) or 0.0)
-    factors.append({"factor": "HNDL exposure", "contribution": round(min(18, lifetime), 1)})
-    factors.append({"factor": "dependency blast radius", "contribution": round(min(11, deps * 0.6), 1)})
-    factors.append({"factor": "compliance urgency", "contribution": 6 if criticality in ("high", "critical") else 3})
+    factors.append(
+        {"factor": "HNDL exposure", "contribution": round(min(18, lifetime), 1)}
+    )
+    factors.append(
+        {
+            "factor": "dependency blast radius",
+            "contribution": round(min(11, deps * 0.6), 1),
+        }
+    )
+    factors.append(
+        {
+            "factor": "compliance urgency",
+            "contribution": 6 if criticality in ("high", "critical") else 3,
+        }
+    )
     factors.sort(key=lambda f: f["contribution"], reverse=True)
     return factors
 
@@ -676,7 +843,14 @@ def _failure_kwargs(kwargs: Dict[str, Any]) -> Dict[str, Any]:
     """Build ``predict(features=...)`` kwargs from a plain dict."""
     try:
         from qtrust_ai.migration.failure_predictor import FailureFeatures  # type: ignore
-        feats = FailureFeatures(**{k: v for k, v in kwargs.items() if k in FailureFeatures.__dataclass_fields__})  # type: ignore
+
+        feats = FailureFeatures(
+            **{
+                k: v
+                for k, v in kwargs.items()
+                if k in FailureFeatures.__dataclass_fields__
+            }
+        )  # type: ignore
         return {"features": feats}
     except Exception:
         return kwargs
@@ -686,7 +860,14 @@ def _interop_kwargs(kwargs: Dict[str, Any]) -> Dict[str, Any]:
     """Build ``predict(features=...)`` kwargs for the interop predictor."""
     try:
         from qtrust_ai.migration.interoperability import InteropFeatures  # type: ignore
-        feats = InteropFeatures(**{k: v for k, v in kwargs.items() if k in InteropFeatures.__dataclass_fields__})  # type: ignore
+
+        feats = InteropFeatures(
+            **{
+                k: v
+                for k, v in kwargs.items()
+                if k in InteropFeatures.__dataclass_fields__
+            }
+        )  # type: ignore
         return {"features": feats}
     except Exception:
         return kwargs
@@ -695,7 +876,10 @@ def _interop_kwargs(kwargs: Dict[str, Any]) -> Dict[str, Any]:
 def _reason_entry(r: Any) -> Dict[str, float]:
     """Normalise a failure reason (tuple ``(label, share)`` or dict) to dict."""
     if isinstance(r, dict):
-        return {"reason": str(r.get("reason", r.get("label", ""))), "weight": float(r.get("weight", r.get("probability", 0.0)) or 0.0)}
+        return {
+            "reason": str(r.get("reason", r.get("label", ""))),
+            "weight": float(r.get("weight", r.get("probability", 0.0)) or 0.0),
+        }
     if isinstance(r, (tuple, list)) and len(r) >= 2:
         return {"reason": str(r[0]), "weight": float(r[1] or 0.0)}
     return {"reason": str(r), "weight": 0.0}
@@ -712,12 +896,30 @@ if __name__ == "__main__":
     g = DependencyGraph()
     g.build_from_findings(
         [
-            {"algorithm": "RSA-2048", "file": "services/payment/api.py", "criticality": "critical", "key_size": 2048},
-            {"algorithm": "AES-256", "file": "services/payment/crypto.py", "criticality": "critical"},
-            {"algorithm": "ECDSA-P256", "file": "services/auth/tls.go", "criticality": "high"},
-            {"algorithm": "ML-KEM-768", "file": "services/ingress/pqc.rs", "criticality": "medium"},
+            {
+                "algorithm": "RSA-2048",
+                "file": "services/payment/api.py",
+                "criticality": "critical",
+                "key_size": 2048,
+            },
+            {
+                "algorithm": "AES-256",
+                "file": "services/payment/crypto.py",
+                "criticality": "critical",
+            },
+            {
+                "algorithm": "ECDSA-P256",
+                "file": "services/auth/tls.go",
+                "criticality": "high",
+            },
+            {
+                "algorithm": "ML-KEM-768",
+                "file": "services/ingress/pqc.rs",
+                "criticality": "medium",
+            },
         ],
-        app_name="payment-api", app_criticality="critical",
+        app_name="payment-api",
+        app_criticality="critical",
     )
     ex = EvidenceExtractor(seed=42)
     ex.set_graph(g)
@@ -725,14 +927,23 @@ if __name__ == "__main__":
     print(f"asset        : {ev.asset_name}")
     print(f"algorithm    : {ev.algorithm} (purpose={ev.purpose})")
     print(f"risk         : {ev.risk_score} [{ev.risk_level}]")
-    print("top factors  : " + ", ".join(f"+{f['contribution']} {f['factor']}" for f in ev.risk_factors))
-    print(f"blast radius : {ev.blast_radius_score} ({ev.blast_radius_level}) direct={ev.direct_dependencies} indirect={ev.indirect_dependencies} critical={ev.critical_services}")
+    print(
+        "top factors  : "
+        + ", ".join(f"+{f['contribution']} {f['factor']}" for f in ev.risk_factors)
+    )
+    print(
+        f"blast radius : {ev.blast_radius_score} ({ev.blast_radius_level}) direct={ev.direct_dependencies} indirect={ev.indirect_dependencies} critical={ev.critical_services}"
+    )
     print(f"recommended  : {ev.recommended_pqc} (hybrid={ev.hybrid})")
-    print(f"cost         : {ev.engineering_hours}h eng, {ev.testing_hours}h test, {ev.duration_days}d, ${ev.total_cost_usd:,.0f}")
+    print(
+        f"cost         : {ev.engineering_hours}h eng, {ev.testing_hours}h test, {ev.duration_days}d, ${ev.total_cost_usd:,.0f}"
+    )
     print(f"failure      : {ev.failure_probability:.1%} {ev.failure_reasons}")
     print(f"sources      : {ev.sources}")
 
     org = ex.org_evidence(org_name="demo-bank")
-    print(f"\norg          : {org.asset_count} assets, {org.critical_asset_count} critical, {org.pqc_asset_count} already PQC")
+    print(
+        f"\norg          : {org.asset_count} assets, {org.critical_asset_count} critical, {org.pqc_asset_count} already PQC"
+    )
     print(f"algorithms   : {org.algorithm_counts}")
     print(f"top risky    : {org.top_risky_assets[:3]}")

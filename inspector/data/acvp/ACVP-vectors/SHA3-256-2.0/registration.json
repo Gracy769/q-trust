@@ -11,10 +11,5 @@
       "increment": 1
     }
   ],
-  "performLargeDataTest": [
-    1,
-    2,
-    4,
-    8
-  ]
+  "performLargeDataTest": [1, 2, 4, 8]
 }

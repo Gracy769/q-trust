@@ -125,11 +125,16 @@ def main() -> None:
     pattern = re.compile(r"(<!-- CAPTIONS:START -->)(.*?)(<!-- CAPTIONS:END -->)", re.S)
     if not pattern.search(html_doc):
         raise SystemExit("caption markers not found in index.html")
-    html_doc = pattern.sub(lambda m: f"{m.group(1)}\n{block}\n          {m.group(3)}", html_doc)
+    html_doc = pattern.sub(
+        lambda m: f"{m.group(1)}\n{block}\n          {m.group(3)}", html_doc
+    )
     index_path.write_text(html_doc, encoding="utf-8")
 
     (ROOT / "vo" / "captions.json").write_text(
-        json.dumps([{"start": round(s, 2), "end": round(e, 2), "text": t} for s, e, t in rows], indent=2),
+        json.dumps(
+            [{"start": round(s, 2), "end": round(e, 2), "text": t} for s, e, t in rows],
+            indent=2,
+        ),
         encoding="utf-8",
     )
     print(f"wrote {len(rows)} cues")

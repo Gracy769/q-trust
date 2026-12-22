@@ -46,6 +46,7 @@ from typing import Any, Dict, List, Optional
 
 try:
     import numpy as np  # type: ignore
+
     HAS_NP = True
 except ImportError:
     HAS_NP = False
@@ -53,6 +54,7 @@ except ImportError:
 
 try:
     import torch  # type: ignore
+
     HAS_TORCH = True
 except ImportError:
     HAS_TORCH = False
@@ -60,11 +62,17 @@ except ImportError:
 
 # Try to reuse existing VAE if available
 try:
-    from qtrust_inspector.anomaly_detector import CBOMAnomalyDetector as _VAEAnomalyDetector  # type: ignore
+    from qtrust_inspector.anomaly_detector import (
+        CBOMAnomalyDetector as _VAEAnomalyDetector,
+    )  # type: ignore
+
     HAS_VAE = True
 except ImportError:
     try:
-        from inspector.qtrust_inspector.anomaly_detector import CBOMAnomalyDetector as _VAEAnomalyDetector  # type: ignore
+        from inspector.qtrust_inspector.anomaly_detector import (
+            CBOMAnomalyDetector as _VAEAnomalyDetector,
+        )  # type: ignore
+
         HAS_VAE = True
     except ImportError:
         HAS_VAE = False
@@ -74,6 +82,7 @@ except ImportError:
 # ---------------------------------------------------------------------------
 # Dataclasses
 # ---------------------------------------------------------------------------
+
 
 @dataclass
 class CryptoSnapshot:
@@ -91,7 +100,9 @@ class CryptoSnapshot:
     algorithm_counts: Dict[str, int] = field(default_factory=dict)
     total_assets: int = 0
     pqc_counts: Dict[str, int] = field(default_factory=dict)
-    timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    timestamp: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
     source: str = "snapshot"
     metadata: Dict[str, Any] = field(default_factory=dict)
 
@@ -99,7 +110,14 @@ class CryptoSnapshot:
         if self.total_assets == 0 and self.algorithm_counts:
             self.total_assets = sum(self.algorithm_counts.values())
         if not self.pqc_counts and self.algorithm_counts:
-            self.pqc_counts = {k: v for k, v in self.algorithm_counts.items() if any(x in k.upper() for x in ("ML-KEM", "ML-DSA", "SLH-DSA", "HQC", "FALCON"))}
+            self.pqc_counts = {
+                k: v
+                for k, v in self.algorithm_counts.items()
+                if any(
+                    x in k.upper()
+                    for x in ("ML-KEM", "ML-DSA", "SLH-DSA", "HQC", "FALCON")
+                )
+            }
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -111,7 +129,9 @@ class CryptoSnapshot:
         for asset in cbom.get("assets", []):
             algo = asset.get("algorithm", asset.get("algo", "UNKNOWN"))
             counts[str(algo)] += 1
-        return cls(algorithm_counts=dict(counts), source=source, metadata={"cbom": True})
+        return cls(
+            algorithm_counts=dict(counts), source=source, metadata={"cbom": True}
+        )
 
     @classmethod
     def from_dict(cls, d: Dict[str, Any]) -> "CryptoSnapshot":
@@ -134,7 +154,9 @@ class AnomalyAlert:
     message: str
     score: float = 0.0  # 0-1 confidence/anomaly score
     details: Dict[str, Any] = field(default_factory=dict)
-    timestamp: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    timestamp: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
     source: str = "anomaly"
     blocked: bool = False  # whether CI/CD should be blocked (for regression alerts)
 
@@ -157,12 +179,15 @@ class MonitoringConfig:
     vae_threshold: float = 0.80  # VAE anomaly threshold
     baseline_window: int = 30  # number of snapshots in baseline
     use_vae: bool = True
-    allow_list: List[str] = field(default_factory=lambda: ["AES-256", "SHA-256", "SHA-384", "SHA-512"])
+    allow_list: List[str] = field(
+        default_factory=lambda: ["AES-256", "SHA-256", "SHA-384", "SHA-512"]
+    )
 
 
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def _kl_divergence(p: Dict[str, float], q: Dict[str, float]) -> float:
     """KL(p||q) with smoothing."""
@@ -193,13 +218,28 @@ def _deterministic_jitter(key: str, seed: int, scale: float = 1.0) -> float:
     return v * scale
 
 
-_CLASSICAL_FAMILIES = {"RSA", "ECDSA", "ECDH", "DSA", "DH", "ED25519", "ED448", "X25519", "3DES", "DES", "MD5", "SHA-1"}
+_CLASSICAL_FAMILIES = {
+    "RSA",
+    "ECDSA",
+    "ECDH",
+    "DSA",
+    "DH",
+    "ED25519",
+    "ED448",
+    "X25519",
+    "3DES",
+    "DES",
+    "MD5",
+    "SHA-1",
+}
 _PQC_FAMILIES = {"ML-KEM", "ML-DSA", "SLH-DSA", "HQC", "FALCON", "FN-DSA"}
 
 
 def _is_classical(algo: str) -> bool:
     upper = algo.upper()
-    return any(fam in upper for fam in _CLASSICAL_FAMILIES) and not any(fam in upper for fam in _PQC_FAMILIES)
+    return any(fam in upper for fam in _CLASSICAL_FAMILIES) and not any(
+        fam in upper for fam in _PQC_FAMILIES
+    )
 
 
 def _is_pqc(algo: str) -> bool:
@@ -210,6 +250,7 @@ def _is_pqc(algo: str) -> bool:
 # ---------------------------------------------------------------------------
 # Detector
 # ---------------------------------------------------------------------------
+
 
 class CryptoAnomalyDetector:
     """Continuous crypto anomaly detector (upgraded monitoring).
@@ -241,7 +282,9 @@ class CryptoAnomalyDetector:
         True
     """
 
-    def __init__(self, config: Optional[MonitoringConfig] = None, seed: int = 42) -> None:
+    def __init__(
+        self, config: Optional[MonitoringConfig] = None, seed: int = 42
+    ) -> None:
         self.config = config or MonitoringConfig(seed=seed)
         self.config.seed = seed
         random.seed(seed)
@@ -297,16 +340,24 @@ class CryptoAnomalyDetector:
             pm = sum(pqc_vals) / len(pqc_vals)
             pv = sum((v - pm) ** 2 for v in pqc_vals) / len(pqc_vals)
             self._baseline_pqc_mean = pm
-            self._baseline_pqc_std = max(1.0, math.sqrt(pv) if pv > 0 else max(1.0, pm * 0.30))
+            self._baseline_pqc_std = max(
+                1.0, math.sqrt(pv) if pv > 0 else max(1.0, pm * 0.30)
+            )
         # Overall distribution (average normalized)
         agg: Counter = Counter()
         for s in self.baseline:
             agg.update(s.algorithm_counts)
         self._baseline_dist = _normalize_counts(dict(agg))
         self.is_trained = True
-        return {"n": len(self.baseline), "algos": len(self._baseline_algos), "pqc_mean": round(self._baseline_pqc_mean, 1)}
+        return {
+            "n": len(self.baseline),
+            "algos": len(self._baseline_algos),
+            "pqc_mean": round(self._baseline_pqc_mean, 1),
+        }
 
-    def train(self, snapshots: Optional[List[Dict[str, Any]]] = None, epochs: int = 3) -> Dict[str, Any]:
+    def train(
+        self, snapshots: Optional[List[Dict[str, Any]]] = None, epochs: int = 3
+    ) -> Dict[str, Any]:
         """Establish baseline from snapshots or generate synthetic baseline.
 
         Also optionally trains the VAE layer on synthetic-normal CBOMs.
@@ -327,7 +378,25 @@ class CryptoAnomalyDetector:
             vae_status = "skipped (torch unavailable)"
             if self._vae is not None and HAS_TORCH:
                 try:
-                    cboms = [{"assets": [{"algorithm": algo, "key_size": 2048 if "RSA" in algo else 256, "criticality": "medium", "expired": False, "vendor": "DigiCert", "self_signed": False, "days_until_expiry": 180, "location": f"host-{i}.example.com"} for algo, cnt in snap.algorithm_counts.items() for _ in range(cnt)]} for i, snap in enumerate(synth[:20])]
+                    cboms = [
+                        {
+                            "assets": [
+                                {
+                                    "algorithm": algo,
+                                    "key_size": 2048 if "RSA" in algo else 256,
+                                    "criticality": "medium",
+                                    "expired": False,
+                                    "vendor": "DigiCert",
+                                    "self_signed": False,
+                                    "days_until_expiry": 180,
+                                    "location": f"host-{i}.example.com",
+                                }
+                                for algo, cnt in snap.algorithm_counts.items()
+                                for _ in range(cnt)
+                            ]
+                        }
+                        for i, snap in enumerate(synth[:20])
+                    ]
                     self._vae.train(cboms, epochs=epochs)  # type: ignore
                     vae_status = f"trained {epochs} epochs"
                 except Exception as e:
@@ -347,13 +416,35 @@ class CryptoAnomalyDetector:
             else:
                 # assume dict of algo->count
                 if isinstance(item, dict):
-                    snaps.append(CryptoSnapshot(algorithm_counts={str(k): int(v) for k, v in item.items()}))
+                    snaps.append(
+                        CryptoSnapshot(
+                            algorithm_counts={str(k): int(v) for k, v in item.items()}
+                        )
+                    )
         stats = self.establish_baseline(snaps)
         # Optional VAE training on same snapshots
         vae_status = "skipped"
         if self._vae is not None and HAS_TORCH and snaps:
             try:
-                cboms = [{"assets": [{"algorithm": algo, "key_size": 2048 if "RSA" in algo else 256, "criticality": "medium", "expired": False, "vendor": "DigiCert", "self_signed": False, "days_until_expiry": 200, "location": f"asset-{si}"} for algo, cnt in s.algorithm_counts.items() for si in range(cnt)]} for s in snaps[:15]]
+                cboms = [
+                    {
+                        "assets": [
+                            {
+                                "algorithm": algo,
+                                "key_size": 2048 if "RSA" in algo else 256,
+                                "criticality": "medium",
+                                "expired": False,
+                                "vendor": "DigiCert",
+                                "self_signed": False,
+                                "days_until_expiry": 200,
+                                "location": f"asset-{si}",
+                            }
+                            for algo, cnt in s.algorithm_counts.items()
+                            for si in range(cnt)
+                        ]
+                    }
+                    for s in snaps[:15]
+                ]
                 self._vae.train(cboms, epochs=epochs)  # type: ignore
                 vae_status = f"trained {epochs} epochs"
             except Exception as e:
@@ -382,7 +473,14 @@ class CryptoAnomalyDetector:
             List of :class:`AnomalyAlert` (empty if normal).
         """
         if not self.is_trained or not self.baseline:
-            return [AnomalyAlert(alert_type="not_trained", severity="INFO", message="No baseline established — call establish_baseline() or train()", score=0.0)]
+            return [
+                AnomalyAlert(
+                    alert_type="not_trained",
+                    severity="INFO",
+                    message="No baseline established — call establish_baseline() or train()",
+                    score=0.0,
+                )
+            ]
         alerts: List[AnomalyAlert] = []
         alerts.extend(self._check_new_algorithm(snapshot))
         alerts.extend(self._check_unexpected_crypto(snapshot))
@@ -418,71 +516,119 @@ class CryptoAnomalyDetector:
                 severity = self.config.new_algorithm_severity
                 # Classical PQC-family new algo is higher severity
                 if _is_classical(algo) and cnt >= 2:
-                    severity = "HIGH" if any(x in algo.upper() for x in ("RSA", "ECDSA")) else "MEDIUM"
-                alerts.append(AnomalyAlert(
-                    alert_type="new_algorithm",
-                    severity=severity,
-                    message=f"New algorithm '{algo}' not in baseline (count={cnt}) — supply-chain or developer introduced",
-                    score=0.85 if severity in ("HIGH", "CRITICAL") else 0.65,
-                    details={"algorithm": algo, "count": cnt, "baseline_algos": len(self._baseline_algos)},
-                    source=snap.source,
-                ))
+                    severity = (
+                        "HIGH"
+                        if any(x in algo.upper() for x in ("RSA", "ECDSA"))
+                        else "MEDIUM"
+                    )
+                alerts.append(
+                    AnomalyAlert(
+                        alert_type="new_algorithm",
+                        severity=severity,
+                        message=f"New algorithm '{algo}' not in baseline (count={cnt}) — supply-chain or developer introduced",
+                        score=0.85 if severity in ("HIGH", "CRITICAL") else 0.65,
+                        details={
+                            "algorithm": algo,
+                            "count": cnt,
+                            "baseline_algos": len(self._baseline_algos),
+                        },
+                        source=snap.source,
+                    )
+                )
         return alerts
 
     def _check_unexpected_crypto(self, snap: CryptoSnapshot) -> List[AnomalyAlert]:
         alerts: List[AnomalyAlert] = []
         # Flag: snapshot contains weak primitives not expected after cleanup
-        weak_algos = {a for a in snap.algorithm_counts if any(x in a.upper() for x in ("DES", "MD5", "SHA-1", "3DES", "RSA-1024", "ECDSA-SHA1"))}
+        weak_algos = {
+            a
+            for a in snap.algorithm_counts
+            if any(
+                x in a.upper()
+                for x in ("DES", "MD5", "SHA-1", "3DES", "RSA-1024", "ECDSA-SHA1")
+            )
+        }
         for algo in weak_algos:
             cnt = snap.algorithm_counts[algo]
-            alerts.append(AnomalyAlert(
-                alert_type="unexpected_crypto",
-                severity="HIGH" if cnt >= 3 else "MEDIUM",
-                message=f"Unexpected weak crypto '{algo}' still present (count={cnt}) — cleanup incomplete or config drift",
-                score=0.80,
-                details={"algorithm": algo, "count": cnt},
-                source=snap.source,
-            ))
+            alerts.append(
+                AnomalyAlert(
+                    alert_type="unexpected_crypto",
+                    severity="HIGH" if cnt >= 3 else "MEDIUM",
+                    message=f"Unexpected weak crypto '{algo}' still present (count={cnt}) — cleanup incomplete or config drift",
+                    score=0.80,
+                    details={"algorithm": algo, "count": cnt},
+                    source=snap.source,
+                )
+            )
         # Flag: metadata-driven unexpected location (if provided)
         loc = snap.metadata.get("location") or snap.metadata.get("env")
         if loc and loc not in [s.metadata.get("location") for s in self.baseline]:
             # Only if total is non-trivial
             if snap.total_assets > 5:
-                alerts.append(AnomalyAlert(
-                    alert_type="unexpected_crypto",
-                    severity="LOW",
-                    message=f"Crypto observed in unexpected location/env '{loc}' not in baseline",
-                    score=0.45,
-                    details={"location": loc},
-                    source=snap.source,
-                ))
+                alerts.append(
+                    AnomalyAlert(
+                        alert_type="unexpected_crypto",
+                        severity="LOW",
+                        message=f"Crypto observed in unexpected location/env '{loc}' not in baseline",
+                        score=0.45,
+                        details={"location": loc},
+                        source=snap.source,
+                    )
+                )
         return alerts
 
     def _check_rsa_spike(self, snap: CryptoSnapshot) -> List[AnomalyAlert]:
         alerts: List[AnomalyAlert] = []
         # RSA family aggregate (all RSA-* variants)
-        rsa_current = sum(cnt for algo, cnt in snap.algorithm_counts.items() if "RSA" in algo.upper())
+        rsa_current = sum(
+            cnt for algo, cnt in snap.algorithm_counts.items() if "RSA" in algo.upper()
+        )
         # Baseline RSA mean/std
-        rsa_vals = [sum(cnt for algo, cnt in s.algorithm_counts.items() if "RSA" in algo.upper()) for s in self.baseline]
+        rsa_vals = [
+            sum(
+                cnt for algo, cnt in s.algorithm_counts.items() if "RSA" in algo.upper()
+            )
+            for s in self.baseline
+        ]
         if not rsa_vals:
             return alerts
         mean = sum(rsa_vals) / len(rsa_vals) if rsa_vals else 0.0
-        var = sum((v - mean) ** 2 for v in rsa_vals) / len(rsa_vals) if rsa_vals else 0.0
+        var = (
+            sum((v - mean) ** 2 for v in rsa_vals) / len(rsa_vals) if rsa_vals else 0.0
+        )
         std = math.sqrt(var) if var > 0 else max(1.0, mean * 0.30)
         zs = _zscore(float(rsa_current), mean, std)
-        pct = (rsa_current - mean) / max(1.0, mean) if mean else (1.0 if rsa_current else 0.0)
-        if zs >= self.config.rsa_spike_z_threshold or pct >= self.config.rsa_spike_pct_threshold:
+        pct = (
+            (rsa_current - mean) / max(1.0, mean)
+            if mean
+            else (1.0 if rsa_current else 0.0)
+        )
+        if (
+            zs >= self.config.rsa_spike_z_threshold
+            or pct >= self.config.rsa_spike_pct_threshold
+        ):
             # Only alert if absolute increase is meaningful (>=3)
             if rsa_current - mean >= 3:
-                severity = "CRITICAL" if zs >= 3.5 and pct >= 0.50 else ("HIGH" if zs >= 3.0 or pct >= 0.40 else "MEDIUM")
-                alerts.append(AnomalyAlert(
-                    alert_type="rsa_spike",
-                    severity=severity,
-                    message=f"Sudden RSA increase: {rsa_current} vs baseline {mean:.1f} (z={zs:.1f}, +{pct:.0%}) — possible rollback or new service bypassing PQC",
-                    score=min(0.95, 0.60 + zs * 0.08),
-                    details={"rsa_current": rsa_current, "rsa_baseline_mean": round(mean, 1), "zscore": round(zs, 2), "pct_increase": round(pct, 3)},
-                    source=snap.source,
-                ))
+                severity = (
+                    "CRITICAL"
+                    if zs >= 3.5 and pct >= 0.50
+                    else ("HIGH" if zs >= 3.0 or pct >= 0.40 else "MEDIUM")
+                )
+                alerts.append(
+                    AnomalyAlert(
+                        alert_type="rsa_spike",
+                        severity=severity,
+                        message=f"Sudden RSA increase: {rsa_current} vs baseline {mean:.1f} (z={zs:.1f}, +{pct:.0%}) — possible rollback or new service bypassing PQC",
+                        score=min(0.95, 0.60 + zs * 0.08),
+                        details={
+                            "rsa_current": rsa_current,
+                            "rsa_baseline_mean": round(mean, 1),
+                            "zscore": round(zs, 2),
+                            "pct_increase": round(pct, 3),
+                        },
+                        source=snap.source,
+                    )
+                )
         # Also check any single algorithm spike (e.g. RSA-2048 specifically)
         for algo, cnt in snap.algorithm_counts.items():
             if "RSA" not in algo.upper():
@@ -490,80 +636,164 @@ class CryptoAnomalyDetector:
             mean_a = self._baseline_algo_means.get(algo, 0.0)
             std_a = self._baseline_algo_stds.get(algo, max(1.0, mean_a * 0.30))
             zs_a = _zscore(float(cnt), mean_a, std_a)
-            pct_a = (cnt - mean_a) / max(1.0, mean_a) if mean_a else (1.0 if cnt else 0.0)
-            if zs_a >= self.config.rsa_spike_z_threshold and pct_a >= self.config.rsa_spike_pct_threshold and cnt - mean_a >= 3:
+            pct_a = (
+                (cnt - mean_a) / max(1.0, mean_a) if mean_a else (1.0 if cnt else 0.0)
+            )
+            if (
+                zs_a >= self.config.rsa_spike_z_threshold
+                and pct_a >= self.config.rsa_spike_pct_threshold
+                and cnt - mean_a >= 3
+            ):
                 # Already covered by family; avoid duplicate if family already alerted
                 if not any(a.alert_type == "rsa_spike" for a in alerts):
-                    alerts.append(AnomalyAlert(
-                        alert_type="rsa_spike",
-                        severity="MEDIUM",
-                        message=f"RSA variant spike: {algo} {cnt} vs baseline {mean_a:.1f} (z={zs_a:.1f})",
-                        score=min(0.90, 0.60 + zs_a * 0.07),
-                        details={"algorithm": algo, "count": cnt, "mean": round(mean_a, 1), "zscore": round(zs_a, 2)},
-                        source=snap.source,
-                    ))
+                    alerts.append(
+                        AnomalyAlert(
+                            alert_type="rsa_spike",
+                            severity="MEDIUM",
+                            message=f"RSA variant spike: {algo} {cnt} vs baseline {mean_a:.1f} (z={zs_a:.1f})",
+                            score=min(0.90, 0.60 + zs_a * 0.07),
+                            details={
+                                "algorithm": algo,
+                                "count": cnt,
+                                "mean": round(mean_a, 1),
+                                "zscore": round(zs_a, 2),
+                            },
+                            source=snap.source,
+                        )
+                    )
                 break
         return alerts
 
     def _check_quantum_regression(self, snap: CryptoSnapshot) -> List[AnomalyAlert]:
         alerts: List[AnomalyAlert] = []
-        pqc_current = sum(snap.pqc_counts.values()) if snap.pqc_counts else sum(cnt for algo, cnt in snap.algorithm_counts.items() if _is_pqc(algo))
-        classical_current = sum(cnt for algo, cnt in snap.algorithm_counts.items() if _is_classical(algo))
+        pqc_current = (
+            sum(snap.pqc_counts.values())
+            if snap.pqc_counts
+            else sum(
+                cnt for algo, cnt in snap.algorithm_counts.items() if _is_pqc(algo)
+            )
+        )
+        classical_current = sum(
+            cnt for algo, cnt in snap.algorithm_counts.items() if _is_classical(algo)
+        )
         # Baseline aggregates
         pqc_baseline = self._baseline_pqc_mean
-        classical_baseline = sum(
-            sum(cnt for algo, cnt in s.algorithm_counts.items() if _is_classical(algo)) for s in self.baseline
-        ) / len(self.baseline) if self.baseline else 0.0
+        classical_baseline = (
+            sum(
+                sum(
+                    cnt
+                    for algo, cnt in s.algorithm_counts.items()
+                    if _is_classical(algo)
+                )
+                for s in self.baseline
+            )
+            / len(self.baseline)
+            if self.baseline
+            else 0.0
+        )
         # Regression condition: PQC drops ≥ threshold AND classical rises ≥ threshold
-        pqc_drop = (pqc_baseline - pqc_current) / max(1.0, pqc_baseline) if pqc_baseline else 0.0
-        classical_rise = (classical_current - classical_baseline) / max(1.0, classical_baseline) if classical_baseline else (1.0 if classical_current else 0.0)
-        if pqc_drop >= self.config.regression_drop_threshold and classical_rise >= self.config.regression_rise_threshold:
+        pqc_drop = (
+            (pqc_baseline - pqc_current) / max(1.0, pqc_baseline)
+            if pqc_baseline
+            else 0.0
+        )
+        classical_rise = (
+            (classical_current - classical_baseline) / max(1.0, classical_baseline)
+            if classical_baseline
+            else (1.0 if classical_current else 0.0)
+        )
+        if (
+            pqc_drop >= self.config.regression_drop_threshold
+            and classical_rise >= self.config.regression_rise_threshold
+        ):
             # Absolute counts guard: need at least 2 PQC lost and 3 classical gained
-            if pqc_baseline - pqc_current >= 1 and classical_current - classical_baseline >= 2:
-                alerts.append(AnomalyAlert(
-                    alert_type="quantum_regression",
-                    severity="CRITICAL",
-                    message=f"Crypto regression: PQC {pqc_current:.0f} vs baseline {pqc_baseline:.0f} (drop {pqc_drop:.0%}), classical {classical_current:.0f} vs baseline {classical_baseline:.0f} (rise {classical_rise:.0%}) — rollback to quantum-vulnerable",
-                    score=0.92,
-                    details={"pqc_current": pqc_current, "pqc_baseline": round(pqc_baseline, 1), "pqc_drop": round(pqc_drop, 3), "classical_current": classical_current, "classical_baseline": round(classical_baseline, 1), "classical_rise": round(classical_rise, 3)},
-                    source=snap.source,
-                    blocked=True,
-                ))
+            if (
+                pqc_baseline - pqc_current >= 1
+                and classical_current - classical_baseline >= 2
+            ):
+                alerts.append(
+                    AnomalyAlert(
+                        alert_type="quantum_regression",
+                        severity="CRITICAL",
+                        message=f"Crypto regression: PQC {pqc_current:.0f} vs baseline {pqc_baseline:.0f} (drop {pqc_drop:.0%}), classical {classical_current:.0f} vs baseline {classical_baseline:.0f} (rise {classical_rise:.0%}) — rollback to quantum-vulnerable",
+                        score=0.92,
+                        details={
+                            "pqc_current": pqc_current,
+                            "pqc_baseline": round(pqc_baseline, 1),
+                            "pqc_drop": round(pqc_drop, 3),
+                            "classical_current": classical_current,
+                            "classical_baseline": round(classical_baseline, 1),
+                            "classical_rise": round(classical_rise, 3),
+                        },
+                        source=snap.source,
+                        blocked=True,
+                    )
+                )
         # Also flag if any specific PQC→classical drop at algorithm level (e.g. ML-KEM gone, RSA up)
         if pqc_current == 0 and pqc_baseline >= 2:
             # Full disappearance
-            alerts.append(AnomalyAlert(
-                alert_type="quantum_regression",
-                severity="CRITICAL",
-                message=f"Quantum regression: PQC completely disappeared (baseline {pqc_baseline:.0f} PQC assets) — migration rollback",
-                score=0.95,
-                details={"pqc_current": pqc_current, "pqc_baseline": round(pqc_baseline, 1)},
-                source=snap.source,
-                blocked=True,
-            ))
+            alerts.append(
+                AnomalyAlert(
+                    alert_type="quantum_regression",
+                    severity="CRITICAL",
+                    message=f"Quantum regression: PQC completely disappeared (baseline {pqc_baseline:.0f} PQC assets) — migration rollback",
+                    score=0.95,
+                    details={
+                        "pqc_current": pqc_current,
+                        "pqc_baseline": round(pqc_baseline, 1),
+                    },
+                    source=snap.source,
+                    blocked=True,
+                )
+            )
         return alerts
 
     def _check_distribution_drift(self, snap: CryptoSnapshot) -> List[AnomalyAlert]:
         alerts: List[AnomalyAlert] = []
         cur_dist = _normalize_counts(snap.algorithm_counts)
-        kl = _kl_divergence(cur_dist, self._baseline_dist if self._baseline_dist else _normalize_counts({k: 1 for k in cur_dist}))
+        kl = _kl_divergence(
+            cur_dist,
+            self._baseline_dist
+            if self._baseline_dist
+            else _normalize_counts({k: 1 for k in cur_dist}),
+        )
         if kl >= self.config.drift_kl_threshold:
             severity = "HIGH" if kl >= 0.35 else ("MEDIUM" if kl >= 0.22 else "LOW")
-            alerts.append(AnomalyAlert(
-                alert_type="distribution_drift",
-                severity=severity,
-                message=f"Crypto distribution drift KL={kl:.3f} (threshold {self.config.drift_kl_threshold}) — inventory composition shifted",
-                score=min(0.85, 0.45 + kl),
-                details={"kl_divergence": round(kl, 4), "threshold": self.config.drift_kl_threshold},
-                source=snap.source,
-            ))
+            alerts.append(
+                AnomalyAlert(
+                    alert_type="distribution_drift",
+                    severity=severity,
+                    message=f"Crypto distribution drift KL={kl:.3f} (threshold {self.config.drift_kl_threshold}) — inventory composition shifted",
+                    score=min(0.85, 0.45 + kl),
+                    details={
+                        "kl_divergence": round(kl, 4),
+                        "threshold": self.config.drift_kl_threshold,
+                    },
+                    source=snap.source,
+                )
+            )
         return alerts
 
     def _check_vae(self, snap: CryptoSnapshot) -> Optional[AnomalyAlert]:
         if self._vae is None or not HAS_TORCH:
             return None
         # Build minimal CBOM from snapshot
-        cbom = {"assets": [{"algorithm": algo, "key_size": 2048 if "RSA" in algo.upper() else 256, "criticality": "medium", "expired": False, "vendor": "DigiCert", "self_signed": False, "days_until_expiry": 180, "location": f"asset-{i}_{algo}"} for algo, cnt in snap.algorithm_counts.items() for i in range(min(cnt, 20))]}
+        cbom = {
+            "assets": [
+                {
+                    "algorithm": algo,
+                    "key_size": 2048 if "RSA" in algo.upper() else 256,
+                    "criticality": "medium",
+                    "expired": False,
+                    "vendor": "DigiCert",
+                    "self_signed": False,
+                    "days_until_expiry": 180,
+                    "location": f"asset-{i}_{algo}",
+                }
+                for algo, cnt in snap.algorithm_counts.items()
+                for i in range(min(cnt, 20))
+            ]
+        }
         if not cbom["assets"]:
             return None
         try:
@@ -576,7 +806,11 @@ class CryptoAnomalyDetector:
                     severity="MEDIUM" if result.anomaly_score < 0.90 else "HIGH",
                     message=f"VAE anomaly: reconstruction score {result.anomaly_score:.3f} > threshold {result.threshold:.3f} (assets={result.asset_count})",
                     score=float(result.anomaly_score),
-                    details={"anomaly_score": round(float(result.anomaly_score), 4), "threshold": round(float(result.threshold), 4), "asset_count": result.asset_count},
+                    details={
+                        "anomaly_score": round(float(result.anomaly_score), 4),
+                        "threshold": round(float(result.threshold), 4),
+                        "asset_count": result.asset_count,
+                    },
                     source=snap.source,
                 )
         except Exception:
@@ -585,7 +819,9 @@ class CryptoAnomalyDetector:
 
     # ---- streaming ---------------------------------------------------------
 
-    def detect_stream(self, snapshots: List[CryptoSnapshot]) -> List[List[AnomalyAlert]]:
+    def detect_stream(
+        self, snapshots: List[CryptoSnapshot]
+    ) -> List[List[AnomalyAlert]]:
         """Detect on a stream of snapshots, updating baseline sliding window.
 
         Args:
@@ -607,7 +843,9 @@ class CryptoAnomalyDetector:
                 self.establish_baseline(self.baseline)
         return results
 
-    def evaluate(self, dataset: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+    def evaluate(
+        self, dataset: Optional[List[Dict[str, Any]]] = None
+    ) -> Dict[str, Any]:
         """Evaluate detector on labelled dataset.
 
         Args:
@@ -634,7 +872,9 @@ class CryptoAnomalyDetector:
             elif isinstance(raw, dict) and "assets" in raw:
                 snap = CryptoSnapshot.from_cbom(raw)
             else:
-                snap = CryptoSnapshot(algorithm_counts=dict(raw) if isinstance(raw, dict) else {})
+                snap = CryptoSnapshot(
+                    algorithm_counts=dict(raw) if isinstance(raw, dict) else {}
+                )
             true = int(ex.get("label", 0))
             pred = 1 if self.detect(snap) else 0
             y_true.append(true)
@@ -655,7 +895,11 @@ class CryptoAnomalyDetector:
         fn = sum(1 for t, p in zip(y_true, y_pred) if t == 1 and p == 0)
         precision = tp / (tp + fp) if (tp + fp) else 0.0
         recall = tp / (tp + fn) if (tp + fn) else 0.0
-        f1 = 2 * precision * recall / (precision + recall) if (precision + recall) else 0.0
+        f1 = (
+            2 * precision * recall / (precision + recall)
+            if (precision + recall)
+            else 0.0
+        )
         return {
             "precision": round(float(precision), 4),
             "recall": round(float(recall), 4),
@@ -667,7 +911,9 @@ class CryptoAnomalyDetector:
 
     # ---- synthetic helpers ------------------------------------------------
 
-    def _generate_synthetic_baseline(self, n: int = 30, seed: int = 42) -> List[CryptoSnapshot]:
+    def _generate_synthetic_baseline(
+        self, n: int = 30, seed: int = 42
+    ) -> List[CryptoSnapshot]:
         rnd = random.Random(seed)
         snaps: List[CryptoSnapshot] = []
         for i in range(n):
@@ -677,16 +923,25 @@ class CryptoAnomalyDetector:
             aes = rnd.randint(25, 35)
             sha = rnd.randint(5, 10)
             total = rsa + ecdsa + aes + sha
-            snaps.append(CryptoSnapshot(
-                algorithm_counts={"RSA-2048": rsa, "ECDSA-P256": ecdsa, "AES-256": aes, "SHA-256": sha},
-                total_assets=total,
-                pqc_counts={},
-                source=f"baseline-{i}",
-                metadata={"env": "prod"},
-            ))
+            snaps.append(
+                CryptoSnapshot(
+                    algorithm_counts={
+                        "RSA-2048": rsa,
+                        "ECDSA-P256": ecdsa,
+                        "AES-256": aes,
+                        "SHA-256": sha,
+                    },
+                    total_assets=total,
+                    pqc_counts={},
+                    source=f"baseline-{i}",
+                    metadata={"env": "prod"},
+                )
+            )
         return snaps
 
-    def _generate_synthetic_eval(self, n: int = 100, seed: int = 42) -> List[Dict[str, Any]]:
+    def _generate_synthetic_eval(
+        self, n: int = 100, seed: int = 42
+    ) -> List[Dict[str, Any]]:
         rnd = random.Random(seed)
         # First establish a baseline to define "normal"
         baseline = self._generate_synthetic_baseline(n=20, seed=seed)
@@ -694,16 +949,64 @@ class CryptoAnomalyDetector:
         dataset: List[Dict[str, Any]] = []
         for _ in range(n // 2):
             rsa = rnd.randint(35, 45)
-            dataset.append({"snapshot": CryptoSnapshot(algorithm_counts={"RSA-2048": rsa, "ECDSA-P256": rnd.randint(8, 12), "AES-256": rnd.randint(25, 35), "SHA-256": rnd.randint(5, 10)}), "label": 0, "anomaly_type": "normal"})
+            dataset.append(
+                {
+                    "snapshot": CryptoSnapshot(
+                        algorithm_counts={
+                            "RSA-2048": rsa,
+                            "ECDSA-P256": rnd.randint(8, 12),
+                            "AES-256": rnd.randint(25, 35),
+                            "SHA-256": rnd.randint(5, 10),
+                        }
+                    ),
+                    "label": 0,
+                    "anomaly_type": "normal",
+                }
+            )
         # Anomalous: new algorithm
         for _ in range(n // 6):
-            dataset.append({"snapshot": CryptoSnapshot(algorithm_counts={"RSA-2048": 40, "AES-256": 30, "DES": rnd.randint(2, 5)}), "label": 1, "anomaly_type": "new_algorithm"})
+            dataset.append(
+                {
+                    "snapshot": CryptoSnapshot(
+                        algorithm_counts={
+                            "RSA-2048": 40,
+                            "AES-256": 30,
+                            "DES": rnd.randint(2, 5),
+                        }
+                    ),
+                    "label": 1,
+                    "anomaly_type": "new_algorithm",
+                }
+            )
         # Anomalous: RSA spike
         for _ in range(n // 6):
-            dataset.append({"snapshot": CryptoSnapshot(algorithm_counts={"RSA-2048": rnd.randint(60, 80), "AES-256": 30}), "label": 1, "anomaly_type": "rsa_spike"})
+            dataset.append(
+                {
+                    "snapshot": CryptoSnapshot(
+                        algorithm_counts={
+                            "RSA-2048": rnd.randint(60, 80),
+                            "AES-256": 30,
+                        }
+                    ),
+                    "label": 1,
+                    "anomaly_type": "rsa_spike",
+                }
+            )
         # Anomalous: quantum regression (PQC → classical)
         for _ in range(n - len(dataset)):
-            dataset.append({"snapshot": CryptoSnapshot(algorithm_counts={"RSA-2048": rnd.randint(50, 70), "AES-256": 25}, pqc_counts={}), "label": 1, "anomaly_type": "quantum_regression"})
+            dataset.append(
+                {
+                    "snapshot": CryptoSnapshot(
+                        algorithm_counts={
+                            "RSA-2048": rnd.randint(50, 70),
+                            "AES-256": 25,
+                        },
+                        pqc_counts={},
+                    ),
+                    "label": 1,
+                    "anomaly_type": "quantum_regression",
+                }
+            )
         rnd.shuffle(dataset)
         # Ensure detector has baseline (but don't overwrite if already trained externally)
         if not self.is_trained:
@@ -722,23 +1025,81 @@ if __name__ == "__main__":
     stats = det.establish_baseline(baseline)
     print(f"[baseline] {json.dumps(stats, indent=2)}")
     train_res = det.train(baseline, epochs=1)
-    print(f"[train] {json.dumps({k: v for k, v in train_res.items() if k != 'mode'}, indent=2)}")
+    print(
+        f"[train] {json.dumps({k: v for k, v in train_res.items() if k != 'mode'}, indent=2)}"
+    )
 
     cases = [
-        ("normal", CryptoSnapshot(algorithm_counts={"RSA-2048": 40, "ECDSA-P256": 10, "AES-256": 30, "SHA-256": 8}, source="prod-normal")),
-        ("rsa_spike", CryptoSnapshot(algorithm_counts={"RSA-2048": 68, "ECDSA-P256": 10, "AES-256": 30}, source="prod-spike")),
-        ("new_algo", CryptoSnapshot(algorithm_counts={"RSA-2048": 40, "AES-256": 30, "DES": 3}, source="prod-newalgo")),
-        ("weak_crypto", CryptoSnapshot(algorithm_counts={"RSA-2048": 40, "AES-256": 30, "MD5": 4}, source="prod-weak")),
-        ("quantum_regression", CryptoSnapshot(algorithm_counts={"RSA-2048": 55, "ECDSA-P256": 12}, pqc_counts={}, source="prod-regression")),
-        ("drift", CryptoSnapshot(algorithm_counts={"RSA-1024": 20, "DES": 10, "MD5": 8}, source="prod-drift")),
-        ("pqc_healthy", CryptoSnapshot(algorithm_counts={"RSA-2048": 10, "ML-KEM-768": 30, "ML-DSA-65": 8, "AES-256": 25}, pqc_counts={"ML-KEM-768": 30, "ML-DSA-65": 8}, source="prod-pqc")),
+        (
+            "normal",
+            CryptoSnapshot(
+                algorithm_counts={
+                    "RSA-2048": 40,
+                    "ECDSA-P256": 10,
+                    "AES-256": 30,
+                    "SHA-256": 8,
+                },
+                source="prod-normal",
+            ),
+        ),
+        (
+            "rsa_spike",
+            CryptoSnapshot(
+                algorithm_counts={"RSA-2048": 68, "ECDSA-P256": 10, "AES-256": 30},
+                source="prod-spike",
+            ),
+        ),
+        (
+            "new_algo",
+            CryptoSnapshot(
+                algorithm_counts={"RSA-2048": 40, "AES-256": 30, "DES": 3},
+                source="prod-newalgo",
+            ),
+        ),
+        (
+            "weak_crypto",
+            CryptoSnapshot(
+                algorithm_counts={"RSA-2048": 40, "AES-256": 30, "MD5": 4},
+                source="prod-weak",
+            ),
+        ),
+        (
+            "quantum_regression",
+            CryptoSnapshot(
+                algorithm_counts={"RSA-2048": 55, "ECDSA-P256": 12},
+                pqc_counts={},
+                source="prod-regression",
+            ),
+        ),
+        (
+            "drift",
+            CryptoSnapshot(
+                algorithm_counts={"RSA-1024": 20, "DES": 10, "MD5": 8},
+                source="prod-drift",
+            ),
+        ),
+        (
+            "pqc_healthy",
+            CryptoSnapshot(
+                algorithm_counts={
+                    "RSA-2048": 10,
+                    "ML-KEM-768": 30,
+                    "ML-DSA-65": 8,
+                    "AES-256": 25,
+                },
+                pqc_counts={"ML-KEM-768": 30, "ML-DSA-65": 8},
+                source="prod-pqc",
+            ),
+        ),
     ]
     for label, snap in cases:
         alerts = det.detect(snap)
         print(f"\n[{label:20s}] algos={snap.algorithm_counts} pqc={snap.pqc_counts}")
         if alerts:
             for a in alerts:
-                print(f"  -> {a.alert_type:20s} {a.severity:8s} score={a.score:.2f} blocked={a.blocked}")
+                print(
+                    f"  -> {a.alert_type:20s} {a.severity:8s} score={a.score:.2f} blocked={a.blocked}"
+                )
                 print(f"     {a.message}")
                 if a.details:
                     print(f"     details={a.details}")
@@ -748,22 +1109,45 @@ if __name__ == "__main__":
     # Stream demo
     print("\n--- stream detection ---")
     stream = [
-        CryptoSnapshot(algorithm_counts={"RSA-2048": 40, "AES-256": 30}, source="stream-0"),
-        CryptoSnapshot(algorithm_counts={"RSA-2048": 42, "AES-256": 30}, source="stream-1"),
-        CryptoSnapshot(algorithm_counts={"RSA-2048": 67, "AES-256": 30}, source="stream-2"),
-        CryptoSnapshot(algorithm_counts={"RSA-2048": 40, "AES-256": 30, "DES": 2}, source="stream-3"),
+        CryptoSnapshot(
+            algorithm_counts={"RSA-2048": 40, "AES-256": 30}, source="stream-0"
+        ),
+        CryptoSnapshot(
+            algorithm_counts={"RSA-2048": 42, "AES-256": 30}, source="stream-1"
+        ),
+        CryptoSnapshot(
+            algorithm_counts={"RSA-2048": 67, "AES-256": 30}, source="stream-2"
+        ),
+        CryptoSnapshot(
+            algorithm_counts={"RSA-2048": 40, "AES-256": 30, "DES": 2},
+            source="stream-3",
+        ),
     ]
     det2 = CryptoAnomalyDetector(seed=42)
     det2.establish_baseline(baseline)
     for alerts in det2.detect_stream(stream):
-        print(f"  step {len([a for a in stream if True])} alerts={len(alerts)} types={[a.alert_type for a in alerts]}")
+        print(
+            f"  step {len([a for a in stream if True])} alerts={len(alerts)} types={[a.alert_type for a in alerts]}"
+        )
 
     eval_res = det.evaluate()
-    print(f"\n[evaluate] P={eval_res['precision']} R={eval_res['recall']} F1={eval_res['f1']} n={eval_res['n']}")
+    print(
+        f"\n[evaluate] P={eval_res['precision']} R={eval_res['recall']} F1={eval_res['f1']} n={eval_res['n']}"
+    )
     for atype, metrics in eval_res["per_type"].items():
         print(f"  {atype:20s} {metrics}")
 
     # Assertion: RSA spike and new algo must trigger
-    assert any(a.alert_type == "rsa_spike" for a in det.detect(CryptoSnapshot(algorithm_counts={"RSA-2048": 70, "AES-256": 30}))), "RSA spike not detected"
-    assert any(a.alert_type == "new_algorithm" for a in det.detect(CryptoSnapshot(algorithm_counts={"RSA-2048": 40, "DES": 3}))), "new algorithm not detected"
-    print("\n✓ continuous monitoring assertions passed — RSA spike & new algorithm detected, VAE layer optional")
+    assert any(
+        a.alert_type == "rsa_spike"
+        for a in det.detect(
+            CryptoSnapshot(algorithm_counts={"RSA-2048": 70, "AES-256": 30})
+        )
+    ), "RSA spike not detected"
+    assert any(
+        a.alert_type == "new_algorithm"
+        for a in det.detect(CryptoSnapshot(algorithm_counts={"RSA-2048": 40, "DES": 3}))
+    ), "new algorithm not detected"
+    print(
+        "\n✓ continuous monitoring assertions passed — RSA spike & new algorithm detected, VAE layer optional"
+    )

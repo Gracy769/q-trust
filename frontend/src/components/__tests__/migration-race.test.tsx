@@ -75,9 +75,7 @@ describe("MigrationRace", () => {
     expect(screen.getByText("1,753")).toBeInTheDocument();
     expect(screen.getByText("1,523")).toBeInTheDocument();
     // The outcome copy appears once the race stands finished.
-    expect(
-      screen.getByText(/fewer quantum-risk-days/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/fewer quantum-risk-days/)).toBeInTheDocument();
   });
 
   it("completes the race when animation frames run", () => {
@@ -86,14 +84,18 @@ describe("MigrationRace", () => {
     vi.stubGlobal("requestAnimationFrame", raf);
     vi.stubGlobal("cancelAnimationFrame", vi.fn());
     render(<MigrationRace />);
-    expect(screen.getAllByText(/15\.1% less exposure/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/15\.1% less exposure/).length).toBeGreaterThan(
+      0,
+    );
   });
 
   it("supports replay after finishing", async () => {
     installReducedMotion(true);
     installIntersection(false);
     render(<MigrationRace />);
-    const replay = await screen.findByRole("button", { name: "Replay the race" });
+    const replay = await screen.findByRole("button", {
+      name: "Replay the race",
+    });
     expect(replay).toBeInTheDocument();
     fireEvent.click(replay); // reduced motion: replay re-renders final state
     expect(screen.getByText("1,753")).toBeInTheDocument();

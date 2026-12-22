@@ -58,8 +58,16 @@ __all__ = [
 ]
 
 __version__: str = "1.0.0-risk"
-FACTOR_NAMES: List[str] = ["vuln", "sensitivity", "lifetime", "exposure", "attractiveness", "lead_time"]
+FACTOR_NAMES: List[str] = [
+    "vuln",
+    "sensitivity",
+    "lifetime",
+    "exposure",
+    "attractiveness",
+    "lead_time",
+]
 RISK_LEVELS: List[str] = ["NONE", "LOW", "MEDIUM", "HIGH", "CRITICAL"]
+
 
 @dataclass
 class RiskHealth:
@@ -99,14 +107,37 @@ if __name__ == "__main__":
         model = QuantumExposureModel()  # type: ignore
         model.train(epochs=1)  # type: ignore
         cases = [
-            {"algorithm": "RSA-2048", "sensitivity": 5, "lifetime_years": 5, "exposure_years": 5, "attractiveness": 5, "lead_time_years": 5},
-            {"algorithm": "ML-KEM-768", "sensitivity": 5, "lifetime_years": 5, "exposure_years": 5, "attractiveness": 5, "lead_time_years": 5},
-            {"algorithm": "AES-256", "sensitivity": 2, "lifetime_years": 2, "exposure_years": 1, "attractiveness": 2, "lead_time_years": 1},
+            {
+                "algorithm": "RSA-2048",
+                "sensitivity": 5,
+                "lifetime_years": 5,
+                "exposure_years": 5,
+                "attractiveness": 5,
+                "lead_time_years": 5,
+            },
+            {
+                "algorithm": "ML-KEM-768",
+                "sensitivity": 5,
+                "lifetime_years": 5,
+                "exposure_years": 5,
+                "attractiveness": 5,
+                "lead_time_years": 5,
+            },
+            {
+                "algorithm": "AES-256",
+                "sensitivity": 2,
+                "lifetime_years": 2,
+                "exposure_years": 1,
+                "attractiveness": 2,
+                "lead_time_years": 1,
+            },
         ]
         for c in cases:
             f = ExposureFactors(**c)  # type: ignore
             r = model.predict(f)  # type: ignore
-            print(f"[QuantumExposure] {c['algorithm']:12s} -> score={r.score:5.1f} hndl={r.hndl_risk:5.1f} level={r.level}")
+            print(
+                f"[QuantumExposure] {c['algorithm']:12s} -> score={r.score:5.1f} hndl={r.hndl_risk:5.1f} level={r.level}"
+            )
             print(f"  {r.explanation}")
     else:
         print("Risk model not importable")

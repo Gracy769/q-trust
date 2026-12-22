@@ -124,16 +124,25 @@ if __name__ == "__main__":
                 Product(  # type: ignore
                     name="VendorA-Gateway-3.2",
                     libraries=[
-                        Library(name="openssl", version="3.2.1", crypto_algorithms=["ML-KEM-768", "ML-DSA-65"], pqc_support=True),  # type: ignore
+                        Library(
+                            name="openssl",
+                            version="3.2.1",
+                            crypto_algorithms=["ML-KEM-768", "ML-DSA-65"],
+                            pqc_support=True,
+                        ),  # type: ignore
                     ],
                 )
             ],
         )
         r = m.score_vendor(demo_vendor)  # type: ignore
-        print(f"\n[SupplyChainRiskModel] {demo_vendor.name} -> {r.score}/100 {r.level} {r.breakdown}")
+        print(
+            f"\n[SupplyChainRiskModel] {demo_vendor.name} -> {r.score}/100 {r.level} {r.breakdown}"
+        )
     if VendorReadinessModel is not None:
         rm = VendorReadinessModel(seed=42)  # type: ignore
         rm.train()  # type: ignore
         feats = VendorReadinessFeatures(vendor_name="Vendor A")  # type: ignore
         pr = rm.predict(feats)  # type: ignore
-        print(f"\n[VendorReadinessModel] {feats.vendor_name} -> {pr.readiness_score}/100 {pr.level.value} {pr.recommendation}")
+        print(
+            f"\n[VendorReadinessModel] {feats.vendor_name} -> {pr.readiness_score}/100 {pr.level.value} {pr.recommendation}"
+        )

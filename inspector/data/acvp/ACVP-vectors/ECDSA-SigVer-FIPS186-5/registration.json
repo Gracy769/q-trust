@@ -8,12 +8,7 @@
   "componentTest": false,
   "capabilities": [
     {
-      "curve": [
-        "P-224",
-        "P-256",
-        "P-384",
-        "P-521"
-      ],
+      "curve": ["P-224", "P-256", "P-384", "P-521"],
       "hashAlg": [
         "SHA2-256",
         "SHA2-512",

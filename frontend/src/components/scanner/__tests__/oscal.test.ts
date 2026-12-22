@@ -8,8 +8,21 @@ describe("buildOscalAssessmentResults", () => {
       scanType: "snippet",
       timestamp: "2026-12-10T00:00:00.000Z",
       findings: [
-        { file: "Bridge.sol", line: 4, algorithm: "ECDSA-P256", severity: "critical", message: "ECDSA vulnerable" },
-        { file: "Bridge.sol", line: 7, algorithm: "ML-KEM-768", severity: "info", key_type: "pqc", message: "PQC ready" },
+        {
+          file: "Bridge.sol",
+          line: 4,
+          algorithm: "ECDSA-P256",
+          severity: "critical",
+          message: "ECDSA vulnerable",
+        },
+        {
+          file: "Bridge.sol",
+          line: 7,
+          algorithm: "ML-KEM-768",
+          severity: "info",
+          key_type: "pqc",
+          message: "PQC ready",
+        },
       ],
       summary: {
         totalFindings: 2,
@@ -24,7 +37,10 @@ describe("buildOscalAssessmentResults", () => {
       "assessment-results": {
         metadata: { "oscal-version": string };
         results: Array<{
-          findings: Array<{ title: string; target: { status: { state: string } } }>;
+          findings: Array<{
+            title: string;
+            target: { status: { state: string } };
+          }>;
         }>;
       };
     };
@@ -32,7 +48,9 @@ describe("buildOscalAssessmentResults", () => {
     const ar = doc["assessment-results"];
     expect(ar.metadata["oscal-version"]).toBe("1.1.2");
     expect(ar.results[0]!.findings).toHaveLength(2);
-    expect(ar.results[0]!.findings[0]!.target.status.state).toBe("not-satisfied");
+    expect(ar.results[0]!.findings[0]!.target.status.state).toBe(
+      "not-satisfied",
+    );
     expect(ar.results[0]!.findings[1]!.target.status.state).toBe("satisfied");
   });
 });

@@ -63,14 +63,30 @@ PHASE_TEMPLATES = [
 def _estimate_asset_effort(algorithm: str, key_size: int) -> float:
     algo_upper = algorithm.upper()
     effort_map = {
-        "RSA-1024": 1.0, "RSA-2048": 1.5, "RSA-3072": 2.0, "RSA-4096": 2.5,
-        "ECC-P256": 1.5, "ECC-P384": 2.0, "ECC-P521": 2.5,
-        "DSA-1024": 1.0, "DSA-2048": 1.5,
-        "DH-2048": 1.5, "ECDH-P256": 1.5, "ECDSA-P256": 1.5,
-        "ED25519": 1.5, "ED448": 2.0,
-        "AES-128": 0.5, "AES-256": 0.0,
-        "SHA-256": 0.0, "SHA-384": 0.0, "SHA-512": 0.0,
-        "MD5": 0.5, "SHA-1": 0.5, "DES": 0.5, "3DES": 0.5, "RC4": 0.5,
+        "RSA-1024": 1.0,
+        "RSA-2048": 1.5,
+        "RSA-3072": 2.0,
+        "RSA-4096": 2.5,
+        "ECC-P256": 1.5,
+        "ECC-P384": 2.0,
+        "ECC-P521": 2.5,
+        "DSA-1024": 1.0,
+        "DSA-2048": 1.5,
+        "DH-2048": 1.5,
+        "ECDH-P256": 1.5,
+        "ECDSA-P256": 1.5,
+        "ED25519": 1.5,
+        "ED448": 2.0,
+        "AES-128": 0.5,
+        "AES-256": 0.0,
+        "SHA-256": 0.0,
+        "SHA-384": 0.0,
+        "SHA-512": 0.0,
+        "MD5": 0.5,
+        "SHA-1": 0.5,
+        "DES": 0.5,
+        "3DES": 0.5,
+        "RC4": 0.5,
     }
     for key, val in effort_map.items():
         if algo_upper.startswith(key):
@@ -102,7 +118,9 @@ def generate_roadmap(
     target_date: date | None = None,
 ) -> dict[str, Any]:
     if hasattr(findings, "findings"):
-        finding_list = [f.model_dump() if hasattr(f, "model_dump") else f.__dict__ for f in findings.findings]
+        finding_list = [
+            f.model_dump() if hasattr(f, "model_dump") else f.__dict__ for f in findings.findings
+        ]
     else:
         finding_list = list(findings)
 
@@ -154,7 +172,10 @@ def generate_roadmap(
                 "duration_months": p.duration_months,
                 "effort_days": p.effort_days,
                 "tasks": [
-                    {"algorithm": a.get("algorithm", "unknown"), "effort_days": a.get("effort_days", 0)}
+                    {
+                        "algorithm": a.get("algorithm", "unknown"),
+                        "effort_days": a.get("effort_days", 0),
+                    }
                     for a in p.assets
                 ],
                 "risk_reduction": p.risk_reduction,

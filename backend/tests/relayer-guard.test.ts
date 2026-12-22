@@ -20,12 +20,20 @@ describe("OPS-1: relayer financial guardrails", () => {
         QTRUST_RELAYER_DAILY_SPEND_CAP_ETH: "0.5",
         QTRUST_RELAYER_MAX_BASE_FEE_GWEI: "100",
       } as NodeJS.ProcessEnv);
-      expect(cfg).toEqual({ minBalanceEth: 0.05, dailySpendCapEth: 0.5, maxBaseFeeGwei: 100 });
+      expect(cfg).toEqual({
+        minBalanceEth: 0.05,
+        dailySpendCapEth: 0.5,
+        maxBaseFeeGwei: 100,
+      });
     });
 
     it("disables guards when env vars are unset", () => {
       const cfg = relayerFinancialConfigFromEnv({} as NodeJS.ProcessEnv);
-      expect(cfg).toEqual({ minBalanceEth: null, dailySpendCapEth: null, maxBaseFeeGwei: null });
+      expect(cfg).toEqual({
+        minBalanceEth: null,
+        dailySpendCapEth: null,
+        maxBaseFeeGwei: null,
+      });
     });
 
     it("ignores invalid (non-positive / non-numeric) values", () => {
@@ -34,13 +42,21 @@ describe("OPS-1: relayer financial guardrails", () => {
         QTRUST_RELAYER_DAILY_SPEND_CAP_ETH: "abc",
         QTRUST_RELAYER_MAX_BASE_FEE_GWEI: "0",
       } as NodeJS.ProcessEnv);
-      expect(cfg).toEqual({ minBalanceEth: null, dailySpendCapEth: null, maxBaseFeeGwei: null });
+      expect(cfg).toEqual({
+        minBalanceEth: null,
+        dailySpendCapEth: null,
+        maxBaseFeeGwei: null,
+      });
     });
   });
 
   describe("base fee ceiling", () => {
     it("refuses to broadcast when base fee exceeds the cap", async () => {
-      const guard = new RelayerGuard({ minBalanceEth: null, dailySpendCapEth: null, maxBaseFeeGwei: 50 });
+      const guard = new RelayerGuard({
+        minBalanceEth: null,
+        dailySpendCapEth: null,
+        maxBaseFeeGwei: 50,
+      });
       await expect(
         guard.assertCanBroadcast({
           relayerAddress: ADDR,
@@ -51,7 +67,11 @@ describe("OPS-1: relayer financial guardrails", () => {
     });
 
     it("allows broadcast at or below the cap", async () => {
-      const guard = new RelayerGuard({ minBalanceEth: null, dailySpendCapEth: null, maxBaseFeeGwei: 100 });
+      const guard = new RelayerGuard({
+        minBalanceEth: null,
+        dailySpendCapEth: null,
+        maxBaseFeeGwei: 100,
+      });
       await expect(
         guard.assertCanBroadcast({
           relayerAddress: ADDR,
@@ -62,7 +82,11 @@ describe("OPS-1: relayer financial guardrails", () => {
     });
 
     it("skips the fee guard on chains without base fee", async () => {
-      const guard = new RelayerGuard({ minBalanceEth: null, dailySpendCapEth: null, maxBaseFeeGwei: 1 });
+      const guard = new RelayerGuard({
+        minBalanceEth: null,
+        dailySpendCapEth: null,
+        maxBaseFeeGwei: 1,
+      });
       await expect(
         guard.assertCanBroadcast({
           relayerAddress: ADDR,
@@ -75,7 +99,11 @@ describe("OPS-1: relayer financial guardrails", () => {
 
   describe("minimum balance circuit breaker", () => {
     it("refuses broadcast below the minimum balance", async () => {
-      const guard = new RelayerGuard({ minBalanceEth: 0.01, dailySpendCapEth: null, maxBaseFeeGwei: null });
+      const guard = new RelayerGuard({
+        minBalanceEth: 0.01,
+        dailySpendCapEth: null,
+        maxBaseFeeGwei: null,
+      });
       await expect(
         guard.assertCanBroadcast({
           relayerAddress: ADDR,
@@ -86,7 +114,11 @@ describe("OPS-1: relayer financial guardrails", () => {
     });
 
     it("allows broadcast above the minimum balance", async () => {
-      const guard = new RelayerGuard({ minBalanceEth: 0.01, dailySpendCapEth: null, maxBaseFeeGwei: null });
+      const guard = new RelayerGuard({
+        minBalanceEth: 0.01,
+        dailySpendCapEth: null,
+        maxBaseFeeGwei: null,
+      });
       await expect(
         guard.assertCanBroadcast({
           relayerAddress: ADDR,
@@ -99,7 +131,11 @@ describe("OPS-1: relayer financial guardrails", () => {
 
   describe("daily spend cap", () => {
     it("refuses broadcast once the trailing-24h spend reaches the cap", async () => {
-      const guard = new RelayerGuard({ minBalanceEth: null, dailySpendCapEth: 0.1, maxBaseFeeGwei: null });
+      const guard = new RelayerGuard({
+        minBalanceEth: null,
+        dailySpendCapEth: 0.1,
+        maxBaseFeeGwei: null,
+      });
       guard.recordSpend(eth(0.06), 2, Date.now() - 1_000);
       // Under cap: allowed.
       await expect(
@@ -121,7 +157,11 @@ describe("OPS-1: relayer financial guardrails", () => {
     });
 
     it("rolls the window: spend older than 24h no longer counts", async () => {
-      const guard = new RelayerGuard({ minBalanceEth: null, dailySpendCapEth: 0.1, maxBaseFeeGwei: null });
+      const guard = new RelayerGuard({
+        minBalanceEth: null,
+        dailySpendCapEth: 0.1,
+        maxBaseFeeGwei: null,
+      });
       guard.recordSpend(eth(0.2), 2, Date.now() - 25 * 60 * 60 * 1000);
       await expect(
         guard.assertCanBroadcast({
@@ -136,7 +176,9 @@ describe("OPS-1: relayer financial guardrails", () => {
 
   describe("helpers", () => {
     it("computes receipt cost as gasUsed * effectiveGasPrice", () => {
-      expect(receiptCostWei({ gasUsed: 21_000n, effectiveGasPrice: gweiToWei(2) })).toBe(42_000_000_000_000n);
+      expect(
+        receiptCostWei({ gasUsed: 21_000n, effectiveGasPrice: gweiToWei(2) }),
+      ).toBe(42_000_000_000_000n);
     });
 
     it("treats a missing effectiveGasPrice as zero cost", () => {

@@ -6,15 +6,15 @@ warning, Next first-boot interstitial) were distinguished from prod behavior and
 
 ## Flows exercised
 
-| Flow | Result |
-|---|---|
-| `/` landing | renders, navigates; headers correct (static CSP tier) |
-| `/scanner` | renders; anon "Run scan" → operator prompt path (403 `operator_key_required` from prod proxy) — Mission-1 fix intact post-upgrade |
-| `/dashboard` unauthenticated | wallet-connect gate renders correctly (no crash, no fake data) |
-| `/v` | example-ID fill + Verify navigation work |
-| `/v/[id]` (unconfigured deployment) | **finding G-9/G-10** — see below |
-| `/certify` | renders + hydrates under nonce CSP (27 nonced scripts) |
-| `/passport`, `/evidence`, `/vendors`, `/ledger`, `/pqc-lab`, `/developers`, `/compare` | HTTP 200 sweep (12 routes) |
+| Flow                                                                                   | Result                                                                                                                            |
+| -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `/` landing                                                                            | renders, navigates; headers correct (static CSP tier)                                                                             |
+| `/scanner`                                                                             | renders; anon "Run scan" → operator prompt path (403 `operator_key_required` from prod proxy) — Mission-1 fix intact post-upgrade |
+| `/dashboard` unauthenticated                                                           | wallet-connect gate renders correctly (no crash, no fake data)                                                                    |
+| `/v`                                                                                   | example-ID fill + Verify navigation work                                                                                          |
+| `/v/[id]` (unconfigured deployment)                                                    | **finding G-9/G-10** — see below                                                                                                  |
+| `/certify`                                                                             | renders + hydrates under nonce CSP (27 nonced scripts)                                                                            |
+| `/passport`, `/evidence`, `/vendors`, `/ledger`, `/pqc-lab`, `/developers`, `/compare` | HTTP 200 sweep (12 routes)                                                                                                        |
 
 ## Finding: misleading failure state on contracts-less deployments (fixed)
 

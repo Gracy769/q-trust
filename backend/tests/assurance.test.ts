@@ -27,7 +27,12 @@ async function buildApp(): Promise<FastifyInstance> {
 }
 
 const FINDINGS = [
-  { asset_type: "tls_certificate", host: "legacy.example", algorithm: "RSA-2048", key_size: 2048 },
+  {
+    asset_type: "tls_certificate",
+    host: "legacy.example",
+    algorithm: "RSA-2048",
+    key_size: 2048,
+  },
 ];
 
 beforeEach(() => {
@@ -76,7 +81,11 @@ describe("POST /v1/assurance/report", () => {
 
   it("validates the request shape before spawning the bridge", async () => {
     const app = await buildApp();
-    const missing = await app.inject({ method: "POST", url: "/v1/assurance/report", payload: {} });
+    const missing = await app.inject({
+      method: "POST",
+      url: "/v1/assurance/report",
+      payload: {},
+    });
     const badOp = await app.inject({
       method: "POST",
       url: "/v1/assurance/report",
@@ -106,7 +115,9 @@ describe("POST /v1/assurance/report", () => {
   });
 
   it("maps invalid findings to 422 and bridge failure to 503", async () => {
-    vi.mocked(runAssurance).mockRejectedValueOnce(new AssuranceInputError("invalid finding: key_size"));
+    vi.mocked(runAssurance).mockRejectedValueOnce(
+      new AssuranceInputError("invalid finding: key_size"),
+    );
     const app = await buildApp();
     const invalid = await app.inject({
       method: "POST",
@@ -114,7 +125,9 @@ describe("POST /v1/assurance/report", () => {
       payload: { findings: FINDINGS },
     });
 
-    vi.mocked(runAssurance).mockRejectedValueOnce(new AssuranceUnavailableError("bridge down"));
+    vi.mocked(runAssurance).mockRejectedValueOnce(
+      new AssuranceUnavailableError("bridge down"),
+    );
     const down = await app.inject({
       method: "POST",
       url: "/v1/assurance/report",

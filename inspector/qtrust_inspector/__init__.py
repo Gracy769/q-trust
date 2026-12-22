@@ -1,6 +1,14 @@
 """qtrust_inspector -- discovers cryptographic assets and produces CBOMs."""
+
 from .agility import AssetAgility, EstateAgility, score_asset, score_estate
-from .assurance_packs import PACKS, ControlResult, PackReport, evaluate_all, evaluate_pack, list_packs
+from .assurance_packs import (
+    PACKS,
+    ControlResult,
+    PackReport,
+    evaluate_all,
+    evaluate_pack,
+    list_packs,
+)
 from .ast_scanner import (
     DETECTOR_CAPABILITIES,
     merge_findings_dedupe,
@@ -8,14 +16,25 @@ from .ast_scanner import (
     scan_source_directory_ast,
     scan_with_ast,
 )
-from .compliance import ComplianceEngine, ComplianceFramework, ComplianceReport, ComplianceResult, ComplianceRule
+from .compliance import (
+    ComplianceEngine,
+    ComplianceFramework,
+    ComplianceReport,
+    ComplianceResult,
+    ComplianceRule,
+)
 from .crqc import CRQCReport, AssetExposure, CRQCAssumptions, assess
 from .cyclonedx import generate_cyclonedx, save_cyclonedx
 from .evidence import EvidenceLedger, EvidenceEntry, CBOMDiff, compute_cbom_diff
 from .file_scanner import scan_pem_files, scan_ssh_directory
 from .manifest_scanner import scan_manifest
 from .models import AssetFinding, ScanResult
-from .pcap_scanner import analyze_pcap, analyze_zeek_ssl_log, analyze_suricata_eve, detect_capture_format
+from .pcap_scanner import (
+    analyze_pcap,
+    analyze_zeek_ssl_log,
+    analyze_suricata_eve,
+    detect_capture_format,
+)
 from .binary_scanner import scan_binary, scan_binaries_in_directory
 from .risk_engine import RiskScore, QuantumVulnerability, calculate_risk_score
 from .roadmap import CostEstimate, MigrationPhase, generate_roadmap

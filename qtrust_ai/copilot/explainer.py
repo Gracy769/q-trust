@@ -53,6 +53,7 @@ try:
         MigrationAsset,
         OptimizerConfig,
     )
+
     HAS_OPTIMIZER = True
 except Exception:  # pragma: no cover
     ConstrainedOptimizer = None  # type: ignore
@@ -63,13 +64,66 @@ except Exception:  # pragma: no cover
 
 # Intent keywords (deterministic routing, spec §26 question types)
 _INTENT_KEYWORDS: Dict[str, List[str]] = {
-    "inventory": ["what do i have", "inventory", "how many", "list assets", "what assets", "what is in"],
-    "danger": ["danger", "risky", "at risk", "exposed", "vulnerable", "high risk", "what is unsafe"],
+    "inventory": [
+        "what do i have",
+        "inventory",
+        "how many",
+        "list assets",
+        "what assets",
+        "what is in",
+    ],
+    "danger": [
+        "danger",
+        "risky",
+        "at risk",
+        "exposed",
+        "vulnerable",
+        "high risk",
+        "what is unsafe",
+    ],
     "why": ["why", "because", "reason", "explain why", "contribution", "factors"],
-    "replace": ["replace", "migrate to", "what should", "recommend", "pqc target", "which algorithm", "ml-kem", "ml-dsa"],
-    "how": ["how do", "how to", "schedule", "plan", "roadmap", "cost", "hours", "downtime", "when"],
-    "whatif": ["what if", "what will happen", "project", "forecast", "180 day", "90 day", "30 day", "future", "trajectory"],
-    "verify": ["did it", "improve", "regression", "worse", "verify", "confirm", "monitor", "drift"],
+    "replace": [
+        "replace",
+        "migrate to",
+        "what should",
+        "recommend",
+        "pqc target",
+        "which algorithm",
+        "ml-kem",
+        "ml-dsa",
+    ],
+    "how": [
+        "how do",
+        "how to",
+        "schedule",
+        "plan",
+        "roadmap",
+        "cost",
+        "hours",
+        "downtime",
+        "when",
+    ],
+    "whatif": [
+        "what if",
+        "what will happen",
+        "project",
+        "forecast",
+        "180 day",
+        "90 day",
+        "30 day",
+        "future",
+        "trajectory",
+    ],
+    "verify": [
+        "did it",
+        "improve",
+        "regression",
+        "worse",
+        "verify",
+        "confirm",
+        "monitor",
+        "drift",
+    ],
 }
 
 
@@ -95,14 +149,14 @@ class CopilotAnswer:
 @dataclass
 class CopilotConfig:
     seed: int = 42
-    use_llm: bool = True          # polish only — conclusions stay deterministic
+    use_llm: bool = True  # polish only — conclusions stay deterministic
     llm_provider: Optional[LLMProvider] = None
     top_k: int = 10
 
 
 # Specific phrases that keyword matching would misroute
 _PHRASE_INTENTS: List[tuple] = [
-    ("what should we migrate", "danger"),   # ranked roadmap, not a single replacement
+    ("what should we migrate", "danger"),  # ranked roadmap, not a single replacement
     ("what to migrate", "danger"),
     ("what should be migrated", "danger"),
     ("what should we replace", "replace"),
@@ -165,7 +219,11 @@ class SecurityCopilot:
         return self
 
     def _ensure_optimizer(self) -> Any:
-        if self._optimizer is None and HAS_OPTIMIZER and ConstrainedOptimizer is not None:
+        if (
+            self._optimizer is None
+            and HAS_OPTIMIZER
+            and ConstrainedOptimizer is not None
+        ):
             try:
                 self._optimizer = ConstrainedOptimizer(seed=self.config.seed)  # type: ignore
             except Exception:
@@ -193,7 +251,9 @@ class SecurityCopilot:
     # -- explanation builders (deterministic) ------------------------------
 
     def _explain_why(self, ev: AssetEvidence) -> str:
-        factors = " ".join(f"+{f['contribution']} {f['factor']}" for f in ev.risk_factors)
+        factors = " ".join(
+            f"+{f['contribution']} {f['factor']}" for f in ev.risk_factors
+        )
         lines = [
             f"{ev.asset_name} is {ev.risk_level.lower()} (risk {ev.risk_score:.0f}) because:",
             f"  • {ev.algorithm} is quantum-vulnerable (purpose: {ev.purpose})",
@@ -204,7 +264,9 @@ class SecurityCopilot:
         if ev.risk_factors:
             lines.append(f"  • top contributing factors: {factors}")
         if ev.recommended_pqc:
-            lines.append(f"  • recommended replacement: {ev.recommended_pqc} (hybrid={ev.hybrid})")
+            lines.append(
+                f"  • recommended replacement: {ev.recommended_pqc} (hybrid={ev.hybrid})"
+            )
         if ev.policy_violations:
             lines.append("  • policy violations: " + "; ".join(ev.policy_violations))
         return "\n".join(lines)
@@ -224,13 +286,20 @@ class SecurityCopilot:
             for r in ev.failure_reasons[:3]:
                 lines.append(f"      - {r['reason']} ({r['weight']:.0%})")
         if ev.interop_compatibility > 0:
-            lines.append(f"  • interop: {ev.interop_compatibility:.1%} compatible, latency +{ev.interop_latency_increase:.1%}")
+            lines.append(
+                f"  • interop: {ev.interop_compatibility:.1%} compatible, latency +{ev.interop_latency_increase:.1%}"
+            )
         if ev.policy_violations:
             lines.append("  • blocks policy: " + "; ".join(ev.policy_violations))
         return "\n".join(lines)
 
     def _explain_inventory(self, org: OrgEvidence) -> str:
-        top = ", ".join(f"{a['asset']} ({a['risk']:.0f})" for a in org.top_risky_assets[:5]) or "none"
+        top = (
+            ", ".join(
+                f"{a['asset']} ({a['risk']:.0f})" for a in org.top_risky_assets[:5]
+            )
+            or "none"
+        )
         lines = [
             f"Enterprise crypto inventory ({org.org_name}):",
             f"  • {org.asset_count} assets, {org.critical_asset_count} critical/high, {org.pqc_asset_count} already PQC",
@@ -244,14 +313,19 @@ class SecurityCopilot:
         lines = [f"Highest-risk assets ({org.org_name}):"]
         if not org.top_risky_assets:
             return lines[0] + "\n  • none found"
-        for a in org.top_risky_assets[:self.config.top_k]:
-            lines.append(f"  • {a['asset']}: {a['algorithm']} risk {a['risk']:.0f} [{a['level']}] → {a['pqc_target'] or 'unknown'}")
+        for a in org.top_risky_assets[: self.config.top_k]:
+            lines.append(
+                f"  • {a['asset']}: {a['algorithm']} risk {a['risk']:.0f} [{a['level']}] → {a['pqc_target'] or 'unknown'}"
+            )
         return "\n".join(lines)
 
     def _explain_whatif(self, temporal: Dict[str, Any]) -> str:
         if not temporal:
             return "Temporal forecast unavailable (no graph attached)."
-        risks = " → ".join(f"{r:.0f} ({d}d)" for r, d in zip(temporal["risks"], temporal["horizon_days"]))
+        risks = " → ".join(
+            f"{r:.0f} ({d}d)"
+            for r, d in zip(temporal["risks"], temporal["horizon_days"])
+        )
         return (
             f"Projected quantum exposure: now {temporal['current_risk']:.0f} → {risks}.\n"
             f"  • confidence: {temporal['confidence']}\n"
@@ -260,7 +334,9 @@ class SecurityCopilot:
 
     # -- answer API --------------------------------------------------------
 
-    def answer(self, question: str, asset_ref: Optional[str] = None, context: str = "") -> CopilotAnswer:
+    def answer(
+        self, question: str, asset_ref: Optional[str] = None, context: str = ""
+    ) -> CopilotAnswer:
         """Answer any of the 7 questions with evidence-backed explanation.
 
         Args:
@@ -279,35 +355,58 @@ class SecurityCopilot:
             else:
                 text = self._explain_inventory(org)
                 sources = ["dependency-graph"]
-            answer = CopilotAnswer(question=question, intent=intent, answer=text, evidence=org.to_dict(), sources=sources)
+            answer = CopilotAnswer(
+                question=question,
+                intent=intent,
+                answer=text,
+                evidence=org.to_dict(),
+                sources=sources,
+            )
             return self._finalize(answer, question)
 
         # Per-asset evidence for the rest
         ref = asset_ref or self._extract_asset_ref(question)
-        ev = self.extractor.asset_evidence(ref, context=context) if ref else AssetEvidence(asset_id="", asset_name="")
+        ev = (
+            self.extractor.asset_evidence(ref, context=context)
+            if ref
+            else AssetEvidence(asset_id="", asset_name="")
+        )
 
         if intent == "why":
             text = self._explain_why(ev)
         elif intent == "replace":
-            text = (f"{ev.asset_name}: {ev.algorithm} (purpose={ev.purpose}) → {ev.recommended_pqc or 'no recommendation'} "
-                    f"(hybrid={ev.hybrid}). {ev.recommendation_rationale}".strip())
+            text = (
+                f"{ev.asset_name}: {ev.algorithm} (purpose={ev.purpose}) → {ev.recommended_pqc or 'no recommendation'} "
+                f"(hybrid={ev.hybrid}). {ev.recommendation_rationale}".strip()
+            )
         elif intent == "how":
             text = self._explain_how(ev)
         elif intent == "whatif":
             temporal = self.extractor.temporal_evidence()
             text = self._explain_whatif(temporal)
-            answer = CopilotAnswer(question=question, intent=intent, answer=text,
-                                   evidence={"temporal": temporal}, sources=["temporal-gnn"])
+            answer = CopilotAnswer(
+                question=question,
+                intent=intent,
+                answer=text,
+                evidence={"temporal": temporal},
+                sources=["temporal-gnn"],
+            )
             return self._finalize(answer, question)
         elif intent == "verify":
-            text = ("Continuous monitoring: attach CryptoRegressionDetector + CryptoAnomalyDetector "
-                    "snapshots to verify post-migration drift (q7). Evidence: " + ", ".join(ev.sources))
+            text = (
+                "Continuous monitoring: attach CryptoRegressionDetector + CryptoAnomalyDetector "
+                "snapshots to verify post-migration drift (q7). Evidence: "
+                + ", ".join(ev.sources)
+            )
         else:
             text = self._explain_why(ev)
 
         answer = CopilotAnswer(
-            question=question, intent=intent, answer=text,
-            evidence=ev.to_dict(), sources=ev.sources,
+            question=question,
+            intent=intent,
+            answer=text,
+            evidence=ev.to_dict(),
+            sources=ev.sources,
         )
         return self._finalize(answer, question)
 
@@ -316,23 +415,66 @@ class SecurityCopilot:
         if answer.intent not in ("inventory", "danger", "general"):
             # LLM polish only for focused answers (safer for org-wide lists)
             polished = self._polish(answer.answer, question)
-            answer.llm_polished = polished != answer.answer and not polished.startswith("  •")
+            answer.llm_polished = polished != answer.answer and not polished.startswith(
+                "  •"
+            )
             if answer.llm_polished:
                 answer.answer = polished
         return answer
 
-    _ASSET_STOPWORDS = frozenset({
-        "the", "our", "is", "why", "what", "how", "should", "we", "to",
-        "a", "an", "this", "that", "critical", "risky", "dangerous",
-        "it", "in", "of", "for", "with", "migrate", "migration",
-        "replace", "replacement", "about", "tell", "me", "do", "does",
-    })
+    _ASSET_STOPWORDS = frozenset(
+        {
+            "the",
+            "our",
+            "is",
+            "why",
+            "what",
+            "how",
+            "should",
+            "we",
+            "to",
+            "a",
+            "an",
+            "this",
+            "that",
+            "critical",
+            "risky",
+            "dangerous",
+            "it",
+            "in",
+            "of",
+            "for",
+            "with",
+            "migrate",
+            "migration",
+            "replace",
+            "replacement",
+            "about",
+            "tell",
+            "me",
+            "do",
+            "does",
+        }
+    )
     _QUESTION_PREFIXES = (
-        "what should we replace", "what should replace", "what to replace",
-        "how do we migrate", "how to migrate", "what should we migrate",
-        "what to migrate", "should we migrate", "why is our", "why is the",
-        "why is", "why", "how do we", "how do", "tell me about", "explain",
-        "migrate", "replace",
+        "what should we replace",
+        "what should replace",
+        "what to replace",
+        "how do we migrate",
+        "how to migrate",
+        "what should we migrate",
+        "what to migrate",
+        "should we migrate",
+        "why is our",
+        "why is the",
+        "why is",
+        "why",
+        "how do we",
+        "how do",
+        "tell me about",
+        "explain",
+        "migrate",
+        "replace",
     )
 
     def _extract_asset_ref(self, question: str) -> Optional[str]:
@@ -345,7 +487,7 @@ class SecurityCopilot:
         q = question.lower().replace("?", "").strip()
         for prefix in self._QUESTION_PREFIXES:
             if q.startswith(prefix):
-                q = q[len(prefix):].strip()
+                q = q[len(prefix) :].strip()
                 break
         tokens = [t for t in q.split() if t not in self._ASSET_STOPWORDS and len(t) > 2]
         if not tokens:
@@ -357,7 +499,13 @@ class SecurityCopilot:
                 for nid, node in nodes.items():
                     name = str(getattr(node, "name", "")).lower()
                     algo = str(getattr(node, "algorithm", "") or "").lower()
-                    if tok == name or tok == algo or tok in name or tok in algo or tok in str(nid).lower():
+                    if (
+                        tok == name
+                        or tok == algo
+                        or tok in name
+                        or tok in algo
+                        or tok in str(nid).lower()
+                    ):
                         return tok
         return tokens[0]
 
@@ -377,13 +525,20 @@ class SecurityCopilot:
             intent="danger",
             answer=text,
             evidence=org.to_dict(),
-            sources=["dependency-graph", "quantum-exposure", "blast-radius", "pqc-recommender"],
+            sources=[
+                "dependency-graph",
+                "quantum-exposure",
+                "blast-radius",
+                "pqc-recommender",
+            ],
         )
         return self._finalize(answer, "What should we migrate this quarter?")
 
     # -- API-consistency stubs (train/evaluate) ----------------------------
 
-    def train(self, dataset: Optional[List[Dict[str, Any]]] = None, epochs: int = 3) -> Dict[str, Any]:
+    def train(
+        self, dataset: Optional[List[Dict[str, Any]]] = None, epochs: int = 3
+    ) -> Dict[str, Any]:
         """Fit nothing — the copilot is deterministic. Kept for API parity.
 
         ``train()`` validates the wiring: it runs the extractor against the
@@ -411,7 +566,9 @@ class SecurityCopilot:
             "temporal": self.extractor._gnn not in (None, False),  # noqa: SLF001
         }
 
-    def evaluate(self, dataset: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+    def evaluate(
+        self, dataset: Optional[List[Dict[str, Any]]] = None
+    ) -> Dict[str, Any]:
         """Evaluate answer quality on a small question→expected-substring set.
 
         Args:
@@ -455,13 +612,35 @@ if __name__ == "__main__":
     g = DependencyGraph()
     g.build_from_findings(
         [
-            {"algorithm": "RSA-2048", "file": "services/payment/api.py", "criticality": "critical", "key_size": 2048},
-            {"algorithm": "AES-256", "file": "services/payment/crypto.py", "criticality": "critical"},
-            {"algorithm": "ECDSA-P256", "file": "services/auth/tls.go", "criticality": "high"},
-            {"algorithm": "SHA-256", "file": "services/common/hash.py", "criticality": "medium"},
-            {"algorithm": "ML-KEM-768", "file": "services/ingress/pqc.rs", "criticality": "medium"},
+            {
+                "algorithm": "RSA-2048",
+                "file": "services/payment/api.py",
+                "criticality": "critical",
+                "key_size": 2048,
+            },
+            {
+                "algorithm": "AES-256",
+                "file": "services/payment/crypto.py",
+                "criticality": "critical",
+            },
+            {
+                "algorithm": "ECDSA-P256",
+                "file": "services/auth/tls.go",
+                "criticality": "high",
+            },
+            {
+                "algorithm": "SHA-256",
+                "file": "services/common/hash.py",
+                "criticality": "medium",
+            },
+            {
+                "algorithm": "ML-KEM-768",
+                "file": "services/ingress/pqc.rs",
+                "criticality": "medium",
+            },
         ],
-        app_name="payment-api", app_criticality="critical",
+        app_name="payment-api",
+        app_criticality="critical",
     )
     copilot = SecurityCopilot(seed=42)
     copilot.attach_graph(g)
@@ -482,12 +661,15 @@ if __name__ == "__main__":
 
     print("--- q7: did migration improve? ---")
     from qtrust_ai.monitoring.regression import CryptoRegressionDetector
+
     reg = CryptoRegressionDetector()
     verdict = reg.check_ci_gate(
         {"assets": [{"algorithm": "ML-KEM-768"}, {"algorithm": "ML-DSA-65"}]},
         {"assets": [{"algorithm": "RSA-2048"}, {"algorithm": "ML-DSA-65"}]},
     )
-    print(f"blocked={verdict.blocked} severity={verdict.severity} findings={len(verdict.findings)}")
+    print(
+        f"blocked={verdict.blocked} severity={verdict.severity} findings={len(verdict.findings)}"
+    )
 
     eval_res = copilot.evaluate()
     print(f"\n[evaluate] {json.dumps(eval_res, indent=2)}")

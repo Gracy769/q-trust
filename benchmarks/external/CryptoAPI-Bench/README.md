@@ -3,16 +3,18 @@
 Comprehensive benchmark on Java Cryptographic misuses. It contains 16 cryptographic vulnerabilities. It contains both secure and insecure code snippet. Please check the CryptoAPI_Bench_details.xlsx for more information.
 
 ### Build Cryptoapi-bench
+
 1. Run `cd /path/to/cryptoapi-bench`
 2. Run `gradle clean build`
 
-A Jar will be created in `cd /path/to/cryptoapi-bench/build/libs/` folder. Use different Cryptographic vulnerability detection tools to analyze the Jar.  
+A Jar will be created in `cd /path/to/cryptoapi-bench/build/libs/` folder. Use different Cryptographic vulnerability detection tools to analyze the Jar.
 
 The `CryptoAPI-Bench_details.xlsx` contains the summary of secure and nonsecure code and pointed out the vulnerability.
 
-
 ### Paper
+
 If you use this code or these benchmarks in your research, please cite the following publications.
+
 ```
 @inproceedings{afrose2019cryptoapi,
   title={CryptoAPI-Bench: A Comprehensive Benchmark on Java Cryptographic API Misuses},
@@ -33,4 +35,5 @@ If you use this code or these benchmarks in your research, please cite the follo
 ```
 
 ### Contact
+
 If you have any questions or suggestions regarding this project, please email to sharminafrose@vt.edu

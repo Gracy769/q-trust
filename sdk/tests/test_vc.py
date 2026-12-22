@@ -1,5 +1,6 @@
 # sdk/tests/test_vc.py
 """Tests for W3C Verifiable Credentials."""
+
 import json
 from types import SimpleNamespace
 
@@ -180,9 +181,7 @@ class TestRevocationFailClosed:
         from nacl.signing import SigningKey
 
         sk = SigningKey.generate()
-        issuer = VCIssuer(
-            issuer_did="did:web:example.com", private_key=sk.encode()
-        )
+        issuer = VCIssuer(issuer_did="did:web:example.com", private_key=sk.encode())
         vc = issuer.issue(
             subject_did="did:web:subject.example.com",
             claims={"claim": "x"},
@@ -218,7 +217,11 @@ class TestRevocationFailClosed:
 
     def test_asserted_revoked_true_fails_closed(self):
         verifier, vc = self._signed_vc(
-            {"id": "https://example.com/status/1", "type": "RevocationList2020Status", "revoked": True}
+            {
+                "id": "https://example.com/status/1",
+                "type": "RevocationList2020Status",
+                "revoked": True,
+            }
         )
         result = verifier.verify_credential_sync(vc)
         assert result.valid is False
@@ -235,10 +238,7 @@ class TestMalformedKeyMaterial:
 
     def test_bad_base58_returns_unavailable(self):
         verifier = VCVerifier(resolver=None)
-        assert (
-            verifier._extract_public_key({"publicKeyMultibase": "z!!!not-base58!!!"})
-            is None
-        )
+        assert verifier._extract_public_key({"publicKeyMultibase": "z!!!not-base58!!!"}) is None
 
     def test_bad_jwk_base64_returns_unavailable(self):
         verifier = VCVerifier(resolver=None)

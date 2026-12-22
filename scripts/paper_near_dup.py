@@ -15,6 +15,7 @@ source leakage but not copied implementations (tiny-AES, public-domain SHA
 code, vendored PQClean modules). A model that scores highly only on copied
 files has not demonstrated generalisation.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -83,19 +84,28 @@ def shingles(code: str) -> set[bytes]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--corpus-version", type=int, choices=sorted(CORPORA), default=1)
-    parser.add_argument("--stable", action="store_true",
-                        help="use the keyed stable split instead of the legacy shuffle")
-    parser.add_argument("--out", default=None,
-                        help="output JSON path (default depends on protocol)")
+    parser.add_argument(
+        "--corpus-version", type=int, choices=sorted(CORPORA), default=1
+    )
+    parser.add_argument(
+        "--stable",
+        action="store_true",
+        help="use the keyed stable split instead of the legacy shuffle",
+    )
+    parser.add_argument(
+        "--out", default=None, help="output JSON path (default depends on protocol)"
+    )
     args = parser.parse_args()
 
     corpus_path = CORPORA[args.corpus_version]
     if not corpus_path.exists():
         raise SystemExit(f"corpus not found: {corpus_path}")
     corpus = json.loads(corpus_path.read_text(encoding="utf-8"))["corpus"]
-    train, ev = (stable_split(corpus) if args.stable else legacy_split(corpus))
-    print(f"corpus v{args.corpus_version}: split train={len(train)} eval={len(ev)}", flush=True)
+    train, ev = stable_split(corpus) if args.stable else legacy_split(corpus)
+    print(
+        f"corpus v{args.corpus_version}: split train={len(train)} eval={len(ev)}",
+        flush=True,
+    )
 
     tr_sh = [shingles(c.get("code", "")) for c in train]
     index: dict[bytes, list[int]] = defaultdict(list)
@@ -117,17 +127,21 @@ def main() -> None:
                 jaccard = overlap / (len(s) + len(t) - overlap)
                 if jaccard > best:
                     best, best_id = jaccard, j
-        rows.append({
-            "key": c.get("source", "unknown") + "::" + c.get("path", ""),
-            "source": c.get("source", "unknown"),
-            "max_jaccard": round(float(best), 4),
-            "nearest_train_key": (
-                train[best_id]["source"] + "::" + train[best_id]["path"]
-                if best_id is not None else None
-            ),
-        })
+        rows.append(
+            {
+                "key": c.get("source", "unknown") + "::" + c.get("path", ""),
+                "source": c.get("source", "unknown"),
+                "max_jaccard": round(float(best), 4),
+                "nearest_train_key": (
+                    train[best_id]["source"] + "::" + train[best_id]["path"]
+                    if best_id is not None
+                    else None
+                ),
+            }
+        )
 
     vals = sorted(row["max_jaccard"] for row in rows)
+
     def pct(q: float) -> float:
         return vals[min(len(vals) - 1, int(q * len(vals)))] if vals else 0.0
 
@@ -143,8 +157,11 @@ def main() -> None:
         "method": (
             f"{K}-line shingles (lines >= {MIN_LINE} chars), max Jaccard vs any "
             f"training file; "
-            + ("keyed stable SHA-256 source buckets, seed 42"
-               if args.stable else "legacy shuffled source split, seed 42")
+            + (
+                "keyed stable SHA-256 source buckets, seed 42"
+                if args.stable
+                else "legacy shuffled source split, seed 42"
+            )
         ),
         "corpus_version": args.corpus_version,
         "stable_split": args.stable,
@@ -166,7 +183,11 @@ def main() -> None:
     else:
         out_path = OUT / "near_dup_full.json"
     out_path.write_text(json.dumps(out, indent=2), encoding="utf-8")
-    print(json.dumps({k: out[k] for k in ("counts", "median", "p90", "p99", "max")}, indent=1))
+    print(
+        json.dumps(
+            {k: out[k] for k in ("counts", "median", "p90", "p99", "max")}, indent=1
+        )
+    )
     print(f"keys>=0.8: {len(keys[0.8])} | keys>=0.95: {len(keys[0.95])}")
     print(f"wrote {out_path}")
 

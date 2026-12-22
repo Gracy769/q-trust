@@ -49,22 +49,57 @@ from qtrust_ai.policy.constraints import ConstraintSet, PolicyConstraint
 _QUARTER_MONTH = {"q1": 1, "q2": 4, "q3": 7, "q4": 10}
 
 _WEEKDAY_NAMES = {
-    "monday": 0, "tuesday": 1, "wednesday": 2, "thursday": 3,
-    "friday": 4, "saturday": 5, "sunday": 6, "mon": 0, "tue": 1,
-    "wed": 2, "thu": 3, "fri": 4, "sat": 5, "sun": 6,
+    "monday": 0,
+    "tuesday": 1,
+    "wednesday": 2,
+    "thursday": 3,
+    "friday": 4,
+    "saturday": 5,
+    "sunday": 6,
+    "mon": 0,
+    "tue": 1,
+    "wed": 2,
+    "thu": 3,
+    "fri": 4,
+    "sat": 5,
+    "sun": 6,
 }
 
 _ALGORITHM_NAMES = [
-    "RSA", "RSA-2048", "RSA-1024", "ECDSA", "ECDSA-P256", "ECDH", "ECDH-P256",
-    "DSA", "DH", "X25519", "ED25519", "AES-128", "AES-256", "3DES", "DES",
-    "SHA-1", "SHA-256", "MD5", "ML-KEM-512", "ML-KEM-768", "ML-KEM-1024",
-    "ML-DSA-44", "ML-DSA-65", "SLH-DSA", "HQC-128", "Falcon-512", "KYBER",
+    "RSA",
+    "RSA-2048",
+    "RSA-1024",
+    "ECDSA",
+    "ECDSA-P256",
+    "ECDH",
+    "ECDH-P256",
+    "DSA",
+    "DH",
+    "X25519",
+    "ED25519",
+    "AES-128",
+    "AES-256",
+    "3DES",
+    "DES",
+    "SHA-1",
+    "SHA-256",
+    "MD5",
+    "ML-KEM-512",
+    "ML-KEM-768",
+    "ML-KEM-1024",
+    "ML-DSA-44",
+    "ML-DSA-65",
+    "SLH-DSA",
+    "HQC-128",
+    "Falcon-512",
+    "KYBER",
 ]
 
 
 # ---------------------------------------------------------------------------
 # Small extractor helpers
 # ---------------------------------------------------------------------------
+
 
 def _num(text: str, patterns: List[str]) -> Optional[int]:
     for pat in patterns:
@@ -82,7 +117,9 @@ def _find_scope(text: str) -> str:
     lower = text.lower()
     if any(w in lower for w in ("payment", "banking", "financial")):
         return "payment"
-    if any(w in lower for w in ("critical system", "critical service", "critical asset")):
+    if any(
+        w in lower for w in ("critical system", "critical service", "critical asset")
+    ):
         return "critical"
     if any(w in lower for w in ("production", "prod")):
         return "production"
@@ -110,6 +147,7 @@ def _find_vendor(text: str) -> str:
 # Rules (ordered — first match wins)
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class _Rule:
     constraint_type: str
@@ -131,25 +169,36 @@ def _r_maintenance(text: str, src: str) -> PolicyConstraint:
     return PolicyConstraint(
         constraint_type="maintenance_window",
         description=f"{_WEEKDAY_NAMES.get(str(params['weekday']), 'weekend')} "
-                    f"{params['start_hour']:02d}:00-{params['end_hour']:02d}:00 only",
+        f"{params['start_hour']:02d}:00-{params['end_hour']:02d}:00 only",
         params=params,
         source_text=src,
     )
 
 
 def _r_downtime(text: str, src: str) -> PolicyConstraint:
-    minutes = _num(text, [r"(\d+(?:\.\d+)?)\s*(?:minutes|mins|min)\b", r"down\s*(?:for|>|over|more than)\s*(\d+)"])
+    minutes = _num(
+        text,
+        [
+            r"(\d+(?:\.\d+)?)\s*(?:minutes|mins|min)\b",
+            r"down\s*(?:for|>|over|more than)\s*(\d+)",
+        ],
+    )
     scope = _find_scope(text)
     return PolicyConstraint(
         constraint_type="downtime_limit",
         description=f"{scope} ≤{minutes or 5}m downtime",
-        params={"max_minutes": float(minutes) if minutes is not None else 5.0, "scope": scope},
+        params={
+            "max_minutes": float(minutes) if minutes is not None else 5.0,
+            "scope": scope,
+        },
         source_text=src,
     )
 
 
 def _r_max_concurrent(text: str, src: str) -> PolicyConstraint:
-    n = _num(text, [r"(\d+)\s*(?:simultaneous|concurrent|at a time)", r"maximum\s*(\d+)"])
+    n = _num(
+        text, [r"(\d+)\s*(?:simultaneous|concurrent|at a time)", r"maximum\s*(\d+)"]
+    )
     return PolicyConstraint(
         constraint_type="max_concurrent",
         description=f"≤{n or 2} simultaneous migrations",
@@ -191,7 +240,11 @@ def _r_ordering(text: str, src: str) -> PolicyConstraint:
 
 def _r_fips(text: str, src: str) -> PolicyConstraint:
     lower = text.lower()
-    mode = "cnsa2" if "cnsa 2" in lower or "cnsa2" in lower else ("cnsa1" if "cnsa 1" in lower or "cnsa1" in lower else "fips")
+    mode = (
+        "cnsa2"
+        if "cnsa 2" in lower or "cnsa2" in lower
+        else ("cnsa1" if "cnsa 1" in lower or "cnsa1" in lower else "fips")
+    )
     return PolicyConstraint(
         constraint_type="fips_only",
         description=f"only {mode}-approved implementations",
@@ -211,7 +264,11 @@ def _r_mandatory_by(text: str, src: str) -> PolicyConstraint:
 
 
 def _r_blocklist(text: str, src: str) -> PolicyConstraint:
-    found = [a for a in _ALGORITHM_NAMES if re.search(rf"\b{re.escape(a)}\b", text, re.IGNORECASE)]
+    found = [
+        a
+        for a in _ALGORITHM_NAMES
+        if re.search(rf"\b{re.escape(a)}\b", text, re.IGNORECASE)
+    ]
     return PolicyConstraint(
         constraint_type="blocklist_algorithm",
         description="no " + ", ".join(found) if found else "no banned algorithm",
@@ -235,21 +292,76 @@ def _r_approval(text: str, src: str) -> PolicyConstraint:
 
 
 _RULES: List[_Rule] = [
-    _Rule("blocklist_algorithm", ["no rsa", "no ecdsa", "no aes-128", "no md5", "banned", "not allowed in new"], _r_blocklist, priority=5),
-    _Rule("mandatory_by", ["by 2030", "by 2035", "deadline", "must be migrated by", "before 20"], _r_mandatory_by, priority=6),
-    _Rule("ordering", ["before non-critical", "before non critical", "critical before", "migrate before"], _r_ordering, priority=7),
-    _Rule("max_concurrent", ["simultaneous", "concurrent", "at a time", "maximum 2", "maximum 3", "max 2"], _r_max_concurrent, priority=8),
-    _Rule("downtime_limit", ["down", "downtime", "minutes", "cannot be down", "max downtime"], _r_downtime, priority=9),
-    _Rule("vendor_restriction", ["vendor", "unavailable until", "available until", "q3", "q4", "q1", "q2"], _r_vendor, priority=10),
-    _Rule("maintenance_window", ["business hours", "maintenance window", "saturday", "sunday", "weekend", "02:00", "04:00", "only on"], _r_maintenance, priority=11),
+    _Rule(
+        "blocklist_algorithm",
+        ["no rsa", "no ecdsa", "no aes-128", "no md5", "banned", "not allowed in new"],
+        _r_blocklist,
+        priority=5,
+    ),
+    _Rule(
+        "mandatory_by",
+        ["by 2030", "by 2035", "deadline", "must be migrated by", "before 20"],
+        _r_mandatory_by,
+        priority=6,
+    ),
+    _Rule(
+        "ordering",
+        [
+            "before non-critical",
+            "before non critical",
+            "critical before",
+            "migrate before",
+        ],
+        _r_ordering,
+        priority=7,
+    ),
+    _Rule(
+        "max_concurrent",
+        ["simultaneous", "concurrent", "at a time", "maximum 2", "maximum 3", "max 2"],
+        _r_max_concurrent,
+        priority=8,
+    ),
+    _Rule(
+        "downtime_limit",
+        ["down", "downtime", "minutes", "cannot be down", "max downtime"],
+        _r_downtime,
+        priority=9,
+    ),
+    _Rule(
+        "vendor_restriction",
+        ["vendor", "unavailable until", "available until", "q3", "q4", "q1", "q2"],
+        _r_vendor,
+        priority=10,
+    ),
+    _Rule(
+        "maintenance_window",
+        [
+            "business hours",
+            "maintenance window",
+            "saturday",
+            "sunday",
+            "weekend",
+            "02:00",
+            "04:00",
+            "only on",
+        ],
+        _r_maintenance,
+        priority=11,
+    ),
     _Rule("fips_only", ["fips", "cnsa"], _r_fips, priority=12),
-    _Rule("require_approval", ["approval", "sign-off", "sign off"], _r_approval, priority=13),
+    _Rule(
+        "require_approval",
+        ["approval", "sign-off", "sign off"],
+        _r_approval,
+        priority=13,
+    ),
 ]
 
 
 # ---------------------------------------------------------------------------
 # Parser
 # ---------------------------------------------------------------------------
+
 
 class PolicyParser:
     """Deterministic natural-language → :class:`ConstraintSet` parser.
@@ -290,7 +402,9 @@ class PolicyParser:
                 constraints.append(matched)
             else:
                 warnings.append(stmt)
-        return ConstraintSet(constraints=constraints, source_text=policy_text, parse_warnings=warnings)
+        return ConstraintSet(
+            constraints=constraints, source_text=policy_text, parse_warnings=warnings
+        )
 
     def parse_statement(self, statement: str) -> Optional[PolicyConstraint]:
         """Parse a single statement against the rule table (first match wins).
@@ -310,7 +424,9 @@ class PolicyParser:
             if any(trig in lower for trig in rule.triggers):
                 try:
                     return rule.extract(s, statement)
-                except Exception:  # pragma: no cover — extractor bug must not crash parse
+                except (
+                    Exception
+                ):  # pragma: no cover — extractor bug must not crash parse
                     continue
         return None
 
@@ -345,8 +461,10 @@ if __name__ == "__main__":
     )
     cs = parser.parse(policy)
     print(cs.source_text)
-    print(f"\nParsed {len(cs.constraints)} constraints "
-          f"(hard={len(cs.hard())}, soft={len(cs.soft())}), warnings={len(cs.parse_warnings)}")
+    print(
+        f"\nParsed {len(cs.constraints)} constraints "
+        f"(hard={len(cs.hard())}, soft={len(cs.soft())}), warnings={len(cs.parse_warnings)}"
+    )
     for c in cs.constraints:
         print(f"  [{c.constraint_type:20s}] {c.description:45s} {c.params}")
     for w in cs.parse_warnings:

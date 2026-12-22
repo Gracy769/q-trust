@@ -10,6 +10,7 @@ and planner GNN; heterogeneous-graph schema file; checkout via release assets.
 
 The registry is the status report (§21).
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -32,14 +33,19 @@ REGISTRY_DIR = Path(os.environ.get("QTRUST_REGISTRY_DIR", str(_DEFAULT_REGISTRY)
 def _ensure_registry() -> None:
     REGISTRY_DIR.mkdir(parents=True, exist_ok=True)
 
+
 def _git_commit() -> str:
     try:
-        return subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()[:12]
+        return subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()[
+            :12
+        ]
     except Exception:
         return "unknown"
 
+
 def _data_hash_for_run(n_graphs: int, seed: int) -> str:
     return hashlib.sha256(f"{n_graphs}-{seed}".encode()).hexdigest()[:16]
+
 
 def log_run(
     run_name: str,
@@ -69,12 +75,17 @@ def log_run(
     out.write_text(json.dumps(record, indent=2))
     print(f"[registry] logged {run_name} -> {out} (run_id={run_id})")
     # MLflow mirror if configured
-    mlflow_uri = os.environ.get("QTRUST_MLFLOW_TRACKING_URI") or os.environ.get("MLFLOW_TRACKING_URI")
+    mlflow_uri = os.environ.get("QTRUST_MLFLOW_TRACKING_URI") or os.environ.get(
+        "MLFLOW_TRACKING_URI"
+    )
     if mlflow_uri:
         try:
             import mlflow  # type: ignore
+
             mlflow.set_tracking_uri(mlflow_uri)
-            mlflow.set_experiment(os.environ.get("QTRUST_MLFLOW_EXPERIMENT", "qtrust-planner"))
+            mlflow.set_experiment(
+                os.environ.get("QTRUST_MLFLOW_EXPERIMENT", "qtrust-planner")
+            )
             with mlflow.start_run(run_name=run_name):
                 mlflow.log_params({k: str(v) for k, v in params.items()})
                 mlflow.log_metrics(metrics)
@@ -87,11 +98,22 @@ def log_run(
             print(f"[registry] MLflow mirror failed: {e}")
     return run_id
 
+
 def promote_model(run_id: str, stage: str = "production") -> None:
     """Promote a model to a stage (staging/production) — gating on eval."""
     marker = REGISTRY_DIR / f"promote_{run_id}_{stage}.json"
-    marker.write_text(json.dumps({"run_id": run_id, "stage": stage, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, indent=2))
+    marker.write_text(
+        json.dumps(
+            {
+                "run_id": run_id,
+                "stage": stage,
+                "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            },
+            indent=2,
+        )
+    )
     print(f"[registry] promoted {run_id} -> {stage}")
+
 
 def list_runs() -> list[dict]:
     runs = []
@@ -104,8 +126,10 @@ def list_runs() -> list[dict]:
             pass
     return sorted(runs, key=lambda r: r.get("timestamp", ""), reverse=True)
 
+
 if __name__ == "__main__":
     import argparse
+
     parser = argparse.ArgumentParser()
     parser.add_argument("--list", action="store_true")
     args = parser.parse_args()

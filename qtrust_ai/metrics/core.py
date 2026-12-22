@@ -32,7 +32,9 @@ from typing import List, Optional, Sequence, Tuple
 # ---------------------------------------------------------------------------
 
 
-def precision_recall_f1(y_true: Sequence[int], y_pred: Sequence[int]) -> Tuple[float, float, float]:
+def precision_recall_f1(
+    y_true: Sequence[int], y_pred: Sequence[int]
+) -> Tuple[float, float, float]:
     """Precision, recall, F1 for binary labels."""
     tp = sum(1 for t, p in zip(y_true, y_pred) if t == 1 and p == 1)
     fp = sum(1 for t, p in zip(y_true, y_pred) if t == 0 and p == 1)
@@ -67,7 +69,9 @@ def brier_score(y_true: Sequence[float], y_prob: Sequence[float]) -> float:
     return sum((p - t) ** 2 for p, t in zip(y_prob, y_true)) / len(y_true)
 
 
-def expected_calibration_error(y_true: Sequence[int], y_prob: Sequence[float], num_bins: int = 10) -> float:
+def expected_calibration_error(
+    y_true: Sequence[int], y_prob: Sequence[float], num_bins: int = 10
+) -> float:
     """ECE — mean |accuracy_bin - confidence_bin| weighted by bin size."""
     n = len(y_true)
     if n == 0:
@@ -75,7 +79,11 @@ def expected_calibration_error(y_true: Sequence[int], y_prob: Sequence[float], n
     ece = 0.0
     for b in range(num_bins):
         lo, hi = b / num_bins, (b + 1) / num_bins
-        idx = [i for i, p in enumerate(y_prob) if lo <= p < hi or (b == num_bins - 1 and p == 1.0)]
+        idx = [
+            i
+            for i, p in enumerate(y_prob)
+            if lo <= p < hi or (b == num_bins - 1 and p == 1.0)
+        ]
         if not idx:
             continue
         acc = sum(y_true[i] for i in idx) / len(idx)
@@ -132,7 +140,9 @@ def auprc(y_true: Sequence[int], y_score: Sequence[float]) -> float:
     # trapezoid
     area = 0.0
     for i in range(1, len(precisions)):
-        area += (recalls[i] - recalls[i - 1]) * (precisions[i] + precisions[i - 1]) / 2.0
+        area += (
+            (recalls[i] - recalls[i - 1]) * (precisions[i] + precisions[i - 1]) / 2.0
+        )
     return max(0.0, min(1.0, area))
 
 
@@ -160,7 +170,9 @@ def kendall_tau(x: Sequence[float], y: Sequence[float]) -> float:
                 ties_x += 1
             elif dy == 0 and dx != 0:
                 ties_y += 1
-    denom = math.sqrt((concordant + discordant + ties_x) * (concordant + discordant + ties_y))
+    denom = math.sqrt(
+        (concordant + discordant + ties_x) * (concordant + discordant + ties_y)
+    )
     if denom == 0:
         return 0.0
     return (concordant - discordant) / denom
@@ -202,13 +214,17 @@ def dcg_at_k(relevance: Sequence[float], k: int) -> float:
     return sum(rel / math.log2(i + 2) for i, rel in enumerate(relevance[:k]))
 
 
-def ndcg_at_k(ground_truth: Sequence[float], predicted_scores: Sequence[float], k: int) -> float:
+def ndcg_at_k(
+    ground_truth: Sequence[float], predicted_scores: Sequence[float], k: int
+) -> float:
     """NDCG@K — predicted ranking vs ideal ranking by ground-truth relevance."""
     k = max(1, min(k, len(ground_truth)))
     if k == 0:
         return 0.0
     # order ground truth by predicted scores (desc)
-    order = sorted(range(len(predicted_scores)), key=lambda i: predicted_scores[i], reverse=True)
+    order = sorted(
+        range(len(predicted_scores)), key=lambda i: predicted_scores[i], reverse=True
+    )
     predicted_rel = [ground_truth[i] for i in order[:k]]
     ideal_rel = sorted(ground_truth, reverse=True)[:k]
     dcg = dcg_at_k(predicted_rel, k)
@@ -216,21 +232,29 @@ def ndcg_at_k(ground_truth: Sequence[float], predicted_scores: Sequence[float], 
     return dcg / idcg if idcg > 0 else 0.0
 
 
-def precision_at_k(ground_truth: Sequence[int], predicted_scores: Sequence[float], k: int) -> float:
+def precision_at_k(
+    ground_truth: Sequence[int], predicted_scores: Sequence[float], k: int
+) -> float:
     """Precision@K — fraction of top-K predicted that are relevant."""
     k = max(1, min(k, len(predicted_scores)))
     if k == 0:
         return 0.0
-    order = sorted(range(len(predicted_scores)), key=lambda i: predicted_scores[i], reverse=True)[:k]
+    order = sorted(
+        range(len(predicted_scores)), key=lambda i: predicted_scores[i], reverse=True
+    )[:k]
     return sum(1 for i in order if ground_truth[i] == 1) / k
 
 
-def recall_at_k(ground_truth: Sequence[int], predicted_scores: Sequence[float], k: int) -> float:
+def recall_at_k(
+    ground_truth: Sequence[int], predicted_scores: Sequence[float], k: int
+) -> float:
     """Recall@K — relevant items in top-K / total relevant."""
     total_pos = sum(1 for t in ground_truth if t == 1)
     if total_pos == 0:
         return 0.0
-    order = sorted(range(len(predicted_scores)), key=lambda i: predicted_scores[i], reverse=True)[:k]
+    order = sorted(
+        range(len(predicted_scores)), key=lambda i: predicted_scores[i], reverse=True
+    )[:k]
     return sum(1 for i in order if ground_truth[i] == 1) / total_pos
 
 
@@ -270,24 +294,34 @@ if __name__ == "__main__":
     y_true = [1, 0, 1, 1, 0, 1]
     y_pred = [1, 0, 1, 0, 0, 1]
     p, r, f = precision_recall_f1(y_true, y_pred)
-    print(f"discovery: precision={p:.3f} recall={r:.3f} f1={f:.3f} fnr={false_negative_rate(y_true, y_pred):.3f} coverage={coverage(5, 8):.3f}")
+    print(
+        f"discovery: precision={p:.3f} recall={r:.3f} f1={f:.3f} fnr={false_negative_rate(y_true, y_pred):.3f} coverage={coverage(5, 8):.3f}"
+    )
 
     scores = [0.9, 0.1, 0.8, 0.4, 0.2, 0.7]
-    print(f"risk:      auroc={auroc(y_true, scores):.3f} auprc={auprc(y_true, scores):.3f} "
-          f"brier={brier_score(y_true, scores):.3f} ece={expected_calibration_error(y_true, scores):.3f}")
+    print(
+        f"risk:      auroc={auroc(y_true, scores):.3f} auprc={auprc(y_true, scores):.3f} "
+        f"brier={brier_score(y_true, scores):.3f} ece={expected_calibration_error(y_true, scores):.3f}"
+    )
 
     gt = [3.0, 2.0, 3.0, 0.0, 1.0, 2.0]
     pred = [0.9, 0.5, 0.95, 0.1, 0.3, 0.6]
-    print(f"ranking:   τ={kendall_tau(gt, pred):.3f} ρ={spearman_rho(gt, pred):.3f} "
-          f"ndcg@3={ndcg_at_k(gt, pred, 3):.3f} p@3={precision_at_k([1,1,1,0,0,1], pred, 3):.3f} r@3={recall_at_k([1,1,1,0,0,1], pred, 3):.3f}")
+    print(
+        f"ranking:   τ={kendall_tau(gt, pred):.3f} ρ={spearman_rho(gt, pred):.3f} "
+        f"ndcg@3={ndcg_at_k(gt, pred, 3):.3f} p@3={precision_at_k([1,1,1,0,0,1], pred, 3):.3f} r@3={recall_at_k([1,1,1,0,0,1], pred, 3):.3f}"
+    )
 
     actual = [84.0, 31.0, 12.0]
     preds = [80.0, 33.0, 11.0]
-    print(f"regression: mae={mae(actual, preds):.3f} rmse={rmse(actual, preds):.3f} mape={mape(actual, preds):.3f}")
+    print(
+        f"regression: mae={mae(actual, preds):.3f} rmse={rmse(actual, preds):.3f} mape={mape(actual, preds):.3f}"
+    )
 
     # Anchor checks
     assert abs(auroc([0, 0, 1, 1], [0.1, 0.4, 0.35, 0.8]) - 0.75) < 1e-9
-    assert ndcg_at_k([3, 2, 3, 0, 1, 2], [3, 2, 3, 0, 1, 2], k=6) > 0.99  # perfect order
+    assert (
+        ndcg_at_k([3, 2, 3, 0, 1, 2], [3, 2, 3, 0, 1, 2], k=6) > 0.99
+    )  # perfect order
     assert kendall_tau([1, 2, 3, 4], [1, 2, 3, 4]) == 1.0
     assert kendall_tau([1, 2, 3, 4], [4, 3, 2, 1]) == -1.0
     print("\n✓ core metric anchors passed")

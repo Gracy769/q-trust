@@ -26,10 +26,9 @@ export function SmoothScroll() {
 
     void (async () => {
       try {
-        const [{ gsap, ScrollTrigger }, { default: Lenis }] = await Promise.all([
-          loadGsap(),
-          import("lenis"),
-        ]);
+        const [{ gsap, ScrollTrigger }, { default: Lenis }] = await Promise.all(
+          [loadGsap(), import("lenis")],
+        );
         if (disposed) return;
 
         const html = document.documentElement;

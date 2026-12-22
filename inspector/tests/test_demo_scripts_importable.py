@@ -44,7 +44,9 @@ def _unresolved(script: Path) -> list[str]:
             for alias in node.names:
                 if alias.name == PACKAGE or alias.name.startswith(f"{PACKAGE}."):
                     try:
-                        importlib.import_module(alias.name)  # nosemgrep: python.lang.security.audit.non-literal-import.non-literal-import
+                        importlib.import_module(
+                            alias.name
+                        )  # nosemgrep: python.lang.security.audit.non-literal-import.non-literal-import
                     except ImportError:
                         problems.append(alias.name)
         elif isinstance(node, ast.ImportFrom):
@@ -52,7 +54,9 @@ def _unresolved(script: Path) -> list[str]:
             if module != PACKAGE and not module.startswith(f"{PACKAGE}."):
                 continue
             try:
-                package = importlib.import_module(module)  # nosemgrep: python.lang.security.audit.non-literal-import.non-literal-import
+                package = importlib.import_module(
+                    module
+                )  # nosemgrep: python.lang.security.audit.non-literal-import.non-literal-import
             except ImportError:
                 problems.append(module)
                 continue
@@ -62,7 +66,9 @@ def _unresolved(script: Path) -> list[str]:
                 if hasattr(package, alias.name):
                     continue
                 try:
-                    importlib.import_module(f"{module}.{alias.name}")  # nosemgrep: python.lang.security.audit.non-literal-import.non-literal-import
+                    importlib.import_module(
+                        f"{module}.{alias.name}"
+                    )  # nosemgrep: python.lang.security.audit.non-literal-import.non-literal-import
                 except ImportError:
                     problems.append(f"{module}.{alias.name}")
 
@@ -73,8 +79,7 @@ def _unresolved(script: Path) -> list[str]:
 def test_demo_script_imports_resolve(script: Path) -> None:
     problems = _unresolved(script)
     assert not problems, (
-        f"{script.name} uses names that do not exist in the repository: "
-        f"{', '.join(problems)}"
+        f"{script.name} uses names that do not exist in the repository: " f"{', '.join(problems)}"
     )
 
 

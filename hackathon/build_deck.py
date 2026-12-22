@@ -8,6 +8,7 @@ product rather than two artifacts.
 Usage:
     python build_deck.py            # writes Q-Trust-DeFy27-Pitch.pptx
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -35,8 +36,8 @@ SANS = "Segoe UI"
 MONO = "Consolas"
 
 W, H = Inches(13.333), Inches(7.5)
-M = Inches(0.85)          # left margin
-CW = W - 2 * M            # content width
+M = Inches(0.85)  # left margin
+CW = W - 2 * M  # content width
 
 
 def new_deck() -> Presentation:
@@ -167,21 +168,45 @@ def footer(s, n, label=""):
 
 def headline(s, body, y=None, size=40, w=None, color=FG):
     y = y if y is not None else Inches(1.05)
-    text(s, M, y, w or CW, Inches(1.6), body, size=size, bold=True, color=color, line=1.12)
+    text(
+        s,
+        M,
+        y,
+        w or CW,
+        Inches(1.6),
+        body,
+        size=size,
+        bold=True,
+        color=color,
+        line=1.12,
+    )
 
 
 # ---------------------------------------------------------------- slides
 def s01_title(prs):
     s = blank(prs)
     # accent bloom
-    bloom = s.shapes.add_shape(9, W - Inches(4.6), -Inches(1.9), Inches(6.4), Inches(6.4))
+    bloom = s.shapes.add_shape(
+        9, W - Inches(4.6), -Inches(1.9), Inches(6.4), Inches(6.4)
+    )
     bloom.fill.solid()
     bloom.fill.fore_color.rgb = RGBColor(0x0A, 0x2A, 0x33)
     bloom.line.fill.background()
     bloom.shadow.inherit = False
 
     eyebrow(s, "DeFy'27  ·  VIT Chennai  ·  Track 02 Public Goods", Inches(1.5))
-    text(s, M, Inches(2.05), Inches(9.6), Inches(1.4), "Q-Trust", size=92, bold=True, color=FG, line=0.95)
+    text(
+        s,
+        M,
+        Inches(2.05),
+        Inches(9.6),
+        Inches(1.4),
+        "Q-Trust",
+        size=92,
+        bold=True,
+        color=FG,
+        line=0.95,
+    )
     text(
         s,
         M,
@@ -221,12 +246,26 @@ def s01_title(prs):
 def s02_clock(prs):
     s = blank(prs)
     eyebrow(s, "01  ·  The threat")
-    headline(s, "The deadline is set by regulators,\nnot by attackers.", Inches(1.0), size=36)
+    headline(
+        s, "The deadline is set by regulators,\nnot by attackers.", Inches(1.0), size=36
+    )
 
     rows = [
-        ("2030 – 2035", "NIST IR 8547 disallows RSA and ECC signatures on US federal systems", BAD),
-        ("JAN 2027", "CNSA 2.0 binds national-security acquisitions — next month", WARN),
-        ("TODAY", "Harvest-now-decrypt-later: your traffic is already being stored", ACCENT),
+        (
+            "2030 – 2035",
+            "NIST IR 8547 disallows RSA and ECC signatures on US federal systems",
+            BAD,
+        ),
+        (
+            "JAN 2027",
+            "CNSA 2.0 binds national-security acquisitions — next month",
+            WARN,
+        ),
+        (
+            "TODAY",
+            "Harvest-now-decrypt-later: your traffic is already being stored",
+            ACCENT,
+        ),
     ]
     y = Inches(3.05)
     for stamp, copy, col in rows:
@@ -236,8 +275,29 @@ def s02_clock(prs):
         bar.fill.fore_color.rgb = col
         bar.line.fill.background()
         bar.shadow.inherit = False
-        text(s, M + Inches(0.34), y + Inches(0.27), Inches(2.0), Inches(0.4), stamp, size=15, bold=True, color=col, font=MONO)
-        text(s, M + Inches(2.45), y + Inches(0.26), CW - Inches(2.9), Inches(0.5), copy, size=15, color=FG, line=1.25)
+        text(
+            s,
+            M + Inches(0.34),
+            y + Inches(0.27),
+            Inches(2.0),
+            Inches(0.4),
+            stamp,
+            size=15,
+            bold=True,
+            color=col,
+            font=MONO,
+        )
+        text(
+            s,
+            M + Inches(2.45),
+            y + Inches(0.26),
+            CW - Inches(2.9),
+            Inches(0.5),
+            copy,
+            size=15,
+            color=FG,
+            line=1.25,
+        )
         y += Inches(1.06)
 
     text(
@@ -261,11 +321,35 @@ def s03_gap(prs):
 
     # three parties, none trusting the other two
     y = Inches(3.0)
-    boxes = [("VENDOR", "claims readiness", M), ("AUDITOR", "certifies it", M + Inches(4.05)), ("CUSTOMER", "relies on it", M + Inches(8.1))]
+    boxes = [
+        ("VENDOR", "claims readiness", M),
+        ("AUDITOR", "certifies it", M + Inches(4.05)),
+        ("CUSTOMER", "relies on it", M + Inches(8.1)),
+    ]
     for label, sub, x in boxes:
         panel(s, x, y, Inches(3.6), Inches(1.15))
-        text(s, x + Inches(0.3), y + Inches(0.24), Inches(3.0), Inches(0.3), label, size=13, bold=True, color=ACCENT, font=MONO)
-        text(s, x + Inches(0.3), y + Inches(0.58), Inches(3.0), Inches(0.4), sub, size=14, color=DIM)
+        text(
+            s,
+            x + Inches(0.3),
+            y + Inches(0.24),
+            Inches(3.0),
+            Inches(0.3),
+            label,
+            size=13,
+            bold=True,
+            color=ACCENT,
+            font=MONO,
+        )
+        text(
+            s,
+            x + Inches(0.3),
+            y + Inches(0.58),
+            Inches(3.0),
+            Inches(0.4),
+            sub,
+            size=14,
+            color=DIM,
+        )
 
     text(
         s,
@@ -280,7 +364,15 @@ def s03_gap(prs):
         align=PP_ALIGN.CENTER,
     )
 
-    panel(s, M, Inches(5.0), CW, Inches(1.18), fill=RGBColor(0x14, 0x0A, 0x0A), border=RGBColor(0x4A, 0x1D, 0x1D))
+    panel(
+        s,
+        M,
+        Inches(5.0),
+        CW,
+        Inches(1.18),
+        fill=RGBColor(0x14, 0x0A, 0x0A),
+        border=RGBColor(0x4A, 0x1D, 0x1D),
+    )
     text(
         s,
         M + Inches(0.35),
@@ -315,7 +407,18 @@ def s04_demo(prs):
     ]
     y = Inches(2.78)
     for ln, col, bold in lines:
-        text(s, M + Inches(0.4), y, CW - Inches(0.8), Inches(0.28), ln, size=13, color=col, font=MONO, bold=bold)
+        text(
+            s,
+            M + Inches(0.4),
+            y,
+            CW - Inches(0.8),
+            Inches(0.28),
+            ln,
+            size=13,
+            color=col,
+            font=MONO,
+            bold=bold,
+        )
         y += Inches(0.315)
 
     text(
@@ -338,19 +441,56 @@ def s05_how(prs):
     headline(s, "Four stages, six subsystems, all shipped.", Inches(1.0), size=34)
 
     stages = [
-        ("① DISCOVER", "TLS · SSH · source ×15\nmanifests · binaries · configs", ACCENT),
-        ("② SCORE", "quantum exposure\n+ migration priority\n13 compliance frameworks", ACCENT),
+        (
+            "① DISCOVER",
+            "TLS · SSH · source ×15\nmanifests · binaries · configs",
+            ACCENT,
+        ),
+        (
+            "② SCORE",
+            "quantum exposure\n+ migration priority\n13 compliance frameworks",
+            ACCENT,
+        ),
         ("③ PLAN", "PyTorch Geometric GNN\n+ RL sequencing\ncosted roadmap", VIOLET),
         ("④ ATTEST", "Merkle root · Ed25519\n10 UUPS registries\nBase L2, gasless", OK),
     ]
     x = M
     for label, body, col in stages:
         panel(s, x, Inches(2.5), Inches(2.82), Inches(1.95))
-        text(s, x + Inches(0.26), Inches(2.72), Inches(2.3), Inches(0.3), label, size=12, bold=True, color=col, font=MONO)
-        text(s, x + Inches(0.26), Inches(3.12), Inches(2.35), Inches(1.2), body, size=12, color=DIM, line=1.5)
+        text(
+            s,
+            x + Inches(0.26),
+            Inches(2.72),
+            Inches(2.3),
+            Inches(0.3),
+            label,
+            size=12,
+            bold=True,
+            color=col,
+            font=MONO,
+        )
+        text(
+            s,
+            x + Inches(0.26),
+            Inches(3.12),
+            Inches(2.35),
+            Inches(1.2),
+            body,
+            size=12,
+            color=DIM,
+            line=1.5,
+        )
         x += Inches(2.98)
 
-    panel(s, M, Inches(4.75), CW, Inches(0.95), fill=RGBColor(0x08, 0x14, 0x18), border=RGBColor(0x14, 0x3A, 0x42))
+    panel(
+        s,
+        M,
+        Inches(4.75),
+        CW,
+        Inches(0.95),
+        fill=RGBColor(0x08, 0x14, 0x18),
+        border=RGBColor(0x14, 0x3A, 0x42),
+    )
     text(
         s,
         M + Inches(0.32),
@@ -380,19 +520,58 @@ def s05_how(prs):
 def s06_onchain(prs):
     s = blank(prs)
     eyebrow(s, "05  ·  Why this needs a chain")
-    headline(s, "A database gives you a row.\nA chain gives you a trust root.", Inches(1.0), size=34)
+    headline(
+        s,
+        "A database gives you a row.\nA chain gives you a trust root.",
+        Inches(1.0),
+        size=34,
+    )
 
     cols = [
-        ("NEUTRAL TRUST ROOT", "No party in the transaction controls it. The vendor, the auditor and the customer all distrust each other — which is exactly why none of them can own the record.", ACCENT),
-        ("NON-RETRACTABLE REVOCATION", "A Merkle-rooted anchor makes \"we quietly un-revoked it\" impossible. If a key is compromised, the withdrawal is permanent and public.", WARN),
-        ("COMPOSABILITY", "A smart contract can read the attestation and gate on it. A lending market can price quantum risk into collateral. A database row cannot do this.", OK),
+        (
+            "NEUTRAL TRUST ROOT",
+            "No party in the transaction controls it. The vendor, the auditor and the customer all distrust each other — which is exactly why none of them can own the record.",
+            ACCENT,
+        ),
+        (
+            "NON-RETRACTABLE REVOCATION",
+            'A Merkle-rooted anchor makes "we quietly un-revoked it" impossible. If a key is compromised, the withdrawal is permanent and public.',
+            WARN,
+        ),
+        (
+            "COMPOSABILITY",
+            "A smart contract can read the attestation and gate on it. A lending market can price quantum risk into collateral. A database row cannot do this.",
+            OK,
+        ),
     ]
     x = M
     for label, body, col in cols:
         panel(s, x, Inches(2.62), Inches(3.62), Inches(2.5))
         rule(s, Inches(2.62), color=col, x=x, w=Inches(3.62), h=Pt(2.5))
-        text(s, x + Inches(0.28), Inches(2.88), Inches(3.05), Inches(0.6), label, size=11, bold=True, color=col, font=MONO, line=1.3)
-        text(s, x + Inches(0.28), Inches(3.55), Inches(3.08), Inches(1.5), body, size=12, color=DIM, line=1.5)
+        text(
+            s,
+            x + Inches(0.28),
+            Inches(2.88),
+            Inches(3.05),
+            Inches(0.6),
+            label,
+            size=11,
+            bold=True,
+            color=col,
+            font=MONO,
+            line=1.3,
+        )
+        text(
+            s,
+            x + Inches(0.28),
+            Inches(3.55),
+            Inches(3.08),
+            Inches(1.5),
+            body,
+            size=12,
+            color=DIM,
+            line=1.5,
+        )
         x += Inches(3.86)
 
     text(
@@ -428,8 +607,29 @@ def s07_proof(prs):
         if i == 3:
             x, y = M, Inches(4.5)
         panel(s, x, y, Inches(3.62), Inches(1.6))
-        text(s, x + Inches(0.28), y + Inches(0.22), Inches(3.0), Inches(0.55), big, size=26, bold=True, color=ACCENT, font=MONO)
-        text(s, x + Inches(0.28), y + Inches(0.85), Inches(3.05), Inches(0.65), small, size=11, color=DIM, line=1.4)
+        text(
+            s,
+            x + Inches(0.28),
+            y + Inches(0.22),
+            Inches(3.0),
+            Inches(0.55),
+            big,
+            size=26,
+            bold=True,
+            color=ACCENT,
+            font=MONO,
+        )
+        text(
+            s,
+            x + Inches(0.28),
+            y + Inches(0.85),
+            Inches(3.05),
+            Inches(0.65),
+            small,
+            size=11,
+            color=DIM,
+            line=1.4,
+        )
         x += Inches(3.86)
 
     text(
@@ -460,9 +660,27 @@ def s07b_product(prs):
 
     px = M + Inches(7.5)
     pw = W - M - px
-    panel(s, px, top, pw, Inches(4.05), fill=RGBColor(0x08, 0x14, 0x18), border=RGBColor(0x14, 0x3A, 0x42))
-    text(s, px + Inches(0.28), top + Inches(0.26), pw - Inches(0.56), Inches(0.3),
-         "SHIPPED", size=10, bold=True, color=ACCENT, font=MONO)
+    panel(
+        s,
+        px,
+        top,
+        pw,
+        Inches(4.05),
+        fill=RGBColor(0x08, 0x14, 0x18),
+        border=RGBColor(0x14, 0x3A, 0x42),
+    )
+    text(
+        s,
+        px + Inches(0.28),
+        top + Inches(0.26),
+        pw - Inches(0.56),
+        Inches(0.3),
+        "SHIPPED",
+        size=10,
+        bold=True,
+        color=ACCENT,
+        font=MONO,
+    )
     text(
         s,
         px + Inches(0.28),
@@ -491,9 +709,41 @@ def s08_business(prs):
     y = Inches(2.55)
     for label, sub, price, col in rows:
         panel(s, M, y, CW, Inches(0.82))
-        text(s, M + Inches(0.3), y + Inches(0.26), Inches(2.9), Inches(0.3), label, size=12, bold=True, color=col, font=MONO)
-        text(s, M + Inches(3.3), y + Inches(0.25), Inches(4.6), Inches(0.35), sub, size=13, color=DIM)
-        text(s, W - M - Inches(3.3), y + Inches(0.22), Inches(3.0), Inches(0.35), price, size=14, bold=True, color=FG, font=MONO, align=PP_ALIGN.RIGHT)
+        text(
+            s,
+            M + Inches(0.3),
+            y + Inches(0.26),
+            Inches(2.9),
+            Inches(0.3),
+            label,
+            size=12,
+            bold=True,
+            color=col,
+            font=MONO,
+        )
+        text(
+            s,
+            M + Inches(3.3),
+            y + Inches(0.25),
+            Inches(4.6),
+            Inches(0.35),
+            sub,
+            size=13,
+            color=DIM,
+        )
+        text(
+            s,
+            W - M - Inches(3.3),
+            y + Inches(0.22),
+            Inches(3.0),
+            Inches(0.35),
+            price,
+            size=14,
+            bold=True,
+            color=FG,
+            font=MONO,
+            align=PP_ALIGN.RIGHT,
+        )
         y += Inches(0.90)
 
     # The closing line used to end at 6.88" while the footer rule sits at
@@ -518,9 +768,38 @@ def s09_market(prs):
     eyebrow(s, "09  ·  Market and wedge")
     headline(s, "Demand is legislated, not hoped for.", Inches(1.0), size=36)
 
-    panel(s, M, Inches(2.55), Inches(5.6), Inches(1.9), fill=RGBColor(0x08, 0x14, 0x18), border=RGBColor(0x14, 0x3A, 0x42))
-    text(s, M + Inches(0.32), Inches(2.78), Inches(5.0), Inches(0.4), "$0.42B → $2.84B", size=28, bold=True, color=ACCENT, font=MONO)
-    text(s, M + Inches(0.32), Inches(3.35), Inches(5.0), Inches(0.9), "2025 → 2030, 46% CAGR\nMarketsandMarkets", size=12, color=DIM, line=1.5)
+    panel(
+        s,
+        M,
+        Inches(2.55),
+        Inches(5.6),
+        Inches(1.9),
+        fill=RGBColor(0x08, 0x14, 0x18),
+        border=RGBColor(0x14, 0x3A, 0x42),
+    )
+    text(
+        s,
+        M + Inches(0.32),
+        Inches(2.78),
+        Inches(5.0),
+        Inches(0.4),
+        "$0.42B → $2.84B",
+        size=28,
+        bold=True,
+        color=ACCENT,
+        font=MONO,
+    )
+    text(
+        s,
+        M + Inches(0.32),
+        Inches(3.35),
+        Inches(5.0),
+        Inches(0.9),
+        "2025 → 2030, 46% CAGR\nMarketsandMarkets",
+        size=12,
+        color=DIM,
+        line=1.5,
+    )
 
     bullets = [
         "No incumbent publishes pricing at any tier",
@@ -529,11 +808,32 @@ def s09_market(prs):
     ]
     y = Inches(2.62)
     for b in bullets:
-        text(s, M + Inches(6.1), y, Inches(5.6), Inches(0.9), "—  " + b, size=13, color=FG, line=1.45)
+        text(
+            s,
+            M + Inches(6.1),
+            y,
+            Inches(5.6),
+            Inches(0.9),
+            "—  " + b,
+            size=13,
+            color=FG,
+            line=1.45,
+        )
         y += Inches(0.72)
 
     rule(s, Inches(4.72))
-    text(s, M, Inches(4.95), Inches(3.0), Inches(0.3), "WEDGE", size=11, bold=True, color=ACCENT, font=MONO)
+    text(
+        s,
+        M,
+        Inches(4.95),
+        Inches(3.0),
+        Inches(0.3),
+        "WEDGE",
+        size=11,
+        bold=True,
+        color=ACCENT,
+        font=MONO,
+    )
     text(
         s,
         M,
@@ -563,12 +863,54 @@ def s09b_economics(prs):
     for i, (big, label, sub, col) in enumerate(stats):
         bx = M + i * (bw + Inches(0.25))
         panel(s, bx, Inches(2.45), bw, Inches(1.72))
-        text(s, bx + Inches(0.26), Inches(2.62), bw - Inches(0.5), Inches(0.62), big, size=30, bold=True, color=col, font=MONO)
-        text(s, bx + Inches(0.26), Inches(3.26), bw - Inches(0.5), Inches(0.3), label, size=13, bold=True, color=FG)
-        text(s, bx + Inches(0.26), Inches(3.58), bw - Inches(0.5), Inches(0.45), sub, size=10.5, color=DIM, line=1.35)
+        text(
+            s,
+            bx + Inches(0.26),
+            Inches(2.62),
+            bw - Inches(0.5),
+            Inches(0.62),
+            big,
+            size=30,
+            bold=True,
+            color=col,
+            font=MONO,
+        )
+        text(
+            s,
+            bx + Inches(0.26),
+            Inches(3.26),
+            bw - Inches(0.5),
+            Inches(0.3),
+            label,
+            size=13,
+            bold=True,
+            color=FG,
+        )
+        text(
+            s,
+            bx + Inches(0.26),
+            Inches(3.58),
+            bw - Inches(0.5),
+            Inches(0.45),
+            sub,
+            size=10.5,
+            color=DIM,
+            line=1.35,
+        )
 
     # The stress test is the point: show the row a sceptic would ask for.
-    text(s, M, Inches(4.42), CW, Inches(0.3), "THE STRESS TEST — ONE ASSUMPTION CARRIES THE MODEL", size=10, bold=True, color=ACCENT, font=MONO)
+    text(
+        s,
+        M,
+        Inches(4.42),
+        CW,
+        Inches(0.3),
+        "THE STRESS TEST — ONE ASSUMPTION CARRIES THE MODEL",
+        size=10,
+        bold=True,
+        color=ACCENT,
+        font=MONO,
+    )
     rows = [
         ("deals per SE-month", "0.25", "1.00"),
         ("CAC", "$58,000", "$20,500"),
@@ -578,22 +920,94 @@ def s09b_economics(prs):
     y = Inches(4.82)
     hdr_y = y
     text(s, M, hdr_y, Inches(3.6), Inches(0.28), "", size=10, color=DIM)
-    text(s, M + Inches(4.0), hdr_y, Inches(2.2), Inches(0.28), "PESSIMISTIC", size=9.5, bold=True, color=DIM, font=MONO)
-    text(s, M + Inches(6.5), hdr_y, Inches(2.2), Inches(0.28), "BASE CASE", size=9.5, bold=True, color=DIM, font=MONO)
+    text(
+        s,
+        M + Inches(4.0),
+        hdr_y,
+        Inches(2.2),
+        Inches(0.28),
+        "PESSIMISTIC",
+        size=9.5,
+        bold=True,
+        color=DIM,
+        font=MONO,
+    )
+    text(
+        s,
+        M + Inches(6.5),
+        hdr_y,
+        Inches(2.2),
+        Inches(0.28),
+        "BASE CASE",
+        size=9.5,
+        bold=True,
+        color=DIM,
+        font=MONO,
+    )
     y += Inches(0.34)
     for label, pess, base in rows:
         text(s, M, y, Inches(3.9), Inches(0.3), label, size=12, color=DIM)
-        text(s, M + Inches(4.0), y, Inches(2.2), Inches(0.3), pess, size=12, bold=True, color=WARN, font=MONO)
-        text(s, M + Inches(6.5), y, Inches(2.2), Inches(0.3), base, size=12, bold=True, color=OK, font=MONO)
+        text(
+            s,
+            M + Inches(4.0),
+            y,
+            Inches(2.2),
+            Inches(0.3),
+            pess,
+            size=12,
+            bold=True,
+            color=WARN,
+            font=MONO,
+        )
+        text(
+            s,
+            M + Inches(6.5),
+            y,
+            Inches(2.2),
+            Inches(0.3),
+            base,
+            size=12,
+            bold=True,
+            color=OK,
+            font=MONO,
+        )
         y += Inches(0.38)
 
     # Right column: the honest caveat, stated rather than hidden.
     px = M + Inches(9.0)
     pw = W - M - px
-    panel(s, px, Inches(4.42), pw, Inches(1.95), fill=RGBColor(0x08, 0x14, 0x18), border=RGBColor(0x14, 0x3A, 0x42))
-    text(s, px + Inches(0.22), Inches(4.58), pw - Inches(0.44), Inches(0.28), "THE HONEST PART", size=9, bold=True, color=ACCENT, font=MONO)
-    text(s, px + Inches(0.22), Inches(4.9), pw - Inches(0.44), Inches(1.35),
-         "Zero paying customers.\nThe constraint is demand, not margin.", size=11, color=FG, line=1.45)
+    panel(
+        s,
+        px,
+        Inches(4.42),
+        pw,
+        Inches(1.95),
+        fill=RGBColor(0x08, 0x14, 0x18),
+        border=RGBColor(0x14, 0x3A, 0x42),
+    )
+    text(
+        s,
+        px + Inches(0.22),
+        Inches(4.58),
+        pw - Inches(0.44),
+        Inches(0.28),
+        "THE HONEST PART",
+        size=9,
+        bold=True,
+        color=ACCENT,
+        font=MONO,
+    )
+    text(
+        s,
+        px + Inches(0.22),
+        Inches(4.9),
+        pw - Inches(0.44),
+        Inches(1.35),
+        "Zero paying customers.\nThe constraint is demand, not margin.",
+        size=11,
+        color=FG,
+        line=1.45,
+    )
 
     footer(s, 11)
 
@@ -601,30 +1015,94 @@ def s09b_economics(prs):
 def s10_whyus(prs):
     s = blank(prs)
     eyebrow(s, "11  ·  Why us")
-    headline(s, "The only PQC platform that\nrefuses to overclaim.", Inches(1.0), size=34)
+    headline(
+        s, "The only PQC platform that\nrefuses to overclaim.", Inches(1.0), size=34
+    )
 
     items = [
-        ("Verifiable without an account", "A signed bundle a third party checks offline — not a dashboard they must trust."),
-        ("Refuses to sign when evidence is thin", "409 with per-reason failures rather than a misleading certificate."),
-        ("Publishes its own retractions", "Our first model scored 0.9395; our audit found 87.6% eval leakage. We retrained and now quote 0.9205."),
-        ("Scans itself every Monday", "This repo runs the PQC scan on itself in CI, and published what it found."),
+        (
+            "Verifiable without an account",
+            "A signed bundle a third party checks offline — not a dashboard they must trust.",
+        ),
+        (
+            "Refuses to sign when evidence is thin",
+            "409 with per-reason failures rather than a misleading certificate.",
+        ),
+        (
+            "Publishes its own retractions",
+            "Our first model scored 0.9395; our audit found 87.6% eval leakage. We retrained and now quote 0.9205.",
+        ),
+        (
+            "Scans itself every Monday",
+            "This repo runs the PQC scan on itself in CI, and published what it found.",
+        ),
     ]
     y = Inches(2.6)
     for i, (h, b) in enumerate(items):
-        text(s, M, y, Inches(0.5), Inches(0.35), f"{i + 1:02d}", size=13, bold=True, color=ACCENT, font=MONO)
-        text(s, M + Inches(0.7), y - Inches(0.03), Inches(5.2), Inches(0.35), h, size=15, bold=True, color=FG)
-        text(s, M + Inches(0.7), y + Inches(0.34), Inches(5.2), Inches(0.5), b, size=11.5, color=DIM, line=1.4)
+        text(
+            s,
+            M,
+            y,
+            Inches(0.5),
+            Inches(0.35),
+            f"{i + 1:02d}",
+            size=13,
+            bold=True,
+            color=ACCENT,
+            font=MONO,
+        )
+        text(
+            s,
+            M + Inches(0.7),
+            y - Inches(0.03),
+            Inches(5.2),
+            Inches(0.35),
+            h,
+            size=15,
+            bold=True,
+            color=FG,
+        )
+        text(
+            s,
+            M + Inches(0.7),
+            y + Inches(0.34),
+            Inches(5.2),
+            Inches(0.5),
+            b,
+            size=11.5,
+            color=DIM,
+            line=1.4,
+        )
         y += Inches(0.98)
 
-    panel(s, M + Inches(6.5), Inches(2.6), Inches(5.2), Inches(3.4), fill=RGBColor(0x08, 0x14, 0x18), border=RGBColor(0x14, 0x3A, 0x42))
-    text(s, M + Inches(6.8), Inches(2.85), Inches(4.6), Inches(0.35), "THE HONEST POSITION", size=10, bold=True, color=ACCENT, font=MONO)
+    panel(
+        s,
+        M + Inches(6.5),
+        Inches(2.6),
+        Inches(5.2),
+        Inches(3.4),
+        fill=RGBColor(0x08, 0x14, 0x18),
+        border=RGBColor(0x14, 0x3A, 0x42),
+    )
+    text(
+        s,
+        M + Inches(6.8),
+        Inches(2.85),
+        Inches(4.6),
+        Inches(0.35),
+        "THE HONEST POSITION",
+        size=10,
+        bold=True,
+        color=ACCENT,
+        font=MONO,
+    )
     text(
         s,
         M + Inches(6.8),
         Inches(3.3),
         Inches(4.6),
         Inches(2.4),
-        "\"On real out-of-sample estates the GNN ties the doctrine heuristic — τ-b 0.7168 vs 0.7210.\n\nThe defensible edge is the certification fabric, not ranking accuracy.\"",
+        '"On real out-of-sample estates the GNN ties the doctrine heuristic — τ-b 0.7168 vs 0.7210.\n\nThe defensible edge is the certification fabric, not ranking accuracy."',
         size=13,
         color=FG,
         line=1.55,
@@ -638,7 +1116,9 @@ def s11_close(prs):
     # Keep the bloom in the empty top-right quadrant. Placing it bottom-left put
     # a lighter disc under the ASK line and the footer, which washed out their
     # contrast instead of adding depth.
-    bloom = s.shapes.add_shape(9, W - Inches(4.4), -Inches(2.4), Inches(6.2), Inches(6.2))
+    bloom = s.shapes.add_shape(
+        9, W - Inches(4.4), -Inches(2.4), Inches(6.2), Inches(6.2)
+    )
     bloom.fill.solid()
     bloom.fill.fore_color.rgb = RGBColor(0x08, 0x22, 0x2A)
     bloom.line.fill.background()

@@ -82,7 +82,11 @@ function sharedDirectives(apiBase: string, rpcOrigin: string): string[] {
   ];
 }
 
-function buildStaticCsp(isDev: boolean, apiBase: string, rpcOrigin: string): string {
+function buildStaticCsp(
+  isDev: boolean,
+  apiBase: string,
+  rpcOrigin: string,
+): string {
   const scriptSrc = isDev
     ? "'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'"
     : "'self' 'unsafe-inline' 'wasm-unsafe-eval'";
@@ -113,7 +117,8 @@ export function proxy(request: NextRequest) {
   const isDev = process.env.NODE_ENV !== "production";
   const dynamic = isDynamicRoute(pathname);
 
-  const apiBase = process.env.NEXT_PUBLIC_QTRUST_API_URL ?? "http://localhost:3001";
+  const apiBase =
+    process.env.NEXT_PUBLIC_QTRUST_API_URL ?? "http://localhost:3001";
   const configuredRpc =
     process.env.NEXT_PUBLIC_QTRUST_BASE_SEPOLIA_RPC ??
     process.env.QTRUST_RPC_URLS ??

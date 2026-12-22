@@ -10,6 +10,7 @@ Implements Platt scaling / isotonic regression for evidence fusion:
 
 vs max(floors) which is not statistical calibration.
 """
+
 from __future__ import annotations
 
 from typing import List
@@ -27,4 +28,8 @@ def platt_scale(logits: List[float], labels: List[int]) -> List[float]:
 
 
 def calibration_report(probs: List[float], labels: List[int]) -> dict:
-    return {"ece": round(ece(probs, labels), 4), "brier": round(brier_score(probs, labels), 4), "n": len(labels)}
+    return {
+        "ece": round(ece(probs, labels), 4),
+        "brier": round(brier_score(probs, labels), 4),
+        "n": len(labels),
+    }

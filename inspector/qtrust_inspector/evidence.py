@@ -170,6 +170,7 @@ class EvidenceLedger:
 
 class CBOMDiff(BaseModel):
     """Result of comparing two CBOMs."""
+
     added: list[dict[str, Any]] = Field(default_factory=list)
     removed: list[dict[str, Any]] = Field(default_factory=list)
     modified: list[dict[str, Any]] = Field(default_factory=list)

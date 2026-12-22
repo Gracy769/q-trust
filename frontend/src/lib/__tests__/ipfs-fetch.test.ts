@@ -45,21 +45,35 @@ describe("isPrivateIp (mirrors backend webhook ranges)", () => {
 
 describe("fetchIpfsJson input gates", () => {
   it("rejects loopback/metadata URL literals without fetching", async () => {
-    await expect(fetchIpfsJson("https://127.0.0.1/latest/meta-data/")).resolves.toBeNull();
-    await expect(fetchIpfsJson("https://169.254.169.254/latest/meta-data/")).resolves.toBeNull();
+    await expect(
+      fetchIpfsJson("https://127.0.0.1/latest/meta-data/"),
+    ).resolves.toBeNull();
+    await expect(
+      fetchIpfsJson("https://169.254.169.254/latest/meta-data/"),
+    ).resolves.toBeNull();
     await expect(fetchIpfsJson("https://[::1]/x.json")).resolves.toBeNull();
     await expect(fetchIpfsJson("https://localhost/admin")).resolves.toBeNull();
   });
 
   it("rejects non-HTTPS and credentialed URLs", async () => {
-    await expect(fetchIpfsJson("http://example.com/x.json")).resolves.toBeNull();
-    await expect(fetchIpfsJson("https://user:pass@example.com/x.json")).resolves.toBeNull();
+    await expect(
+      fetchIpfsJson("http://example.com/x.json"),
+    ).resolves.toBeNull();
+    await expect(
+      fetchIpfsJson("https://user:pass@example.com/x.json"),
+    ).resolves.toBeNull();
   });
 
   it("rejects non-default ports (audit G-5 port-scan oracle)", async () => {
-    await expect(fetchIpfsJson("https://example.com:22/x.json")).resolves.toBeNull();
-    await expect(fetchIpfsJson("https://example.com:2375/x.json")).resolves.toBeNull();
-    await expect(fetchIpfsJson("https://example.com:8443/x.json")).resolves.toBeNull();
+    await expect(
+      fetchIpfsJson("https://example.com:22/x.json"),
+    ).resolves.toBeNull();
+    await expect(
+      fetchIpfsJson("https://example.com:2375/x.json"),
+    ).resolves.toBeNull();
+    await expect(
+      fetchIpfsJson("https://example.com:8443/x.json"),
+    ).resolves.toBeNull();
   });
 
   it("rejects malformed CIDs", async () => {

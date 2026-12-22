@@ -11,16 +11,16 @@ offline use), and the verifier recomputes every digest.
 
 ## Verdict taxonomy
 
-| Verdict | Meaning |
-| --- | --- |
-| `VALID` | All fields match, issuer trusted, in validity window, not revoked/superseded |
-| `INVALID` | Wrong network/schema/issuer, or attestation fields != manifest fields |
-| `EXPIRED` | Past expiration (schema expirationTime, else decoded validUntil) |
-| `REVOKED` | Revoked on-chain |
-| `SUPERSEDED` | A newer bound assessment supersedes this one |
-| `INCOMPLETE` | Manifest structurally invalid or attestation data undecodable |
-| `UNSUPPORTED` | Unknown manifest schema_version |
-| `UNVERIFIABLE` | Chain view unavailable (RPC/explorer failure) — **never a pass** |
+| Verdict        | Meaning                                                                      |
+| -------------- | ---------------------------------------------------------------------------- |
+| `VALID`        | All fields match, issuer trusted, in validity window, not revoked/superseded |
+| `INVALID`      | Wrong network/schema/issuer, or attestation fields != manifest fields        |
+| `EXPIRED`      | Past expiration (schema expirationTime, else decoded validUntil)             |
+| `REVOKED`      | Revoked on-chain                                                             |
+| `SUPERSEDED`   | A newer bound assessment supersedes this one                                 |
+| `INCOMPLETE`   | Manifest structurally invalid or attestation data undecodable                |
+| `UNSUPPORTED`  | Unknown manifest schema_version                                              |
+| `UNVERIFIABLE` | Chain view unavailable (RPC/explorer failure) — **never a pass**             |
 
 ## CLI contract
 
@@ -36,16 +36,16 @@ Exit codes: `0` VALID · `1` INVALID-family · `2` INCOMPLETE/UNSUPPORTED ·
 
 ## Evidence captured this session (fixtures in `evidence/`)
 
-| Case | Verdict | Exit | Why |
-| --- | --- | --- | --- |
-| Torn manifest (`findings_count` edited post-issue) | `INCOMPLETE` | 2 | "assessment_id does not match identity fields (tampered or stale)" |
-| Missing attestation file | `UNVERIFIABLE` | 3 | Infrastructure failure is reported, never upgraded |
-| Tampered manifest (unit test) | `INCOMPLETE` | — | assessment_id recompute mismatch |
-| Wrong-manifest attestation (unit test) | `INVALID` | — | field mismatches listed by name |
-| Untrusted issuer / wrong network / wrong schema (unit) | `INVALID` | — | identity checks before freshness |
-| Revoked / expired / superseded (unit) | `REVOKED` / `EXPIRED` / `SUPERSEDED` | — | lifecycle states reachable and distinct |
-| schema_version 99 (unit) | `UNSUPPORTED` | — | forward-compat honesty |
-| Null chain view (unit) | `UNVERIFIABLE` | — | fail-closed |
+| Case                                                   | Verdict                              | Exit | Why                                                                |
+| ------------------------------------------------------ | ------------------------------------ | ---- | ------------------------------------------------------------------ |
+| Torn manifest (`findings_count` edited post-issue)     | `INCOMPLETE`                         | 2    | "assessment_id does not match identity fields (tampered or stale)" |
+| Missing attestation file                               | `UNVERIFIABLE`                       | 3    | Infrastructure failure is reported, never upgraded                 |
+| Tampered manifest (unit test)                          | `INCOMPLETE`                         | —    | assessment_id recompute mismatch                                   |
+| Wrong-manifest attestation (unit test)                 | `INVALID`                            | —    | field mismatches listed by name                                    |
+| Untrusted issuer / wrong network / wrong schema (unit) | `INVALID`                            | —    | identity checks before freshness                                   |
+| Revoked / expired / superseded (unit)                  | `REVOKED` / `EXPIRED` / `SUPERSEDED` | —    | lifecycle states reachable and distinct                            |
+| schema_version 99 (unit)                               | `UNSUPPORTED`                        | —    | forward-compat honesty                                             |
+| Null chain view (unit)                                 | `UNVERIFIABLE`                       | —    | fail-closed                                                        |
 
 All 13 cases are asserted in `backend/tests/eas-verifier.test.ts` (13/13
 pass in the full regression). The CLI smoke runs above used the generated

@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
 ### Changed — frontend transformation, "Lattice" direction (2026-11-03)
 
 - **Design system v2:** night/quantum/display-role tokens in `globals.css`, page headers unified (mono eyebrow + display title + lede) across routes, GSAP/ScrollTrigger + Lenis motion system (story routes only, reduced-motion/automation guarded), WebGL1 lattice hero with CSS fallback, raw-palette token ratchet 752 → 102 (`scripts/lint_tokens.mjs`).
@@ -36,11 +37,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   competitors quote-only) and rejected alternatives.
 
 ### Changed
+
 - **Dependencies**: frontend + backend `npm update` in-range refreshes
   (0 vulnerabilities both); Python side unchanged where majors would break.
 - **RL**: `train_agent_ppo` now saves lineage-carrying checkpoints
   (state_dict + config + seed + protocol) instead of bare state dicts.
-
 
 ### Added — certification bundles + assurance analytics (2026-10-24)
 
@@ -99,7 +100,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **No v4 accuracy claim is made until the same-eval artifact exists** (see
   `EXPERIMENTS.md` E-14).
 
-
 ### Changed — governance sync with Sep-18 training evidence (2026-09-18)
 
 - `EXPERIMENTS.md`: E-06 (42-fold LOO τ-b 0.7168), E-07 (side-channel
@@ -136,7 +136,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   random. Report: `planner/results/real_cbom_loo_42.json` (+2 shard files);
   the 40-fold files stay as historical records.
 - **Side-channel retrain** (`train_real_side_channel.py --traces-dir
-  /tmp/real_data`, 54 sets, loss 0.178→0.080, anchors 0.000/1.000): clean
+/tmp/real_data`, 54 sets, loss 0.178→0.080, anchors 0.000/1.000): clean
   **46 VERIFIED + 8 LOW_RISK (0 false alarms)**; leak-injected **51/54
   HIGH_RISK** (misses: FALCON1024/FALCON512/SLH-256s keygen, n≤200). New
   weights in `inspector/side_channel_model_real.pt` (previous backed up
@@ -222,7 +222,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Unchanged on purpose:** the marketing layer keeps its own slate/cyan palette. The intended
   shape is two complementary layers — expressive in public, dense and focused in the
   application — and the semantic tokens are now what makes the application layer coherent on
-  its own terms. Migrating the marketing pages onto the same tokens is *not* done: they still
+  its own terms. Migrating the marketing pages onto the same tokens is _not_ done: they still
   use raw palette classes by design, because their colour choices carry the brand identity
   rather than a state meaning
 
@@ -304,7 +304,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   wrapping. At 375px the trailing tabs (Evidence, Side channel) overflowed, and the
   document's `overflow-x: clip` cut them off — no scrollbar, no scroll affordance, no way to
   open them. `mobile-layout.spec.ts` asserts `scrollWidth <= viewport`, which cannot detect
-  this: `overflow-x: clip` keeps `scrollWidth` equal to the viewport *because* the content is
+  this: `overflow-x: clip` keeps `scrollWidth` equal to the viewport _because_ the content is
   clipped.
 - **Fixed:** the tab list wraps.
 - **Added:** a `mobile layout safety` test asserting every `[role="tab"]` sits inside the
@@ -443,7 +443,7 @@ suite reported green.
 
 - **Wrong-target risk (HIGH for test trust).** `playwright.config.ts` ran on port 3000 with
   `reuseExistingServer: true`. On any machine where another app already served 3000,
-  Playwright reused it and the suite silently tested *that* app: the smoke specs reported six
+  Playwright reused it and the suite silently tested _that_ app: the smoke specs reported six
   false failures against an unrelated service, and specs asserting only generic properties
   (axe violations, horizontal overflow, an LCP budget) could equally have reported false
   **passes**. The dev server now runs on a dedicated port (`QTRUST_E2E_PORT`, default 3020)
@@ -456,7 +456,7 @@ suite reported green.
   its settled frame is ~13:1). Axe folds opacity and filter into the colours it samples, so
   any scan landing mid-animation reports a frame no user sees. The spec now audits the
   reduced-motion rendering — which `globals.css` already collapses to its final state — and
-  waits for all *finite* animations to settle (infinite decorative motion is ignored, so the
+  waits for all _finite_ animations to settle (infinite decorative motion is ignored, so the
   gate cannot hang). Verified deterministic over five consecutive runs where it previously
   passed roughly half the time.
 - **Added:** `/scanner` a11y coverage (desktop + mobile), including the new operator-access
@@ -471,15 +471,15 @@ that the intermittent scans had been skipping: the offending sections reveal bel
 so a scan that never settled them excluded them from the audit. Measured against WCAG 2 AA
 (4.5:1 for normal text):
 
-| Element | Colours | Ratio | Fix |
-|---|---|---|---|
-| `#product` `<h2>` "One system for the whole migration." | `#ffffff` on `#f4f5f2` | **1.09** | The section sat inside a wrapper that set `text-white` and never reset it, so its heading inherited white on a near-white background and was **effectively invisible**. The section now sets `text-slate-950` |
-| `#why` card index + "Outcome / visible by design" | `slate-400` on `#f4f5f2` | 2.40 | `text-slate-600` |
-| `#workflow` step labels (Scan / Plan / Attest) | `slate-600` on `#020618` | 2.65 | `text-slate-400` |
-| Product preview "Preview" badge | `slate-500` on `slate-200` | 3.86 | `text-slate-700` |
-| Product preview inactive tabs | `slate-500` on `slate-200/70` | 4.08 | `text-slate-700` |
-| Product preview dark-panel meta text | `slate-500` on `#0c1424` | 3.86 | `text-slate-400` |
-| Scanner/dashboard/vendor secondary notes (post-scan states the gate cannot reach) | `slate-400` on white | 2.64 | `text-slate-500` |
+| Element                                                                           | Colours                       | Ratio    | Fix                                                                                                                                                                                                           |
+| --------------------------------------------------------------------------------- | ----------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `#product` `<h2>` "One system for the whole migration."                           | `#ffffff` on `#f4f5f2`        | **1.09** | The section sat inside a wrapper that set `text-white` and never reset it, so its heading inherited white on a near-white background and was **effectively invisible**. The section now sets `text-slate-950` |
+| `#why` card index + "Outcome / visible by design"                                 | `slate-400` on `#f4f5f2`      | 2.40     | `text-slate-600`                                                                                                                                                                                              |
+| `#workflow` step labels (Scan / Plan / Attest)                                    | `slate-600` on `#020618`      | 2.65     | `text-slate-400`                                                                                                                                                                                              |
+| Product preview "Preview" badge                                                   | `slate-500` on `slate-200`    | 3.86     | `text-slate-700`                                                                                                                                                                                              |
+| Product preview inactive tabs                                                     | `slate-500` on `slate-200/70` | 4.08     | `text-slate-700`                                                                                                                                                                                              |
+| Product preview dark-panel meta text                                              | `slate-500` on `#0c1424`      | 3.86     | `text-slate-400`                                                                                                                                                                                              |
+| Scanner/dashboard/vendor secondary notes (post-scan states the gate cannot reach) | `slate-400` on white          | 2.64     | `text-slate-500`                                                                                                                                                                                              |
 
 **Verified:** `/` and `/scanner` pass axe (`wcag2a` + `wcag2aa` + `best-practice`) with zero
 critical or serious violations across four consecutive runs, where the gate had previously
@@ -610,7 +610,7 @@ horizontal overflow at 320–768 px).
   horizontally and no element extends past the viewport (elements inside
   deliberately clipped containers such as the marquee track are excluded).
   The detector was red-team validated: it correctly ignores clipped regions
-  and was shown *not* to flag the hero (a width probe of the live h1 at
+  and was shown _not_ to flag the hero (a width probe of the live h1 at
   320 px measured max text rect 238 px — it fits, disproving the
   estimate-based violation).
 - **Hero safety net**: `overflow-wrap: anywhere` on the hero `<h1>` so long
@@ -827,6 +827,7 @@ registry CSV exports the same day.
   documented the new relayer guardrail variables in both env templates.
 
 ### Added
+
 - `inspector/qtrust_inspector/tls_registry.py` — single IANA-verified group +
   signature-scheme registry (B-7).
 - `backend/src/services/relayer-guard.ts` + 12 unit tests — relayer financial
@@ -837,6 +838,7 @@ registry CSV exports the same day.
   regression for the S-1 default-deny allowlist.
 
 ### Changed
+
 - **Synthetic benchmark pool corrected → full honest retrain of the v2/v3
 - **Synthetic benchmark pool corrected → full honest retrain of the v2/v3
   checkpoints.** The synthetic ML-DSA parameter sets were renamed from the
@@ -865,7 +867,7 @@ registry CSV exports the same day.
   superseded; README/TRUTH_AUDIT/DEVELOPER_ROADMAP/AUDIT_REMEDIATION updated.
 - **RL real-CBOM benchmark rebuilt on honest reward semantics.** Audit found
   every real TLS asset carried the CBOM builder's blanket `criticality:
-  medium`, which left the migration reward with no order-dependent term — so
+medium`, which left the migration reward with no order-dependent term — so
   all completing policies scored identically and the archived “RL beats the
   heuristic on real estates” headline (agent 130.20 vs heuristic 112.40) was
   **not reproducible** by any script in the repo. Assets are now re-labelled
@@ -875,12 +877,12 @@ registry CSV exports the same day.
   class) — and the agent was retrained on those estates. Honest result
   (`planner/results/rl_benchmark_real_cbom.json`): **agent 140.34 ± 8.13 vs
   heuristic 140.62 (Δ −0.28, tie) vs random 136.84 (+2.6%), 100% completion**
-  (2/40 wins · 27 ties · 11 losses) — the agent *learns* real risk-priority
+  (2/40 wins · 27 ties · 11 losses) — the agent _learns_ real risk-priority
   and matches the doctrine, mirroring the GNN planner finding. Also fixed a
   second reproducibility bug: `pack_graph_cboms` built its host list from a
   `set` of scanner hostnames, and Python set iteration order is
   hash-randomized per process (PYTHONHASHSEED), so the same `seed=99`
-  produced a *different* packing every run — RL retrain and benchmark now
+  produced a _different_ packing every run — RL retrain and benchmark now
   share one deterministic packing (hosts sorted before seeded shuffle); two
   independent eval processes return identical numbers.
 - Real-data training refreshed 2026-09-02 on A100s (deterministic): all 15
@@ -891,6 +893,7 @@ registry CSV exports the same day.
   detection, FPR **2/54 (3.7%)** on real CBOMs.
 
 ### Fixed
+
 - `scripts/train_factory.py --phase all` crashed in `phase_risk` on real CBOM
   assets with `"algorithm": null`; `qtrust/models/risk/model.py::featurize`
   now coalesces None/empty algorithms and the factory defaults to RSA-2048.
@@ -903,27 +906,32 @@ registry CSV exports the same day.
 ## [2.2.0] - 2026-08-30
 
 ### Added
+
 - Q-Trust ML Factory (qtrust/ + qtrust_bench/ + dvc.yaml, 64-section strategy)
 - Truth audit (docs/TRUTH_AUDIT.md) classifying every number REAL/SYNTHETIC/DEMO
 - Calibrated What-If engine with intervals and provenance (qtrust/models/what_if.py)
 - LayerNorm GNN retrain (planner/model_real_v3_rigorous.pt, tau 0.971/0.80)
 
 ### Fixed
+
 - REG-01..08 P0 integrity: CI triggers, model checksums, deep-probe fabrication, torch.load, ML-DSA names, API key, pqc-scan gates
 
 ## [2.1.1] - 2026-08-29
 
 ### Fixed
+
 - Real TLS CBOM host-disjoint 37 CBOMs, X.509 encoder fix (sha256WithRSAEncryption → RSA), tie-aware tau-b
 
 ## [2.1.0] - 2026-08-28
 
 ### Added
+
 - Real-data training campaign: 13,058 code files, 277 TLS hosts, 401 NVD CVEs, 37 CBOMs
 
 ## [2.0.0] - 2026-08-27
 
 ### Added
+
 - 11 UUPS registries, EIP-712 gasless, 7-day timelock governance
 - Initial CBOM/SARIF scanner (10 modules), 7 compliance frameworks
 
@@ -1086,11 +1094,10 @@ Low, and Informational code findings are fixed unless explicitly noted below.
   replacement before any release).
 - `docs/PATENT/` remains tracked pending a legal decision.
 
-
 ### Fixed
 
 - **Benchmark Kendall-tau protocol bug (`benchmark.score_order`)** — tau was
-  computed by index-correlating the two *order sequences* (node IDs at each
+  computed by index-correlating the two _order sequences_ (node IDs at each
   list position) instead of comparing per-node ranks. Any imperfect model
   was silently understated; the repo's historical GNN τ ≈ 0.27–0.39 grew to
   **τ ≈ 0.78–0.96** under the corrected per-node-rank protocol while the
@@ -1391,6 +1398,5 @@ Enterprise-grade release of the Q-Trust platform.
 [2.0.0]: https://github.com/humoge7502/q-trust/compare/v1.1.0...v2.0.0
 [1.1.0]: https://github.com/humoge7502/q-trust/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/humoge7502/q-trust/releases/tag/v1.0.0
-
 
 > **Metric-correction note (2026-10-23):** the discovery F1 quoted above as `0.9525` was corrected to **0.9395** (P 0.9279 / R 0.9514) by the re-audit in `paper/REANALYSIS.md` (no threshold reaches 0.9525). Update any downstream value accordingly.

@@ -51,48 +51,125 @@ from typing import Any, Dict, List, Optional, Tuple
 # ---------------------------------------------------------------------------
 
 _ALGORITHMS: List[str] = [
-    "RSA-2048", "RSA-4096", "RSA-1024", "ECDSA-P256", "ECDSA-P384",
-    "ECDH-P256", "X25519", "ED25519", "DSA-2048", "DH-2048",
-    "AES-128", "AES-256", "3DES", "ChaCha20-Poly1305",
-    "SHA-256", "SHA-384", "SHA-512", "HMAC-SHA256", "MD5",
-    "ML-KEM-768", "ML-KEM-1024", "ML-DSA-65", "SLH-DSA-SHA2-128s", "HQC-128",
+    "RSA-2048",
+    "RSA-4096",
+    "RSA-1024",
+    "ECDSA-P256",
+    "ECDSA-P384",
+    "ECDH-P256",
+    "X25519",
+    "ED25519",
+    "DSA-2048",
+    "DH-2048",
+    "AES-128",
+    "AES-256",
+    "3DES",
+    "ChaCha20-Poly1305",
+    "SHA-256",
+    "SHA-384",
+    "SHA-512",
+    "HMAC-SHA256",
+    "MD5",
+    "ML-KEM-768",
+    "ML-KEM-1024",
+    "ML-DSA-65",
+    "SLH-DSA-SHA2-128s",
+    "HQC-128",
 ]
 
-_PQC_ALGORITHMS = {"ML-KEM-768", "ML-KEM-1024", "ML-DSA-65", "SLH-DSA-SHA2-128s", "HQC-128"}
+_PQC_ALGORITHMS = {
+    "ML-KEM-768",
+    "ML-KEM-1024",
+    "ML-DSA-65",
+    "SLH-DSA-SHA2-128s",
+    "HQC-128",
+}
 
-_PROTOCOLS: List[str] = ["TLS1.3", "TLS1.2", "mTLS", "SSH", "QUIC", "IPSec", "JWT", "custom"]
+_PROTOCOLS: List[str] = [
+    "TLS1.3",
+    "TLS1.2",
+    "mTLS",
+    "SSH",
+    "QUIC",
+    "IPSec",
+    "JWT",
+    "custom",
+]
 
 _PURPOSES: List[str] = [
-    "key-establishment", "signature", "encryption", "hashing", "randomness", "certificate_handling",
+    "key-establishment",
+    "signature",
+    "encryption",
+    "hashing",
+    "randomness",
+    "certificate_handling",
 ]
 
-_VENDORS: List[str] = ["internal", "vendorA", "vendorB", "vendorC", "openssl-ecosystem", "unknown"]
+_VENDORS: List[str] = [
+    "internal",
+    "vendorA",
+    "vendorB",
+    "vendorC",
+    "openssl-ecosystem",
+    "unknown",
+]
 
 _HARDWARE: List[str] = ["x86", "arm", "hsm", "tpm", "iot-mcu", "smartcard"]
 
 _APP_TYPES: List[str] = [
-    "banking-api", "payment", "auth-service", "tls-gateway", "web", "mobile",
-    "iot-firmware", "ssh", "vpn", "hsm",
+    "banking-api",
+    "payment",
+    "auth-service",
+    "tls-gateway",
+    "web",
+    "mobile",
+    "iot-firmware",
+    "ssh",
+    "vpn",
+    "hsm",
 ]
 
-_LIBRARIES: List[str] = ["openssl", "boringssl", "libsodium", "bouncy-castle", "mbedtls", "proprietary", "go-x-crypto"]
+_LIBRARIES: List[str] = [
+    "openssl",
+    "boringssl",
+    "libsodium",
+    "bouncy-castle",
+    "mbedtls",
+    "proprietary",
+    "go-x-crypto",
+]
 
 _CRITICALITY = ["low", "medium", "high", "critical"]
 
 # Vendor → PQC availability (used for migration labels; vendorC stays blocked)
 _VENDOR_PQC_READY: Dict[str, bool] = {
-    "internal": True, "vendorA": True, "vendorB": True, "vendorC": False,
-    "openssl-ecosystem": True, "unknown": False,
+    "internal": True,
+    "vendorA": True,
+    "vendorB": True,
+    "vendorC": False,
+    "openssl-ecosystem": True,
+    "unknown": False,
 }
 
 # Purpose of each algorithm family (mirrors recommender priors)
 _ALGO_PURPOSE: Dict[str, str] = {
-    "RSA": "signature", "ECDSA": "signature", "DSA": "signature", "ED25519": "signature",
-    "ML-DSA": "signature", "SLH-DSA": "signature",
-    "ECDH": "key-establishment", "X25519": "key-establishment", "DH": "key-establishment",
-    "ML-KEM": "key-establishment", "HQC": "key-establishment",
-    "AES": "encryption", "3DES": "encryption", "ChaCha20": "encryption",
-    "SHA": "hashing", "HMAC": "hashing", "MD5": "hashing",
+    "RSA": "signature",
+    "ECDSA": "signature",
+    "DSA": "signature",
+    "ED25519": "signature",
+    "ML-DSA": "signature",
+    "SLH-DSA": "signature",
+    "ECDH": "key-establishment",
+    "X25519": "key-establishment",
+    "DH": "key-establishment",
+    "ML-KEM": "key-establishment",
+    "HQC": "key-establishment",
+    "AES": "encryption",
+    "3DES": "encryption",
+    "ChaCha20": "encryption",
+    "SHA": "hashing",
+    "HMAC": "hashing",
+    "MD5": "hashing",
 }
 
 
@@ -113,6 +190,7 @@ def is_pqc(algorithm: str) -> bool:
 # ---------------------------------------------------------------------------
 # Dataclasses
 # ---------------------------------------------------------------------------
+
 
 @dataclass
 class BenchmarkConfig:
@@ -159,9 +237,9 @@ class BenchmarkUsage:
     pqc_compatible: bool
     migration_cost_hours: float
     migration_duration_days: int
-    migration_result: str          # "success" | "failure" | "pending"
-    failure_mode: str              # "" when success
-    provenance: str                # synthetic | expert | realish | adversarial
+    migration_result: str  # "success" | "failure" | "pending"
+    failure_mode: str  # "" when success
+    provenance: str  # synthetic | expert | realish | adversarial
     adversarial_type: str = ""
 
     def to_dict(self) -> Dict[str, Any]:
@@ -178,8 +256,12 @@ class BenchmarkApp:
     usages: List[BenchmarkUsage] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
-        return {"app_id": self.app_id, "name": self.name, "app_type": self.app_type,
-                "usages": [u.to_dict() for u in self.usages]}
+        return {
+            "app_id": self.app_id,
+            "name": self.name,
+            "app_type": self.app_type,
+            "usages": [u.to_dict() for u in self.usages],
+        }
 
 
 @dataclass
@@ -194,7 +276,9 @@ class BenchmarkOrg:
 
     def to_dict(self) -> Dict[str, Any]:
         return {
-            "org_id": self.org_id, "name": self.name, "sector": self.sector,
+            "org_id": self.org_id,
+            "name": self.name,
+            "sector": self.sector,
             "apps": [a.to_dict() for a in self.apps],
             "dependency_edges": self.dependency_edges,
         }
@@ -206,6 +290,7 @@ class BenchmarkOrg:
 # ---------------------------------------------------------------------------
 # Benchmark generator
 # ---------------------------------------------------------------------------
+
 
 class QTrustBenchmark:
     """Q-Trust PQC-Migration Benchmark dataset generator.
@@ -249,7 +334,17 @@ class QTrustBenchmark:
         org = BenchmarkOrg(
             org_id=org_id,
             name=f"Org {idx}",
-            sector=rnd.choice(["finance", "healthcare", "government", "tech", "energy", "retail", "manufacturing"]),
+            sector=rnd.choice(
+                [
+                    "finance",
+                    "healthcare",
+                    "government",
+                    "tech",
+                    "energy",
+                    "retail",
+                    "manufacturing",
+                ]
+            ),
         )
         n_apps = rnd.randint(*cfg.apps_per_org)
         for ai in range(n_apps):
@@ -259,16 +354,22 @@ class QTrustBenchmark:
             org.dependency_edges = self._gen_edges(rnd, org)
         return org
 
-    def _gen_app(self, rnd: random.Random, org_id: str, ai: int, adversarial: bool) -> BenchmarkApp:
+    def _gen_app(
+        self, rnd: random.Random, org_id: str, ai: int, adversarial: bool
+    ) -> BenchmarkApp:
         app_id = f"{org_id}:app-{ai:03d}"
-        app = BenchmarkApp(app_id=app_id, name=f"app-{ai}", app_type=rnd.choice(_APP_TYPES))
+        app = BenchmarkApp(
+            app_id=app_id, name=f"app-{ai}", app_type=rnd.choice(_APP_TYPES)
+        )
         n_usages = rnd.randint(*self.config.usages_per_app)
         for ui in range(n_usages):
             usage = self._gen_usage(rnd, app, ui, adversarial)
             app.usages.append(usage)
         return app
 
-    def _gen_usage(self, rnd: random.Random, app: BenchmarkApp, ui: int, adversarial: bool) -> BenchmarkUsage:
+    def _gen_usage(
+        self, rnd: random.Random, app: BenchmarkApp, ui: int, adversarial: bool
+    ) -> BenchmarkUsage:
         cfg = self.config
         # Provenance draw: adversarial orgs are the 10% adversarial mix; normal
         # orgs draw from synthetic / expert / realish (40/30/20 normalized).
@@ -303,11 +404,21 @@ class QTrustBenchmark:
         vendor = rnd.choice(_VENDORS)
         vendor_blocked = not _VENDOR_PQC_READY.get(vendor, True)
         criticality = rnd.choice(_CRITICALITY)
-        deps = rnd.randint(0, 40) + (12 if adversarial and adv_type in ("hidden-dependencies", "conflicting-evidence") else 0)
+        deps = rnd.randint(0, 40) + (
+            12
+            if adversarial
+            and adv_type in ("hidden-dependencies", "conflicting-evidence")
+            else 0
+        )
 
         # Labels — deterministic heuristics anchored to the migration spec
         cost_hours, duration_days, result, failure_mode = self._label_migration(
-            algorithm, vendor, criticality, deps, app.app_type, vendor_blocked,
+            algorithm,
+            vendor,
+            criticality,
+            deps,
+            app.app_type,
+            vendor_blocked,
         )
 
         return BenchmarkUsage(
@@ -349,18 +460,39 @@ class QTrustBenchmark:
         small logistic over the same signals used by the failure predictor.
         """
         up = algorithm.upper()
-        legacy = any(p in up for p in ("RSA", "ECDSA", "DSA", "DH", "3DES", "MD5", "AES-128")) and not vendor_blocked
-        app_mult = {"banking-api": 1.0, "payment": 0.95, "iot-firmware": 1.3, "hsm": 1.2,
-                    "tls-gateway": 0.7, "web": 0.55, "mobile": 0.6}.get(app_type, 0.8)
-        crit_mult = {"low": 0.8, "medium": 1.0, "high": 1.15, "critical": 1.3}[criticality]
+        legacy = (
+            any(
+                p in up for p in ("RSA", "ECDSA", "DSA", "DH", "3DES", "MD5", "AES-128")
+            )
+            and not vendor_blocked
+        )
+        app_mult = {
+            "banking-api": 1.0,
+            "payment": 0.95,
+            "iot-firmware": 1.3,
+            "hsm": 1.2,
+            "tls-gateway": 0.7,
+            "web": 0.55,
+            "mobile": 0.6,
+        }.get(app_type, 0.8)
+        crit_mult = {"low": 0.8, "medium": 1.0, "high": 1.15, "critical": 1.3}[
+            criticality
+        ]
         dep_factor = 1.0 + max(0, deps - 5) * 0.03
         base = 84.0 if (legacy and app_type in ("banking-api", "payment")) else 36.0
-        cost = base * app_mult * crit_mult * dep_factor * (1.35 if vendor_blocked else 1.0)
+        cost = (
+            base * app_mult * crit_mult * dep_factor * (1.35 if vendor_blocked else 1.0)
+        )
         duration = max(2, round(cost / 8))
 
         # Failure probability: blocked vendor + legacy + many deps → risky
-        logit = -2.2 + (1.6 if vendor_blocked else 0.0) + (1.0 if legacy else 0.0) \
-            + min(1.2, deps * 0.03) + (0.5 if criticality in ("high", "critical") else 0.0)
+        logit = (
+            -2.2
+            + (1.6 if vendor_blocked else 0.0)
+            + (1.0 if legacy else 0.0)
+            + min(1.2, deps * 0.03)
+            + (0.5 if criticality in ("high", "critical") else 0.0)
+        )
         prob = 1.0 / (1.0 + (2.71828 ** -max(-6, min(6, logit))))
         if vendor_blocked and not is_pqc(algorithm):
             result, mode = "failure", "vendor PQC unsupported"
@@ -384,7 +516,9 @@ class QTrustBenchmark:
             for _ in range(max(1, int(self.config.edge_density))):
                 target = rnd.choice(usage_ids)
                 if target != usage_id:
-                    edges.append({"src": usage_id, "dst": target, "relation": "depends_on"})
+                    edges.append(
+                        {"src": usage_id, "dst": target, "relation": "depends_on"}
+                    )
         return edges
 
     # -- queries ------------------------------------------------------------
@@ -435,10 +569,18 @@ class QTrustBenchmark:
             ``adversarial_holdout``, each ``{"org_ids": [...], "records": [...]}``.
         """
         buckets: Dict[str, List[BenchmarkOrg]] = {
-            "train": [], "val": [], "test": [], "enterprise_holdout": [], "adversarial_holdout": [],
+            "train": [],
+            "val": [],
+            "test": [],
+            "enterprise_holdout": [],
+            "adversarial_holdout": [],
         }
         for org in self.orgs:
-            is_adv = any(u.adversarial_type or u.provenance == "adversarial" for a in org.apps for u in a.usages)
+            is_adv = any(
+                u.adversarial_type or u.provenance == "adversarial"
+                for a in org.apps
+                for u in a.usages
+            )
             if is_adv:
                 buckets["adversarial_holdout"].append(org)
                 continue
@@ -449,29 +591,37 @@ class QTrustBenchmark:
                 buckets["val"].append(org)
             elif b < (train_frac + val_frac + test_frac) * 100:
                 buckets["test"].append(org)
-            elif b < (train_frac + val_frac + test_frac + enterprise_holdout_frac) * 100:
+            elif (
+                b < (train_frac + val_frac + test_frac + enterprise_holdout_frac) * 100
+            ):
                 buckets["enterprise_holdout"].append(org)
             else:
-                buckets["adversarial_holdout"].append(org)  # remainder — novel topologies
+                buckets["adversarial_holdout"].append(
+                    org
+                )  # remainder — novel topologies
 
         result: Dict[str, Dict[str, Any]] = {}
         for name, orgs in buckets.items():
             result[name] = {
                 "org_ids": [o.org_id for o in orgs],
-                "records": [u.to_dict() for o in orgs for a in o.apps for u in a.usages],
+                "records": [
+                    u.to_dict() for o in orgs for a in o.apps for u in a.usages
+                ],
             }
         return result
 
     # -- evaluation ----------------------------------------------------------
 
-    def evaluate(self, dataset: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+    def evaluate(
+        self, dataset: Optional[List[Dict[str, Any]]] = None
+    ) -> Dict[str, Any]:
         """Self-check: no org leakage across splits + provenance mix sanity."""
         sp = self.splits()
         org_sets = {name: set(sp[name]["org_ids"]) for name in sp}
         leak = 0
         names = list(org_sets)
         for i, a in enumerate(names):
-            for b in names[i + 1:]:
+            for b in names[i + 1 :]:
                 leak += len(org_sets[a] & org_sets[b])
         prov = {}
         for rec in self.to_records():
@@ -491,16 +641,26 @@ class QTrustBenchmark:
 # ---------------------------------------------------------------------------
 
 _ADVERSARIAL_TYPES: List[str] = [
-    "obfuscated-crypto", "renamed-functions", "custom-wrappers", "dead-code",
-    "generated-code", "mixed-algorithms", "false-positives", "hidden-dependencies",
-    "unknown-vendors", "incomplete-inventories", "conflicting-evidence",
+    "obfuscated-crypto",
+    "renamed-functions",
+    "custom-wrappers",
+    "dead-code",
+    "generated-code",
+    "mixed-algorithms",
+    "false-positives",
+    "hidden-dependencies",
+    "unknown-vendors",
+    "incomplete-inventories",
+    "conflicting-evidence",
 ]
 
 
 def _adv_asset_name(rnd: random.Random, adv_type: str) -> str:
     """Obfuscated/renamed asset names so deterministic signature rules fail."""
     if adv_type == "obfuscated-crypto":
-        return "".join(rnd.choice("abcdefghijklmnopqrstuvwxyz0123456789") for _ in range(12))
+        return "".join(
+            rnd.choice("abcdefghijklmnopqrstuvwxyz0123456789") for _ in range(12)
+        )
     if adv_type == "renamed-functions":
         return f"fn_{rnd.choice(['kdfx', 'wrap_enc', 'cipher2', 'digest_v3', 'secure_io'])}"
     if adv_type == "custom-wrappers":
@@ -532,8 +692,18 @@ if __name__ == "__main__":
     print("\nsample record:")
     print(json.dumps(sample, indent=2))
     assert set(sample) >= {
-        "asset", "algorithm", "protocol", "purpose", "business_criticality",
-        "data_sensitivity", "data_lifetime_years", "vendor", "hardware",
-        "pqc_compatible", "migration_cost_hours", "migration_result", "failure_mode",
+        "asset",
+        "algorithm",
+        "protocol",
+        "purpose",
+        "business_criticality",
+        "data_sensitivity",
+        "data_lifetime_years",
+        "vendor",
+        "hardware",
+        "pqc_compatible",
+        "migration_cost_hours",
+        "migration_result",
+        "failure_mode",
     }
     print("\n✓ sample carries all §28 attributes; org-level no-leakage splits passed")

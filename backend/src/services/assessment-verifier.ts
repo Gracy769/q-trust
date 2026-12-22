@@ -93,7 +93,9 @@ export function verifyAssessment(input: {
   // 1. Manifest structure (schema version, SHA binding, id integrity).
   const structural = validateManifest(input.manifest);
   if (!structural.valid) {
-    const unsupported = structural.errors.some((e) => e.includes("unsupported schema_version"));
+    const unsupported = structural.errors.some((e) =>
+      e.includes("unsupported schema_version"),
+    );
     return {
       verdict: unsupported ? "UNSUPPORTED" : "INCOMPLETE",
       reasons: structural.errors,
@@ -114,7 +116,9 @@ export function verifyAssessment(input: {
   if (!input.chain) {
     return {
       verdict: "UNVERIFIABLE",
-      reasons: ["on-chain attestation unavailable (RPC/explorer failure) — cannot confirm validity"],
+      reasons: [
+        "on-chain attestation unavailable (RPC/explorer failure) — cannot confirm validity",
+      ],
       ...base,
     };
   }
@@ -131,10 +135,14 @@ export function verifyAssessment(input: {
   }
 
   // 4. Schema identity.
-  if (normHex(input.chain.schemaUid) !== normHex(input.policy.expectedSchemaUid)) {
+  if (
+    normHex(input.chain.schemaUid) !== normHex(input.policy.expectedSchemaUid)
+  ) {
     return {
       verdict: "INVALID",
-      reasons: ["schema UID mismatch: attestation was not issued under the expected bound-assessment schema"],
+      reasons: [
+        "schema UID mismatch: attestation was not issued under the expected bound-assessment schema",
+      ],
       ...base,
     };
   }
@@ -155,7 +163,9 @@ export function verifyAssessment(input: {
   } else if (!trusted.includes(input.chain.attester.toLowerCase())) {
     return {
       verdict: "INVALID",
-      reasons: [`untrusted issuer: ${input.chain.attester} is not in the configured trust policy`],
+      reasons: [
+        `untrusted issuer: ${input.chain.attester} is not in the configured trust policy`,
+      ],
       ...base,
     };
   }
@@ -165,22 +175,36 @@ export function verifyAssessment(input: {
   try {
     decoded = decodeBoundAssessmentData(input.chain.data);
   } catch {
-    return { verdict: "INCOMPLETE", reasons: ["attestation data payload does not decode"], ...base };
+    return {
+      verdict: "INCOMPLETE",
+      reasons: ["attestation data payload does not decode"],
+      ...base,
+    };
   }
   const mismatches: string[] = [];
   if (decoded.repository !== manifest.repository) mismatches.push("repository");
   if (decoded.commitSha !== manifest.commit_sha) mismatches.push("commitSha");
-  if (decoded.engineId !== manifest.scanner.engine_id) mismatches.push("engineId");
-  if (decoded.engineVersion !== manifest.scanner.engine_version) mismatches.push("engineVersion");
-  if (normHex(decoded.manifestDigest) !== digest) mismatches.push("manifestDigest");
-  if (normHex(decoded.evidenceDigest) !== manifest.evidence_digest) mismatches.push("evidenceDigest");
-  if (normHex(decoded.assessmentId) !== manifest.assessment_id) mismatches.push("assessmentId");
-  const expectedSupersedes = manifest.supersedes ? normHex(manifest.supersedes) : "0".repeat(64);
-  if (normHex(decoded.supersedes) !== expectedSupersedes) mismatches.push("supersedes");
+  if (decoded.engineId !== manifest.scanner.engine_id)
+    mismatches.push("engineId");
+  if (decoded.engineVersion !== manifest.scanner.engine_version)
+    mismatches.push("engineVersion");
+  if (normHex(decoded.manifestDigest) !== digest)
+    mismatches.push("manifestDigest");
+  if (normHex(decoded.evidenceDigest) !== manifest.evidence_digest)
+    mismatches.push("evidenceDigest");
+  if (normHex(decoded.assessmentId) !== manifest.assessment_id)
+    mismatches.push("assessmentId");
+  const expectedSupersedes = manifest.supersedes
+    ? normHex(manifest.supersedes)
+    : "0".repeat(64);
+  if (normHex(decoded.supersedes) !== expectedSupersedes)
+    mismatches.push("supersedes");
   if (mismatches.length > 0) {
     return {
       verdict: "INVALID",
-      reasons: [`attestation does not match manifest fields: ${mismatches.join(", ")}`],
+      reasons: [
+        `attestation does not match manifest fields: ${mismatches.join(", ")}`,
+      ],
       ...base,
     };
   }
@@ -190,7 +214,10 @@ export function verifyAssessment(input: {
   // Mission 4.2: a MISSING attestation time must not skip this guard —
   // the CLI path previously dropped the field, making the check
   // unreachable. Refuse a VALID path without a chain timestamp.
-  if (input.chain.attestationTime === undefined || input.chain.attestationTime === BigInt(0)) {
+  if (
+    input.chain.attestationTime === undefined ||
+    input.chain.attestationTime === BigInt(0)
+  ) {
     return {
       verdict: "INCOMPLETE",
       reasons: [
@@ -214,21 +241,34 @@ export function verifyAssessment(input: {
 
   // 8. Revocation (chain truth beats manifest optimism).
   if (input.chain.revoked) {
-    return { verdict: "REVOKED", reasons: ["attestation has been revoked on-chain"], ...base };
+    return {
+      verdict: "REVOKED",
+      reasons: ["attestation has been revoked on-chain"],
+      ...base,
+    };
   }
 
   // 8. Expiration (schema expirationTime wins; manifest field cross-checked).
-  const expiresAt = input.chain.expirationTime > BigInt(0) ? Number(input.chain.expirationTime) : Number(decoded.validUntil);
+  const expiresAt =
+    input.chain.expirationTime > BigInt(0)
+      ? Number(input.chain.expirationTime)
+      : Number(decoded.validUntil);
   if (Number.isFinite(expiresAt) && expiresAt > 0 && now > expiresAt) {
     return {
       verdict: "EXPIRED",
-      reasons: [`attestation expired at ${new Date(expiresAt * 1000).toISOString()}`],
+      reasons: [
+        `attestation expired at ${new Date(expiresAt * 1000).toISOString()}`,
+      ],
       ...base,
     };
   }
 
   // 9. Supersession (a newer bound assessment exists for this lineage).
-  if ((input.policy.supersededAssessmentIds ?? []).includes(manifest.assessment_id)) {
+  if (
+    (input.policy.supersededAssessmentIds ?? []).includes(
+      manifest.assessment_id,
+    )
+  ) {
     return {
       verdict: "SUPERSEDED",
       reasons: ["a newer bound assessment supersedes this assessment"],
@@ -236,6 +276,8 @@ export function verifyAssessment(input: {
     };
   }
 
-  reasons.push("manifest digest, fields, issuer, network, schema, revocation and freshness all verified");
+  reasons.push(
+    "manifest digest, fields, issuer, network, schema, revocation and freshness all verified",
+  );
   return { verdict: "VALID", reasons, ...base };
 }

@@ -12,7 +12,7 @@ Leakage: v1 1559/1779=0.8763, v3 1641/1779=0.9224, v4 0.0 (exact-path).
 Figure genealogy: 0.8966 = pinned-raw @gate0.85; 0.9077 = native-raw
 @0.85; 0.9235 = native-raw @0.50 (gate-selection split — quoting it as
 a headline would flatter); 0.9205 = canonical pinned-dedup@0.5.
-Designating the *pinned* (conservative, cross-version) number over the
+Designating the _pinned_ (conservative, cross-version) number over the
 higher native-dedup 0.9298 was the correct, unflattering choice.
 
 Limits (all admitted in registry): no confidence intervals anywhere;
@@ -23,12 +23,12 @@ several rows statistically meaningless).
 
 ## Inference-path integrity (the four engines)
 
-| Engine | Real inference? | Failure behavior | Origin labeled? | Verdict |
-|---|---|---|---|---|
-| Backend snippet regex | N/A (rules) | no match → no finding | frozen pattern identity | CLEAN |
-| Repo-scan worker (AST/rules) | N/A | 503 error JSON, nothing fabricated | per-finding detector + capabilities | CLEAN |
-| HF Space ONNX | **Yes** (q8/wasm) | load/inference failure → error state, button disabled | model link + license line | CLEAN (inference itself NOT LIVE-VERIFIED) |
-| Python `CryptoCodeDetector` | checkpoint **or hash fallback** | **hash score substitutes silently** (`_score_texts:685`) | **NO** — fallback findings stamped `method="ml"` + numeric confidence (`:909`); ML-decisive branch can flag crypto from hash alone (`:881-888`) | **DEFECT F-ML-1** |
+| Engine                       | Real inference?                 | Failure behavior                                         | Origin labeled?                                                                                                                                 | Verdict                                    |
+| ---------------------------- | ------------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Backend snippet regex        | N/A (rules)                     | no match → no finding                                    | frozen pattern identity                                                                                                                         | CLEAN                                      |
+| Repo-scan worker (AST/rules) | N/A                             | 503 error JSON, nothing fabricated                       | per-finding detector + capabilities                                                                                                             | CLEAN                                      |
+| HF Space ONNX                | **Yes** (q8/wasm)               | load/inference failure → error state, button disabled    | model link + license line                                                                                                                       | CLEAN (inference itself NOT LIVE-VERIFIED) |
+| Python `CryptoCodeDetector`  | checkpoint **or hash fallback** | **hash score substitutes silently** (`_score_texts:685`) | **NO** — fallback findings stamped `method="ml"` + numeric confidence (`:909`); ML-decisive branch can flag crypto from hash alone (`:881-888`) | **DEFECT F-ML-1**                          |
 
 Lead verification: read `:660-695,875-915` directly — defect confirmed
 as Agent 4 described, with one mitigating scope fact it also noted:
@@ -48,7 +48,7 @@ second classifier (`:820-831`) — must never be presented as classified.
 - Base `CodeBERTa-small-v1`: HF API + card README carry **no license**
   statement (Agent 4 fetch + Mission 3 fetch agree). Fine-tune card
   asserts MIT (`deploy/hf-cards/q-trust-codebert.md:2`) — unverified
-  chain. 
+  chain.
 - **New inconsistency (lead-verified):** HF Space footer says
   "Apache-2.0" (`index.html:158`) while model card says MIT.
 - Corpus card hedges correctly (packaging license; per-file upstream

@@ -1,4 +1,5 @@
 """Regression tests for R5 (rate-limiter memory growth) and R7 (past schedule windows)."""
+
 from __future__ import annotations
 
 import os
@@ -52,9 +53,7 @@ def test_memory_fallback_drops_empty_buckets_and_bounds_table():
 def test_build_schedule_never_emits_windows_in_the_past():
     server_module = _fresh_server()
     # 30 days of effort against a 2-day deadline: infeasible by construction.
-    order = [
-        {"asset_id": f"a{i}", "migrate_days": 5.0} for i in range(6)
-    ]
+    order = [{"asset_id": f"a{i}", "migrate_days": 5.0} for i in range(6)]
     deadline = date.today() + timedelta(days=2)
     schedule = server_module._build_schedule(order, deadline)
 

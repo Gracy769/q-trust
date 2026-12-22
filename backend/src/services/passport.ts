@@ -60,7 +60,11 @@ export interface QuantumPassport {
   assets_preview: Array<{
     asset_id: string;
     algorithm: string;
-    status: "pqc_ready" | "verified_migration" | "migration_candidate" | "review_required";
+    status:
+      | "pqc_ready"
+      | "verified_migration"
+      | "migration_candidate"
+      | "review_required";
   }>;
 }
 
@@ -104,7 +108,9 @@ export function buildPassportFromScan(input: {
   });
 
   const discovered = normalized.length;
-  const pqcReadyCount = normalized.filter((a) => a.pqcReady && !a.verified).length;
+  const pqcReadyCount = normalized.filter(
+    (a) => a.pqcReady && !a.verified,
+  ).length;
   const verifiedMigrations = normalized.filter((a) => a.verified).length;
   // Migration candidates are non-PQC-ready assets NOT yet verified on-chain.
   const reviewRequired = normalized.filter((a) => a.needsReview).length;
@@ -119,10 +125,17 @@ export function buildPassportFromScan(input: {
     input.cbom_hash && /^0x[0-9a-fA-F]{64}$/.test(input.cbom_hash)
       ? input.cbom_hash
       : `0x${createHash("sha256")
-          .update(JSON.stringify({ project: input.project_name ?? "q-trust-scan", assets: normalized }))
+          .update(
+            JSON.stringify({
+              project: input.project_name ?? "q-trust-scan",
+              assets: normalized,
+            }),
+          )
           .digest("hex")}`;
 
-  const firstHexAsset = normalized.find((a) => /^0x[0-9a-fA-F]{64}$/.test(a.asset_id))?.asset_id;
+  const firstHexAsset = normalized.find((a) =>
+    /^0x[0-9a-fA-F]{64}$/.test(a.asset_id),
+  )?.asset_id;
 
   return {
     passport_version: "1.0",
@@ -173,14 +186,17 @@ export function buildPassportFromScan(input: {
 }
 
 /** Build a live on-chain Quantum Readiness Passport for a registered Base Sepolia org DID. */
-export async function getOrgPassport(orgAddress: Address): Promise<QuantumPassport> {
-  const [summary, assetsPage, progress, migrationsPage, latestAudit] = await Promise.all([
-    getOrgSummary(orgAddress),
-    getAssetsByOrg(orgAddress, 0, 25),
-    getMigrationProgress(orgAddress),
-    getMigrationsByOrg(orgAddress, 0, 25),
-    getLatestAudit(orgAddress),
-  ]);
+export async function getOrgPassport(
+  orgAddress: Address,
+): Promise<QuantumPassport> {
+  const [summary, assetsPage, progress, migrationsPage, latestAudit] =
+    await Promise.all([
+      getOrgSummary(orgAddress),
+      getAssetsByOrg(orgAddress, 0, 25),
+      getMigrationProgress(orgAddress),
+      getMigrationsByOrg(orgAddress, 0, 25),
+      getLatestAudit(orgAddress),
+    ]);
 
   let accredited: boolean | null = null;
   if (!isZeroAddress(CONTRACTS.trustAnchorRegistry)) {
@@ -230,11 +246,15 @@ export async function getOrgPassport(orgAddress: Address): Promise<QuantumPasspo
       asset_id: m.asset_id,
       algorithm: `${m.from_algorithm} -> ${m.to_algorithm}`,
       status: (m.verified ? "verified_migration" : "migration_candidate") as
-        | "verified_migration"
-        | "migration_candidate",
+        "verified_migration" | "migration_candidate",
     })),
     ...assetsPage.items
-      .filter((a) => !migrationsPage.items.some((m) => m.asset_id.toLowerCase() === a.asset_id.toLowerCase()))
+      .filter(
+        (a) =>
+          !migrationsPage.items.some(
+            (m) => m.asset_id.toLowerCase() === a.asset_id.toLowerCase(),
+          ),
+      )
       .map((a) => ({
         asset_id: a.asset_id,
         algorithm: "On-chain CBOM asset",

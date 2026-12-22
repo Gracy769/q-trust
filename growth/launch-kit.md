@@ -5,12 +5,13 @@
 Title: `Q-Trust – open-source PQC migration scanner (CBOM + GNN planning + on-chain proof)`
 
 Body:
+
 > NIST IR 8547 disallows RSA/ECC from 2030–2035, but most orgs can't even
 > enumerate their crypto estate. Q-Trust is an end-to-end open system:
 > `pip install qtrust-inspector` → CBOM inventory with NIST/CNSA scoring →
 > GNN-ranked migration plan → tamper-proof attestation on Base L2.
 >
-> The part I'm proudest of: our GNN *ties* our own heuristic (τ 0.7168 vs
+> The part I'm proudest of: our GNN _ties_ our own heuristic (τ 0.7168 vs
 > 0.7210, 42-fold LOO, leakage-audited) and we published the tie instead of
 > metric-hacking it: [why we published a benchmark we tied](https://github.com/humoge7502/q-trust/blob/main/docs/essays/why-we-published-a-tie.md).
 >

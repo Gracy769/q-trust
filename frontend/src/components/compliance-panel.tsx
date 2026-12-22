@@ -110,7 +110,9 @@ export default function CompliancePanel({
             <h3 className="font-display text-lg font-semibold tracking-[-0.02em] text-foreground">
               {framework}
             </h3>
-            <span className={`font-display text-2xl font-semibold tabular-nums ${SCORE_TONE(score)}`}>
+            <span
+              className={`font-display text-2xl font-semibold tabular-nums ${SCORE_TONE(score)}`}
+            >
               {score}%
             </span>
           </div>
@@ -139,30 +141,48 @@ export default function CompliancePanel({
             <caption className="sr-only">Compliance rules assessment</caption>
             <thead>
               <tr className="border-b border-border text-left">
-                <th scope="col" className="px-4 py-3 font-mono text-label font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                <th
+                  scope="col"
+                  className="px-4 py-3 font-mono text-label font-semibold uppercase tracking-[0.16em] text-muted-foreground"
+                >
                   Rule ID
                 </th>
-                <th scope="col" className="px-4 py-3 font-mono text-label font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                <th
+                  scope="col"
+                  className="px-4 py-3 font-mono text-label font-semibold uppercase tracking-[0.16em] text-muted-foreground"
+                >
                   Name
                 </th>
-                <th scope="col" className="px-4 py-3 font-mono text-label font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                <th
+                  scope="col"
+                  className="px-4 py-3 font-mono text-label font-semibold uppercase tracking-[0.16em] text-muted-foreground"
+                >
                   Status
                 </th>
-                <th scope="col" className="px-4 py-3 font-mono text-label font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                <th
+                  scope="col"
+                  className="px-4 py-3 font-mono text-label font-semibold uppercase tracking-[0.16em] text-muted-foreground"
+                >
                   Details
                 </th>
               </tr>
             </thead>
             <tbody>
               {rules.map((rule) => {
-                const meta = STATUS_META[rule.status] ?? STATUS_META.NOT_APPLICABLE;
+                const meta =
+                  STATUS_META[rule.status] ?? STATUS_META.NOT_APPLICABLE;
                 const isExpanded = expandedRuleId === rule.ruleId;
                 return (
-                  <tr key={rule.ruleId} className="border-b border-border last:border-0">
+                  <tr
+                    key={rule.ruleId}
+                    className="border-b border-border last:border-0"
+                  >
                     <td className="px-4 py-3 font-mono text-micro text-muted-foreground">
                       {rule.ruleId}
                     </td>
-                    <td className="px-4 py-3 text-foreground">{rule.ruleName}</td>
+                    <td className="px-4 py-3 text-foreground">
+                      {rule.ruleName}
+                    </td>
                     <td className="px-4 py-3">
                       <StatusPill tone={meta.tone}>{meta.label}</StatusPill>
                     </td>
@@ -185,7 +205,11 @@ export default function CompliancePanel({
         </div>
 
         {/* Mobile card fallback */}
-        <div className="divide-y divide-border md:hidden" role="list" aria-label="Compliance rules">
+        <div
+          className="divide-y divide-border md:hidden"
+          role="list"
+          aria-label="Compliance rules"
+        >
           {rules.map((rule) => {
             const meta = STATUS_META[rule.status] ?? STATUS_META.NOT_APPLICABLE;
             const isExpanded = expandedRuleId === rule.ruleId;
@@ -193,8 +217,12 @@ export default function CompliancePanel({
               <div key={rule.ruleId} className="p-4" role="listitem">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="font-mono text-micro text-muted-foreground">{rule.ruleId}</div>
-                    <div className="mt-1 text-sm font-medium text-foreground">{rule.ruleName}</div>
+                    <div className="font-mono text-micro text-muted-foreground">
+                      {rule.ruleId}
+                    </div>
+                    <div className="mt-1 text-sm font-medium text-foreground">
+                      {rule.ruleName}
+                    </div>
                   </div>
                   <StatusPill tone={meta.tone} className="shrink-0">
                     {meta.label}
@@ -228,13 +256,17 @@ export default function CompliancePanel({
                   <PanelTitle as="h4" className="mb-1.5 block">
                     Evidence
                   </PanelTitle>
-                  <p className="leading-6 text-foreground">{rule.evidence || "—"}</p>
+                  <p className="leading-6 text-foreground">
+                    {rule.evidence || "—"}
+                  </p>
                 </div>
                 <div>
                   <PanelTitle as="h4" className="mb-1.5 block">
                     Recommendation
                   </PanelTitle>
-                  <p className="leading-6 text-foreground">{rule.recommendation || "—"}</p>
+                  <p className="leading-6 text-foreground">
+                    {rule.recommendation || "—"}
+                  </p>
                 </div>
               </div>
             </div>

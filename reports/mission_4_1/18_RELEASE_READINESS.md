@@ -2,15 +2,15 @@
 
 ## Readiness assessment
 
-| Area | State | Evidence |
-| --- | --- | --- |
-| Code regressions | GREEN | 466b + 339f + 233 forge + 521 py (§14) |
-| Verifier independence | PROVEN (offline + fixtures) | §06 CLI package, 17 tests, 15-probe red team |
-| Multi-engine | PROVEN (live 2-engine) | §08 digest `ffffc12c…`, reproducible |
-| Contracts | PROVEN invariants; upgrade NOT executed | §07 (slot-9 append, gas, invariants) |
-| EAS live anchoring | NOT EXECUTED (owner key) | §05 readiness template — the single biggest remaining proof gap |
-| Docker demo | Compose-valid + frontend image built; container-run pending backend image | §09 |
-| Security | No P0/P1 open; RT-3/RT-4 fixed | §11 |
+| Area                  | State                                                                     | Evidence                                                        |
+| --------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Code regressions      | GREEN                                                                     | 466b + 339f + 233 forge + 521 py (§14)                          |
+| Verifier independence | PROVEN (offline + fixtures)                                               | §06 CLI package, 17 tests, 15-probe red team                    |
+| Multi-engine          | PROVEN (live 2-engine)                                                    | §08 digest `ffffc12c…`, reproducible                            |
+| Contracts             | PROVEN invariants; upgrade NOT executed                                   | §07 (slot-9 append, gas, invariants)                            |
+| EAS live anchoring    | NOT EXECUTED (owner key)                                                  | §05 readiness template — the single biggest remaining proof gap |
+| Docker demo           | Compose-valid + frontend image built; container-run pending backend image | §09                                                             |
+| Security              | No P0/P1 open; RT-3/RT-4 fixed                                            | §11                                                             |
 
 ## Release gate recommendation
 

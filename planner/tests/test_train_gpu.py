@@ -2,6 +2,7 @@
 
 Runs on CPU; GPU is exercised separately via Makefile.gpu targets.
 """
+
 import sys
 from pathlib import Path
 
@@ -75,8 +76,14 @@ def test_kendall_perfect_and_reversed():
 
 
 def test_build_node_features_v3_shape():
-    feats = build_node_features_v3(algorithm_type=0, key_size=8192, vendor_pqc_ready=True,
-                                   criticality=5, days_to_deadline=99999, required_rate=2.0)
+    feats = build_node_features_v3(
+        algorithm_type=0,
+        key_size=8192,
+        vendor_pqc_ready=True,
+        criticality=5,
+        days_to_deadline=99999,
+        required_rate=2.0,
+    )
     assert feats.shape == (6,)
     assert torch.isfinite(feats).all()
     assert feats.max() <= 1.0
@@ -108,7 +115,9 @@ def test_per_graph_listMLE_vectorized_matches_reference():
             total = total + listMLE_loss(order_logits[mask], y_order[mask])
         reference = total / n_graphs
 
-        vec = per_graph_listMLE_loss(order_logits.clone(), y_order.clone(), batch_idx.clone())
+        vec = per_graph_listMLE_loss(
+            order_logits.clone(), y_order.clone(), batch_idx.clone()
+        )
         max_err = max(max_err, (reference - vec).abs().item())
         assert torch.isfinite(vec), "vectorized loss must be finite"
         assert vec.item() >= -1e-6, "ListMLE loss must be non-negative"
@@ -140,9 +149,13 @@ def test_per_graph_listMLE_no_nan_on_edge_shapes():
 def test_train_gpu_cpu_fallback_tiny():
     from qtrust_planner.train_gpu import train_gpu
 
-    out = train_gpu(n_graphs=8, epochs=1, batch_size=2,
-                    model_path=str(Path(__file__).parent / "_smoke_model.pt"),
-                    device_name="cpu" if not torch.cuda.is_available() else None)
+    out = train_gpu(
+        n_graphs=8,
+        epochs=1,
+        batch_size=2,
+        model_path=str(Path(__file__).parent / "_smoke_model.pt"),
+        device_name="cpu" if not torch.cuda.is_available() else None,
+    )
     assert Path(out).exists()
     Path(out).unlink(missing_ok=True)
 
@@ -153,15 +166,25 @@ def test_train_gpu_deterministic_same_seed_same_weights():
     traced to non-deterministic BF16/cuBLAS kernels; fixed in train_gpu.py)."""
     from qtrust_planner.train_gpu import train_gpu
 
-    kwargs = dict(n_graphs=8, epochs=1, batch_size=2, seed=42,
-                  model_path=str(Path(__file__).parent / "_det_1.pt"),
-                  device_name="cpu" if not torch.cuda.is_available() else None)
+    kwargs = dict(
+        n_graphs=8,
+        epochs=1,
+        batch_size=2,
+        seed=42,
+        model_path=str(Path(__file__).parent / "_det_1.pt"),
+        device_name="cpu" if not torch.cuda.is_available() else None,
+    )
     train_gpu(**kwargs)
     train_gpu(**{**kwargs, "model_path": str(Path(__file__).parent / "_det_2.pt")})
 
     import torch as _torch
-    a = _torch.load(Path(__file__).parent / "_det_1.pt", map_location="cpu", weights_only=True)
-    b = _torch.load(Path(__file__).parent / "_det_2.pt", map_location="cpu", weights_only=True)
+
+    a = _torch.load(
+        Path(__file__).parent / "_det_1.pt", map_location="cpu", weights_only=True
+    )
+    b = _torch.load(
+        Path(__file__).parent / "_det_2.pt", map_location="cpu", weights_only=True
+    )
     try:
         sd_a = a["state_dict"]
         sd_b = b["state_dict"]
@@ -173,7 +196,10 @@ def test_train_gpu_deterministic_same_seed_same_weights():
             n_diff += int((sd_a[k] != sd_b[k]).sum())
         except RuntimeError:  # non-tensor metadata race is not a weight diff
             continue
-    for _p in (Path(__file__).parent / "_det_1.pt", Path(__file__).parent / "_det_2.pt"):
+    for _p in (
+        Path(__file__).parent / "_det_1.pt",
+        Path(__file__).parent / "_det_2.pt",
+    ):
         _p.unlink(missing_ok=True)
     assert n_diff == 0, f"same seed produced {n_diff} differing params"
 

@@ -65,5 +65,6 @@ Answers 7 questions (§26):
 
 See qtrust_ai/README.md for 32-point transformation plan.
 """
+
 __version__ = "1.0.0-intelligence-layer"
 __all__ = []

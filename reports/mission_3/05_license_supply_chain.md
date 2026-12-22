@@ -6,15 +6,15 @@ owner-only; this phase proposes, never deletes.
 
 ## License provenance table
 
-| Artifact | Declared license (live) | Source of truth | Gap |
-|---|---|---|---|
-| Repo (GitHub) | MIT | `LICENSE` (© 2024 Q-Trust Contributors) | — |
-| `q-trust-crypto-detector` (v4) | **apache-2.0** | card frontmatter + API tags | Base-model terms unstated (below) |
-| `q-trust-code-corpus-v4` | **apache-2.0** (packaging) | card body: *"License follows the upstream repositories… individual source files retain their original licenses"* | Honest deferral; per-file terms not enumerated |
-| `q-trust-datasets` | **mit** | card frontmatter + API tags | Corpus files are redistributions of upstream OSS code — MIT claim over third-party code is only as good as each upstream license (per-file audit NOT VERIFIED) |
-| `q-trust-codebert` (v1 legacy) | **mit** | card frontmatter + API tags | Same base-model gap as v4 |
-| Space `q-trust-scanner` | apache-2.0 | card frontmatter `license: apache-2.0` | — |
-| **Base `huggingface/CodeBERTa-small-v1`** | **none stated** | Hub API tags: no license tag; card README: no license section (checked this session) | **Real gap:** fine-tune cards (MIT/Apache) assert terms over weights derived from a base whose card declares none. CodeSearchNet upstream terms should be cited next to any weight license |
+| Artifact                                  | Declared license (live)    | Source of truth                                                                                                  | Gap                                                                                                                                                                                        |
+| ----------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Repo (GitHub)                             | MIT                        | `LICENSE` (© 2024 Q-Trust Contributors)                                                                          | —                                                                                                                                                                                          |
+| `q-trust-crypto-detector` (v4)            | **apache-2.0**             | card frontmatter + API tags                                                                                      | Base-model terms unstated (below)                                                                                                                                                          |
+| `q-trust-code-corpus-v4`                  | **apache-2.0** (packaging) | card body: _"License follows the upstream repositories… individual source files retain their original licenses"_ | Honest deferral; per-file terms not enumerated                                                                                                                                             |
+| `q-trust-datasets`                        | **mit**                    | card frontmatter + API tags                                                                                      | Corpus files are redistributions of upstream OSS code — MIT claim over third-party code is only as good as each upstream license (per-file audit NOT VERIFIED)                             |
+| `q-trust-codebert` (v1 legacy)            | **mit**                    | card frontmatter + API tags                                                                                      | Same base-model gap as v4                                                                                                                                                                  |
+| Space `q-trust-scanner`                   | apache-2.0                 | card frontmatter `license: apache-2.0`                                                                           | —                                                                                                                                                                                          |
+| **Base `huggingface/CodeBERTa-small-v1`** | **none stated**            | Hub API tags: no license tag; card README: no license section (checked this session)                             | **Real gap:** fine-tune cards (MIT/Apache) assert terms over weights derived from a base whose card declares none. CodeSearchNet upstream terms should be cited next to any weight license |
 
 ## Duplicate analysis (v1 repo)
 
@@ -26,6 +26,7 @@ independent HEAD `x-linked-etag` probes. Same for `config.json` pair
 The duplication doubles v1 storage (~334 MB wasted of 762 MB).
 
 **Safe cleanup proposal (owner executes, nothing deleted here):**
+
 1. Designate root copy canonical (it's what loaders resolving the repo
    root get; `crypto_codebert/` looks like a nested-checkpoint upload
    artifact).
@@ -61,9 +62,9 @@ The duplication doubles v1 storage (~334 MB wasted of 762 MB).
 
 ## Verdicts
 
-| Item | Verdict |
-|---|---|
-| Declared licenses read live for all 5 HF repos + root | VERIFIED |
-| Base-model license gap | VERIFIED GAP (owner decision: cite CodeSearchNet terms or re-declare) |
-| Duplicate safetensors byte-identity | VERIFIED (oid + etag) |
-| Per-file upstream license audit of corpora | NOT VERIFIED (would require per-record source-repo license mapping — scoped as owner/follow-up work) |
+| Item                                                  | Verdict                                                                                              |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Declared licenses read live for all 5 HF repos + root | VERIFIED                                                                                             |
+| Base-model license gap                                | VERIFIED GAP (owner decision: cite CodeSearchNet terms or re-declare)                                |
+| Duplicate safetensors byte-identity                   | VERIFIED (oid + etag)                                                                                |
+| Per-file upstream license audit of corpora            | NOT VERIFIED (would require per-record source-repo license mapping — scoped as owner/follow-up work) |

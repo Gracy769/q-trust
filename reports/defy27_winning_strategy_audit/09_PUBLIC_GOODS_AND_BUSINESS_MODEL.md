@@ -5,13 +5,13 @@ evidence) or HYPOTHESIS (reasoned, untested). No invented interviews.
 
 ## User groups — problem / workaround / adoption evidence
 
-| Group | Real problem | Current workaround | Evidence level |
-|---|---|---|---|
-| OSS maintainers (Web3/crypto-adjacent) | "Is my repo safe to depend on / fund / merge?" — no portable, checkable answer | Scorecard badge (heuristic, unbound), manual review | VALIDATED pain (Scorecard FP/FN disclaimers; BadgeApp self-attest gap — fetched docs) |
-| Grant committees / DAOs | Can't cheaply verify a grantee repo's recent security state | Trust screenshots/self-reports; ad-hoc audits | HYPOTHESIS (no fetched committee workflow found; Immunefi Vaults show adjacent demand for verifiable signals) |
-| Security auditors/researchers | Findings die in PDFs; no portable reputation artifact | PDFs, Immunefi submissions | PARTIAL (Immunefi model verified; passport demand inferred) |
-| Protocol dev teams | PQC migration inventory + evidence for regulators/community | Manual CBOM spreadsheets; vendor tools | PARTIAL (product exists for this; buyer willingness untested) |
-| Enterprise security | Private-code scanning + policy evidence | Sonar/Snyk/Sourcegraph paid tiers | VALIDATED market exists; Q-Trust wedge unproven |
+| Group                                  | Real problem                                                                   | Current workaround                                  | Evidence level                                                                                                |
+| -------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| OSS maintainers (Web3/crypto-adjacent) | "Is my repo safe to depend on / fund / merge?" — no portable, checkable answer | Scorecard badge (heuristic, unbound), manual review | VALIDATED pain (Scorecard FP/FN disclaimers; BadgeApp self-attest gap — fetched docs)                         |
+| Grant committees / DAOs                | Can't cheaply verify a grantee repo's recent security state                    | Trust screenshots/self-reports; ad-hoc audits       | HYPOTHESIS (no fetched committee workflow found; Immunefi Vaults show adjacent demand for verifiable signals) |
+| Security auditors/researchers          | Findings die in PDFs; no portable reputation artifact                          | PDFs, Immunefi submissions                          | PARTIAL (Immunefi model verified; passport demand inferred)                                                   |
+| Protocol dev teams                     | PQC migration inventory + evidence for regulators/community                    | Manual CBOM spreadsheets; vendor tools              | PARTIAL (product exists for this; buyer willingness untested)                                                 |
+| Enterprise security                    | Private-code scanning + policy evidence                                        | Sonar/Snyk/Sourcegraph paid tiers                   | VALIDATED market exists; Q-Trust wedge unproven                                                               |
 
 ## Public-goods offering (the pitch that must be true by Jan 9)
 
@@ -20,7 +20,7 @@ open schemas (EAS schema strings + evidence manifest format),
 public benchmark/eval artifacts (already on HF with canonical
 registry), inspector CLI + rules. This is genuinely public-goods
 shaped: non-rival verification infrastructure others can build on —
-*if* the verify path stops requiring trust in Q-Trust's own backend
+_if_ the verify path stops requiring trust in Q-Trust's own backend
 (EAS mirror, R-2).
 
 ## Sustainability (no token — explicit recommendation)

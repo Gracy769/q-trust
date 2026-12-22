@@ -64,23 +64,32 @@ interface BundleVerification {
   valid_until: string | null;
   expired: boolean;
   /** Mission 4 Phase 6 lifecycle vocabulary from the backend verifier. */
-  lifecycle_state?: "ACTIVE" | "EXPIRED" | "NOT_YET_VALID" | "INVALID" | "REVOKED_UNCHECKED";
+  lifecycle_state?:
+    "ACTIVE" | "EXPIRED" | "NOT_YET_VALID" | "INVALID" | "REVOKED_UNCHECKED";
   checked: VerificationChecklist;
   chain_anchor: ChainAnchor;
   timestamp: string;
 }
 
 /** Human copy per lifecycle state — expired and revocation-unproven are stated, never folded into a bare boolean. */
-const LIFECYCLE_COPY: Record<NonNullable<BundleVerification["lifecycle_state"]>, string> = {
+const LIFECYCLE_COPY: Record<
+  NonNullable<BundleVerification["lifecycle_state"]>,
+  string
+> = {
   ACTIVE: "Active — inside its validity window with revocation proof present.",
-  EXPIRED: "Expired — past valid_until. Re-issue rather than trust this snapshot.",
+  EXPIRED:
+    "Expired — past valid_until. Re-issue rather than trust this snapshot.",
   NOT_YET_VALID: "Not yet valid — before valid_from.",
   INVALID: "Invalid — a structural, digest, Merkle, or signature check failed.",
   REVOKED_UNCHECKED:
     "Revocation unproven — this bundle's policy requires a revocation root but the snapshot carries none. Revocation status was NOT verified.",
 };
 
-const CHECKS: Array<{ key: keyof VerificationChecklist; label: string; detail: string }> = [
+const CHECKS: Array<{
+  key: keyof VerificationChecklist;
+  label: string;
+  detail: string;
+}> = [
   {
     key: "structure",
     label: "Schema and canonical shape",
@@ -94,7 +103,8 @@ const CHECKS: Array<{ key: keyof VerificationChecklist; label: string; detail: s
   {
     key: "merkle",
     label: "Evidence Merkle root",
-    detail: "Each evidence record hashes to its leaf, and the leaves rebuild the root.",
+    detail:
+      "Each evidence record hashes to its leaf, and the leaves rebuild the root.",
   },
   {
     key: "signature",
@@ -104,15 +114,25 @@ const CHECKS: Array<{ key: keyof VerificationChecklist; label: string; detail: s
   {
     key: "validity",
     label: "Validity window",
-    detail: "The bundle is valid now: not before valid_from and not after valid_until.",
+    detail:
+      "The bundle is valid now: not before valid_from and not after valid_until.",
   },
 ];
 
-const ANCHOR_COPY: Record<ChainAnchor, { label: string; tone: "success" | "danger" | "warning" | "neutral" }> = {
+const ANCHOR_COPY: Record<
+  ChainAnchor,
+  { label: string; tone: "success" | "danger" | "warning" | "neutral" }
+> = {
   verified: { label: "Anchored block hash matches the chain", tone: "success" },
   mismatch: { label: "Anchored block hash does not match", tone: "danger" },
-  unavailable: { label: "Chain re-anchor could not be completed", tone: "warning" },
-  skipped: { label: "Not requested — offline verification only", tone: "neutral" },
+  unavailable: {
+    label: "Chain re-anchor could not be completed",
+    tone: "warning",
+  },
+  skipped: {
+    label: "Not requested — offline verification only",
+    tone: "neutral",
+  },
 };
 
 function parseBundle(raw: string): Record<string, unknown> {
@@ -154,19 +174,27 @@ export function CertificationVerifier({
     try {
       bundle = parseBundle(text);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Bundle could not be read.");
+      setError(
+        err instanceof Error ? err.message : "Bundle could not be read.",
+      );
       return;
     }
 
     setPending(true);
     try {
       const pin = pinnedIssuer.trim();
-      const payload = await apiPostJson<BundleVerification>("/v1/certify/verify", {
-        bundle,
-        check_chain: checkChain,
-        ...(pin ? { trust_anchor_did: pin } : {}),
-      });
-      if (typeof payload?.valid !== "boolean" || typeof payload.checked !== "object") {
+      const payload = await apiPostJson<BundleVerification>(
+        "/v1/certify/verify",
+        {
+          bundle,
+          check_chain: checkChain,
+          ...(pin ? { trust_anchor_did: pin } : {}),
+        },
+      );
+      if (
+        typeof payload?.valid !== "boolean" ||
+        typeof payload.checked !== "object"
+      ) {
         throw new Error("The verifier returned an unexpected response.");
       }
       setResult(payload);
@@ -192,14 +220,18 @@ export function CertificationVerifier({
     }
   }
 
-  const anchor = result ? ANCHOR_COPY[result.chain_anchor] ?? ANCHOR_COPY.skipped : null;
+  const anchor = result
+    ? (ANCHOR_COPY[result.chain_anchor] ?? ANCHOR_COPY.skipped)
+    : null;
 
   return (
     <div className="space-y-6">
       <Panel aria-labelledby={`${inputId}-heading`}>
         <PanelHeader>
           <PanelHeading>
-            <PanelTitle id={`${inputId}-heading`}>Certification bundle</PanelTitle>
+            <PanelTitle id={`${inputId}-heading`}>
+              Certification bundle
+            </PanelTitle>
             <PanelDescription>
               Paste the JSON a verifier issued, or load a saved bundle. Nothing
               leaves this deployment.
@@ -239,11 +271,16 @@ export function CertificationVerifier({
             rows={12}
             spellCheck={false}
             placeholder={'{ "schema": "qtrust.certification.v1", ... }'}
-            aria-describedby={error ? `${errorId} ${inputId}-help` : `${inputId}-help`}
+            aria-describedby={
+              error ? `${errorId} ${inputId}-help` : `${inputId}-help`
+            }
             aria-invalid={error ? true : undefined}
             className="mt-2 w-full resize-y rounded-xl border border-border bg-card px-3 py-3 font-mono text-micro leading-5 text-foreground placeholder:text-muted-foreground transition focus:border-qtrust-600 focus:outline-none focus:ring-2 focus:ring-qtrust-600/25 aria-[invalid=true]:border-danger"
           />
-          <p id={`${inputId}-help`} className="mt-2 text-micro leading-5 text-muted-foreground">
+          <p
+            id={`${inputId}-help`}
+            className="mt-2 text-micro leading-5 text-muted-foreground"
+          >
             The bundle is self-contained: evidence records, Merkle root and
             signature travel with it. Verification runs offline unless you
             request a chain re-anchor below.
@@ -278,19 +315,27 @@ export function CertificationVerifier({
                   onChange={(event) => setCheckChain(event.target.checked)}
                   className="mt-0.5 h-4 w-4 rounded border-border text-qtrust-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-qtrust-600"
                 />
-                <label htmlFor={chainId} className="text-micro leading-5 text-foreground">
+                <label
+                  htmlFor={chainId}
+                  className="text-micro leading-5 text-foreground"
+                >
                   Re-anchor to the chain
                   <span className="block text-muted-foreground">
-                    Fetches the anchored block and compares its hash. Requires RPC
-                    access; offline verification does not need it.
+                    Fetches the anchored block and compares its hash. Requires
+                    RPC access; offline verification does not need it.
                   </span>
                 </label>
               </div>
 
               <div>
-                <label htmlFor={pinId} className="block text-micro font-medium text-foreground">
+                <label
+                  htmlFor={pinId}
+                  className="block text-micro font-medium text-foreground"
+                >
                   Pinned issuer DID{" "}
-                  <span className="font-normal text-muted-foreground">(optional)</span>
+                  <span className="font-normal text-muted-foreground">
+                    (optional)
+                  </span>
                 </label>
                 <input
                   id={pinId}
@@ -385,7 +430,9 @@ export function CertificationVerifier({
           <Panel aria-labelledby={`${inputId}-result`}>
             <PanelHeader>
               <PanelHeading>
-                <PanelTitle id={`${inputId}-result`}>Verification result</PanelTitle>
+                <PanelTitle id={`${inputId}-result`}>
+                  Verification result
+                </PanelTitle>
                 <PanelDescription>
                   {result.valid
                     ? "Every mandatory check passed."
@@ -421,18 +468,24 @@ export function CertificationVerifier({
                 </div>
                 <div>
                   <dt className="text-muted-foreground">Policy verdict</dt>
-                  <dd className="mt-1 text-foreground">{result.verdict ?? "—"}</dd>
+                  <dd className="mt-1 text-foreground">
+                    {result.verdict ?? "—"}
+                  </dd>
                 </div>
                 <div>
                   <dt className="text-muted-foreground">Valid until</dt>
                   <dd className="mt-1 text-foreground">
                     {result.valid_until ? (
-                      <time dateTime={result.valid_until}>{result.valid_until}</time>
+                      <time dateTime={result.valid_until}>
+                        {result.valid_until}
+                      </time>
                     ) : (
                       "—"
                     )}
                     {result.expired ? (
-                      <span className="ml-2 font-medium text-danger">Expired</span>
+                      <span className="ml-2 font-medium text-danger">
+                        Expired
+                      </span>
                     ) : null}
                   </dd>
                 </div>
@@ -450,7 +503,9 @@ export function CertificationVerifier({
                   <div className="sm:col-span-2">
                     <dt className="text-muted-foreground">Lifecycle state</dt>
                     <dd className="mt-1 text-foreground">
-                      <span className={`font-medium ${result.lifecycle_state === "ACTIVE" ? "text-qtrust-600" : "text-danger"}`}>
+                      <span
+                        className={`font-medium ${result.lifecycle_state === "ACTIVE" ? "text-qtrust-600" : "text-danger"}`}
+                      >
                         {LIFECYCLE_COPY[result.lifecycle_state]}
                       </span>
                     </dd>
@@ -510,7 +565,9 @@ export function CertificationVerifier({
               {result.reasons.length > 0 ? (
                 <div role={result.valid ? undefined : "alert"}>
                   <h4 className="font-mono text-label font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                    {result.valid ? "Notes from the verifier" : "Why this failed"}
+                    {result.valid
+                      ? "Notes from the verifier"
+                      : "Why this failed"}
                   </h4>
                   <ul className="mt-3 list-disc space-y-1 pl-5 text-micro leading-5 text-foreground">
                     {result.reasons.map((reason, index) => (
@@ -535,9 +592,9 @@ export function CertificationVerifier({
 
               <p className="border-t border-border pt-4 text-micro text-muted-foreground">
                 Verified at{" "}
-                <time dateTime={result.timestamp}>{result.timestamp}</time>. This
-                result is not a signature; it is what the verifier computed for
-                the bundle above.
+                <time dateTime={result.timestamp}>{result.timestamp}</time>.
+                This result is not a signature; it is what the verifier computed
+                for the bundle above.
               </p>
             </PanelBody>
           </Panel>

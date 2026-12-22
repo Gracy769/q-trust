@@ -40,9 +40,7 @@ class CycloneDXBOM(BaseModel):
 
     bom_format: str = "CycloneDX"
     spec_version: str = "1.7"
-    serial_number: str = Field(
-        default_factory=lambda: f"urn:uuid:{uuid.uuid4()}"
-    )
+    serial_number: str = Field(default_factory=lambda: f"urn:uuid:{uuid.uuid4()}")
     version: int = 1
     metadata: dict[str, Any] = Field(default_factory=dict)
     components: list[CycloneDXComponent] = Field(default_factory=list)
@@ -72,9 +70,7 @@ class EvidenceEntry(BaseModel):
 
     entry_hash: str
     prev_hash: str
-    timestamp: str = Field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat()
-    )
+    timestamp: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     scan_result_hash: str
     scan_target: str
     findings_count: int = 0
@@ -187,9 +183,7 @@ def generate_evidence_ledger(
             severity = f.get("severity", "unknown")
             risk_summary[severity] = risk_summary.get(severity, 0) + 1
 
-        scan_result_hash = hashlib.sha256(
-            str(result).encode()
-        ).hexdigest()
+        scan_result_hash = hashlib.sha256(str(result).encode()).hexdigest()
         timestamp = datetime.now(timezone.utc).isoformat()
 
         entry_hash = hashlib.sha256(
@@ -229,8 +223,13 @@ def generate_migration_roadmap(
     total_effort = 0.0
 
     priority_order = {
-        "RSA": 1, "ECDSA": 2, "DSA": 3,
-        "AES": 4, "SHA": 5, "HMAC": 6, "unknown": 99,
+        "RSA": 1,
+        "ECDSA": 2,
+        "DSA": 3,
+        "AES": 4,
+        "SHA": 5,
+        "HMAC": 6,
+        "unknown": 99,
     }
     sorted_algos = sorted(
         algo_counts.keys(),
@@ -243,12 +242,8 @@ def generate_migration_roadmap(
         effort = max(15, asset_count * 10)
         duration = max(1.0, effort / 22 / 3)
 
-        quantum_safe_count = sum(
-            1 for i in items if i.get("quantum_safe", False)
-        )
-        risk_reduction = (
-            (quantum_safe_count / asset_count) if asset_count else 0.0
-        )
+        quantum_safe_count = sum(1 for i in items if i.get("quantum_safe", False))
+        risk_reduction = (quantum_safe_count / asset_count) if asset_count else 0.0
 
         phase = MigrationPhase(
             phase_number=phase_num,

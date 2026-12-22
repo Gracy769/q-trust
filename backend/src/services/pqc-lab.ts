@@ -8,7 +8,11 @@
  */
 import { createHash } from "node:crypto";
 import { performance } from "node:perf_hooks";
-import { ml_kem512, ml_kem768, ml_kem1024 } from "@noble/post-quantum/ml-kem.js";
+import {
+  ml_kem512,
+  ml_kem768,
+  ml_kem1024,
+} from "@noble/post-quantum/ml-kem.js";
 import { ml_dsa44, ml_dsa65, ml_dsa87 } from "@noble/post-quantum/ml-dsa.js";
 import { slh_dsa_sha2_128f } from "@noble/post-quantum/slh-dsa.js";
 import { ed25519 } from "@noble/curves/ed25519";
@@ -121,7 +125,11 @@ function runDsaBench(
   impl: {
     keygen: () => { publicKey: Uint8Array; secretKey: Uint8Array };
     sign: (msg: Uint8Array, secretKey: Uint8Array) => Uint8Array;
-    verify: (sig: Uint8Array, msg: Uint8Array, publicKey: Uint8Array) => boolean;
+    verify: (
+      sig: Uint8Array,
+      msg: Uint8Array,
+      publicKey: Uint8Array,
+    ) => boolean;
   },
   msg: Uint8Array,
 ): BenchmarkEntry {
@@ -155,7 +163,9 @@ function runDsaBench(
  * Benchmark classical baselines (Ed25519, ECDSA P-256) side by side with real
  * NIST FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), and FIPS 205 (SLH-DSA) operations.
  */
-export function runPqcBenchmarkSuite(messageText = "Q-Trust PQC attestation commitment v1"): PqcBenchmarkReport {
+export function runPqcBenchmarkSuite(
+  messageText = "Q-Trust PQC attestation commitment v1",
+): PqcBenchmarkReport {
   const msg = new TextEncoder().encode(messageText);
   const msgDigest = createHash("sha256").update(msg).digest();
   const msgHash = msgDigest.toString("hex");
@@ -216,9 +226,30 @@ export function runPqcBenchmarkSuite(messageText = "Q-Trust PQC attestation comm
     runKemBench("ML-KEM-512", 1, ml_kem512),
     runKemBench("ML-KEM-768", 3, ml_kem768),
     runKemBench("ML-KEM-1024", 5, ml_kem1024),
-    runDsaBench("ML-DSA-44", "NIST FIPS 204", 2, "Lattice signature (MLWE/MSIS) — compact 2.4 KB sig", ml_dsa44, msg),
-    runDsaBench("ML-DSA-65", "NIST FIPS 204", 3, "Lattice signature (MLWE/MSIS) — default Category 3", ml_dsa65, msg),
-    runDsaBench("ML-DSA-87", "NIST FIPS 204", 5, "Lattice signature (MLWE/MSIS) — CNSA 2.0 / Category 5", ml_dsa87, msg),
+    runDsaBench(
+      "ML-DSA-44",
+      "NIST FIPS 204",
+      2,
+      "Lattice signature (MLWE/MSIS) — compact 2.4 KB sig",
+      ml_dsa44,
+      msg,
+    ),
+    runDsaBench(
+      "ML-DSA-65",
+      "NIST FIPS 204",
+      3,
+      "Lattice signature (MLWE/MSIS) — default Category 3",
+      ml_dsa65,
+      msg,
+    ),
+    runDsaBench(
+      "ML-DSA-87",
+      "NIST FIPS 204",
+      5,
+      "Lattice signature (MLWE/MSIS) — CNSA 2.0 / Category 5",
+      ml_dsa87,
+      msg,
+    ),
     runDsaBench(
       "SLH-DSA-SHA2-128f",
       "NIST FIPS 205",
@@ -247,7 +278,9 @@ export function runPqcVerifyDemo(params: {
   message?: string;
   tamperTest?: boolean;
 }): PqcVerifyDemoResult {
-  const message = params.message?.trim() || "Q-Trust post-quantum readiness verification payload";
+  const message =
+    params.message?.trim() ||
+    "Q-Trust post-quantum readiness verification payload";
   const tamperTest = params.tamperTest ?? true;
   const msgBytes = new TextEncoder().encode(message);
   const tamperedBytes = new Uint8Array(msgBytes);
@@ -279,7 +312,9 @@ export function runPqcVerifyDemo(params: {
       tamperedVerified = Buffer.compare(enc.sharedSecret, decBad) === 0;
     }
 
-    const secretSha = createHash("sha256").update(enc.sharedSecret).digest("hex");
+    const secretSha = createHash("sha256")
+      .update(enc.sharedSecret)
+      .digest("hex");
     const evidenceHash = `0x${createHash("sha256")
       .update(Buffer.concat([kp.publicKey, enc.cipherText, msgBytes]))
       .digest("hex")}`;
@@ -315,14 +350,21 @@ export function runPqcVerifyDemo(params: {
       impl: {
         keygen: () => { publicKey: Uint8Array; secretKey: Uint8Array };
         sign: (msg: Uint8Array, secretKey: Uint8Array) => Uint8Array;
-        verify: (sig: Uint8Array, msg: Uint8Array, publicKey: Uint8Array) => boolean;
+        verify: (
+          sig: Uint8Array,
+          msg: Uint8Array,
+          publicKey: Uint8Array,
+        ) => boolean;
       };
     }
   > = {
     "ML-DSA-44": { std: "NIST FIPS 204 (Category 2)", impl: ml_dsa44 },
     "ML-DSA-65": { std: "NIST FIPS 204 (Category 3)", impl: ml_dsa65 },
     "ML-DSA-87": { std: "NIST FIPS 204 (Category 5)", impl: ml_dsa87 },
-    "SLH-DSA-SHA2-128f": { std: "NIST FIPS 205 (Category 1)", impl: slh_dsa_sha2_128f },
+    "SLH-DSA-SHA2-128f": {
+      std: "NIST FIPS 205 (Category 1)",
+      impl: slh_dsa_sha2_128f,
+    },
   };
 
   if (params.algorithm in pqSigMap) {
@@ -334,7 +376,9 @@ export function runPqcVerifyDemo(params: {
     const t2 = performance.now();
     const authentic = spec.impl.verify(sig, msgBytes, kp.publicKey);
     const t3 = performance.now();
-    const tamperedVerified = tamperTest ? spec.impl.verify(sig, tamperedBytes, kp.publicKey) : null;
+    const tamperedVerified = tamperTest
+      ? spec.impl.verify(sig, tamperedBytes, kp.publicKey)
+      : null;
     const evidenceHash = `0x${createHash("sha256")
       .update(Buffer.concat([kp.publicKey, sig, msgBytes]))
       .digest("hex")}`;
@@ -374,8 +418,12 @@ export function runPqcVerifyDemo(params: {
     const authentic = p256.verify(sig, msgDigest, pk);
     const t3 = performance.now();
     const tamperedDigest = createHash("sha256").update(tamperedBytes).digest();
-    const tamperedVerified = tamperTest ? p256.verify(sig, tamperedDigest, pk) : null;
-    const evidenceHash = `0x${createHash("sha256").update(Buffer.concat([pk, sig, msgBytes])).digest("hex")}`;
+    const tamperedVerified = tamperTest
+      ? p256.verify(sig, tamperedDigest, pk)
+      : null;
+    const evidenceHash = `0x${createHash("sha256")
+      .update(Buffer.concat([pk, sig, msgBytes]))
+      .digest("hex")}`;
 
     return {
       algorithm: "ECDSA-P256",
@@ -391,7 +439,11 @@ export function runPqcVerifyDemo(params: {
       authentic_verified: authentic,
       tampered_verified: tamperedVerified,
       shared_secret_sha256: null,
-      timings_ms: { keygen: roundMs(t1 - t0), execute: roundMs(t2 - t1), verify: roundMs(t3 - t2) },
+      timings_ms: {
+        keygen: roundMs(t1 - t0),
+        execute: roundMs(t2 - t1),
+        verify: roundMs(t3 - t2),
+      },
       evidence_hash: evidenceHash,
       scope_boundary: SCOPE_BOUNDARY,
     };
@@ -406,8 +458,12 @@ export function runPqcVerifyDemo(params: {
   const t2 = performance.now();
   const authentic = ed25519.verify(sig, msgBytes, pk);
   const t3 = performance.now();
-  const tamperedVerified = tamperTest ? ed25519.verify(sig, tamperedBytes, pk) : null;
-  const evidenceHash = `0x${createHash("sha256").update(Buffer.concat([pk, sig, msgBytes])).digest("hex")}`;
+  const tamperedVerified = tamperTest
+    ? ed25519.verify(sig, tamperedBytes, pk)
+    : null;
+  const evidenceHash = `0x${createHash("sha256")
+    .update(Buffer.concat([pk, sig, msgBytes]))
+    .digest("hex")}`;
 
   return {
     algorithm: "Ed25519",
@@ -423,7 +479,11 @@ export function runPqcVerifyDemo(params: {
     authentic_verified: authentic,
     tampered_verified: tamperedVerified,
     shared_secret_sha256: null,
-    timings_ms: { keygen: roundMs(t1 - t0), execute: roundMs(t2 - t1), verify: roundMs(t3 - t2) },
+    timings_ms: {
+      keygen: roundMs(t1 - t0),
+      execute: roundMs(t2 - t1),
+      verify: roundMs(t3 - t2),
+    },
     evidence_hash: evidenceHash,
     scope_boundary: SCOPE_BOUNDARY,
   };

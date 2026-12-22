@@ -40,7 +40,10 @@ function installVitalsObserver(page: Page): Promise<unknown> {
       // CLS: cumulative layout shift, excluding shifts after user input.
       new PerformanceObserver((list) => {
         for (const entry of list.getEntries()) {
-          const shift = entry as unknown as { hadRecentInput: boolean; value: number };
+          const shift = entry as unknown as {
+            hadRecentInput: boolean;
+            value: number;
+          };
           if (!shift.hadRecentInput) {
             w.__qtrustVitals!.cls += shift.value;
           }
@@ -57,9 +60,15 @@ async function measureHomepage(page: Page): Promise<Vitals> {
   await page.goto("/", { waitUntil: "load" });
   // Wait for the hero to paint, then an LCP entry, then a settle window for CLS.
   await page.getByRole("heading", { level: 1 }).waitFor({ timeout: 20_000 });
-  await page.waitForFunction(() => (window as { __qtrustVitals?: Vitals }).__qtrustVitals?.lcp != null, undefined, {
-    timeout: 15_000,
-  }).catch(() => undefined);
+  await page
+    .waitForFunction(
+      () => (window as { __qtrustVitals?: Vitals }).__qtrustVitals?.lcp != null,
+      undefined,
+      {
+        timeout: 15_000,
+      },
+    )
+    .catch(() => undefined);
   await page.waitForTimeout(750);
   return page.evaluate(() => {
     const v = (window as { __qtrustVitals?: Vitals }).__qtrustVitals;
@@ -78,9 +87,18 @@ test.describe("core web vitals budget (TD-06)", () => {
   // attempts. Same policy as a11y-gated's single retry above.
   test.describe.configure({ retries: 1 });
 
-  test("home page stays inside the LCP + CLS budget", async ({ page, isMobile }) => {
-    test.skip(isMobile, "measured once on the desktop project (mobile runs the a11y/layout suite)");
-    test.skip(LCP_BUDGET_MS <= 0, "budget disabled via QTRUST_CWV_LCP_BUDGET_MS=0");
+  test("home page stays inside the LCP + CLS budget", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(
+      isMobile,
+      "measured once on the desktop project (mobile runs the a11y/layout suite)",
+    );
+    test.skip(
+      LCP_BUDGET_MS <= 0,
+      "budget disabled via QTRUST_CWV_LCP_BUDGET_MS=0",
+    );
 
     await installVitalsObserver(page);
     // Warm-up navigation (dev-server compile of the route).
@@ -92,8 +110,17 @@ test.describe("core web vitals budget (TD-06)", () => {
     // Measured navigation.
     const vitals = await measureHomepage(page);
 
-    expect(vitals.lcp, "Largest Contentful Paint was never reported").not.toBeNull();
-    expect(vitals.lcp!, `LCP ${Math.round(vitals.lcp!)}ms exceeds the ${LCP_BUDGET_MS}ms budget`).toBeLessThanOrEqual(LCP_BUDGET_MS);
-    expect(vitals.cls, `CLS ${vitals.cls.toFixed(3)} exceeds the ${CLS_BUDGET} budget`).toBeLessThanOrEqual(CLS_BUDGET);
+    expect(
+      vitals.lcp,
+      "Largest Contentful Paint was never reported",
+    ).not.toBeNull();
+    expect(
+      vitals.lcp!,
+      `LCP ${Math.round(vitals.lcp!)}ms exceeds the ${LCP_BUDGET_MS}ms budget`,
+    ).toBeLessThanOrEqual(LCP_BUDGET_MS);
+    expect(
+      vitals.cls,
+      `CLS ${vitals.cls.toFixed(3)} exceeds the ${CLS_BUDGET} budget`,
+    ).toBeLessThanOrEqual(CLS_BUDGET);
   });
 });

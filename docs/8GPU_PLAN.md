@@ -16,14 +16,14 @@ data parallelism without sharding (pdf §2).
 
 ## Model Estate (9 checkpoints, <5 MB) — corrected reachability
 
-| Checkpoint | Params | Served? (after P0-3 fix) |
-|---|---|---|
-| planner/model.pt (v2) 9,282 | `QTRUST_MODEL_PATH` → `/app/model.pt` (Docker COPY now includes it; health reports real state) | ✅ primary (heuristic fallback only when missing) |
-| planner/model_gpu_v3.pt 237,070 | `QTRUST_MODEL_PATH_V3` → `/app/model_gpu_v3.pt`, also reachable via `parallel_scanner.py:72-85` batch risk scoring | ✅ |
-| planner/model_ddp_v3.pt 237,070 | `QTRUST_MODEL_PATH_DDP` → `/app/model_ddp_v3.pt`, now wired via `server.py:_resolve_checkpoint_path()` fallback chain so DDP artifact has a consumer | ✅ (was zero consumers) |
-| planner/*_real.pt 237,070 | `QTRUST_PLANNER_MODEL_REAL` (operator sets; was env empty) | ✅ when present |
-| planner/rl_agent.pt 17,666 | `QTRUST_RL_MODEL_PATH` → `/app/rl_agent.pt` (and `_real` variant wired) | ✅ `/rl/plan` with PPO rollout |
-| inspector/* 168K, 25K | `QTRUST_SIDE_CHANNEL_MODEL` / `QTRUST_ANOMALY_MODEL` (now defaults to `inspector/*.pt`; health `models_loaded` is real, not hardcoded `[]`) | ✅ via persistent daemon (pdf §20) |
+| Checkpoint                      | Params                                                                                                                                               | Served? (after P0-3 fix)                          |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| planner/model.pt (v2) 9,282     | `QTRUST_MODEL_PATH` → `/app/model.pt` (Docker COPY now includes it; health reports real state)                                                       | ✅ primary (heuristic fallback only when missing) |
+| planner/model_gpu_v3.pt 237,070 | `QTRUST_MODEL_PATH_V3` → `/app/model_gpu_v3.pt`, also reachable via `parallel_scanner.py:72-85` batch risk scoring                                   | ✅                                                |
+| planner/model_ddp_v3.pt 237,070 | `QTRUST_MODEL_PATH_DDP` → `/app/model_ddp_v3.pt`, now wired via `server.py:_resolve_checkpoint_path()` fallback chain so DDP artifact has a consumer | ✅ (was zero consumers)                           |
+| planner/*_real.pt 237,070       | `QTRUST_PLANNER_MODEL_REAL` (operator sets; was env empty)                                                                                           | ✅ when present                                   |
+| planner/rl_agent.pt 17,666      | `QTRUST_RL_MODEL_PATH` → `/app/rl_agent.pt` (and `_real` variant wired)                                                                              | ✅ `/rl/plan` with PPO rollout                    |
+| inspector/* 168K, 25K           | `QTRUST_SIDE_CHANNEL_MODEL` / `QTRUST_ANOMALY_MODEL` (now defaults to `inspector/*.pt`; health `models_loaded` is real, not hardcoded `[]`)          | ✅ via persistent daemon (pdf §20)                |
 
 ## Why More Compute Made the Model Worse — Corrected Ladder
 

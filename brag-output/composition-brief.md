@@ -65,6 +65,7 @@ Create a 21.5-second launch-style brag video for Q-Trust: a post-quantum cryptog
 Use `brag-output/brag-plan.md` as the creative contract.
 
 Scene summary:
+
 1. **The deadline** â€” 3.7s â€” NIST IR 8547, 2030â€”2035, RSA/ECC disallowed, AI sample exposure ledger.
 2. **The claim** â€” 4.2s â€” MAKE TRUST / VERIFIABLE, stage rail (Scan / Score / Attest), tagline.
 3. **The workspace** â€” 6.2s â€” cursor presses Run scan, progress, 284 / 39 / 68%, three asset rows, risk rail.
@@ -97,6 +98,7 @@ Scene summary:
 Load the composition-building Hyperframes domain skills â€” `hyperframes-core`, `hyperframes-animation`, `hyperframes-creative`, `hyperframes-keyframes`, `hyperframes-cli`. /brag is its own workflow: do not enter the generic `hyperframes` entry-point intent interview and do not route into its generic promo / launch-video workflow. Prefer native Hyperframes conventions.
 
 Requirements:
+
 - Show at least one real UI, copy, or visual element from the source project.
 - Keep every text line readable in the final render.
 - Keep the video within 15â€“25 seconds.
@@ -115,4 +117,3 @@ Requirements:
 - Typography: local `@font-face` for all three fonts.
 - No `<br>` in body copy; use block spans for deliberate display line breaks.
 - Use `overflow: hidden` on the frame and avoid text over decorative glows.
-

@@ -8,7 +8,7 @@ audit-facing deliverables:
 2. **Assurance analytics** — crypto-agility grading, CRQC/HNDL financial
    exposure and sector control crosswalks computed from the same CBOM.
 
-Both are deliberately *evidence-preserving*: a bundle contains the records it
+Both are deliberately _evidence-preserving_: a bundle contains the records it
 claims about, so a third party does not have to trust the issuer's database; and
 an assurance pack reports `MANUAL` instead of silently passing controls it
 cannot decide from machine evidence.
@@ -21,12 +21,12 @@ cannot decide from machine evidence.
 
 `POST /v1/certify` snapshots the current read model for an organisation:
 
-| Evidence kind | Source | Counted in claims |
-|---|---|---|
-| `asset` | registered CBOM assets | `asset_count` |
-| `migration` | recorded migrations + verification state | `migration_counts` |
-| `attestation` | vendor product attestations | `attestation_count` |
-| `audit` | latest on-chain audit | `latest_audit` |
+| Evidence kind | Source                                   | Counted in claims   |
+| ------------- | ---------------------------------------- | ------------------- |
+| `asset`       | registered CBOM assets                   | `asset_count`       |
+| `migration`   | recorded migrations + verification state | `migration_counts`  |
+| `attestation` | vendor product attestations              | `attestation_count` |
+| `audit`       | latest on-chain audit                    | `latest_audit`      |
 
 Each record is canonicalised (sorted keys, compact separators, Python-compatible
 string escaping), hashed with SHA-256, and committed through a sorted-pair
@@ -51,11 +51,11 @@ offline verification.
 Bundles are refused (HTTP 409, never signed) when the evidence cannot support
 the requested claim. Policies are public:
 
-| Policy | Requires asset evidence | Requires audit | Max audit age | Requires revocation root | Min verified migration ratio | Max validity |
-|---|---|---|---|---|---|---|
-| `default` | yes | no | 365 d | no | 0 | 365 d |
-| `regulated` | yes | yes | 365 d | yes | 0 | 180 d |
-| `strict` | yes | yes | 180 d | yes | ≥ 0.90 | 90 d |
+| Policy      | Requires asset evidence | Requires audit | Max audit age | Requires revocation root | Min verified migration ratio | Max validity |
+| ----------- | ----------------------- | -------------- | ------------- | ------------------------ | ---------------------------- | ------------ |
+| `default`   | yes                     | no             | 365 d         | no                       | 0                            | 365 d        |
+| `regulated` | yes                     | yes            | 365 d         | yes                      | 0                            | 180 d        |
+| `strict`    | yes                     | yes            | 180 d         | yes                      | ≥ 0.90                       | 90 d         |
 
 A failed audit is always a refusal. `GET /v1/certify/policies` returns the live
 registry (`qtrust.certification.default|regulated|strict`, schema
@@ -73,12 +73,12 @@ curl -sS -X POST "$QTRUST_API/v1/certify" \
 
 Responses:
 
-| Status | Code | Meaning |
-|---|---|---|
-| 200 | — | signed bundle |
-| 400 | `invalid_org` / `invalid_validity` / `invalid_evidence_limit` / `invalid_policy` | malformed request or unknown policy |
-| 409 | `certification_refused` | evidence does not satisfy the policy; `reasons` lists every failure |
-| 503 | `evidence_unavailable` | indexer/RPC unavailable — nothing is signed |
+| Status | Code                                                                             | Meaning                                                             |
+| ------ | -------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| 200    | —                                                                                | signed bundle                                                       |
+| 400    | `invalid_org` / `invalid_validity` / `invalid_evidence_limit` / `invalid_policy` | malformed request or unknown policy                                 |
+| 409    | `certification_refused`                                                          | evidence does not satisfy the policy; `reasons` lists every failure |
+| 503    | `evidence_unavailable`                                                           | indexer/RPC unavailable — nothing is signed                         |
 
 Rate limit: 10 requests/minute per caller.
 
@@ -102,8 +102,13 @@ Verification is **fail-closed** and reports each check separately:
   "reasons": [],
   "caveats": [],
   "expired": false,
-  "checked": {"structure": true, "digest": true, "merkle": true,
-              "signature": true, "validity": true},
+  "checked": {
+    "structure": true,
+    "digest": true,
+    "merkle": true,
+    "signature": true,
+    "validity": true
+  },
   "chain_anchor": "skipped"
 }
 ```
@@ -122,7 +127,7 @@ Checks performed:
    against a known platform identity; without it, any self-signed bundle passes.
 7. **Chain re-anchor** (opt-in, `check_chain: true`) — refetch the anchored
    block and compare `block_hash`; unavailable RPC yields `chain_anchor:
-   "unavailable"` rather than a false pass.
+"unavailable"` rather than a false pass.
 
 `POST /v1/certify/verify` is public (60/min). Issuance is operator-key gated in
 the same-origin proxy: the proxy never attaches the server-side admin key when
@@ -183,8 +188,8 @@ CERTIFY_BENCH_N=10000 npm run certify:bench
 Measured on the development host (win32-x64, Node 24.16.0, 5-leaf fixture,
 while a model-training job was using all cores):
 
-| p50 | p95 | mean | throughput |
-|---|---|---|---|
+| p50     | p95     | mean    | throughput           |
+| ------- | ------- | ------- | -------------------- |
 | 4.21 ms | 7.29 ms | 4.59 ms | ~218 verifications/s |
 
 Ed25519 verification dominates; there is no network or database access. A
@@ -205,8 +210,8 @@ Guaranteed:
 
 Not guaranteed:
 
-- **Truth of the underlying records.** The signature attests *what the platform
-  observed*, not that a vendor's attestation is honest. Evidence URIs are
+- **Truth of the underlying records.** The signature attests _what the platform
+  observed_, not that a vendor's attestation is honest. Evidence URIs are
   included so a verifier can inspect the primary source.
 - **Chain state at verification time.** Offline verification does not replay
   revocation or anchor state; use `check_chain` or query
@@ -221,7 +226,7 @@ Not guaranteed:
 
 ### 1.8 Discovering the issuer identity to pin
 
-Pinning needs the issuer DID *before* a bundle arrives, so the platform publishes
+Pinning needs the issuer DID _before_ a bundle arrives, so the platform publishes
 it:
 
 ```bash
@@ -267,13 +272,13 @@ curl -sS -X POST "$QTRUST_API/v1/assurance/report" \
       }'
 ```
 
-| Field | Default | Notes |
-|---|---|---|
-| `op` | `report` | `report` (agility + CRQC + pack), `agility`, `crqc`, `packs` |
-| `pack` | `cnsa-2.0` | `cnsa-2.0`, `pci-dss-4.0`, `dora`, `hipaa`, `fedramp-rev5` |
-| `top` | 10 | 1–50 |
-| `crqc` | `{}` | overrides: hazard rate, data lifetime, horizon, exposure value, trials, seed |
-| `findings` | — | 0–2,000 records (an empty estate returns grade E / zero exposure) |
+| Field      | Default    | Notes                                                                        |
+| ---------- | ---------- | ---------------------------------------------------------------------------- |
+| `op`       | `report`   | `report` (agility + CRQC + pack), `agility`, `crqc`, `packs`                 |
+| `pack`     | `cnsa-2.0` | `cnsa-2.0`, `pci-dss-4.0`, `dora`, `hipaa`, `fedramp-rev5`                   |
+| `top`      | 10         | 1–50                                                                         |
+| `crqc`     | `{}`       | overrides: hazard rate, data lifetime, horizon, exposure value, trials, seed |
+| `findings` | —          | 0–2,000 records (an empty estate returns grade E / zero exposure)            |
 
 ### 2.1 Crypto-agility grading
 

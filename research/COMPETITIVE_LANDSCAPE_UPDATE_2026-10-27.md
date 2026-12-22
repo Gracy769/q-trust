@@ -121,7 +121,7 @@ vendors.** Even Quantum Central's GA feature list stops at CBOM export for
 audits; nobody anchors evidence to a chain. (2) **Self-serve outcome-optimized
 sequencing — holds, with a caveat:** DigiCert prioritizes by policy violations,
 IBM QSMO by consultants; nobody publishes a measured planner (E-09 remains
-unique). (3) **Honesty infrastructure** — newly *more* valuable as marketing
+unique). (3) **Honesty infrastructure** — newly _more_ valuable as marketing
 noise grows ("AI assistant" claims from DigiCert, "crypto posture" from ISARA).
 
 **Needs sharpening:** the "nobody has had the Trivy moment" line is now wrong —

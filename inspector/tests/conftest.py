@@ -4,6 +4,7 @@
 inspector root next to (not inside) the ``qtrust_inspector`` package. Adding
 the inspector root to sys.path mirrors how developers run these tests locally.
 """
+
 import sys
 from pathlib import Path
 

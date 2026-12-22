@@ -34,4 +34,3 @@ class Crypto4 {
         return cipher.doFinal(txtBytes);
     }
 }
-

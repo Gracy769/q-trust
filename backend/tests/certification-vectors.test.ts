@@ -48,7 +48,9 @@ describe("evidence leaf hash golden vector", () => {
   it("hashes the canonical {kind,id,digest} projection", () => {
     expect(evidenceLeafHash(LEAF)).toBe(LEAF_HASH);
     // Any extra field must be ignored, and any missing one must change it.
-    expect(evidenceLeafHash({ ...LEAF, ignored: "x" } as never)).toBe(LEAF_HASH);
+    expect(evidenceLeafHash({ ...LEAF, ignored: "x" } as never)).toBe(
+      LEAF_HASH,
+    );
     expect(evidenceLeafHash({ ...LEAF, kind: "audit" })).not.toBe(LEAF_HASH);
     expect(evidenceLeafHash({ ...LEAF, id: LEAF.digest })).not.toBe(LEAF_HASH);
     expect(evidenceLeafHash({ ...LEAF, digest: LEAF.id })).not.toBe(LEAF_HASH);
@@ -56,9 +58,14 @@ describe("evidence leaf hash golden vector", () => {
 });
 
 describe("merkle root golden vectors", () => {
-  it.each([0, 1, 2, 3, 4, 5])("matches the independent construction for %d leaf/leaves", (count) => {
-    expect(merkleRoot(LEAVES.slice(0, count))).toBe(ROOTS[count as keyof typeof ROOTS]);
-  });
+  it.each([0, 1, 2, 3, 4, 5])(
+    "matches the independent construction for %d leaf/leaves",
+    (count) => {
+      expect(merkleRoot(LEAVES.slice(0, count))).toBe(
+        ROOTS[count as keyof typeof ROOTS],
+      );
+    },
+  );
 
   it("is insensitive to input order but sensitive to content", () => {
     const four = LEAVES.slice(0, 4);
@@ -72,8 +79,12 @@ describe("merkle root golden vectors", () => {
   it("does not treat an odd level as a pass-through", () => {
     // root(3) pairs leaf 2 with itself; root(2) is the other candidate a
     // broken duplication rule would produce.
-    expect(merkleRoot(LEAVES.slice(0, 3))).not.toBe(merkleRoot(LEAVES.slice(0, 2)));
-    expect(merkleRoot(LEAVES.slice(0, 5))).not.toBe(merkleRoot(LEAVES.slice(0, 4)));
+    expect(merkleRoot(LEAVES.slice(0, 3))).not.toBe(
+      merkleRoot(LEAVES.slice(0, 2)),
+    );
+    expect(merkleRoot(LEAVES.slice(0, 5))).not.toBe(
+      merkleRoot(LEAVES.slice(0, 4)),
+    );
   });
 
   it("returns the committed empty root, not a zero hash", () => {
@@ -93,9 +104,13 @@ describe("bundle digest golden vector", () => {
     expect(bundleDigest(body)).toBe(
       "sha256:5c3428ff83c32b214260e83476c173a8ac13e5eb8822ef20070355a231326032",
     );
-    expect(bundleDigest({ ...body, digest: "sha256:deadbeef", proof: { proofValue: "aa" } })).toBe(
-      bundleDigest(body),
-    );
+    expect(
+      bundleDigest({
+        ...body,
+        digest: "sha256:deadbeef",
+        proof: { proofValue: "aa" },
+      }),
+    ).toBe(bundleDigest(body));
     expect(bundleDigest({ ...body, n: 4 })).not.toBe(bundleDigest(body));
   });
 });

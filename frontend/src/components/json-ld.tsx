@@ -58,5 +58,10 @@ const GRAPH = {
 
 export function JsonLd() {
   const json = JSON.stringify(GRAPH).replace(/</g, "\\u003c");
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />;
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: json }}
+    />
+  );
 }

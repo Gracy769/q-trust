@@ -50,8 +50,12 @@ vi.mock("viem", async (importOriginal) => {
   };
 });
 
-const { relaySignedAudit, getAuditNonce, EIP712_AUDIT_DOMAIN, EIP712_AUDIT_TYPES } =
-  await import("../src/services/attestation.js");
+const {
+  relaySignedAudit,
+  getAuditNonce,
+  EIP712_AUDIT_DOMAIN,
+  EIP712_AUDIT_TYPES,
+} = await import("../src/services/attestation.js");
 const { recoverTypedDataAddress } = await import("viem");
 const { __mockCalls: calls } = await import("../src/services/rpc-pool.js");
 
@@ -122,7 +126,9 @@ describe("relaySignedAudit (EIP-712 gasless audit posting)", () => {
   });
 
   it("rejects a bad EIP-712 signature before any chain interaction", async () => {
-    vi.mocked(recoverTypedDataAddress).mockRejectedValueOnce(new Error("bad sig"));
+    vi.mocked(recoverTypedDataAddress).mockRejectedValueOnce(
+      new Error("bad sig"),
+    );
     await expect(relaySignedAudit(validPayload())).rejects.toThrow(
       /signature verification failed/,
     );
@@ -131,7 +137,9 @@ describe("relaySignedAudit (EIP-712 gasless audit posting)", () => {
 
   it("rejects a stale/replayed nonce without submitting", async () => {
     nonceValue = 5n;
-    await expect(relaySignedAudit(validPayload())).rejects.toThrow(/Nonce mismatch/);
+    await expect(relaySignedAudit(validPayload())).rejects.toThrow(
+      /Nonce mismatch/,
+    );
     expect(calls.writeContract).not.toHaveBeenCalled();
   });
 
@@ -154,7 +162,9 @@ describe("relaySignedAudit (EIP-712 gasless audit posting)", () => {
 
   it("audit H-3: rejects signers without AUDITOR_ROLE before broadcasting", async () => {
     signerHasRole = false;
-    await expect(relaySignedAudit(validPayload())).rejects.toThrow(/AUDITOR_ROLE/);
+    await expect(relaySignedAudit(validPayload())).rejects.toThrow(
+      /AUDITOR_ROLE/,
+    );
     expect(calls.writeContract).not.toHaveBeenCalled();
   });
 

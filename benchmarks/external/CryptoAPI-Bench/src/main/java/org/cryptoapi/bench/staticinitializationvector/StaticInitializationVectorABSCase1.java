@@ -37,4 +37,3 @@ class CryptoStaticIV1 {
 
     }
 }
-

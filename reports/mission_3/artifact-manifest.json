@@ -13,12 +13,32 @@
       "license_tag": "apache-2.0",
       "used_storage_bytes": 751594686,
       "key_files": [
-        { "path": "model.safetensors", "bytes": 333822200, "lfs_oid_prefix": "bfffe1c78c2e8bd0" },
-        { "path": "onnx/model.onnx", "bytes": 333923753, "lfs_oid_prefix": "247cb6aa7d187063" },
-        { "path": "onnx/model_quantized.onnx", "bytes": 83848733, "lfs_oid_prefix": "424203caaad36ac4" },
+        {
+          "path": "model.safetensors",
+          "bytes": 333822200,
+          "lfs_oid_prefix": "bfffe1c78c2e8bd0"
+        },
+        {
+          "path": "onnx/model.onnx",
+          "bytes": 333923753,
+          "lfs_oid_prefix": "247cb6aa7d187063"
+        },
+        {
+          "path": "onnx/model_quantized.onnx",
+          "bytes": 83848733,
+          "lfs_oid_prefix": "424203caaad36ac4"
+        },
         { "path": "tokenizer.json", "bytes": 3705799 },
-        { "path": "training_config.json", "bytes": 286, "note": "base huggingface/CodeBERTa-small-v1, max_len 256, epochs 3, lr 2e-5, seed 42, examples 14933" },
-        { "path": "onnx/export_report.json", "bytes": 1391, "note": "torch 2.14.1+cpu, transformers 5.20.2, onnx 1.23.2, ort 1.31.0; fp32/int8 sample parity recorded" },
+        {
+          "path": "training_config.json",
+          "bytes": 286,
+          "note": "base huggingface/CodeBERTa-small-v1, max_len 256, epochs 3, lr 2e-5, seed 42, examples 14933"
+        },
+        {
+          "path": "onnx/export_report.json",
+          "bytes": 1391,
+          "note": "torch 2.14.1+cpu, transformers 5.20.2, onnx 1.23.2, ort 1.31.0; fp32/int8 sample parity recorded"
+        },
         { "path": "artifacts/eval_dedup_v4.json", "bytes": 3059 },
         { "path": "artifacts/training_report_v4.json", "bytes": 4218 }
       ],
@@ -31,10 +51,27 @@
       "revision_sha": "c97d0a8d9d93 (prefix)",
       "license_tag": "mit",
       "key_files": [
-        { "path": "model.safetensors", "bytes": 333822200, "lfs_oid_prefix": "f025d70e9aa80faa" },
-        { "path": "crypto_codebert/model.safetensors", "bytes": 333822200, "lfs_oid_prefix": "f025d70e9aa80faa", "note": "BYTE-IDENTICAL duplicate of root copy (same LFS oid via tree + HEAD etag). Canonical copy undesignated — see 05_license_supply_chain.md." },
-        { "path": "onnx/model_quantized.onnx", "bytes": 83854687, "lfs_oid_prefix": "c507dddc8cab6ff7" },
-        { "path": "reports/models.sha256", "bytes": 1047, "note": "matches repo models.sha256 7/7 (.pt files)" },
+        {
+          "path": "model.safetensors",
+          "bytes": 333822200,
+          "lfs_oid_prefix": "f025d70e9aa80faa"
+        },
+        {
+          "path": "crypto_codebert/model.safetensors",
+          "bytes": 333822200,
+          "lfs_oid_prefix": "f025d70e9aa80faa",
+          "note": "BYTE-IDENTICAL duplicate of root copy (same LFS oid via tree + HEAD etag). Canonical copy undesignated — see 05_license_supply_chain.md."
+        },
+        {
+          "path": "onnx/model_quantized.onnx",
+          "bytes": 83854687,
+          "lfs_oid_prefix": "c507dddc8cab6ff7"
+        },
+        {
+          "path": "reports/models.sha256",
+          "bytes": 1047,
+          "note": "matches repo models.sha256 7/7 (.pt files)"
+        },
         { "path": "gnn/model_ddp_v3.pt", "bytes": 975981 },
         { "path": "rl/rl_agent.pt", "bytes": 74047 },
         { "path": "side-channel/anomaly_model.pt", "bytes": 117945 }
@@ -48,13 +85,41 @@
       "revision_sha": "dc65593b5b79 (prefix)",
       "license_tag": "mit",
       "used_storage_bytes": 1078522805,
-      "sha256sums": { "path": "SHA256SUMS.txt", "bytes": 990931, "lines": 6009, "downloaded": true, "header": "files: 6006 | uncompressed bytes: 313108272 | generated 2026-09-18T22:20:52Z" },
+      "sha256sums": {
+        "path": "SHA256SUMS.txt",
+        "bytes": 990931,
+        "lines": 6009,
+        "downloaded": true,
+        "header": "files: 6006 | uncompressed bytes: 313108272 | generated 2026-09-18T22:20:52Z"
+      },
       "key_files": [
-        { "path": "code_corpus.json", "bytes": 155416415, "lfs_oid_prefix": "5cf05cd2947731f3" },
-        { "path": "code_corpus_v2.json", "bytes": 166297693, "lfs_oid_prefix": "370d97e7cd986ead" },
-        { "path": "code_corpus_v3.json", "bytes": 185153370, "lfs_oid_prefix": "a3bb8c578761a586", "downloaded_sha256_verified": true, "note": "Pinned eval split source. Downloaded this session (229s); sha256 == LFS oid. SHA256SUMS.txt line for this file: grep returned no line (see 03 report) — LFS oid is the verified hash." },
-        { "path": "code_corpus_v4_dedup.json", "bytes": 170582763, "lfs_oid_prefix": "d1ba2e793f43b970" },
-        { "path": "code_corpus_v5.json", "bytes": 202944315, "lfs_oid_prefix": "cad4c1b3f14702c3" }
+        {
+          "path": "code_corpus.json",
+          "bytes": 155416415,
+          "lfs_oid_prefix": "5cf05cd2947731f3"
+        },
+        {
+          "path": "code_corpus_v2.json",
+          "bytes": 166297693,
+          "lfs_oid_prefix": "370d97e7cd986ead"
+        },
+        {
+          "path": "code_corpus_v3.json",
+          "bytes": 185153370,
+          "lfs_oid_prefix": "a3bb8c578761a586",
+          "downloaded_sha256_verified": true,
+          "note": "Pinned eval split source. Downloaded this session (229s); sha256 == LFS oid. SHA256SUMS.txt line for this file: grep returned no line (see 03 report) — LFS oid is the verified hash."
+        },
+        {
+          "path": "code_corpus_v4_dedup.json",
+          "bytes": 170582763,
+          "lfs_oid_prefix": "d1ba2e793f43b970"
+        },
+        {
+          "path": "code_corpus_v5.json",
+          "bytes": 202944315,
+          "lfs_oid_prefix": "cad4c1b3f14702c3"
+        }
       ],
       "evidence": "reports/mission_3/evidence/hf-tree-datasets-root.json"
     },
@@ -64,7 +129,11 @@
       "role": "training corpus v4 (single-file repo). NOTE: correct ID is q-trust-code-corpus-v4; q-trust-corpus-v4 does not exist.",
       "license_tag": "apache-2.0",
       "key_files": [
-        { "path": "code_corpus_v4.json", "bytes": 197850423, "lfs_oid_prefix": "e1d34191fe33fc02" }
+        {
+          "path": "code_corpus_v4.json",
+          "bytes": 197850423,
+          "lfs_oid_prefix": "e1d34191fe33fc02"
+        }
       ],
       "evidence": "reports/mission_3/evidence/hf-tree-corpus4.json"
     },

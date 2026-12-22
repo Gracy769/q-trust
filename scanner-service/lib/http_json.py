@@ -1,4 +1,5 @@
 """Minimal JSON HTTP helpers for Vercel Python functions."""
+
 from __future__ import annotations
 
 import json

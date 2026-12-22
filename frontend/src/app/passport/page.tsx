@@ -29,15 +29,17 @@ export default function PassportPage() {
             Quantum Readiness Passport.
           </h1>
           <p className="mt-5 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base sm:leading-7">
-            A verifiable cryptographic identity for Web3 protocols and organizations — strictly
-            separating discovered assets, planned candidates, and independently attested PQC upgrades.
+            A verifiable cryptographic identity for Web3 protocols and
+            organizations — strictly separating discovered assets, planned
+            candidates, and independently attested PQC upgrades.
           </p>
           <div className="mt-6 flex flex-wrap gap-3 text-xs">
             <Link
               href="/pqc-lab"
               className="inline-flex items-center gap-1.5 rounded-full bg-qtrust-600 px-4 py-2 font-semibold text-white transition hover:bg-qtrust-700"
             >
-              Run live PQC verification lab <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
+              Run live PQC verification lab{" "}
+              <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
             <Link
               href="/v"

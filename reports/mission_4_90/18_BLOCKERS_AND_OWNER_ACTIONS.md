@@ -7,6 +7,7 @@ Ordered by score impact.
 ## P0 — unlocks the 90+ claim
 
 1. **Live EAS schema registration + first attestation** (testnet first).
+
    ```bash
    export QTRUST_DEPLOYER_PRIVATE_KEY=…   # via env only, never chat
    forge script contracts/script/RegisterSchemas.s.sol \
@@ -15,6 +16,7 @@ Ordered by score impact.
    # set QTRUST_EAS_SCHEMA_UID from the BOUND_ASSESSMENT_SCHEMA_UID log line,
    # then anchor one real manifest via backend eas-anchor.anchorAssessmentToEas
    ```
+
    Outcome: §05 becomes "live", §06 gets a chain-resolved VALID, scorecard
    gains the docked verification/deployment points.
 
@@ -27,7 +29,7 @@ Ordered by score impact.
    committing without authorization, so the entire change set is
    uncommitted on `fix/mission3-scientific-integrity` @ 5ab13ca.
    Suggested: one PR, `feat(mission4): commit-bound assessments, EAS
-   mirror, fail-closed lifecycle` — expect minor conflicts with
+mirror, fail-closed lifecycle` — expect minor conflicts with
    `origin/main` ef1c470 (#189 salvage, #190 dep overrides touched
    backend package files, not Mission 4 files; verify at PR time).
 

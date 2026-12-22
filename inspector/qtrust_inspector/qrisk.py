@@ -13,6 +13,7 @@ between expert systems and learned models in a security product.
 Also unblocks anomaly detector redesign: feature store built for QRisk feeds a
 rebuilt VAE with non-constant features and held-out calibration threshold.
 """
+
 from __future__ import annotations
 
 from typing import Any
@@ -24,6 +25,7 @@ try:
     import torch.nn as nn
     from sklearn.ensemble import GradientBoostingClassifier  # type: ignore
     from sklearn.calibration import CalibratedClassifierCV  # type: ignore
+
     HAS_ML = True
 except ImportError:
     HAS_ML = False
@@ -39,7 +41,14 @@ class QRiskEnsemble(nn.Module if HAS_ML and nn is not None else object):  # type
             raise ImportError("sklearn/torch required for QRisk — pip install scikit-learn torch")
         super().__init__()
         self.n_features = n_features
-        self.deep_head = nn.Sequential(nn.Linear(n_features, hidden), nn.ReLU(), nn.Dropout(0.1), nn.Linear(hidden, hidden), nn.ReLU(), nn.Linear(hidden, 1))
+        self.deep_head = nn.Sequential(
+            nn.Linear(n_features, hidden),
+            nn.ReLU(),
+            nn.Dropout(0.1),
+            nn.Linear(hidden, hidden),
+            nn.ReLU(),
+            nn.Linear(hidden, 1),
+        )
         self.gbdt = GradientBoostingClassifier(random_state=42)
         self.calibrator: CalibratedClassifierCV | None = None
         self.temperature = 1.0
@@ -97,11 +106,16 @@ class QRiskEnsemble(nn.Module if HAS_ML and nn is not None else object):  # type
         """SHAP-like attribution stub (real impl uses shap.TreeExplainer)."""
         try:
             import shap  # type: ignore
+
             explainer = shap.TreeExplainer(self.gbdt)
             vals = explainer.shap_values(X_row)
             return {"shap_values": vals.tolist() if hasattr(vals, "tolist") else str(vals)}
         except Exception:
-            return {"shap_values": "shap not installed — install shap for full explainability", "fallback_feature_importance": self.gbdt.feature_importances_.tolist()}
+            return {
+                "shap_values": "shap not installed — install shap for full explainability",
+                "fallback_feature_importance": self.gbdt.feature_importances_.tolist(),
+            }
+
 
 def _ece(probs: Any, y: Any, n_bins: int = 10) -> float:
     # B-10 FIX: close the last bin on the right (probs == 1.0 previously fell
@@ -120,6 +134,7 @@ def _ece(probs: Any, y: Any, n_bins: int = 10) -> float:
         ece += abs(acc - conf) * mask.mean()
     return float(ece)
 
+
 def cbom_to_risk_features(cbom: dict) -> Any:
     """Feature store built for QRisk — also feeds rebuilt VAE (pdf §16)."""
     assets = cbom.get("assets", [])
@@ -127,13 +142,26 @@ def cbom_to_risk_features(cbom: dict) -> Any:
     rows = []
     for a in assets:
         alg = str(a.get("algorithm", "")).upper()
-        is_pqc = 1.0 if any(x in alg for x in ["ML-KEM","ML-DSA","SLH-DSA"]) else 0.0
-        crit = {"low":0.25,"medium":0.5,"high":0.75,"critical":1.0}.get(str(a.get("criticality","medium")).lower(),0.5)
+        is_pqc = 1.0 if any(x in alg for x in ["ML-KEM", "ML-DSA", "SLH-DSA"]) else 0.0
+        crit = {"low": 0.25, "medium": 0.5, "high": 0.75, "critical": 1.0}.get(
+            str(a.get("criticality", "medium")).lower(), 0.5
+        )
         key_size = int(a.get("key_size", 0) or 0)
-        rows.append([is_pqc, crit, min(key_size/4096,1), 1 if a.get("expired") else 0, 1 if a.get("self_signed") else 0, int(a.get("days_until_expiry",365))/365, is_pqc])
+        rows.append(
+            [
+                is_pqc,
+                crit,
+                min(key_size / 4096, 1),
+                1 if a.get("expired") else 0,
+                1 if a.get("self_signed") else 0,
+                int(a.get("days_until_expiry", 365)) / 365,
+                is_pqc,
+            ]
+        )
     if not rows:
-        return np.zeros((1,7))
+        return np.zeros((1, 7))
     return np.array(rows, dtype=np.float32)
+
 
 if __name__ == "__main__":
     if not HAS_ML:
@@ -141,7 +169,7 @@ if __name__ == "__main__":
     else:
         # Tiny demo: synthetic labels from exposure simulation
         X = np.random.randn(200, 7)
-        y = (X[:,0] < 0.5).astype(int)  # PQC reduces risk
+        y = (X[:, 0] < 0.5).astype(int)  # PQC reduces risk
         m = QRiskEnsemble(n_features=7)
         stats = m.fit(X, y)
         print(f"QRisk calibrated: T={stats['temperature']} ECE~{stats['ece']:.3f}")

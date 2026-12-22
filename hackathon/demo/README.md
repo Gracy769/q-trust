@@ -34,11 +34,11 @@ bash scripts/clean_clone_check.sh .          # from the repository root
 
 ## What each stage proves
 
-| Stage | Output | What it demonstrates |
-|---|---|---|
-| `build_estate.py` | `estate/` | A realistic mixed estate with known-weak and post-quantum-ready assets |
-| `run_demo.py` | `out/cbom.json`, sealed bundle | Discovery, risk scoring, CycloneDX CBOM and a verifiable bundle |
-| `run_pqc.py` | `out/pqc-transition.json`, `out/passport.json`, `passport.pub` | Real ML-KEM/ML-DSA/SLH-DSA operations, a signed readiness claim a stranger can recompute, and tamper detection |
+| Stage             | Output                                                         | What it demonstrates                                                                                           |
+| ----------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `build_estate.py` | `estate/`                                                      | A realistic mixed estate with known-weak and post-quantum-ready assets                                         |
+| `run_demo.py`     | `out/cbom.json`, sealed bundle                                 | Discovery, risk scoring, CycloneDX CBOM and a verifiable bundle                                                |
+| `run_pqc.py`      | `out/pqc-transition.json`, `out/passport.json`, `passport.pub` | Real ML-KEM/ML-DSA/SLH-DSA operations, a signed readiness claim a stranger can recompute, and tamper detection |
 
 ## Expected results (recorded 12 December 2026)
 

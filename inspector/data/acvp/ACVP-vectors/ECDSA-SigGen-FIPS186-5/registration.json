@@ -4,9 +4,7 @@
   "mode": "sigGen",
   "revision": "FIPS186-5",
   "isSample": true,
-  "conformances": [
-    "SP800-106"
-  ],
+  "conformances": ["SP800-106"],
   "capabilities": [
     {
       "curve": [

@@ -14,11 +14,11 @@ over with static-analysis claims.
 
 ## Static audit (all three Dockerfiles)
 
-| Image | Base | Install | User | Healthcheck |
-|---|---|---|---|---|
-| backend | `node:20-bookworm-slim` | `npm ci` (lock) multi-stage | `qtrust` ✓ | ✓ |
-| frontend | `node:22-alpine` | `npm ci` multi-stage | `qtrust` ✓ | ✓ |
-| planner | `python:3.14-slim` (floating tag) | `pip -r requirements.lock` | `planner` ✓ | ✓ |
+| Image    | Base                              | Install                     | User        | Healthcheck |
+| -------- | --------------------------------- | --------------------------- | ----------- | ----------- |
+| backend  | `node:20-bookworm-slim`           | `npm ci` (lock) multi-stage | `qtrust` ✓  | ✓           |
+| frontend | `node:22-alpine`                  | `npm ci` multi-stage        | `qtrust` ✓  | ✓           |
+| planner  | `python:3.14-slim` (floating tag) | `pip -r requirements.lock`  | `planner` ✓ | ✓           |
 
 All base images are floating tags (no digests); Dependabot docker bumps are configured.
 Node skew across product: CI 20/22, images 20/22, PR #98 proposes node:25 (backend).

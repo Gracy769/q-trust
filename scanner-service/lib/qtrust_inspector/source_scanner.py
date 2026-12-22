@@ -15,6 +15,7 @@ Detects:
 - CryptoKit usage (Swift)
 - System.Security.Cryptography (C#)
 """
+
 from __future__ import annotations
 
 import re
@@ -50,11 +51,19 @@ CRYPTO_PATTERNS: dict[str, list[tuple[str, str, str]]] = {
     "python": [
         (r"cryptography\.hazmat\.primitives\.asymmetric\.rsa", "RSA", "asymmetric"),
         (r"cryptography\.hazmat\.primitives\.asymmetric\.ec", "ECDSA", "asymmetric"),
-        (r"cryptography\.hazmat\.primitives\.asymmetric\.ed25519", "Ed25519", "asymmetric"),
+        (
+            r"cryptography\.hazmat\.primitives\.asymmetric\.ed25519",
+            "Ed25519",
+            "asymmetric",
+        ),
         (r"cryptography\.hazmat\.primitives\.asymmetric\.ed448", "Ed448", "asymmetric"),
         (r"cryptography\.hazmat\.primitives\.asymmetric\.dsa", "DSA", "asymmetric"),
         (r"cryptography\.hazmat\.primitives\.asymmetric\.dh", "DH", "asymmetric"),
-        (r"cryptography\.hazmat\.primitives\.ciphers\.algorithms\.AES", "AES", "symmetric"),
+        (
+            r"cryptography\.hazmat\.primitives\.ciphers\.algorithms\.AES",
+            "AES",
+            "symmetric",
+        ),
         (r"cryptography\.hazmat\.primitives\.hashes\.SHA256", "SHA-256", "hash"),
         (r"cryptography\.hazmat\.primitives\.hashes\.SHA384", "SHA-384", "hash"),
         (r"cryptography\.hazmat\.primitives\.hashes\.SHA512", "SHA-512", "hash"),
@@ -70,17 +79,61 @@ CRYPTO_PATTERNS: dict[str, list[tuple[str, str, str]]] = {
         (r"Crypto\.Cipher\.AES\.new", "AES", "symmetric"),
         (r"Crypto\.PublicKey\.RSA\.generate", "RSA", "asymmetric"),
         (r"import\s+nacl", "NaCl", "asymmetric"),
-        (r"from\s+cryptography\.hazmat\.primitives\.asymmetric\s+import\s+rsa", "RSA", "asymmetric"),
-        (r"from\s+cryptography\.hazmat\.primitives\.asymmetric\s+import\s+ec", "ECDSA", "asymmetric"),
-        (r"from\s+cryptography\.hazmat\.primitives\.asymmetric\s+import\s+ed25519", "Ed25519", "asymmetric"),
-        (r"from\s+cryptography\.hazmat\.primitives\.asymmetric\s+import\s+dsa", "DSA", "asymmetric"),
-        (r"from\s+cryptography\.hazmat\.primitives\.asymmetric\s+import\s+dh", "DH", "asymmetric"),
-        (r"from\s+cryptography\.hazmat\.primitives\.hashes\s+import\s+SHA256", "SHA-256", "hash"),
-        (r"from\s+cryptography\.hazmat\.primitives\.hashes\s+import\s+SHA384", "SHA-384", "hash"),
-        (r"from\s+cryptography\.hazmat\.primitives\.hashes\s+import\s+SHA512", "SHA-512", "hash"),
-        (r"from\s+cryptography\.hazmat\.primitives\.hashes\s+import\s+MD5", "MD5", "hash"),
-        (r"from\s+cryptography\.hazmat\.primitives\.hashes\s+import\s+SHA1", "SHA-1", "hash"),
-        (r"from\s+cryptography\.hazmat\.primitives\.ciphers\s+import\s+AES", "AES", "symmetric"),
+        (
+            r"from\s+cryptography\.hazmat\.primitives\.asymmetric\s+import\s+rsa",
+            "RSA",
+            "asymmetric",
+        ),
+        (
+            r"from\s+cryptography\.hazmat\.primitives\.asymmetric\s+import\s+ec",
+            "ECDSA",
+            "asymmetric",
+        ),
+        (
+            r"from\s+cryptography\.hazmat\.primitives\.asymmetric\s+import\s+ed25519",
+            "Ed25519",
+            "asymmetric",
+        ),
+        (
+            r"from\s+cryptography\.hazmat\.primitives\.asymmetric\s+import\s+dsa",
+            "DSA",
+            "asymmetric",
+        ),
+        (
+            r"from\s+cryptography\.hazmat\.primitives\.asymmetric\s+import\s+dh",
+            "DH",
+            "asymmetric",
+        ),
+        (
+            r"from\s+cryptography\.hazmat\.primitives\.hashes\s+import\s+SHA256",
+            "SHA-256",
+            "hash",
+        ),
+        (
+            r"from\s+cryptography\.hazmat\.primitives\.hashes\s+import\s+SHA384",
+            "SHA-384",
+            "hash",
+        ),
+        (
+            r"from\s+cryptography\.hazmat\.primitives\.hashes\s+import\s+SHA512",
+            "SHA-512",
+            "hash",
+        ),
+        (
+            r"from\s+cryptography\.hazmat\.primitives\.hashes\s+import\s+MD5",
+            "MD5",
+            "hash",
+        ),
+        (
+            r"from\s+cryptography\.hazmat\.primitives\.hashes\s+import\s+SHA1",
+            "SHA-1",
+            "hash",
+        ),
+        (
+            r"from\s+cryptography\.hazmat\.primitives\.ciphers\s+import\s+AES",
+            "AES",
+            "symmetric",
+        ),
         # NOTE: there used to be a catch-all here —
         #   (r"from\s+cryptography\.hazmat", "hazmat", "crypto")
         # — which emitted "hazmat" as if it were an algorithm name. It fired on
@@ -227,27 +280,78 @@ CRYPTO_PATTERNS: dict[str, list[tuple[str, str, str]]] = {
 
 # Hardcoded key patterns (regex, algorithm, type)
 HARDCODED_KEY_PATTERNS: list[tuple[str, str, str]] = [
-    (r"(?:private[_\-]?key|secret[_\-]?key|api[_\-]?key)\s*[:=]\s*['\"][A-Za-z0-9+/=]{20,}['\"]", "hardcoded_key", "secret"),
+    (
+        r"(?:private[_\-]?key|secret[_\-]?key|api[_\-]?key)\s*[:=]\s*['\"][A-Za-z0-9+/=]{20,}['\"]",
+        "hardcoded_key",
+        "secret",
+    ),
     (r"-----BEGIN\s+(RSA\s+)?PRIVATE\s+KEY-----", "RSA-private-key", "key_material"),
     (r"-----BEGIN\s+EC\s+PRIVATE\s+KEY-----", "EC-private-key", "key_material"),
     (r"-----BEGIN\s+DSA\s+PRIVATE\s+KEY-----", "DSA-private-key", "key_material"),
-    (r"-----BEGIN\s+ENCRYPTED\s+PRIVATE\s+KEY-----", "encrypted-private-key", "key_material"),
+    (
+        r"-----BEGIN\s+ENCRYPTED\s+PRIVATE\s+KEY-----",
+        "encrypted-private-key",
+        "key_material",
+    ),
     (r"-----BEGIN\s+CERTIFICATE-----", "x509-certificate", "key_material"),
 ]
 
 # File patterns to skip
 SKIP_PATTERNS = {
-    "__pycache__", "node_modules", ".git", "vendor", "dist", "build",
-    ".venv", "venv", "env", ".tox", ".mypy_cache", ".ruff_cache",
-    "target", "debug", "release", ".next", ".nuxt",
+    "__pycache__",
+    "node_modules",
+    ".git",
+    "vendor",
+    "dist",
+    "build",
+    ".venv",
+    "venv",
+    "env",
+    ".tox",
+    ".mypy_cache",
+    ".ruff_cache",
+    "target",
+    "debug",
+    "release",
+    ".next",
+    ".nuxt",
 }
 
 SKIP_EXTENSIONS = {
-    ".min.js", ".map", ".lock", ".sum", ".wasm", ".so", ".dll",
-    ".exe", ".bin", ".o", ".obj", ".pyc", ".pyo", ".class",
-    ".png", ".jpg", ".jpeg", ".gif", ".svg", ".ico", ".woff",
-    ".woff2", ".ttf", ".eot", ".mp3", ".mp4", ".zip", ".tar",
-    ".gz", ".rar", ".7z", ".pdf", ".doc", ".docx",
+    ".min.js",
+    ".map",
+    ".lock",
+    ".sum",
+    ".wasm",
+    ".so",
+    ".dll",
+    ".exe",
+    ".bin",
+    ".o",
+    ".obj",
+    ".pyc",
+    ".pyo",
+    ".class",
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".gif",
+    ".svg",
+    ".ico",
+    ".woff",
+    ".woff2",
+    ".ttf",
+    ".eot",
+    ".mp3",
+    ".mp4",
+    ".zip",
+    ".tar",
+    ".gz",
+    ".rar",
+    ".7z",
+    ".pdf",
+    ".doc",
+    ".docx",
 }
 
 
@@ -317,33 +421,37 @@ def scan_source_file(
                     r"\1[REDACTED]\1",
                     line_stripped,
                 )
-                findings.append(AssetFinding(
-                    asset_type="hardcoded_key",
-                    host=host,
-                    algorithm=algorithm,
-                    key_type=key_type,
-                    criticality="critical",
-                    metadata={
-                        "language": lang,
-                        "line": line_num,
-                        "evidence": redacted[:200],
-                    },
-                ))
+                findings.append(
+                    AssetFinding(
+                        asset_type="hardcoded_key",
+                        host=host,
+                        algorithm=algorithm,
+                        key_type=key_type,
+                        criticality="critical",
+                        metadata={
+                            "language": lang,
+                            "line": line_num,
+                            "evidence": redacted[:200],
+                        },
+                    )
+                )
 
     for key, lines in file_findings.items():
         algorithm, cat = key.split(":", 1)
-        findings.append(AssetFinding(
-            asset_type="source_crypto_usage",
-            host=host,
-            algorithm=algorithm,
-            key_type=cat,
-            criticality="medium",
-            metadata={
-                "language": lang,
-                "lines": sorted(lines, key=int)[:10],
-                "total_matches": len(lines),
-            },
-        ))
+        findings.append(
+            AssetFinding(
+                asset_type="source_crypto_usage",
+                host=host,
+                algorithm=algorithm,
+                key_type=cat,
+                criticality="medium",
+                metadata={
+                    "language": lang,
+                    "lines": sorted(lines, key=int)[:10],
+                    "total_matches": len(lines),
+                },
+            )
+        )
 
     return findings
 

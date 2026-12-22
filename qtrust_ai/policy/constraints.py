@@ -179,24 +179,28 @@ class ConstraintSet:
 
 if __name__ == "__main__":
     print("=== Policy constraints demo — machine-checkable JSON schema ===\n")
-    cs = ConstraintSet(constraints=[
-        PolicyConstraint(
-            constraint_type="downtime_limit",
-            description="payment ≤5m downtime",
-            params={"max_minutes": 5.0, "scope": "payment"},
-            source_text="Payment API cannot be down > 5 minutes",
-        ),
-        PolicyConstraint(
-            constraint_type="maintenance_window",
-            description="Sat 02:00-04:00 only",
-            params={"weekday": 5, "start_hour": 2, "end_hour": 4},
-            source_text="Production migration only Saturday 02:00-04:00",
-        ),
-    ])
+    cs = ConstraintSet(
+        constraints=[
+            PolicyConstraint(
+                constraint_type="downtime_limit",
+                description="payment ≤5m downtime",
+                params={"max_minutes": 5.0, "scope": "payment"},
+                source_text="Payment API cannot be down > 5 minutes",
+            ),
+            PolicyConstraint(
+                constraint_type="maintenance_window",
+                description="Sat 02:00-04:00 only",
+                params={"weekday": 5, "start_hour": 2, "end_hour": 4},
+                source_text="Production migration only Saturday 02:00-04:00",
+            ),
+        ]
+    )
     print(json.dumps(cs.to_dict(), indent=2))
     print(f"hard={len(cs.hard())} soft={len(cs.soft())}")
     assert cs.constraints[0].id.startswith("pol-")
     # round-trip
-    back = ConstraintSet(constraints=[PolicyConstraint.from_dict(c.to_dict()) for c in cs.constraints])
+    back = ConstraintSet(
+        constraints=[PolicyConstraint.from_dict(c.to_dict()) for c in cs.constraints]
+    )
     assert [c.id for c in back.constraints] == [c.id for c in cs.constraints]
     print("✓ constraint round-trip passed")

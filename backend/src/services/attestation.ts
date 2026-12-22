@@ -8,7 +8,12 @@
  * signature, recovers the signer, and submits it — vendors never need to
  * hold funds or run a node. The contract records the SIGNER as the vendor.
  */
-import { recoverTypedDataAddress, keccak256, toBytes, type Address } from "viem";
+import {
+  recoverTypedDataAddress,
+  keccak256,
+  toBytes,
+  type Address,
+} from "viem";
 import { privateKeyToAccount, type PrivateKeyAccount } from "viem/accounts";
 import * as dotenv from "dotenv";
 import {
@@ -18,15 +23,23 @@ import {
   AuditRegistryAbi,
 } from "../lib/abis.js";
 import { CHAIN_ID, isValidAddress, isValidBytes32 } from "../config.js";
-import { getPublicClient, getWalletClient as getPooledWalletClient } from "./rpc-pool.js";
-import { RelayerGuard, relayerFinancialConfigFromEnv, receiptCostWei } from "./relayer-guard.js";
+import {
+  getPublicClient,
+  getWalletClient as getPooledWalletClient,
+} from "./rpc-pool.js";
+import {
+  RelayerGuard,
+  relayerFinancialConfigFromEnv,
+  receiptCostWei,
+} from "./relayer-guard.js";
 
 dotenv.config({ quiet: true });
 
 const RELAYER_KEY = process.env.QTRUST_RELAYER_PRIVATE_KEY;
 const ASSET_REGISTRY = process.env.QTRUST_ASSET_REGISTRY_ADDRESS as Address;
 const VENDOR_REGISTRY = process.env.QTRUST_VENDOR_REGISTRY_ADDRESS as Address;
-const MIGRATION_REGISTRY = process.env.QTRUST_MIGRATION_REGISTRY_ADDRESS as Address;
+const MIGRATION_REGISTRY = process.env
+  .QTRUST_MIGRATION_REGISTRY_ADDRESS as Address;
 const AUDIT_REGISTRY = process.env.QTRUST_AUDIT_REGISTRY_ADDRESS as Address;
 
 // ------------------------------------------------------------------
@@ -48,7 +61,9 @@ const relayerGuard = new RelayerGuard(relayerFinancialConfigFromEnv());
 
 async function withFinancialGuard<T>(fn: () => Promise<T>): Promise<T> {
   await relayerGuard.assertCanBroadcast({
-    relayerAddress: cachedAccount?.address ?? (RELAYER_KEY ? getRelayerAccount().address : null),
+    relayerAddress:
+      cachedAccount?.address ??
+      (RELAYER_KEY ? getRelayerAccount().address : null),
     getBalance: (addr) => publicClient.getBalance({ address: addr }),
     getBaseFeeGwei: async () => {
       try {
@@ -64,10 +79,16 @@ async function withFinancialGuard<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 /** Record gas spent for a mined receipt (feeds the daily spend cap). */
-function recordReceiptSpend(receipt: { gasUsed: bigint; effectiveGasPrice?: bigint }): void {
+function recordReceiptSpend(receipt: {
+  gasUsed: bigint;
+  effectiveGasPrice?: bigint;
+}): void {
   const costWei = receiptCostWei(receipt);
   if (costWei > 0n) {
-    const gwei = receipt.effectiveGasPrice !== undefined ? Number(receipt.effectiveGasPrice) / 1e9 : 0;
+    const gwei =
+      receipt.effectiveGasPrice !== undefined
+        ? Number(receipt.effectiveGasPrice) / 1e9
+        : 0;
     relayerGuard.recordSpend(costWei, gwei);
   }
 }
@@ -298,7 +319,13 @@ export async function relaySignedAttestation(
       );
     }
     // Audit H-3: reject signers without VENDOR_ROLE before spending gas.
-    await assertHasRole(VENDOR_REGISTRY, VendorRegistryAbi, VENDOR_ROLE, "VENDOR_ROLE", signer);
+    await assertHasRole(
+      VENDOR_REGISTRY,
+      VendorRegistryAbi,
+      VENDOR_ROLE,
+      "VENDOR_ROLE",
+      signer,
+    );
 
     const txHash = await withFinancialGuard(() =>
       getWalletClient().writeContract({
@@ -317,14 +344,19 @@ export async function relaySignedAttestation(
       }),
     );
 
-    const receipt = await publicClient.waitForTransactionReceipt({ hash: txHash, timeout: 120_000 });
+    const receipt = await publicClient.waitForTransactionReceipt({
+      hash: txHash,
+      timeout: 120_000,
+    });
     recordReceiptSpend(receipt);
     const productAttestedLog = receipt.logs.find(
       (log) => (log as any).eventName === "ProductAttested",
     );
-    const attestationId = productAttestedLog && "args" in productAttestedLog
-      ? (productAttestedLog.args as Record<string, unknown>)?.attestationId as string | undefined
-      : undefined;
+    const attestationId =
+      productAttestedLog && "args" in productAttestedLog
+        ? ((productAttestedLog.args as Record<string, unknown>)
+            ?.attestationId as string | undefined)
+        : undefined;
 
     return { txHash, vendorDid: signer, attestationId: attestationId ?? "" };
   });
@@ -412,7 +444,13 @@ export async function relaySignedCBOMRegistration(
       );
     }
     // Audit H-3: reject signers without REGISTRAR_ROLE before spending gas.
-    await assertHasRole(ASSET_REGISTRY, AssetRegistryAbi, REGISTRAR_ROLE, "REGISTRAR_ROLE", signer);
+    await assertHasRole(
+      ASSET_REGISTRY,
+      AssetRegistryAbi,
+      REGISTRAR_ROLE,
+      "REGISTRAR_ROLE",
+      signer,
+    );
 
     const txHash = await withFinancialGuard(() =>
       getWalletClient().writeContract({
@@ -428,14 +466,19 @@ export async function relaySignedCBOMRegistration(
       }),
     );
 
-    const receipt = await publicClient.waitForTransactionReceipt({ hash: txHash, timeout: 120_000 });
+    const receipt = await publicClient.waitForTransactionReceipt({
+      hash: txHash,
+      timeout: 120_000,
+    });
     recordReceiptSpend(receipt);
     const cbomRegisteredLog = receipt.logs.find(
       (log) => (log as any).eventName === "CBOMRegistered",
     );
-    const assetId = cbomRegisteredLog && "args" in cbomRegisteredLog
-      ? (cbomRegisteredLog.args as Record<string, unknown>)?.assetId as string | undefined
-      : undefined;
+    const assetId =
+      cbomRegisteredLog && "args" in cbomRegisteredLog
+        ? ((cbomRegisteredLog.args as Record<string, unknown>)?.assetId as
+            string | undefined)
+        : undefined;
 
     return { txHash, orgDid: signer, assetId: assetId ?? "" };
   });
@@ -535,7 +578,13 @@ export async function relaySignedMigration(
       );
     }
     // Audit H-3: reject signers without MIGRATOR_ROLE before spending gas.
-    await assertHasRole(MIGRATION_REGISTRY, MigrationRegistryAbi, MIGRATOR_ROLE, "MIGRATOR_ROLE", signer);
+    await assertHasRole(
+      MIGRATION_REGISTRY,
+      MigrationRegistryAbi,
+      MIGRATOR_ROLE,
+      "MIGRATOR_ROLE",
+      signer,
+    );
 
     const txHash = await withFinancialGuard(() =>
       getWalletClient().writeContract({
@@ -555,12 +604,19 @@ export async function relaySignedMigration(
       }),
     );
 
-    const receipt = await publicClient.waitForTransactionReceipt({ hash: txHash, timeout: 120_000 });
+    const receipt = await publicClient.waitForTransactionReceipt({
+      hash: txHash,
+      timeout: 120_000,
+    });
     recordReceiptSpend(receipt);
     const migrationRecordedLog = receipt.logs.find(
       (log) => (log as any).eventName === "MigrationRecorded",
     );
-    const migrationId = migrationRecordedLog && "args" in migrationRecordedLog ? (migrationRecordedLog.args as Record<string, unknown>)?.migrationId as string | undefined : undefined;
+    const migrationId =
+      migrationRecordedLog && "args" in migrationRecordedLog
+        ? ((migrationRecordedLog.args as Record<string, unknown>)
+            ?.migrationId as string | undefined)
+        : undefined;
 
     return { txHash, orgDid: signer, migrationId: migrationId ?? "" };
   });
@@ -657,7 +713,13 @@ export async function relaySignedAudit(
       );
     }
     // Audit H-3: reject signers without AUDITOR_ROLE before spending gas.
-    await assertHasRole(AUDIT_REGISTRY, AuditRegistryAbi, AUDITOR_ROLE, "AUDITOR_ROLE", signer);
+    await assertHasRole(
+      AUDIT_REGISTRY,
+      AuditRegistryAbi,
+      AUDITOR_ROLE,
+      "AUDITOR_ROLE",
+      signer,
+    );
 
     const txHash = await withFinancialGuard(() =>
       getWalletClient().writeContract({
@@ -677,16 +739,26 @@ export async function relaySignedAudit(
       }),
     );
 
-    const receipt = await publicClient.waitForTransactionReceipt({ hash: txHash, timeout: 120_000 });
+    const receipt = await publicClient.waitForTransactionReceipt({
+      hash: txHash,
+      timeout: 120_000,
+    });
     recordReceiptSpend(receipt);
     const auditPostedLog = receipt.logs.find(
       (log) => (log as any).eventName === "AuditPosted",
     );
-    const auditId = auditPostedLog && "args" in auditPostedLog
-      ? (auditPostedLog.args as Record<string, unknown>)?.auditId as string | undefined
-      : undefined;
+    const auditId =
+      auditPostedLog && "args" in auditPostedLog
+        ? ((auditPostedLog.args as Record<string, unknown>)?.auditId as
+            string | undefined)
+        : undefined;
 
-    return { txHash, auditorDid: signer, orgDid: payload.orgDid, auditId: auditId ?? "" };
+    return {
+      txHash,
+      auditorDid: signer,
+      orgDid: payload.orgDid,
+      auditId: auditId ?? "",
+    };
   });
 }
 

@@ -144,7 +144,10 @@ function at(root: Loose, path: string): Loose {
 
 const DELETE = Symbol("delete");
 
-async function tamper(edits: Array<[path: string, value: unknown]>, options: VerifyBundleOptions = {}) {
+async function tamper(
+  edits: Array<[path: string, value: unknown]>,
+  options: VerifyBundleOptions = {},
+) {
   const copy = draft();
   for (const [path, value] of edits) {
     const segments = path.split(".");
@@ -269,7 +272,9 @@ describe("digest", () => {
     const result = await tamper([["claims.asset_count", 99]]);
     expect(result.valid).toBe(false);
     expect(result.checked.digest).toBe(false);
-    expect(result.reasons).toContain("digest mismatch — bundle contents were modified");
+    expect(result.reasons).toContain(
+      "digest mismatch — bundle contents were modified",
+    );
   });
 
   it("detects a re-hashed forgery through the signature", async () => {
@@ -285,7 +290,9 @@ describe("digest", () => {
     for (const value of [DELETE, 0, true]) {
       const result = await tamper([["digest", value]]);
       expect(result.checked.digest).toBe(false);
-      expect(result.reasons).toContain("digest mismatch — bundle contents were modified");
+      expect(result.reasons).toContain(
+        "digest mismatch — bundle contents were modified",
+      );
     }
   });
 });
@@ -338,7 +345,9 @@ describe("evidence commitment", () => {
   });
 
   it("detects a tampered record inside a leaf", async () => {
-    const result = await tamper([["evidence.leaves.0.record.metadata_uri", "ipfs://attacker"]]);
+    const result = await tamper([
+      ["evidence.leaves.0.record.metadata_uri", "ipfs://attacker"],
+    ]);
     expect(result.checked.merkle).toBe(false);
     expect(result.reasons).toEqual(
       tamperReport(`evidence record tampered: asset:${ASSET.asset_id}`),
@@ -351,7 +360,9 @@ describe("evidence commitment", () => {
       ["evidence.leaves.0.record", forged],
       [
         "evidence.leaves.0.digest",
-        createHash("sha256").update(canonicalJson(forged), "utf8").digest("hex"),
+        createHash("sha256")
+          .update(canonicalJson(forged), "utf8")
+          .digest("hex"),
       ],
     ]);
     // The leaf digest now matches its record, so only the committed Merkle root
@@ -368,7 +379,9 @@ describe("evidence commitment", () => {
     at(copy, "evidence").leaf_count = count - 1;
     const result = await verifyCertificationBundle(copy, { now: NOW });
     expect(result.checked.merkle).toBe(false);
-    expect(result.reasons).toEqual(tamperReport("Merkle root mismatch — evidence set was altered"));
+    expect(result.reasons).toEqual(
+      tamperReport("Merkle root mismatch — evidence set was altered"),
+    );
   });
 
   it("detects a leaf count that disagrees with the embedded leaves", async () => {
@@ -386,7 +399,9 @@ describe("evidence commitment", () => {
     at(copy, "evidence").leaf_count = leaves.length;
     const result = await verifyCertificationBundle(copy, { now: NOW });
     expect(result.checked.merkle).toBe(false);
-    expect(result.reasons).toEqual(tamperReport("Merkle root mismatch — evidence set was altered"));
+    expect(result.reasons).toEqual(
+      tamperReport("Merkle root mismatch — evidence set was altered"),
+    );
   });
 
   it("survives a reordered leaf array at the root but not at the digest", async () => {
@@ -399,7 +414,9 @@ describe("evidence commitment", () => {
     expect(canonicalJson(evidence.leaves)).not.toBe(canonicalJson(original));
 
     const rootOfReordered = merkleRoot(
-      (evidence.leaves as CertificationBundle["evidence"]["leaves"]).map(evidenceLeafHash),
+      (evidence.leaves as CertificationBundle["evidence"]["leaves"]).map(
+        evidenceLeafHash,
+      ),
     );
 
     const result = await verifyCertificationBundle(copy, { now: NOW });
@@ -409,15 +426,21 @@ describe("evidence commitment", () => {
     expect(result.checked.merkle).toBe(true);
     expect(result.checked.digest).toBe(false);
     expect(result.valid).toBe(false);
-    expect(result.reasons).toContain("digest mismatch — bundle contents were modified");
+    expect(result.reasons).toContain(
+      "digest mismatch — bundle contents were modified",
+    );
   });
 });
 
 describe("signature", () => {
   it("rejects an unsupported proof type", async () => {
-    const result = await tamper([["proof.type", "EcdsaSecp256k1Signature2019"]]);
+    const result = await tamper([
+      ["proof.type", "EcdsaSecp256k1Signature2019"],
+    ]);
     expect(result.checked.signature).toBe(false);
-    expect(result.reasons).toContain("unsupported proof type: EcdsaSecp256k1Signature2019");
+    expect(result.reasons).toContain(
+      "unsupported proof type: EcdsaSecp256k1Signature2019",
+    );
   });
 
   it("rejects a proof without a verification method", async () => {
@@ -453,7 +476,9 @@ describe("signature", () => {
     });
     expect(result.checked.signature).toBe(false);
     expect(result.valid).toBe(false);
-    expect(result.reasons).toContain("issuer does not match the pinned trust anchor");
+    expect(result.reasons).toContain(
+      "issuer does not match the pinned trust anchor",
+    );
   });
 
   it("accepts a bundle pinned to the issuer it names", async () => {
@@ -487,7 +512,9 @@ describe("signature", () => {
     try {
       const result = await tamper([]);
       expect(result.checked.signature).toBe(false);
-      expect(result.reasons).toEqual(["issuer DID resolved to no usable Ed25519 key"]);
+      expect(result.reasons).toEqual([
+        "issuer DID resolved to no usable Ed25519 key",
+      ]);
       // Everything else still passes: this is a key-shape rejection, not a
       // bundle-shaped one.
       expect(result.checked).toEqual({
@@ -544,7 +571,9 @@ describe("validity window", () => {
     for (const field of ["valid_from", "valid_until"]) {
       const result = await tamper([[field, "yesterday"]]);
       expect(result.checked.validity).toBe(false);
-      expect(result.reasons).toContain("validity window is not a pair of ISO timestamps");
+      expect(result.reasons).toContain(
+        "validity window is not a pair of ISO timestamps",
+      );
     }
   });
 
@@ -552,16 +581,24 @@ describe("validity window", () => {
     const from = new Date(Date.parse(bundle.valid_from));
     const until = new Date(Date.parse(bundle.valid_until));
 
-    expect((await verifyCertificationBundle(bundle, { now: from })).valid).toBe(true);
-    expect((await verifyCertificationBundle(bundle, { now: until })).valid).toBe(true);
+    expect((await verifyCertificationBundle(bundle, { now: from })).valid).toBe(
+      true,
+    );
+    expect(
+      (await verifyCertificationBundle(bundle, { now: until })).valid,
+    ).toBe(true);
 
-    const early = await verifyCertificationBundle(bundle, { now: new Date(from.getTime() - 1000) });
+    const early = await verifyCertificationBundle(bundle, {
+      now: new Date(from.getTime() - 1000),
+    });
     expect(early.valid).toBe(false);
     expect(early.reasons).toContain("bundle is not valid yet");
     expect(early.checked.validity).toBe(false);
     expect(early.expired).toBe(false);
 
-    const late = await verifyCertificationBundle(bundle, { now: new Date(until.getTime() + 1000) });
+    const late = await verifyCertificationBundle(bundle, {
+      now: new Date(until.getTime() + 1000),
+    });
     expect(late.valid).toBe(false);
     expect(late.expired).toBe(true);
     expect(late.reasons).toContain(`bundle expired at ${bundle.valid_until}`);
@@ -608,7 +645,9 @@ describe("validity window", () => {
 
     // Same bundle, evaluated at the instant it was issued, is valid — proving
     // the failure above came from the clock and not from the bundle.
-    expect((await verifyCertificationBundle(old, { now: stale })).valid).toBe(true);
+    expect((await verifyCertificationBundle(old, { now: stale })).valid).toBe(
+      true,
+    );
   });
 });
 
@@ -623,7 +662,10 @@ function signOver(edited: Loose): CertificationBundle {
   const { privateKey } = issuerKeyPair();
   const payload: Loose = { ...edited };
   delete payload.proof;
-  const signature = ed25519.sign(Buffer.from(canonicalJson(payload), "utf8"), privateKey);
+  const signature = ed25519.sign(
+    Buffer.from(canonicalJson(payload), "utf8"),
+    privateKey,
+  );
   return {
     ...(edited as unknown as CertificationBundle),
     proof: {
@@ -653,7 +695,9 @@ describe("acceptance needs every check, not most of them", () => {
     expect(forged.digest).not.toBe(bundle.digest);
     const result = await verifyCertificationBundle(forged, { now: NOW });
     expect(result.checked).toEqual({ ...ALL_OK, digest: false });
-    expect(result.reasons).toEqual(["digest mismatch — bundle contents were modified"]);
+    expect(result.reasons).toEqual([
+      "digest mismatch — bundle contents were modified",
+    ]);
     expect(result.valid).toBe(false);
   });
 
@@ -666,7 +710,9 @@ describe("acceptance needs every check, not most of them", () => {
     expect(forged.digest).toBe(bundleDigest(forged as unknown as Loose));
     const result = await verifyCertificationBundle(forged, { now: NOW });
     expect(result.checked).toEqual({ ...ALL_OK, merkle: false });
-    expect(result.reasons).toEqual(["Merkle root mismatch — evidence set was altered"]);
+    expect(result.reasons).toEqual([
+      "Merkle root mismatch — evidence set was altered",
+    ]);
     expect(result.valid).toBe(false);
   });
 
@@ -702,7 +748,10 @@ describe("acceptance needs every check, not most of them", () => {
     const copy = draft();
     delete copy.anchor;
     const forged = reseal(copy);
-    const result = await verifyCertificationBundle(forged, { now: NOW, check_chain: true });
+    const result = await verifyCertificationBundle(forged, {
+      now: NOW,
+      check_chain: true,
+    });
     expect(result.checked).toEqual(ALL_OK);
     expect(result.chain_anchor).toBe("unavailable");
     expect(result.reasons).toEqual(["bundle carries no chain anchor"]);

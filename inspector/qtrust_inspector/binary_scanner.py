@@ -5,6 +5,7 @@ Detects embedded cryptographic libraries and artifacts inside compiled binaries
 embedded in arbitrary binaries. Produces AssetFinding records compatible with
 the risk-engine vocabulary.
 """
+
 from __future__ import annotations
 
 import io
@@ -24,14 +25,68 @@ STRING_SCAN_LIMIT = 64 * 1024 * 1024
 # scanner must not re-report these as embedded crypto artifacts.
 TEXT_OR_PEM_EXTENSIONS: frozenset[str] = frozenset(
     {
-        ".pem", ".crt", ".cer", ".cert", ".key", ".csr",
-        ".py", ".pyi", ".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx",
-        ".java", ".kt", ".kts", ".scala", ".go", ".rs", ".rb", ".php",
-        ".cs", ".fs", ".c", ".h", ".cc", ".cpp", ".hpp", ".m", ".mm", ".swift",
-        ".sh", ".bash", ".ps1", ".lua", ".pl", ".ex", ".exs", ".dart",
-        ".json", ".yaml", ".yml", ".toml", ".ini", ".conf", ".cfg", ".env",
-        ".md", ".txt", ".rst", ".html", ".css", ".sql", ".proto", ".xml",
-        ".gradle", ".properties", ".mod", ".sum", ".lock", ".gitignore",
+        ".pem",
+        ".crt",
+        ".cer",
+        ".cert",
+        ".key",
+        ".csr",
+        ".py",
+        ".pyi",
+        ".js",
+        ".jsx",
+        ".mjs",
+        ".cjs",
+        ".ts",
+        ".tsx",
+        ".java",
+        ".kt",
+        ".kts",
+        ".scala",
+        ".go",
+        ".rs",
+        ".rb",
+        ".php",
+        ".cs",
+        ".fs",
+        ".c",
+        ".h",
+        ".cc",
+        ".cpp",
+        ".hpp",
+        ".m",
+        ".mm",
+        ".swift",
+        ".sh",
+        ".bash",
+        ".ps1",
+        ".lua",
+        ".pl",
+        ".ex",
+        ".exs",
+        ".dart",
+        ".json",
+        ".yaml",
+        ".yml",
+        ".toml",
+        ".ini",
+        ".conf",
+        ".cfg",
+        ".env",
+        ".md",
+        ".txt",
+        ".rst",
+        ".html",
+        ".css",
+        ".sql",
+        ".proto",
+        ".xml",
+        ".gradle",
+        ".properties",
+        ".mod",
+        ".sum",
+        ".lock",
+        ".gitignore",
     }
 )
 MAX_MATCHES_PER_PATTERN = 8
@@ -172,9 +227,11 @@ def _library_metadata(
     }
     if version:
         metadata["version"] = version
-    supports_pqc = library == "liboqs" or (
-        library == "OpenSSL" and _openssl_supports_pqc(version)
-    ) or library == "BoringSSL"
+    supports_pqc = (
+        library == "liboqs"
+        or (library == "OpenSSL" and _openssl_supports_pqc(version))
+        or library == "BoringSSL"
+    )
     metadata["supports_pqc"] = supports_pqc
     if not supports_pqc:
         metadata["note"] = f"{library} supports only classical algorithms; no PQC (ML-KEM/ML-DSA)"
@@ -207,14 +264,16 @@ def _scan_library_strings(fmt: str, host: str, data: bytes) -> list[AssetFinding
             version = groups[0].decode("ascii", errors="replace") if groups else None
             if any(f.vendor == library and f.metadata.get("version") == version for f in findings):
                 continue
-            findings.append(AssetFinding(
-                asset_type="binary_crypto_artifact",
-                host=host,
-                algorithm=library,
-                vendor=library,
-                criticality=_library_criticality(library, version),
-                metadata=_library_metadata(fmt, library, version, match.start()),
-            ))
+            findings.append(
+                AssetFinding(
+                    asset_type="binary_crypto_artifact",
+                    host=host,
+                    algorithm=library,
+                    vendor=library,
+                    criticality=_library_criticality(library, version),
+                    metadata=_library_metadata(fmt, library, version, match.start()),
+                )
+            )
             seen_libraries.add(library)
             count += 1
             if count >= MAX_MATCHES_PER_PATTERN:
@@ -225,14 +284,18 @@ def _scan_library_strings(fmt: str, host: str, data: bytes) -> list[AssetFinding
             continue
         pos = region.find(symbol)
         if pos >= 0:
-            findings.append(AssetFinding(
-                asset_type="binary_crypto_artifact",
-                host=host,
-                algorithm=library,
-                vendor=library,
-                criticality=_library_criticality(library, None),
-                metadata=_library_metadata(fmt, library, None, pos, {"evidence": symbol.decode("ascii")}),
-            ))
+            findings.append(
+                AssetFinding(
+                    asset_type="binary_crypto_artifact",
+                    host=host,
+                    algorithm=library,
+                    vendor=library,
+                    criticality=_library_criticality(library, None),
+                    metadata=_library_metadata(
+                        fmt, library, None, pos, {"evidence": symbol.decode("ascii")}
+                    ),
+                )
+            )
             seen_libraries.add(library)
 
     if fmt == "PE":
@@ -240,14 +303,18 @@ def _scan_library_strings(fmt: str, host: str, data: bytes) -> list[AssetFinding
             match = re.search(pattern, region)
             if match:
                 dll_name = match.group(0).decode("ascii", errors="replace")
-                findings.append(AssetFinding(
-                    asset_type="binary_crypto_artifact",
-                    host=host,
-                    algorithm=library,
-                    vendor=library,
-                    criticality=_library_criticality(library, None),
-                    metadata=_library_metadata(fmt, library, None, match.start(), {"import_hint": dll_name}),
-                ))
+                findings.append(
+                    AssetFinding(
+                        asset_type="binary_crypto_artifact",
+                        host=host,
+                        algorithm=library,
+                        vendor=library,
+                        criticality=_library_criticality(library, None),
+                        metadata=_library_metadata(
+                            fmt, library, None, match.start(), {"import_hint": dll_name}
+                        ),
+                    )
+                )
 
     return findings
 
@@ -264,26 +331,30 @@ def _scan_pem_blobs(host: str, data: bytes) -> list[AssetFinding]:
             continue
         seen_labels.add(dedupe_key)
         is_private = "PRIVATE KEY" in label
-        findings.append(AssetFinding(
-            asset_type="binary_crypto_artifact",
-            host=host,
-            algorithm=algorithm,
-            vendor="embedded-pem",
-            criticality="critical" if is_private else "medium",
-            metadata={
-                "format": "PEM-blob",
-                "library": label,
-                "offset": match.start(),
-                "supports_pqc": False,
-                "note": "Embedded PEM blob inside binary",
-            },
-        ))
+        findings.append(
+            AssetFinding(
+                asset_type="binary_crypto_artifact",
+                host=host,
+                algorithm=algorithm,
+                vendor="embedded-pem",
+                criticality="critical" if is_private else "medium",
+                metadata={
+                    "format": "PEM-blob",
+                    "library": label,
+                    "offset": match.start(),
+                    "supports_pqc": False,
+                    "note": "Embedded PEM blob inside binary",
+                },
+            )
+        )
         if len(seen_labels) >= 16:
             break
     return findings
 
 
-def _zip_member_bytes(zf: zipfile.ZipFile, name: str, limit: int = 16 * 1024 * 1024) -> bytes | None:
+def _zip_member_bytes(
+    zf: zipfile.ZipFile, name: str, limit: int = 16 * 1024 * 1024
+) -> bytes | None:
     try:
         info = zf.getinfo(name)
         if info.file_size > limit:
@@ -318,7 +389,9 @@ def _scan_zip_container(host: str, data: bytes, fmt: str) -> list[AssetFinding]:
 
     for name in names:
         normalized = name.replace("\\", "/")
-        if normalized.startswith("META-INF/") and normalized.upper().endswith((".RSA", ".SF", ".DSA", ".EC")):
+        if normalized.startswith("META-INF/") and normalized.upper().endswith(
+            (".RSA", ".SF", ".DSA", ".EC")
+        ):
             signing_entries.append(normalized)
         lower = normalized.lower()
         if lower.endswith(tuple(KEYSTORE_EXTENSIONS)):
@@ -331,72 +404,80 @@ def _scan_zip_container(host: str, data: bytes, fmt: str) -> list[AssetFinding]:
                 detected_packages.setdefault(library, normalized)
 
     for library, example in detected_packages.items():
-        findings.append(AssetFinding(
-            asset_type="binary_crypto_artifact",
-            host=host,
-            algorithm=library,
-            vendor=library,
-            criticality="medium",
-            metadata={
-                "format": fmt,
-                "library": library,
-                "version": bc_version if library == "BouncyCastle" else None,
-                "offset": 0,
-                "entry_example": example,
-                "supports_pqc": library == "BouncyCastle" and bool(bc_version),
-            },
-        ))
+        findings.append(
+            AssetFinding(
+                asset_type="binary_crypto_artifact",
+                host=host,
+                algorithm=library,
+                vendor=library,
+                criticality="medium",
+                metadata={
+                    "format": fmt,
+                    "library": library,
+                    "version": bc_version if library == "BouncyCastle" else None,
+                    "offset": 0,
+                    "entry_example": example,
+                    "supports_pqc": library == "BouncyCastle" and bool(bc_version),
+                },
+            )
+        )
 
     for entry in signing_entries[:4]:
-        findings.append(AssetFinding(
-            asset_type="binary_crypto_artifact",
-            host=host,
-            algorithm="jar-signature",
-            vendor="JAR-signing",
-            criticality="medium",
-            metadata={
-                "format": fmt,
-                "library": "signed-jar",
-                "entry": entry,
-                "offset": 0,
-                "supports_pqc": False,
-            },
-        ))
+        findings.append(
+            AssetFinding(
+                asset_type="binary_crypto_artifact",
+                host=host,
+                algorithm="jar-signature",
+                vendor="JAR-signing",
+                criticality="medium",
+                metadata={
+                    "format": fmt,
+                    "library": "signed-jar",
+                    "entry": entry,
+                    "offset": 0,
+                    "supports_pqc": False,
+                },
+            )
+        )
 
     for entry in keystores[:4]:
-        findings.append(AssetFinding(
-            asset_type="binary_crypto_artifact",
-            host=host,
-            algorithm="java-keystore",
-            vendor="JavaKeyStore",
-            criticality="high",
-            metadata={
-                "format": fmt,
-                "library": "keystore",
-                "entry": entry,
-                "offset": 0,
-                "supports_pqc": False,
-                "note": "KeyStore archive entry contains key material",
-            },
-        ))
+        findings.append(
+            AssetFinding(
+                asset_type="binary_crypto_artifact",
+                host=host,
+                algorithm="java-keystore",
+                vendor="JavaKeyStore",
+                criticality="high",
+                metadata={
+                    "format": fmt,
+                    "library": "keystore",
+                    "entry": entry,
+                    "offset": 0,
+                    "supports_pqc": False,
+                    "note": "KeyStore archive entry contains key material",
+                },
+            )
+        )
 
     for entry in native_libs[:4]:
         lib_name = entry.rsplit("/", 1)[-1]
         library = NATIVE_LIB_NAMES.get(lib_name, "native-crypto")
-        findings.append(AssetFinding(
-            asset_type="binary_crypto_artifact",
-            host=host,
-            algorithm=library,
-            vendor=library,
-            criticality="medium",
-            metadata={
-                "format": fmt,
-                "library": library,
-                "entry": entry,
-                "offset": 0,
-                "supports_pqc": False,
-            },
-        ))
+        findings.append(
+            AssetFinding(
+                asset_type="binary_crypto_artifact",
+                host=host,
+                algorithm=library,
+                vendor=library,
+                criticality="medium",
+                metadata={
+                    "format": fmt,
+                    "library": library,
+                    "entry": entry,
+                    "offset": 0,
+                    "supports_pqc": False,
+                },
+            )
+        )
 
     for name in names:
         if name.endswith(".dist-info/METADATA"):
@@ -411,22 +492,24 @@ def _scan_zip_container(host: str, data: bytes, fmt: str) -> list[AssetFinding]:
                 dep_name = re.split(r"[\s<>=!~;\[]", spec, maxsplit=1)[0].strip().lower()
                 if dep_name in WHEEL_CRYPTO_DEPS:
                     version_match = re.search(r"[<>=!~]+\s*([\d][\w.]*)", spec)
-                    findings.append(AssetFinding(
-                        asset_type="binary_crypto_artifact",
-                        host=host,
-                        algorithm=WHEEL_CRYPTO_DEPS[dep_name],
-                        vendor=WHEEL_CRYPTO_DEPS[dep_name],
-                        criticality="medium",
-                        metadata={
-                            "format": fmt,
-                            "library": dep_name,
-                            "version": version_match.group(1) if version_match else None,
-                            "offset": 0,
-                            "metadata_entry": name,
-                            "requirement": spec,
-                            "supports_pqc": dep_name == "cryptography",
-                        },
-                    ))
+                    findings.append(
+                        AssetFinding(
+                            asset_type="binary_crypto_artifact",
+                            host=host,
+                            algorithm=WHEEL_CRYPTO_DEPS[dep_name],
+                            vendor=WHEEL_CRYPTO_DEPS[dep_name],
+                            criticality="medium",
+                            metadata={
+                                "format": fmt,
+                                "library": dep_name,
+                                "version": version_match.group(1) if version_match else None,
+                                "offset": 0,
+                                "metadata_entry": name,
+                                "requirement": spec,
+                                "supports_pqc": dep_name == "cryptography",
+                            },
+                        )
+                    )
 
     return findings
 
@@ -457,19 +540,21 @@ def _scan_gem_archive(host: str, data: bytes) -> list[AssetFinding]:
                     text = blob.decode("utf-8", errors="replace")
                     if re.search(r"\b(crypto|openssl|rsa|ecdsa|bcrypt)\b", text, re.IGNORECASE):
                         name_match = re.search(r"name\s*=\s*[\"']([^\"']+)", text)
-                        findings.append(AssetFinding(
-                            asset_type="binary_crypto_artifact",
-                            host=host,
-                            algorithm=name_match.group(1) if name_match else "gem-crypto",
-                            vendor=name_match.group(1) if name_match else "ruby-gem",
-                            criticality="medium",
-                            metadata={
-                                "format": "GEM",
-                                "library": name_match.group(1) if name_match else member.name,
-                                "offset": 0,
-                                "supports_pqc": False,
-                            },
-                        ))
+                        findings.append(
+                            AssetFinding(
+                                asset_type="binary_crypto_artifact",
+                                host=host,
+                                algorithm=name_match.group(1) if name_match else "gem-crypto",
+                                vendor=name_match.group(1) if name_match else "ruby-gem",
+                                criticality="medium",
+                                metadata={
+                                    "format": "GEM",
+                                    "library": name_match.group(1) if name_match else member.name,
+                                    "offset": 0,
+                                    "supports_pqc": False,
+                                },
+                            )
+                        )
     except (tarfile.TarError, OSError):
         return findings
     return findings

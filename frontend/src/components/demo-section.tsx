@@ -9,7 +9,10 @@ import { ArrowRightIcon } from "@/app/icons";
  */
 export function DemoSection() {
   return (
-    <section className="bg-night text-night-ink" aria-labelledby="demo-section-heading">
+    <section
+      className="bg-night text-night-ink"
+      aria-labelledby="demo-section-heading"
+    >
       <div className="mx-auto max-w-[88rem] px-5 py-20 sm:px-8 sm:py-28 lg:px-12 lg:py-32">
         <Reveal>
           <div className="grid gap-12 lg:grid-cols-[1fr_1.05fr] lg:items-center">
@@ -21,7 +24,8 @@ export function DemoSection() {
                 id="demo-section-heading"
                 className="mt-6 text-4xl font-semibold leading-[0.93] tracking-[-0.06em] sm:text-6xl"
               >
-                From scan to proof, <span className="text-night-ink-soft">on film.</span>
+                From scan to proof,{" "}
+                <span className="text-night-ink-soft">on film.</span>
               </h2>
               <p className="mt-7 max-w-md text-sm leading-7 text-night-ink-soft">
                 Three minutes from an invisible cryptographic estate to a record
@@ -34,7 +38,10 @@ export function DemoSection() {
                   className="group inline-flex items-center gap-3 rounded-full bg-quantum-soft px-6 py-3.5 text-sm font-semibold text-night transition hover:-translate-y-0.5 hover:bg-quantum focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft"
                 >
                   Watch the full demo
-                  <ArrowRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                  <ArrowRightIcon
+                    className="h-4 w-4 transition-transform group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
                 </Link>
                 <Link
                   href="/scanner"

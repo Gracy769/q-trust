@@ -7,6 +7,7 @@ structural regex pass runs over comment/string-masked source with
 statement-boundary guards. Every finding records the detector that produced
 it in ``metadata["detector"]`` so downstream consumers can weigh precision.
 """
+
 from __future__ import annotations
 
 import ast
@@ -154,10 +155,25 @@ except Exception:
 
 DETECTOR_CAPABILITIES: dict[str, str] = {
     "python": "stdlib-ast",
-    "javascript": DETECTOR_TREE_SITTER if _TREE_SITTER_JS_OK else DETECTOR_REGEX_FALLBACK,
-    "typescript": DETECTOR_TREE_SITTER if _TREE_SITTER_TS_OK else DETECTOR_REGEX_FALLBACK,
+    "javascript": DETECTOR_TREE_SITTER
+    if _TREE_SITTER_JS_OK
+    else DETECTOR_REGEX_FALLBACK,
+    "typescript": DETECTOR_TREE_SITTER
+    if _TREE_SITTER_TS_OK
+    else DETECTOR_REGEX_FALLBACK,
 }
-for _lang in ("go", "java", "rust", "c", "cpp", "csharp", "ruby", "php", "swift", "kotlin"):
+for _lang in (
+    "go",
+    "java",
+    "rust",
+    "c",
+    "cpp",
+    "csharp",
+    "ruby",
+    "php",
+    "swift",
+    "kotlin",
+):
     DETECTOR_CAPABILITIES[_lang] = DETECTOR_REGEX_FALLBACK
 
 
@@ -225,7 +241,7 @@ def _dotted_chain(node: ast.expr, imports: _ImportMap) -> tuple[str, ...] | None
 def _endswith_suffix(chain: tuple[str, ...], suffix: tuple[str, ...]) -> bool:
     if len(suffix) > len(chain):
         return False
-    return tuple(chain[-len(suffix):]) == suffix
+    return tuple(chain[-len(suffix) :]) == suffix
 
 
 def _const_str(node: ast.expr | None) -> str | None:
@@ -304,15 +320,17 @@ def _evaluate_py_call(call: ast.Call, imports: _ImportMap) -> list[tuple[str, st
             results.append((RSA_KEY_SIZE_NAMES[key_size], "asymmetric"))
         else:
             results.append(("RSA", "asymmetric"))
-    if _endswith_suffix(chain, ("asymmetric", "ec", "generate_private_key")) or _endswith_suffix(
-        chain, ("publickey", "ecc", "generate")
-    ):
+    if _endswith_suffix(
+        chain, ("asymmetric", "ec", "generate_private_key")
+    ) or _endswith_suffix(chain, ("publickey", "ecc", "generate")):
         curve_node = _kwarg(call, "curve")
         while isinstance(curve_node, ast.Call):
             curve_node = curve_node.func
         curve_name = None
         if isinstance(curve_node, (ast.Attribute, ast.Name)):
-            curve_name = getattr(curve_node, "attr", None) or getattr(curve_node, "id", None)
+            curve_name = getattr(curve_node, "attr", None) or getattr(
+                curve_node, "id", None
+            )
         mapped = EC_CURVES.get(curve_name.lower()) if curve_name else None
         results.append(mapped if mapped else ("ECDSA", "asymmetric"))
     for module, algo in (
@@ -321,7 +339,11 @@ def _evaluate_py_call(call: ast.Call, imports: _ImportMap) -> list[tuple[str, st
         ("x25519", "X25519"),
         ("x448", "X448"),
     ):
-        if "asymmetric" in chain and module in chain and chain[-1] in {"generate", "sign"}:
+        if (
+            "asymmetric" in chain
+            and module in chain
+            and chain[-1] in {"generate", "sign"}
+        ):
             results.append((algo, "asymmetric"))
 
     # Post-quantum KEM and signature modules. The parameter set is often part
@@ -355,9 +377,9 @@ def _evaluate_py_call(call: ast.Call, imports: _ImportMap) -> list[tuple[str, st
                     break
         results.append((f"{family}-{level}" if level else family, "pqc"))
         break
-    if _endswith_suffix(chain, ("asymmetric", "dsa", "generate_private_key")) or _endswith_suffix(
-        chain, ("publickey", "dsa", "generate")
-    ):
+    if _endswith_suffix(
+        chain, ("asymmetric", "dsa", "generate_private_key")
+    ) or _endswith_suffix(chain, ("publickey", "dsa", "generate")):
         results.append(("DSA", "asymmetric"))
     if _endswith_suffix(chain, ("asymmetric", "dh")) and chain[-1] in {
         "generate_parameters",
@@ -381,7 +403,9 @@ def _evaluate_py_call(call: ast.Call, imports: _ImportMap) -> list[tuple[str, st
     if _endswith_suffix(chain, ("publickey", "ed25519", "generate")):
         results.append(("Ed25519", "asymmetric"))
 
-    if _endswith_suffix(chain, ("jwt", "encode")) or _endswith_suffix(chain, ("jwt", "decode")):
+    if _endswith_suffix(chain, ("jwt", "encode")) or _endswith_suffix(
+        chain, ("jwt", "decode")
+    ):
         algos: list[str] = []
         single = _const_str(_kwarg(call, "algorithm"))
         if single is not None:
@@ -414,7 +438,9 @@ def _positional_digestmod(call: ast.Call) -> ast.expr | None:
     return None
 
 
-def _resolve_digestmod(node: ast.expr | None, imports: _ImportMap) -> tuple[str, str] | None:
+def _resolve_digestmod(
+    node: ast.expr | None, imports: _ImportMap
+) -> tuple[str, str] | None:
     if node is None:
         return None
     name = _const_str(node)
@@ -425,7 +451,12 @@ def _resolve_digestmod(node: ast.expr | None, imports: _ImportMap) -> tuple[str,
         return None
     if isinstance(node, (ast.Attribute, ast.Name)):
         chain = _dotted_chain(node, imports)
-        if chain and chain[0] == "hashlib" and len(chain) == 2 and chain[1] in PY_HASH_FUNCTIONS:
+        if (
+            chain
+            and chain[0] == "hashlib"
+            and len(chain) == 2
+            and chain[1] in PY_HASH_FUNCTIONS
+        ):
             return (f"HMAC-{PY_HASH_FUNCTIONS[chain[1]][0]}", "mac")
     return None
 
@@ -881,12 +912,20 @@ def _scan_javascript_tree_sitter(content: str, path: Path) -> list[AssetFinding]
     in_test = is_test_path(path)
     findings: list[AssetFinding] = []
     for node, stack in _iter_ts_calls(tree.root_node, []):
-        fn = node.child_by_field_name("function") or node.child_by_field_name("constructor")
-        args = node.child_by_field_name("arguments") or node.child_by_field_name("parameters")
+        fn = node.child_by_field_name("function") or node.child_by_field_name(
+            "constructor"
+        )
+        args = node.child_by_field_name("arguments") or node.child_by_field_name(
+            "parameters"
+        )
         if fn is None:
             continue
         callee_text = fn.text.decode("utf-8", "replace") if fn.text else ""
-        args_text = args.text.decode("utf-8", "replace") if args is not None and args.text else ""
+        args_text = (
+            args.text.decode("utf-8", "replace")
+            if args is not None and args.text
+            else ""
+        )
         pairs = classify_js_call(callee_text, args_text)
         if not pairs:
             continue
@@ -939,7 +978,9 @@ _REGEX_FALLBACK_LANGUAGES = {
 }
 
 
-def _regex_fallback_findings(content: str, path: Path, language: str) -> list[AssetFinding]:
+def _regex_fallback_findings(
+    content: str, path: Path, language: str
+) -> list[AssetFinding]:
     from .source_scanner import CRYPTO_PATTERNS
 
     patterns = CRYPTO_PATTERNS.get(language, [])
@@ -951,7 +992,11 @@ def _regex_fallback_findings(content: str, path: Path, language: str) -> list[As
     findings: list[AssetFinding] = []
     for line_num, line in enumerate(lines, 1):
         stripped = line.strip()
-        if stripped.startswith("//") or stripped.startswith("#") or stripped.startswith("*"):
+        if (
+            stripped.startswith("//")
+            or stripped.startswith("#")
+            or stripped.startswith("*")
+        ):
             continue
         for pattern, algorithm, key_type in patterns:
             if re.search(pattern, line):
@@ -992,7 +1037,9 @@ def scan_file_ast(path: Path | str, use_tree_sitter: bool = True) -> list[AssetF
     if suffix in PY_AST_EXTENSIONS:
         return scan_python_source(content, file_path)
     if suffix in JS_AST_EXTENSIONS:
-        return scan_javascript_source(content, file_path, use_tree_sitter=use_tree_sitter)
+        return scan_javascript_source(
+            content, file_path, use_tree_sitter=use_tree_sitter
+        )
     language = _REGEX_FALLBACK_LANGUAGES.get(suffix)
     if language is None:
         return []
@@ -1007,7 +1054,9 @@ def scan_source_directory_ast(
     root = Path(directory)
     if not root.exists():
         return []
-    known_extensions = PY_AST_EXTENSIONS | JS_AST_EXTENSIONS | set(_REGEX_FALLBACK_LANGUAGES.keys())
+    known_extensions = (
+        PY_AST_EXTENSIONS | JS_AST_EXTENSIONS | set(_REGEX_FALLBACK_LANGUAGES.keys())
+    )
     findings: list[AssetFinding] = []
     for path in sorted(root.rglob("*")):
         if any(skip in path.parts for skip in SKIP_PATTERNS):
@@ -1065,6 +1114,7 @@ def merge_findings_dedupe(
        Genuinely different algorithms (MD5 vs RSA, SHA-256 vs SHA3-256) are
        never collapsed.
     """
+
     def _norm_line(finding: AssetFinding) -> Any:
         metadata = finding.metadata or {}
         line: Any = metadata.get("line")

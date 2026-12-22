@@ -1,4 +1,5 @@
 """Comprehensive tests for qtrust_inspector v1 modules."""
+
 from __future__ import annotations
 
 import json
@@ -21,6 +22,7 @@ from qtrust_inspector.manifest_scanner import scan_manifest
 # ---------------------------------------------------------------------------
 # 1. AssetFinding and ScanResult basics
 # ---------------------------------------------------------------------------
+
 
 class TestAssetFinding:
     def test_location_with_port(self):
@@ -57,9 +59,15 @@ class TestScanResult:
         return ScanResult(
             target="example.com",
             findings=[
-                AssetFinding(asset_type="tls_certificate", host="a.com", port=443, algorithm="RSA-2048"),
-                AssetFinding(asset_type="tls_certificate", host="b.com", port=443, algorithm="ECC-P256"),
-                AssetFinding(asset_type="ssh_host_key", host="c.com", port=22, algorithm="ssh-ed25519"),
+                AssetFinding(
+                    asset_type="tls_certificate", host="a.com", port=443, algorithm="RSA-2048"
+                ),
+                AssetFinding(
+                    asset_type="tls_certificate", host="b.com", port=443, algorithm="ECC-P256"
+                ),
+                AssetFinding(
+                    asset_type="ssh_host_key", host="c.com", port=22, algorithm="ssh-ed25519"
+                ),
             ],
         )
 
@@ -108,8 +116,15 @@ class TestScanResult:
 # 2. Risk engine
 # ---------------------------------------------------------------------------
 
+
 class TestRiskEngine:
-    def _finding(self, algorithm: str, key_type: str = "RSA", key_size: int = 2048, criticality: str = "medium"):
+    def _finding(
+        self,
+        algorithm: str,
+        key_type: str = "RSA",
+        key_size: int = 2048,
+        criticality: str = "medium",
+    ):
         return AssetFinding(
             asset_type="tls_certificate",
             host="test.com",
@@ -168,7 +183,10 @@ class TestRiskEngine:
     def test_quantum_vulnerability_enum(self):
         broken = calculate_risk_score(self._finding("RSA-1024", key_size=1024))
         safe = calculate_risk_score(self._finding("ML-KEM-768", key_type="ML-KEM", key_size=768))
-        assert broken.quantum_vulnerability in (QuantumVulnerability.BROKEN, QuantumVulnerability.WEAKENED)
+        assert broken.quantum_vulnerability in (
+            QuantumVulnerability.BROKEN,
+            QuantumVulnerability.WEAKENED,
+        )
         assert safe.quantum_vulnerability == QuantumVulnerability.PQC_READY
 
 
@@ -176,12 +194,17 @@ class TestRiskEngine:
 # 3. Compliance engine
 # ---------------------------------------------------------------------------
 
+
 class TestComplianceEngine:
     def test_nist_sp_800_131a_rsa_2048_noncompliant(self):
         engine = ComplianceEngine(frameworks=[ComplianceFramework.NIST_SP_800_131A])
         finding = AssetFinding(
-            asset_type="tls_certificate", host="t.com", port=443,
-            algorithm="RSA-2048", key_type="RSA", key_size=2048,
+            asset_type="tls_certificate",
+            host="t.com",
+            port=443,
+            algorithm="RSA-2048",
+            key_type="RSA",
+            key_size=2048,
         )
         report = engine.check(finding)
         assert report.is_compliant is False
@@ -190,8 +213,12 @@ class TestComplianceEngine:
     def test_nist_sp_800_131a_rsa_3072_compliant(self):
         engine = ComplianceEngine(frameworks=[ComplianceFramework.NIST_SP_800_131A])
         finding = AssetFinding(
-            asset_type="tls_certificate", host="t.com", port=443,
-            algorithm="RSA-3072", key_type="RSA", key_size=3072,
+            asset_type="tls_certificate",
+            host="t.com",
+            port=443,
+            algorithm="RSA-3072",
+            key_type="RSA",
+            key_size=3072,
         )
         report = engine.check(finding)
         assert report.is_compliant is True
@@ -199,8 +226,12 @@ class TestComplianceEngine:
     def test_cnsa_2_0_rsa_noncompliant(self):
         engine = ComplianceEngine(frameworks=[ComplianceFramework.CNSA_2_0])
         finding = AssetFinding(
-            asset_type="tls_certificate", host="t.com", port=443,
-            algorithm="RSA-4096", key_type="RSA", key_size=4096,
+            asset_type="tls_certificate",
+            host="t.com",
+            port=443,
+            algorithm="RSA-4096",
+            key_type="RSA",
+            key_size=4096,
         )
         report = engine.check(finding)
         assert report.is_compliant is False
@@ -208,20 +239,30 @@ class TestComplianceEngine:
     def test_cnsa_2_0_ml_kem_compliant(self):
         engine = ComplianceEngine(frameworks=[ComplianceFramework.CNSA_2_0])
         finding = AssetFinding(
-            asset_type="tls_certificate", host="t.com", port=443,
-            algorithm="ML-KEM-1024", key_type="ML-KEM", key_size=1024,
+            asset_type="tls_certificate",
+            host="t.com",
+            port=443,
+            algorithm="ML-KEM-1024",
+            key_type="ML-KEM",
+            key_size=1024,
         )
         report = engine.check(finding)
         assert report.is_compliant is True
 
     def test_multiple_frameworks(self):
-        engine = ComplianceEngine(frameworks=[
-            ComplianceFramework.NIST_SP_800_131A,
-            ComplianceFramework.CNSA_2_0,
-        ])
+        engine = ComplianceEngine(
+            frameworks=[
+                ComplianceFramework.NIST_SP_800_131A,
+                ComplianceFramework.CNSA_2_0,
+            ]
+        )
         finding = AssetFinding(
-            asset_type="tls_certificate", host="t.com", port=443,
-            algorithm="RSA-2048", key_type="RSA", key_size=2048,
+            asset_type="tls_certificate",
+            host="t.com",
+            port=443,
+            algorithm="RSA-2048",
+            key_type="RSA",
+            key_size=2048,
         )
         report = engine.check(finding)
         assert report.is_compliant is False
@@ -234,8 +275,11 @@ class TestComplianceEngine:
     def test_report_has_framework_field(self):
         engine = ComplianceEngine(frameworks=[ComplianceFramework.NIST_SP_800_131A])
         finding = AssetFinding(
-            asset_type="tls_certificate", host="t.com", port=443,
-            key_type="RSA", key_size=2048,
+            asset_type="tls_certificate",
+            host="t.com",
+            port=443,
+            key_type="RSA",
+            key_size=2048,
         )
         report = engine.check(finding)
         assert hasattr(report, "framework")
@@ -245,6 +289,7 @@ class TestComplianceEngine:
 # ---------------------------------------------------------------------------
 # 4. Evidence ledger
 # ---------------------------------------------------------------------------
+
 
 class TestEvidenceLedger:
     def test_append_and_verify(self):
@@ -306,14 +351,19 @@ class TestEvidenceLedger:
 # 5. CycloneDX generation
 # ---------------------------------------------------------------------------
 
+
 class TestCycloneDX:
     def _make_scan_result(self):
         return ScanResult(
             target="example.com",
             findings=[
                 AssetFinding(
-                    asset_type="tls_certificate", host="example.com", port=443,
-                    algorithm="RSA-2048", key_type="RSA", key_size=2048,
+                    asset_type="tls_certificate",
+                    host="example.com",
+                    port=443,
+                    algorithm="RSA-2048",
+                    key_type="RSA",
+                    key_size=2048,
                     fingerprint_sha256="abc123",
                 ),
             ],
@@ -341,8 +391,12 @@ class TestCycloneDX:
             target="test.com",
             findings=[
                 AssetFinding(
-                    asset_type="tls_certificate", host="test.com", port=443,
-                    algorithm="ML-KEM-1024", key_type="ML-KEM", key_size=1024,
+                    asset_type="tls_certificate",
+                    host="test.com",
+                    port=443,
+                    algorithm="ML-KEM-1024",
+                    key_type="ML-KEM",
+                    key_size=1024,
                 ),
             ],
         )
@@ -377,18 +431,27 @@ class TestCycloneDX:
 # 6. SARIF generation
 # ---------------------------------------------------------------------------
 
+
 class TestSarif:
     def _make_scan_result(self):
         return ScanResult(
             target="example.com",
             findings=[
                 AssetFinding(
-                    asset_type="tls_certificate", host="example.com", port=443,
-                    algorithm="RSA-2048", key_type="RSA", key_size=2048,
+                    asset_type="tls_certificate",
+                    host="example.com",
+                    port=443,
+                    algorithm="RSA-2048",
+                    key_type="RSA",
+                    key_size=2048,
                 ),
                 AssetFinding(
-                    asset_type="tls_certificate", host="example.com", port=443,
-                    algorithm="ML-KEM-768", key_type="ML-KEM", key_size=768,
+                    asset_type="tls_certificate",
+                    host="example.com",
+                    port=443,
+                    algorithm="ML-KEM-768",
+                    key_type="ML-KEM",
+                    key_size=768,
                 ),
             ],
         )
@@ -448,14 +511,19 @@ class TestSarif:
 # 7. Roadmap generation
 # ---------------------------------------------------------------------------
 
+
 class TestRoadmap:
     def test_generates_phases(self):
         result = ScanResult(
             target="example.com",
             findings=[
                 AssetFinding(
-                    asset_type="tls_certificate", host="example.com", port=443,
-                    algorithm="RSA-2048", key_type="RSA", key_size=2048,
+                    asset_type="tls_certificate",
+                    host="example.com",
+                    port=443,
+                    algorithm="RSA-2048",
+                    key_type="RSA",
+                    key_size=2048,
                 ),
             ],
         )
@@ -468,8 +536,12 @@ class TestRoadmap:
             target="example.com",
             findings=[
                 AssetFinding(
-                    asset_type="tls_certificate", host="example.com", port=443,
-                    algorithm="RSA-2048", key_type="RSA", key_size=2048,
+                    asset_type="tls_certificate",
+                    host="example.com",
+                    port=443,
+                    algorithm="RSA-2048",
+                    key_type="RSA",
+                    key_size=2048,
                 ),
             ],
         )
@@ -483,8 +555,12 @@ class TestRoadmap:
             target="example.com",
             findings=[
                 AssetFinding(
-                    asset_type="tls_certificate", host="example.com", port=443,
-                    algorithm="RSA-2048", key_type="RSA", key_size=2048,
+                    asset_type="tls_certificate",
+                    host="example.com",
+                    port=443,
+                    algorithm="RSA-2048",
+                    key_type="RSA",
+                    key_size=2048,
                 ),
             ],
         )
@@ -498,8 +574,12 @@ class TestRoadmap:
             target="example.com",
             findings=[
                 AssetFinding(
-                    asset_type="tls_certificate", host="example.com", port=443,
-                    algorithm="RSA-2048", key_type="RSA", key_size=2048,
+                    asset_type="tls_certificate",
+                    host="example.com",
+                    port=443,
+                    algorithm="RSA-2048",
+                    key_type="RSA",
+                    key_size=2048,
                 ),
             ],
         )
@@ -518,8 +598,12 @@ class TestRoadmap:
             target="c.com",
             findings=[
                 AssetFinding(
-                    asset_type="tls_certificate", host="c.com", port=443,
-                    algorithm="RSA-2048", key_type="RSA", key_size=2048,
+                    asset_type="tls_certificate",
+                    host="c.com",
+                    port=443,
+                    algorithm="RSA-2048",
+                    key_type="RSA",
+                    key_size=2048,
                 ),
             ],
         )
@@ -527,8 +611,12 @@ class TestRoadmap:
             target="p.com",
             findings=[
                 AssetFinding(
-                    asset_type="tls_certificate", host="p.com", port=443,
-                    algorithm="ML-KEM-1024", key_type="ML-KEM", key_size=1024,
+                    asset_type="tls_certificate",
+                    host="p.com",
+                    port=443,
+                    algorithm="ML-KEM-1024",
+                    key_type="ML-KEM",
+                    key_size=1024,
                 ),
             ],
         )
@@ -540,6 +628,7 @@ class TestRoadmap:
 # ---------------------------------------------------------------------------
 # 8. Source scanner
 # ---------------------------------------------------------------------------
+
 
 class TestSourceScanner:
     def test_find_crypto_in_python(self):
@@ -590,6 +679,7 @@ const hash = crypto.createHash('sha256');
 # 9. Manifest scanner
 # ---------------------------------------------------------------------------
 
+
 class TestManifestScanner:
     def test_find_crypto_deps_package_json(self):
         manifest = {
@@ -598,7 +688,7 @@ class TestManifestScanner:
                 "crypto-js": "^4.1.1",
                 "express": "^4.18.0",
                 "node-forge": "^1.3.0",
-            }
+            },
         }
         findings = scan_manifest(manifest, manifest_type="package.json")
         assert len(findings) >= 1
@@ -618,7 +708,7 @@ class TestManifestScanner:
             "dependencies": {
                 "lodash": "^4.17.0",
                 "express": "^4.18.0",
-            }
+            },
         }
         findings = scan_manifest(manifest, manifest_type="package.json")
         assert len(findings) == 0
@@ -639,20 +729,24 @@ class TestManifestScanner:
 # 10. PCAP scanner
 # ---------------------------------------------------------------------------
 
+
 class TestPCAPScanner:
     def test_analyze_pcap_nonexistent_file(self):
         from qtrust_inspector.pcap_scanner import analyze_pcap
+
         result = analyze_pcap("/nonexistent/file.pcap")
         assert "error" in result or result.get("flows") == []
 
     def test_analyze_pcap_structure(self):
         from qtrust_inspector.pcap_scanner import analyze_pcap
+
         result = analyze_pcap("/nonexistent/file.pcap")
         assert "flows" in result
         assert isinstance(result["flows"], list)
 
     def test_analyze_pcap_returns_dict(self):
         from qtrust_inspector.pcap_scanner import analyze_pcap
+
         result = analyze_pcap("/nonexistent/file.pcap")
         assert isinstance(result, dict)
 
@@ -661,9 +755,11 @@ class TestPCAPScanner:
 # 11. Remediation module
 # ---------------------------------------------------------------------------
 
+
 class TestRemediation:
     def test_remediation_db_has_languages(self):
         from qtrust_inspector.remediation import REMEDIATION_DB
+
         assert "python" in REMEDIATION_DB
         assert "javascript" in REMEDIATION_DB
         assert "go" in REMEDIATION_DB
@@ -671,6 +767,7 @@ class TestRemediation:
 
     def test_remediation_has_required_fields(self):
         from qtrust_inspector.remediation import REMEDIATION_DB
+
         for lang, algos in REMEDIATION_DB.items():
             for algo_key, remed in algos.items():
                 assert "pattern" in remed, f"{lang}/{algo_key} missing 'pattern'"
@@ -683,28 +780,53 @@ class TestRemediation:
         # short label overwrite the PQC code template, so remediated_code was
         # just e.g. "ML-KEM-768" instead of an actual patch.
         from qtrust_inspector.remediation import REMEDIATION_DB, generate_remediations
+
         for lang, algos in REMEDIATION_DB.items():
             for algo_key, remed in algos.items():
-                assert "replacement_algorithm" in remed, f"{lang}/{algo_key} missing 'replacement_algorithm'"
-                assert len(remed["replacement"]) > 40, f"{lang}/{algo_key} replacement is not a code template"
+                assert (
+                    "replacement_algorithm" in remed
+                ), f"{lang}/{algo_key} missing 'replacement_algorithm'"
+                assert (
+                    len(remed["replacement"]) > 40
+                ), f"{lang}/{algo_key} replacement is not a code template"
         # End-to-end: python RSA remediation must yield real code + a label.
-        rems = generate_remediations([{
-            "file_path": "svc.py", "algorithm": "RSA",
-            "evidence": "from cryptography.hazmat.primitives.asymmetric import rsa\nkey = rsa.generate_private_key(2048)",
-            "line": 1, "severity": "HIGH",
-        }])
+        rems = generate_remediations(
+            [
+                {
+                    "file_path": "svc.py",
+                    "algorithm": "RSA",
+                    "evidence": "from cryptography.hazmat.primitives.asymmetric import rsa\nkey = rsa.generate_private_key(2048)",
+                    "line": 1,
+                    "severity": "HIGH",
+                }
+            ]
+        )
         assert rems
         assert "oqs" in rems[0].remediated_code.lower()
         assert rems[0].replacement_algorithm == "ML-KEM-768 or ML-DSA-65"
 
     def test_remediation_covers_key_algorithms(self):
         from qtrust_inspector.remediation import REMEDIATION_DB
+
         assert "RSA" in REMEDIATION_DB["python"]
         assert "ECDSA" in REMEDIATION_DB["python"]
 
     def test_remediation_has_all_languages(self):
         from qtrust_inspector.remediation import REMEDIATION_DB
-        expected = {"python", "javascript", "go", "java", "rust", "c", "csharp", "php", "swift", "ruby", "kotlin"}
+
+        expected = {
+            "python",
+            "javascript",
+            "go",
+            "java",
+            "rust",
+            "c",
+            "csharp",
+            "php",
+            "swift",
+            "ruby",
+            "kotlin",
+        }
         assert expected.issubset(set(REMEDIATION_DB.keys()))
 
 
@@ -712,9 +834,11 @@ class TestRemediation:
 # 12. Conformance testing
 # ---------------------------------------------------------------------------
 
+
 class TestConformance:
     def test_ml_kem_768_parameter_sizes(self):
         from qtrust_inspector.conformance import run_conformance_tests
+
         result = run_conformance_tests("ML-KEM-768")
         assert result.algorithm.value == "ML-KEM-768"
         assert result.level == 768
@@ -727,6 +851,7 @@ class TestConformance:
 
     def test_ml_kem_768_executes_not_all_skip(self):
         from qtrust_inspector.conformance import TestStatus, run_conformance_tests
+
         result = run_conformance_tests("ML-KEM-768")
         statuses = {t.status for t in result.tests}
         assert statuses & {TestStatus.PASS}, "spec-table checks should execute and PASS"
@@ -734,13 +859,12 @@ class TestConformance:
         # Skips are only for genuinely external validations (KATs/ACVP).
         skipped = [t for t in result.tests if t.status == TestStatus.SKIP]
         assert skipped, "keygen/encaps KATs should be reported as SKIP"
-        assert all(
-            "requires NIST ACVP vectors / liboqs integration" in t.details for t in skipped
-        )
+        assert all("requires NIST ACVP vectors / liboqs integration" in t.details for t in skipped)
         assert all(t.name.endswith("_kat") or t.name.endswith("_vectors") for t in skipped)
 
     def test_ml_kem_768_spec_values(self):
         from qtrust_inspector.conformance import run_conformance_tests
+
         result = run_conformance_tests("ML-KEM-768")
         by_name = {t.name: t for t in result.tests}
         assert by_name["ML-KEM-768_pk_size"].status.value == "PASS"
@@ -750,6 +874,7 @@ class TestConformance:
 
     def test_ml_dsa_65_parameter_sizes(self):
         from qtrust_inspector.conformance import run_conformance_tests
+
         result = run_conformance_tests("ML-DSA-65")
         assert result.algorithm.value == "ML-DSA-65"
         assert result.level == 65
@@ -760,6 +885,7 @@ class TestConformance:
 
     def test_slh_dsa_128s(self):
         from qtrust_inspector.conformance import run_conformance_tests
+
         result = run_conformance_tests("SLH-DSA-128s")
         assert result.algorithm.value == "SLH-DSA-128s"
         assert result.total_tests > 0
@@ -769,10 +895,17 @@ class TestConformance:
 
     def test_all_variants_validate_clean(self):
         from qtrust_inspector.conformance import run_conformance_tests
+
         for algo in (
-            "ML-KEM-512", "ML-KEM-1024", "ML-DSA-44", "ML-DSA-87",
-            "SLH-DSA-128f", "SLH-DSA-192s", "SLH-DSA-192f",
-            "SLH-DSA-256s", "SLH-DSA-256f",
+            "ML-KEM-512",
+            "ML-KEM-1024",
+            "ML-DSA-44",
+            "ML-DSA-87",
+            "SLH-DSA-128f",
+            "SLH-DSA-192s",
+            "SLH-DSA-192f",
+            "SLH-DSA-256s",
+            "SLH-DSA-256f",
         ):
             r = run_conformance_tests(algo)
             assert r.failed == 0, f"{algo}: {[t.name for t in r.tests if t.status.value == 'FAIL']}"
@@ -780,6 +913,7 @@ class TestConformance:
 
     def test_mismatch_injection_surfaces_fail(self, monkeypatch):
         from qtrust_inspector import conformance
+
         monkeypatch.setitem(conformance.ML_KEM_PARAMS["ML-KEM-768"], "ct_size", 9999)
         result = conformance.run_conformance_tests("ML-KEM-768")
         failures = [t for t in result.tests if t.status.value == "FAIL"]
@@ -795,6 +929,7 @@ class TestConformance:
 
     def test_conformance_result_to_dict(self):
         from qtrust_inspector.conformance import run_conformance_tests
+
         result = run_conformance_tests("ML-KEM-512")
         d = result.to_dict()
         assert "algorithm" in d
@@ -808,6 +943,7 @@ class TestConformance:
 
     def test_ml_kem_512_vs_1024_different_levels(self):
         from qtrust_inspector.conformance import run_conformance_tests
+
         r512 = run_conformance_tests("ML-KEM", "512")
         r1024 = run_conformance_tests("ML-KEM", "1024")
         assert r512.level == 512
@@ -816,6 +952,7 @@ class TestConformance:
 
     def test_generic_ml_kem_defaults_to_768(self):
         from qtrust_inspector.conformance import run_conformance_tests
+
         result = run_conformance_tests("ML-KEM")
         assert result.level == 768
 
@@ -824,21 +961,25 @@ class TestConformance:
 # 13. K8s policy generation
 # ---------------------------------------------------------------------------
 
+
 class TestK8sPolicy:
     def test_kyverno_policies_generated(self):
         from qtrust_inspector.k8s_policy import generate_kyverno_policies
+
         policies = generate_kyverno_policies()
         assert len(policies) >= 4
         assert all(p.engine == "kyverno" for p in policies)
 
     def test_gatekeeper_policies_generated(self):
         from qtrust_inspector.k8s_policy import generate_gatekeeper_policies
+
         policies = generate_gatekeeper_policies()
         assert len(policies) >= 2
         assert all(p.engine == "gatekeeper" for p in policies)
 
     def test_policy_summary(self):
         from qtrust_inspector.k8s_policy import generate_all_policies, generate_policy_summary
+
         policies = generate_all_policies()
         summary = generate_policy_summary(policies)
         assert summary["total_policies"] >= 6
@@ -848,6 +989,7 @@ class TestK8sPolicy:
 
     def test_format_policies_yaml(self):
         from qtrust_inspector.k8s_policy import generate_kyverno_policies, format_policies_yaml
+
         policies = generate_kyverno_policies()
         yaml_str = format_policies_yaml(policies, "kyverno")
         assert "apiVersion" in yaml_str
@@ -855,6 +997,7 @@ class TestK8sPolicy:
 
     def test_admission_webhook(self):
         from qtrust_inspector.k8s_policy import generate_admission_webhook
+
         webhook = generate_admission_webhook()
         assert webhook["kind"] == "ValidatingWebhookConfiguration"
         assert len(webhook["webhooks"]) == 1
@@ -865,23 +1008,27 @@ class TestK8sPolicy:
 # 14. TLS deep probe
 # ---------------------------------------------------------------------------
 
+
 class TestTLSProbe:
     # _build_client_hello removed — real probing uses ssl module (Blueprint §5.3)
     # Previous helper built a ClientHello it never sent; deleted with its tests.
 
     def test_tls_group_codepoints(self):
         from qtrust_inspector.tls_probe import TLS_GROUP_CODEPOINTS
+
         assert 0x11EC in TLS_GROUP_CODEPOINTS  # X25519MLKEM768
         assert 0x639A in TLS_GROUP_CODEPOINTS  # MLKEM768
         assert 0x0012 in TLS_GROUP_CODEPOINTS  # x25519
 
     def test_tls_sigalg_codepoints(self):
         from qtrust_inspector.tls_probe import TLS_SIGALG_CODEPOINTS
+
         assert 0x0905 in TLS_SIGALG_CODEPOINTS  # MLDSA65
         assert 0x0807 in TLS_SIGALG_CODEPOINTS  # Ed25519
 
     def test_tls_probe_result_structure(self):
         from qtrust_inspector.tls_probe import probe_tls_endpoint
+
         # Reserved ranges are rejected by the scan-target guard (audit I-3).
         with pytest.raises(ValueError, match="forbidden"):
             probe_tls_endpoint("192.0.2.1", timeout=1.0)  # TEST-NET-1

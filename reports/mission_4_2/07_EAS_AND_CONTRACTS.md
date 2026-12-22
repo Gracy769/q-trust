@@ -34,13 +34,13 @@ Schema byte-compare (audit-confirmed): `RegisterSchemas.s.sol` ==
 
 ## Contract defects found and fixed (`ComplianceAttestation.sol`)
 
-| # | Defect (severity) | Fix | Test |
-|---|---|---|---|
-| C-1 | Self-supersession: `bind(X, supersedes=X)` stored, then X forever reported Superseded (P2) | `SelfSupersession` revert | `test_SelfSupersessionReverts` |
-| C-2 | Revoked attestation could be bound → "bound" coexisting with Revoked (P2) | `AttestationRevoked` revert | `test_BindRevokedAttestationReverts` |
-| C-3 | Revoked predecessor could be superseded (P2) | `SupersedesRevoked` revert | `test_SupersedeRevokedReverts` |
-| C-4 | `SupersedesMismatch` args both equal (useless diagnostics) (P3) | `(supersededId, existingSuccessorId)` | expectation updated |
-| C-5 | Status views diverge (`isComplianceValid` ignores supersession) (P3) | Documented authoritative view | NatSpec only |
+| #   | Defect (severity)                                                                          | Fix                                   | Test                                 |
+| --- | ------------------------------------------------------------------------------------------ | ------------------------------------- | ------------------------------------ |
+| C-1 | Self-supersession: `bind(X, supersedes=X)` stored, then X forever reported Superseded (P2) | `SelfSupersession` revert             | `test_SelfSupersessionReverts`       |
+| C-2 | Revoked attestation could be bound → "bound" coexisting with Revoked (P2)                  | `AttestationRevoked` revert           | `test_BindRevokedAttestationReverts` |
+| C-3 | Revoked predecessor could be superseded (P2)                                               | `SupersedesRevoked` revert            | `test_SupersedeRevokedReverts`       |
+| C-4 | `SupersedesMismatch` args both equal (useless diagnostics) (P3)                            | `(supersededId, existingSuccessorId)` | expectation updated                  |
+| C-5 | Status views diverge (`isComplianceValid` ignores supersession) (P3)                       | Documented authoritative view         | NatSpec only                         |
 
 Still open by design: O(n) supersession scans over `_attestationsByOrg`
 (bounded by operator-controlled attestations per org; documented in code).
@@ -73,7 +73,7 @@ to catch — reported prominently rather than smoothed over.
 - Cross-org + double-supersession guards (logic correct; see C-4 for the
   diagnostics fix).
 - UUPS governance: `_disableInitializers`, admin = timelock, G-2 allowlist
-  + `proxiableUUID` probe (unchanged this mission).
+  - `proxiableUUID` probe (unchanged this mission).
 
 ## Owner-gated (never executed here)
 

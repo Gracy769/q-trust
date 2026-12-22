@@ -66,9 +66,15 @@ describe("GPU route authentication", () => {
   it("401s when QTRUST_API_KEYS is configured and no key is sent", async () => {
     process.env.QTRUST_API_KEYS = "test-key-1";
     const app = await build();
-    const res = await app.inject({ method: "POST", url: "/v1/gpu/side-channel/analyze", payload: {} });
+    const res = await app.inject({
+      method: "POST",
+      url: "/v1/gpu/side-channel/analyze",
+      payload: {},
+    });
     expect(res.statusCode).toBe(401);
-    expect(JSON.parse(res.body)).toEqual({ error: "Invalid or missing API key" });
+    expect(JSON.parse(res.body)).toEqual({
+      error: "Invalid or missing API key",
+    });
   });
 
   it("accepts requests carrying a configured key", async () => {
@@ -99,7 +105,9 @@ describe("GPU route authentication", () => {
 
 describe("GET /v1/gpu/status", () => {
   it("returns probe result and enabled flag", async () => {
-    bridgeResponses.push(ok({ available: true, device_name: "NVIDIA A100", memory_total_gb: 80 }));
+    bridgeResponses.push(
+      ok({ available: true, device_name: "NVIDIA A100", memory_total_gb: 80 }),
+    );
     const app = await build();
     const res = await app.inject({ method: "GET", url: "/v1/gpu/status" });
     expect(res.statusCode).toBe(200);
@@ -113,7 +121,9 @@ describe("GET /v1/gpu/status", () => {
 
   it("works even when GPU features are disabled", async () => {
     process.env.QTRUST_GPU_ENABLED = "false";
-    bridgeResponses.push(ok({ available: false, device_name: null, memory_total_gb: null }));
+    bridgeResponses.push(
+      ok({ available: false, device_name: null, memory_total_gb: null }),
+    );
     const app = await build();
     const res = await app.inject({ method: "GET", url: "/v1/gpu/status" });
     expect(res.statusCode).toBe(200);
@@ -128,12 +138,23 @@ describe("GPU gate", () => {
     const app = await build();
     for (const req of [
       { method: "POST", url: "/v1/gpu/side-channel/analyze", payload: {} },
-      { method: "POST", url: "/v1/gpu/anomaly/score", payload: { cbom: { assets: [] } } },
+      {
+        method: "POST",
+        url: "/v1/gpu/anomaly/score",
+        payload: { cbom: { assets: [] } },
+      },
     ] as const) {
-      const res = await app.inject({ method: req.method, url: req.url, payload: req.payload });
+      const res = await app.inject({
+        method: req.method,
+        url: req.url,
+        payload: req.payload,
+      });
       expect(res.statusCode).toBe(503);
     }
-    const res = await app.inject({ method: "GET", url: "/v1/gpu/quantum/estimate/2048" });
+    const res = await app.inject({
+      method: "GET",
+      url: "/v1/gpu/quantum/estimate/2048",
+    });
     expect(res.statusCode).toBe(503);
     await app.close();
   });
@@ -185,26 +206,35 @@ describe("POST /v1/gpu/side-channel/analyze", () => {
       payload: { simulated: false, implementation_cmd: ["/bin/echo"] },
     });
     expect(res.statusCode).toBe(503);
-    expect(res.json()).toEqual({ error: "real side-channel analysis is not configured" });
+    expect(res.json()).toEqual({
+      error: "real side-channel analysis is not configured",
+    });
     expect(capturedArgs).toHaveLength(0);
     await app.close();
   });
 
   it("accepts only an exact operator-allowlisted command", async () => {
-    process.env.QTRUST_SIDE_CHANNEL_ALLOWED_COMMANDS = JSON.stringify([["/opt/pqc/ml_dsa_sign", "input.hex"]]);
-    bridgeResponses.push(ok({
-      leakage_probability: 0.02,
-      verdict: "SIDE_CHANNEL_VERIFIED",
-      evidence_hash: "0x" + "aa".repeat(32),
-      traces_collected: 10000,
-      gpu_used: false,
-    }));
+    process.env.QTRUST_SIDE_CHANNEL_ALLOWED_COMMANDS = JSON.stringify([
+      ["/opt/pqc/ml_dsa_sign", "input.hex"],
+    ]);
+    bridgeResponses.push(
+      ok({
+        leakage_probability: 0.02,
+        verdict: "SIDE_CHANNEL_VERIFIED",
+        evidence_hash: "0x" + "aa".repeat(32),
+        traces_collected: 10000,
+        gpu_used: false,
+      }),
+    );
     const app = await build();
 
     const denied = await app.inject({
       method: "POST",
       url: "/v1/gpu/side-channel/analyze",
-      payload: { simulated: false, implementation_cmd: ["/opt/pqc/ml_dsa_sign", "other.hex"] },
+      payload: {
+        simulated: false,
+        implementation_cmd: ["/opt/pqc/ml_dsa_sign", "other.hex"],
+      },
     });
     expect(denied.statusCode).toBe(403);
     expect(capturedArgs).toHaveLength(0);
@@ -212,7 +242,10 @@ describe("POST /v1/gpu/side-channel/analyze", () => {
     const accepted = await app.inject({
       method: "POST",
       url: "/v1/gpu/side-channel/analyze",
-      payload: { simulated: false, implementation_cmd: ["/opt/pqc/ml_dsa_sign", "input.hex"] },
+      payload: {
+        simulated: false,
+        implementation_cmd: ["/opt/pqc/ml_dsa_sign", "input.hex"],
+      },
     });
     expect(accepted.statusCode).toBe(200);
     expect(capturedArgs[0].args[1]).toBe("side-channel");
@@ -224,7 +257,10 @@ describe("POST /v1/gpu/side-channel/analyze", () => {
   });
 
   it("409 on untrained detector marker", async () => {
-    bridgeResponses.push({ code: 3, stdout: JSON.stringify({ error: "untrained_detector" }) });
+    bridgeResponses.push({
+      code: 3,
+      stdout: JSON.stringify({ error: "untrained_detector" }),
+    });
     const app = await build();
     const res = await app.inject({
       method: "POST",
@@ -263,7 +299,12 @@ describe("POST /v1/gpu/side-channel/analyze", () => {
 describe("POST /v1/gpu/anomaly/score", () => {
   it("scores a cbom", async () => {
     bridgeResponses.push(
-      ok({ anomaly_score: 0.42, is_anomalous: false, threshold: 0.5, top_anomalous_assets: [] }),
+      ok({
+        anomaly_score: 0.42,
+        is_anomalous: false,
+        threshold: 0.5,
+        top_anomalous_assets: [],
+      }),
     );
     const app = await build();
     const res = await app.inject({
@@ -277,7 +318,10 @@ describe("POST /v1/gpu/anomaly/score", () => {
   });
 
   it("409 on untrained detector", async () => {
-    bridgeResponses.push({ code: 3, stdout: JSON.stringify({ error: "untrained_detector" }) });
+    bridgeResponses.push({
+      code: 3,
+      stdout: JSON.stringify({ error: "untrained_detector" }),
+    });
     const app = await build();
     const res = await app.inject({
       method: "POST",
@@ -291,7 +335,11 @@ describe("POST /v1/gpu/anomaly/score", () => {
 
   it("400 when cbom missing", async () => {
     const app = await build();
-    const res = await app.inject({ method: "POST", url: "/v1/gpu/anomaly/score", payload: {} });
+    const res = await app.inject({
+      method: "POST",
+      url: "/v1/gpu/anomaly/score",
+      payload: {},
+    });
     expect(res.statusCode).toBe(400);
     await app.close();
   });
@@ -300,10 +348,17 @@ describe("POST /v1/gpu/anomaly/score", () => {
 describe("GET /v1/gpu/quantum/estimate/:bits", () => {
   it("estimates for RSA-2048 with validated params", async () => {
     bridgeResponses.push(
-      ok({ rsa_key_size: 2048, logical_qubits_needed: 4099, physical_qubits_needed: 4_099_000 }),
+      ok({
+        rsa_key_size: 2048,
+        logical_qubits_needed: 4099,
+        physical_qubits_needed: 4_099_000,
+      }),
     );
     const app = await build();
-    const res = await app.inject({ method: "GET", url: "/v1/gpu/quantum/estimate/2048" });
+    const res = await app.inject({
+      method: "GET",
+      url: "/v1/gpu/quantum/estimate/2048",
+    });
     expect(res.statusCode).toBe(200);
     expect(res.json().logical_qubits_needed).toBe(4099);
     const sent = JSON.parse(capturedArgs[0].stdin);
@@ -313,7 +368,10 @@ describe("GET /v1/gpu/quantum/estimate/:bits", () => {
 
   it("rejects out-of-range bits", async () => {
     const app = await build();
-    const res = await app.inject({ method: "GET", url: "/v1/gpu/quantum/estimate/128" });
+    const res = await app.inject({
+      method: "GET",
+      url: "/v1/gpu/quantum/estimate/128",
+    });
     expect([400, 503]).toContain(res.statusCode);
     await app.close();
   });
@@ -322,7 +380,10 @@ describe("GET /v1/gpu/quantum/estimate/:bits", () => {
 describe("POST /v1/gpu/rl/plan", () => {
   it("proxies to the planner microservice", async () => {
     plannerFetch.mockResolvedValue(
-      new Response(JSON.stringify({ method: "rl_policy", migration_order: [] }), { status: 200 }),
+      new Response(
+        JSON.stringify({ method: "rl_policy", migration_order: [] }),
+        { status: 200 },
+      ),
     );
     const app = await build();
     const res = await app.inject({
@@ -333,7 +394,9 @@ describe("POST /v1/gpu/rl/plan", () => {
     expect(res.statusCode).toBe(200);
     expect(res.json().method).toBe("rl_policy");
     expect(plannerFetch.mock.calls[0][0]).toContain("/rl/plan");
-    expect(JSON.parse(plannerFetch.mock.calls[0][1].body)).toEqual({ cbom: { assets: [] } });
+    expect(JSON.parse(plannerFetch.mock.calls[0][1].body)).toEqual({
+      cbom: { assets: [] },
+    });
     await app.close();
   });
 
@@ -346,8 +409,19 @@ describe("POST /v1/gpu/rl/plan", () => {
       payload: {
         cbom: {
           assets: [
-            { asset_id: "rsa-legacy", algorithm: "RSA-2048", key_size: 2048, criticality: "high" },
-            { asset_id: "pqc-ready", algorithm: "ML-KEM-768", key_size: 768, criticality: "medium", pqc_ready: true },
+            {
+              asset_id: "rsa-legacy",
+              algorithm: "RSA-2048",
+              key_size: 2048,
+              criticality: "high",
+            },
+            {
+              asset_id: "pqc-ready",
+              algorithm: "ML-KEM-768",
+              key_size: 768,
+              criticality: "medium",
+              pqc_ready: true,
+            },
           ],
         },
       },

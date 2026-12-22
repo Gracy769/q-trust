@@ -18,6 +18,7 @@ traces themselves are simulator-generated until the hardware rig lands (pdf
 Competitive white space: no vendor claims ML for side-channel analysis of PQC
 (§11).
 """
+
 from __future__ import annotations
 
 import torch
@@ -27,9 +28,15 @@ import torch.nn.functional as F
 
 class PatchEmbed1D(nn.Module):
     """1-D convolutional patchifier."""
-    def __init__(self, in_channels: int = 1, patch_size: int = 16, embed_dim: int = 512):
+
+    def __init__(
+        self, in_channels: int = 1, patch_size: int = 16, embed_dim: int = 512
+    ):
         super().__init__()
-        self.proj = nn.Conv1d(in_channels, embed_dim, kernel_size=patch_size, stride=patch_size)
+        self.proj = nn.Conv1d(
+            in_channels, embed_dim, kernel_size=patch_size, stride=patch_size
+        )
+
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         # x: (B, C, L) → (B, embed, L/patch) → (B, seq, embed)
         x = self.proj(x)
@@ -38,6 +45,7 @@ class PatchEmbed1D(nn.Module):
 
 class QTraceFM(nn.Module):
     """Conv patch embed + Transformer encoder (30-80M params)."""
+
     def __init__(
         self,
         trace_length: int = 2048,
@@ -49,7 +57,9 @@ class QTraceFM(nn.Module):
     ):
         super().__init__()
         if trace_length % patch_size != 0:
-            raise ValueError(f"trace_length ({trace_length}) must be divisible by patch_size ({patch_size})")
+            raise ValueError(
+                f"trace_length ({trace_length}) must be divisible by patch_size ({patch_size})"
+            )
         self.trace_length = trace_length
         self.patch_size = patch_size
         self.in_channels = in_channels
@@ -58,7 +68,12 @@ class QTraceFM(nn.Module):
         self.pos_embed = nn.Parameter(torch.zeros(1, n_patches, embed_dim))
         # Learnable mask token replaces masked patch embeddings (MAE-style).
         self.mask_token = nn.Parameter(torch.zeros(1, 1, embed_dim))
-        encoder_layer = nn.TransformerEncoderLayer(d_model=embed_dim, nhead=n_heads, dim_feedforward=embed_dim*4, batch_first=True)
+        encoder_layer = nn.TransformerEncoderLayer(
+            d_model=embed_dim,
+            nhead=n_heads,
+            dim_feedforward=embed_dim * 4,
+            batch_first=True,
+        )
         self.encoder = nn.TransformerEncoder(encoder_layer, num_layers=depth)
         self.decoder = nn.Linear(embed_dim, patch_size * in_channels)  # reconstruction
         self.norm = nn.LayerNorm(embed_dim)
@@ -75,11 +90,13 @@ class QTraceFM(nn.Module):
         # (B, S, C*patch)
         return patches.permute(0, 2, 1, 3).reshape(B, -1, C * self.patch_size)
 
-    def _encode(self, x: torch.Tensor, mask: torch.Tensor | None = None) -> torch.Tensor:
+    def _encode(
+        self, x: torch.Tensor, mask: torch.Tensor | None = None
+    ) -> torch.Tensor:
         """Patch-embed, add position embeddings, optionally replace masked
         patches with the learnable mask token, then run the encoder."""
         h = self.patch_embed(x)  # (B, S, embed)
-        h = h + self.pos_embed[:, :h.size(1), :]
+        h = h + self.pos_embed[:, : h.size(1), :]
         if mask is not None:
             h = h.clone()
             # Expand the mask token to every (B, S) position, then select the
@@ -94,7 +111,9 @@ class QTraceFM(nn.Module):
         recon = self.decoder(h)  # (B, S, patch*C)
         return h, recon
 
-    def pretrain_step(self, traces: torch.Tensor, mask_ratio: float = 0.65) -> torch.Tensor:
+    def pretrain_step(
+        self, traces: torch.Tensor, mask_ratio: float = 0.65
+    ) -> torch.Tensor:
         """MAE-style masked-patch reconstruction step (self-supervised).
 
         Randomly masks ``mask_ratio`` of the patch embeddings, reconstructs
@@ -125,10 +144,19 @@ class QTraceFM(nn.Module):
 
     def finetune_heads(self):
         """Return lightweight heads for downstream tasks (algorithm ID, TVLA)."""
-        return nn.ModuleDict({
-            "algorithm_id": nn.Linear(self.encoder.layers[0].self_attn.embed_dim if hasattr(self.encoder.layers[0].self_attn, 'embed_dim') else 512, 16),
-            "leakage": nn.Sequential(nn.Linear(512, 128), nn.ReLU(), nn.Linear(128, 1)),
-        })
+        return nn.ModuleDict(
+            {
+                "algorithm_id": nn.Linear(
+                    self.encoder.layers[0].self_attn.embed_dim
+                    if hasattr(self.encoder.layers[0].self_attn, "embed_dim")
+                    else 512,
+                    16,
+                ),
+                "leakage": nn.Sequential(
+                    nn.Linear(512, 128), nn.ReLU(), nn.Linear(128, 1)
+                ),
+            }
+        )
 
 
 # Simulator-backed trace corpus until the hardware rig lands (pdf §17).

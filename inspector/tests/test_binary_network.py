@@ -1,4 +1,5 @@
 """Tests for real PCAP TLS extraction, Zeek/Suricata ingestion and binary artifact scanning."""
+
 from __future__ import annotations
 
 import io
@@ -22,11 +23,20 @@ from qtrust_inspector.pcap_scanner import (
 # Synthetic packet builders
 # ---------------------------------------------------------------------------
 
+
 def _ipv4(src: str, dst: str, proto: int, payload: bytes) -> bytes:
     header = struct.pack(
         ">BBHHHBBH4s4s",
-        0x45, 0x00, 20 + len(payload), 0x1234, 0x4000, 64, proto, 0,
-        socket.inet_aton(src), socket.inet_aton(dst),
+        0x45,
+        0x00,
+        20 + len(payload),
+        0x1234,
+        0x4000,
+        64,
+        proto,
+        0,
+        socket.inet_aton(src),
+        socket.inet_aton(dst),
     )
     return header + payload
 
@@ -34,18 +44,35 @@ def _ipv4(src: str, dst: str, proto: int, payload: bytes) -> bytes:
 def _tcp(sport: int, dport: int, seq: int, payload: bytes, flags: int = 0x18) -> bytes:
     header = struct.pack(
         ">HHIIBBHHH",
-        sport, dport, seq, seq + 1, (5 << 4), flags, 65535, 0, 0,
+        sport,
+        dport,
+        seq,
+        seq + 1,
+        (5 << 4),
+        flags,
+        65535,
+        0,
+        0,
     )
     return header + payload
 
 
 def _eth(payload: bytes, ethertype: int = 0x0800) -> bytes:
-    return b"\x02\x00\x00\x00\x00\x01" + b"\x02\x00\x00\x00\x00\x02" + struct.pack(">H", ethertype) + payload
+    return (
+        b"\x02\x00\x00\x00\x00\x01"
+        + b"\x02\x00\x00\x00\x00\x02"
+        + struct.pack(">H", ethertype)
+        + payload
+    )
 
 
 def _vlan_eth(payload: bytes) -> bytes:
-    return (b"\x02\x00\x00\x00\x00\x01" + b"\x02\x00\x00\x00\x00\x02"
-            + struct.pack(">HHH", 0x8100, 0x0064, 0x0800) + payload)
+    return (
+        b"\x02\x00\x00\x00\x00\x01"
+        + b"\x02\x00\x00\x00\x00\x02"
+        + struct.pack(">HHH", 0x8100, 0x0064, 0x0800)
+        + payload
+    )
 
 
 def build_client_hello(
@@ -81,9 +108,11 @@ def build_client_hello(
         b"\x03\x03"
         + bytes(range(32))
         + b"\x00"
-        + struct.pack(">H", len(ciphers_bytes)) + ciphers_bytes
+        + struct.pack(">H", len(ciphers_bytes))
+        + ciphers_bytes
         + b"\x01\x00"
-        + struct.pack(">H", len(extensions)) + extensions
+        + struct.pack(">H", len(extensions))
+        + extensions
     )
     handshake = b"\x01" + len(body).to_bytes(3, "big") + body
     return b"\x16\x03\x01" + struct.pack(">H", len(handshake)) + handshake
@@ -104,14 +133,16 @@ def build_server_hello(
         + b"\x00"
         + struct.pack(">H", cipher)
         + b"\x00"
-        + struct.pack(">H", len(extensions)) + extensions
+        + struct.pack(">H", len(extensions))
+        + extensions
     )
     handshake = b"\x02" + len(body).to_bytes(3, "big") + body
     return b"\x16\x03\x03" + struct.pack(">H", len(handshake)) + handshake
 
 
-def _frame(tls_record: bytes, src="10.0.0.5", dst="93.184.216.34",
-           sport=49231, dport=443, seq=1) -> bytes:
+def _frame(
+    tls_record: bytes, src="10.0.0.5", dst="93.184.216.34", sport=49231, dport=443, seq=1
+) -> bytes:
     ip = _ipv4(src, dst, 6, _tcp(sport, dport, seq, tls_record))
     return _eth(ip)
 
@@ -133,7 +164,9 @@ def _pcapng(frames: list[bytes], linktype: int = 1) -> bytes:
         total = 12 + len(body)
         pad = (-len(body)) % 4
         total += pad
-        out.extend(struct.pack("<II", btype, total) + body + b"\x00" * pad + struct.pack("<I", total))
+        out.extend(
+            struct.pack("<II", btype, total) + body + b"\x00" * pad + struct.pack("<I", total)
+        )
 
     shb_body = struct.pack("<IHHq", 0x1A2B3C4D, 1, 0, -1)
     block(0x0A0D0D0A, shb_body)
@@ -155,6 +188,7 @@ def _write(tmp_path: Path, name: str, blob: bytes) -> Path:
 # ---------------------------------------------------------------------------
 # PCAP TLS extraction
 # ---------------------------------------------------------------------------
+
 
 class TestPcapTLSExtraction:
     def test_client_hello_cipher_groups_sni(self, tmp_path: Path):
@@ -253,9 +287,12 @@ class TestPcapTLSExtraction:
 
     def test_packet_caps_respected(self, tmp_path: Path):
         from qtrust_inspector import pcap_scanner
+
         ch = build_client_hello()
         data = _pcap([_frame(ch, seq=1 + i * 1000) for i in range(5)])
-        packets = list(pcap_scanner.iter_capture_packets(io.BytesIO(data), max_packets=2, max_bytes=1 << 30))
+        packets = list(
+            pcap_scanner.iter_capture_packets(io.BytesIO(data), max_packets=2, max_bytes=1 << 30)
+        )
         assert len(packets) == 2
 
     def test_nonexistent_file_error_shape(self):
@@ -293,12 +330,17 @@ ZEEK_TSV = (
     "1700000001.9\tCdef456\t10.0.0.6\t50777\t198.51.100.7\t993\tTLSv12\tECDHE-RSA-AES128-GCM-SHA256\tx25519\tmail.example.org\tcertificate invalid\n"
 )
 
-ZEEK_JSON = "\n".join([
-    '{"ts":1700000000.1,"uid":"Cabc","id":{"orig_h":"10.0.0.5","orig_p":49231,"resp_h":"93.184.216.34","resp_p":443},'
-    '"version":"TLSv13","cipher":"TLS_AES_128_GCM_SHA256","curve":"X25519MLKEM768","server_name":"example.com","validation_status":"ok"}',
-    '{"ts":1700000001.0,"uid":"Cabd","id":{"orig_h":"10.0.0.7","orig_p":40000,"resp_h":"203.0.113.9","resp_p":443},'
-    '"version":"TLSv13","cipher":"TLS_AES_256_GCM_SHA384","server_name":"safe.example.net"}',
-]) + "\n"
+ZEEK_JSON = (
+    "\n".join(
+        [
+            '{"ts":1700000000.1,"uid":"Cabc","id":{"orig_h":"10.0.0.5","orig_p":49231,"resp_h":"93.184.216.34","resp_p":443},'
+            '"version":"TLSv13","cipher":"TLS_AES_128_GCM_SHA256","curve":"X25519MLKEM768","server_name":"example.com","validation_status":"ok"}',
+            '{"ts":1700000001.0,"uid":"Cabd","id":{"orig_h":"10.0.0.7","orig_p":40000,"resp_h":"203.0.113.9","resp_p":443},'
+            '"version":"TLSv13","cipher":"TLS_AES_256_GCM_SHA384","server_name":"safe.example.net"}',
+        ]
+    )
+    + "\n"
+)
 
 
 class TestZeekIngestion:
@@ -335,15 +377,20 @@ class TestZeekIngestion:
         assert result["total_flows"] == 2
 
 
-SURICATA_EVE = "\n".join([
-    '{"timestamp":"2026-01-01T00:00:00","event_type":"tls","src_ip":"10.0.0.5","src_port":50000,'
-    '"dest_ip":"1.2.3.4","dest_port":443,"tls":{"sni":"example.com","version":"TLS 1.3",'
-    '"subject":"CN=example.com","issuerdn":"CN=R3","ja3":{"hash":"aabbcc"}}}',
-    '{"timestamp":"2026-01-01T00:00:01","event_type":"alert","src_ip":"10.0.0.5","src_port":50001,'
-    '"dest_ip":"1.2.3.4","dest_port":443,"alert":{"signature":"test"}}',
-    '{"timestamp":"2026-01-01T00:00:02","event_type":"tls","src_ip":"10.0.0.9","src_port":51000,'
-    '"dest_ip":"5.6.7.8","dest_port":443,"tls":{"sni":"other.example.org","version":"TLS 1.2"}}',
-]) + "\n"
+SURICATA_EVE = (
+    "\n".join(
+        [
+            '{"timestamp":"2026-01-01T00:00:00","event_type":"tls","src_ip":"10.0.0.5","src_port":50000,'
+            '"dest_ip":"1.2.3.4","dest_port":443,"tls":{"sni":"example.com","version":"TLS 1.3",'
+            '"subject":"CN=example.com","issuerdn":"CN=R3","ja3":{"hash":"aabbcc"}}}',
+            '{"timestamp":"2026-01-01T00:00:01","event_type":"alert","src_ip":"10.0.0.5","src_port":50001,'
+            '"dest_ip":"1.2.3.4","dest_port":443,"alert":{"signature":"test"}}',
+            '{"timestamp":"2026-01-01T00:00:02","event_type":"tls","src_ip":"10.0.0.9","src_port":51000,'
+            '"dest_ip":"5.6.7.8","dest_port":443,"tls":{"sni":"other.example.org","version":"TLS 1.2"}}',
+        ]
+    )
+    + "\n"
+)
 
 
 class TestSuricataIngestion:
@@ -366,6 +413,7 @@ class TestSuricataIngestion:
 
     def test_mcp_scan_binary_tool_handler(self, tmp_path: Path):
         from qtrust_inspector.mcp_server import _handle_tool_call
+
         elf = b"\x7fELF" + b"\x00" * 16 + b"OpenSSL 3.0.13 11 Feb 2025"
         path = _write(tmp_path, "lib.so", elf)
         res = _handle_tool_call("scan_binary", {"path": str(path)})
@@ -374,6 +422,7 @@ class TestSuricataIngestion:
 
     def test_mcp_scan_pcap_accepts_format(self, tmp_path: Path):
         from qtrust_inspector.mcp_server import _handle_tool_call
+
         path = _write(tmp_path, "eve.json", SURICATA_EVE.encode())
         res = _handle_tool_call("scan_pcap", {"path": str(path), "format": "suricata"})
         assert res["summary"]["total_flows"] == 2
@@ -382,6 +431,7 @@ class TestSuricataIngestion:
 # ---------------------------------------------------------------------------
 # Binary scanner
 # ---------------------------------------------------------------------------
+
 
 class TestBinaryScannerELFPE:
     def test_elf_openssl_version_detected(self, tmp_path: Path):
@@ -448,7 +498,9 @@ class TestBinaryScannerZip:
         with zipfile.ZipFile(jar_path, "w") as zf:
             zf.writestr("META-INF/MANIFEST.MF", "Manifest-Version: 1.0\n")
             zf.writestr("org/bouncycastle/jce/X.class", b"\xca\xfe\xba\xbe")
-            zf.writestr("org/bouncycastle/jce/provider/BouncyCastleProvider.class", b"\xca\xfe\xba\xbe")
+            zf.writestr(
+                "org/bouncycastle/jce/provider/BouncyCastleProvider.class", b"\xca\xfe\xba\xbe"
+            )
         findings = scan_binary(jar_path)
         bc = [f for f in findings if f.vendor == "BouncyCastle"]
         assert len(bc) == 1
@@ -465,7 +517,9 @@ class TestBinaryScannerZip:
         algorithms = {f.algorithm for f in findings}
         assert "jar-signature" in algorithms
         assert "java-keystore" in algorithms
-        assert any(f.metadata.get("library") == "OpenSSL" and f.metadata.get("entry") for f in findings)
+        assert any(
+            f.metadata.get("library") == "OpenSSL" and f.metadata.get("entry") for f in findings
+        )
 
     def test_wheel_requires_dist_cryptography(self, tmp_path: Path):
         wheel_path = tmp_path / "pkg-1.0-py3-none-any.whl"
@@ -535,6 +589,7 @@ class TestBinaryDirectoryScan:
 # ---------------------------------------------------------------------------
 # Classification sanity via public API
 # ---------------------------------------------------------------------------
+
 
 class TestClassificationUpgrade:
     def test_unknown_capture_stays_conservative_but_flagged(self, tmp_path: Path):

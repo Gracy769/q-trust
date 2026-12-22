@@ -7,6 +7,7 @@ primary — its CID is returned by :meth:`MultiProviderClient.pin_json` /
 :meth:`MultiProviderClient.pin_file`. Remaining providers pin best-effort
 concurrently; CID mismatches are logged as warnings.
 """
+
 from __future__ import annotations
 
 import json
@@ -62,8 +63,12 @@ def validate_endpoint_url(url: str, *, allow_private: bool = False) -> str:
     except ValueError:
         return url  # hostname — resolution policy is the operator's
     if not allow_private and (
-        ip.is_loopback or ip.is_private or ip.is_reserved
-        or ip.is_link_local or ip.is_multicast or ip.is_unspecified
+        ip.is_loopback
+        or ip.is_private
+        or ip.is_reserved
+        or ip.is_link_local
+        or ip.is_multicast
+        or ip.is_unspecified
     ):
         raise ValueError(f"endpoint host is a non-public IP: {host}")
     return url
@@ -99,7 +104,7 @@ class PinataClient:
             except (requests.RequestException, KeyError) as exc:
                 last_exc = exc
                 if attempt < 2:
-                    time.sleep(2 ** attempt)
+                    time.sleep(2**attempt)
         raise last_exc  # type: ignore[misc]
 
     def pin_file(self, file_path: str, name: str | None = None) -> str:
@@ -124,7 +129,7 @@ class PinataClient:
             except (requests.RequestException, KeyError) as exc:
                 last_exc = exc
                 if attempt < 2:
-                    time.sleep(2 ** attempt)
+                    time.sleep(2**attempt)
         raise last_exc  # type: ignore[misc]
 
     def unpin(self, cid: str) -> bool:
@@ -186,9 +191,7 @@ class KuboProvider:
         user: str | None = None,
         password: str | None = None,
     ):
-        self.api_url = (
-            api_url or os.environ.get(KUBO_API_ENV_VAR) or DEFAULT_KUBO_API
-        ).rstrip("/")
+        self.api_url = (api_url or os.environ.get(KUBO_API_ENV_VAR) or DEFAULT_KUBO_API).rstrip("/")
         # Operator-configured endpoint; the default IS the operator's local
         # node, so private hosts are explicitly allowed here.
         validate_endpoint_url(self.api_url, allow_private=True)
@@ -299,9 +302,7 @@ class MultiProviderClient:
             providers.append((name, provider))
 
         if not providers:
-            raise ValueError(
-                f"No usable IPFS providers configured ({PROVIDERS_ENV_VAR}={raw!r})"
-            )
+            raise ValueError(f"No usable IPFS providers configured ({PROVIDERS_ENV_VAR}={raw!r})")
         return cls(providers)
 
     def pin_json(self, json_str: str, name: str | None = None) -> str:
@@ -327,7 +328,9 @@ class MultiProviderClient:
                 raise primary_exc
             logger.warning(
                 "Primary IPFS provider '%s' failed (%s); trying %d fallback(s)",
-                primary_name, primary_exc, len(rest),
+                primary_name,
+                primary_exc,
+                len(rest),
             )
             return self._race_fallback(rest, method, args, primary_name, primary_exc)
 
@@ -364,12 +367,17 @@ class MultiProviderClient:
             if exc is not None:
                 logger.warning(
                     "Best-effort pin on '%s' failed: %s (primary '%s' succeeded)",
-                    pname, exc, primary_name,
+                    pname,
+                    exc,
+                    primary_name,
                 )
             elif cid != primary_cid:
                 logger.warning(
                     "CID mismatch on '%s': got %s, primary '%s' returned %s",
-                    pname, cid, primary_name, primary_cid,
+                    pname,
+                    cid,
+                    primary_name,
+                    primary_cid,
                 )
 
     def _race_fallback(
@@ -385,7 +393,10 @@ class MultiProviderClient:
             if cid is not None:
                 logger.warning(
                     "Primary IPFS provider '%s' failed (%s); using CID %s from '%s'",
-                    primary_name, primary_exc, cid, pname,
+                    primary_name,
+                    primary_exc,
+                    cid,
+                    pname,
                 )
                 return cid
             last_exc = exc
@@ -426,9 +437,7 @@ def create_provider(name: str, env: dict[str, str] | None = None) -> Any | None:
         if not token:
             return None
         return Web3StorageProvider(token=token)
-    raise ValueError(
-        f"Unknown IPFS provider '{name}' (expected pinata, kubo, or web3)"
-    )
+    raise ValueError(f"Unknown IPFS provider '{name}' (expected pinata, kubo, or web3)")
 
 
 def create_ipfs_client(env: dict[str, str] | None = None) -> MultiProviderClient:

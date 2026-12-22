@@ -21,7 +21,11 @@ export const ScanRepoRequestSchema = Type.Object({
   repo: Type.String({ minLength: 3, maxLength: 201 }),
   ref: Type.Optional(Type.String({ minLength: 1, maxLength: 200 })),
   scanType: Type.Optional(
-    Type.Union([Type.Literal("source"), Type.Literal("manifests"), Type.Literal("full")]),
+    Type.Union([
+      Type.Literal("source"),
+      Type.Literal("manifests"),
+      Type.Literal("full"),
+    ]),
   ),
 });
 
@@ -126,7 +130,12 @@ const HexSignature = Type.String({ pattern: "^0x[0-9a-fA-F]{130}$" });
 // string reportURI, uint256 nonce, bytes signature)
 export const RelayAuditBodySchema = Type.Object({
   orgDid: HexAddress,
-  result: Type.Integer({ minimum: 0, maximum: 3, description: "AuditResult enum: 0 Pending, 1 Passed, 2 Failed, 3 Conditional" }),
+  result: Type.Integer({
+    minimum: 0,
+    maximum: 3,
+    description:
+      "AuditResult enum: 0 Pending, 1 Passed, 2 Failed, 3 Conditional",
+  }),
   assetsReviewed: Type.Integer({ minimum: 0 }),
   assetsMigrated: Type.Integer({ minimum: 0 }),
   reportHash: HexBytes32,
@@ -170,9 +179,15 @@ export const RelayMigrationBodySchema = Type.Object({
 
 export const SideChannelAnalyzeSchema = Type.Object({
   simulated: Type.Optional(Type.Boolean({ default: true })),
-  leakage_prob: Type.Optional(Type.Number({ minimum: 0, maximum: 1, default: 0 })),
-  implementation_cmd: Type.Optional(Type.Array(Type.String({ maxLength: 256 }), { maxItems: 8 })),
-  n_traces: Type.Optional(Type.Integer({ minimum: 100, maximum: 50_000, default: 10_000 })),
+  leakage_prob: Type.Optional(
+    Type.Number({ minimum: 0, maximum: 1, default: 0 }),
+  ),
+  implementation_cmd: Type.Optional(
+    Type.Array(Type.String({ maxLength: 256 }), { maxItems: 8 }),
+  ),
+  n_traces: Type.Optional(
+    Type.Integer({ minimum: 100, maximum: 50_000, default: 10_000 }),
+  ),
 });
 
 export const AnomalyScoreSchema = Type.Object({

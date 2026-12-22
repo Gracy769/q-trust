@@ -81,13 +81,13 @@ crypto-inspector retire <asset_id>
 
 ## Output formats
 
-| Format | Flag | Consumed by |
-| --- | --- | --- |
-| CycloneDX 1.7 CBOM | `--cyclonedx` | planner, SDK, dependency-management tooling |
-| SARIF 2.1 | `--sarif` | GitHub code-scanning, IDEs |
-| Scan JSON | `--output` | every other subcommand (risk-score, export, …) |
-| Evidence ledger | `--evidence` | `evidence-verify` (hash-chain integrity check) |
-| Migration roadmap | `--roadmap` | effort/cost/timeline estimates (`--daily-rate`) |
+| Format             | Flag          | Consumed by                                     |
+| ------------------ | ------------- | ----------------------------------------------- |
+| CycloneDX 1.7 CBOM | `--cyclonedx` | planner, SDK, dependency-management tooling     |
+| SARIF 2.1          | `--sarif`     | GitHub code-scanning, IDEs                      |
+| Scan JSON          | `--output`    | every other subcommand (risk-score, export, …)  |
+| Evidence ledger    | `--evidence`  | `evidence-verify` (hash-chain integrity check)  |
+| Migration roadmap  | `--roadmap`   | effort/cost/timeline estimates (`--daily-rate`) |
 
 `crypto-inspector export scan.json --cyclonedx … --sarif … --roadmap …`
 re-exports any previous scan without re-scanning.
@@ -105,6 +105,6 @@ measured in-repo rather than asserted.
 The inspector recognizes ML-KEM, ML-DSA, SLH-DSA, HQC, FALCON and SPHINCS+
 among PQC algorithms, and maps legacy ones (RSA, ECC, DSA) with criticality
 scoring. Conformance checks are deterministic spec-table comparisons —
-implementation-level ACVP known-answer testing is reported as *skipped*, not
+implementation-level ACVP known-answer testing is reported as _skipped_, not
 faked.
 :::

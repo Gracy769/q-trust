@@ -2,26 +2,27 @@
 
 **Date:** 2026-12-13
 **Method:** fresh-context security audit (read-only, traced code paths)
-+ lead reproduction/verification + the expanded test suites. Scenarios
-below are the ones actually exercised or traced this mission; inherited
-4.1 scenarios are marked as such and were not re-claimed.
+
+- lead reproduction/verification + the expanded test suites. Scenarios
+  below are the ones actually exercised or traced this mission; inherited
+  4.1 scenarios are marked as such and were not re-claimed.
 
 ## Scenarios exercised in 4.2
 
-| # | Attack / failure | Expected | Actual | Evidence |
-|---|---|---|---|---|
-| A1 | Verifier given **no attestationTime** (4.1 guard unreachable via CLI) | Refuse VALID | **INCOMPLETE** | New test `eas-verifier.test.ts` (missing + zero time) |
-| A2 | Verifier given future-dated attestation (+3600s) | INVALID | **INVALID** (pre-existing test, still passing) | `eas-verifier.test.ts:195` |
-| A3 | Contract: bind with `supersedes == attestationId` | Revert | **SelfSupersession** | `test_SelfSupersessionReverts` |
-| A4 | Contract: bind a **revoked** attestation | Revert | **AttestationRevoked** | `test_BindRevokedAttestationReverts` |
-| A5 | Contract: supersede a **revoked** predecessor | Revert | **SupersedesRevoked** | `test_SupersedeRevokedReverts` |
-| A6 | Contract: double-supersession (branching chain) | Revert naming successor | **SupersedesMismatch(superseded, successor)** | updated unit test |
-| A7 | Invariant fuzz: 100k calls incl. 1-in-4 supersession binds, revokes, stranger binds | Ghost == chain; revoked never Active; superseded reports Superseded | **PASS (6 properties, genuine binds)** | forge invariant run §07 |
-| A8 | ML: checkpoint present but batch inference fails → fallback scores | Never stamped `method="ml"`; never decisive-flags | **Gated per-score** (`_last_score_used_fallback`) | code fix §06 S-1 (static; live device-fault injection not performed — stated honestly) |
-| A9 | Scanner internal exception (temp-path text) reaching API caller | Generic message only | **`"archive scan failed"`**; detail stderr-only | `run_archive_scan.py` fix |
-| A10 | SARIF digest across locales (ICU sort variance) | Identical digest | **Code-unit sort** | `sarif-multi-engine.ts` fix |
-| A11 | EAS flat-selector encoding sent to live predeploy | Would revert (not corrupt) | **Nested selector confirmed in bytecode**; flat absent | live RPC §07 |
-| A12 | Clean checkout, no `.env`, demo compose | Boots with zero secrets | **CONFIG_OK; healthy ≤8s** | §12 |
+| #   | Attack / failure                                                                    | Expected                                                            | Actual                                                 | Evidence                                                                               |
+| --- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| A1  | Verifier given **no attestationTime** (4.1 guard unreachable via CLI)               | Refuse VALID                                                        | **INCOMPLETE**                                         | New test `eas-verifier.test.ts` (missing + zero time)                                  |
+| A2  | Verifier given future-dated attestation (+3600s)                                    | INVALID                                                             | **INVALID** (pre-existing test, still passing)         | `eas-verifier.test.ts:195`                                                             |
+| A3  | Contract: bind with `supersedes == attestationId`                                   | Revert                                                              | **SelfSupersession**                                   | `test_SelfSupersessionReverts`                                                         |
+| A4  | Contract: bind a **revoked** attestation                                            | Revert                                                              | **AttestationRevoked**                                 | `test_BindRevokedAttestationReverts`                                                   |
+| A5  | Contract: supersede a **revoked** predecessor                                       | Revert                                                              | **SupersedesRevoked**                                  | `test_SupersedeRevokedReverts`                                                         |
+| A6  | Contract: double-supersession (branching chain)                                     | Revert naming successor                                             | **SupersedesMismatch(superseded, successor)**          | updated unit test                                                                      |
+| A7  | Invariant fuzz: 100k calls incl. 1-in-4 supersession binds, revokes, stranger binds | Ghost == chain; revoked never Active; superseded reports Superseded | **PASS (6 properties, genuine binds)**                 | forge invariant run §07                                                                |
+| A8  | ML: checkpoint present but batch inference fails → fallback scores                  | Never stamped `method="ml"`; never decisive-flags                   | **Gated per-score** (`_last_score_used_fallback`)      | code fix §06 S-1 (static; live device-fault injection not performed — stated honestly) |
+| A9  | Scanner internal exception (temp-path text) reaching API caller                     | Generic message only                                                | **`"archive scan failed"`**; detail stderr-only        | `run_archive_scan.py` fix                                                              |
+| A10 | SARIF digest across locales (ICU sort variance)                                     | Identical digest                                                    | **Code-unit sort**                                     | `sarif-multi-engine.ts` fix                                                            |
+| A11 | EAS flat-selector encoding sent to live predeploy                                   | Would revert (not corrupt)                                          | **Nested selector confirmed in bytecode**; flat absent | live RPC §07                                                                           |
+| A12 | Clean checkout, no `.env`, demo compose                                             | Boots with zero secrets                                             | **CONFIG_OK; healthy ≤8s**                             | §12                                                                                    |
 
 ## Traced-only (audited, no live attack run in 4.2)
 

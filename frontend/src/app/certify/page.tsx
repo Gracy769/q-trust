@@ -54,10 +54,13 @@ export default async function CertifyPage() {
   }
 
   try {
-    const identity = await apiGetJson<PlatformIssuerIdentity>("/v1/certify/issuer", {
-      cache: "no-store",
-      signal: AbortSignal.timeout(3_000),
-    });
+    const identity = await apiGetJson<PlatformIssuerIdentity>(
+      "/v1/certify/issuer",
+      {
+        cache: "no-store",
+        signal: AbortSignal.timeout(3_000),
+      },
+    );
     // Public key material only, and only used to prefill a pin the visitor can
     // ignore — so validate the shape rather than trusting the type parameter.
     if (
@@ -85,10 +88,11 @@ export default async function CertifyPage() {
             Verify a certification bundle.
           </h1>
           <p className="mt-5 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base sm:leading-7">
-            A certification bundle is a signed snapshot of an organisation&apos;s
-            assurance state: the evidence that existed at a block, committed to a
-            Merkle root, under a policy verdict and a validity window. The checks
-            below run with no account and no network access.
+            A certification bundle is a signed snapshot of an
+            organisation&apos;s assurance state: the evidence that existed at a
+            block, committed to a Merkle root, under a policy verdict and a
+            validity window. The checks below run with no account and no network
+            access.
           </p>
           <p className="mt-4 text-xs text-muted-foreground">
             Looking for an on-chain attestation instead?{" "}
@@ -114,7 +118,9 @@ export default async function CertifyPage() {
 
           <aside className="space-y-8">
             <section aria-labelledby="what-is-checked">
-              <SectionHeading id="what-is-checked">What the checks prove</SectionHeading>
+              <SectionHeading id="what-is-checked">
+                What the checks prove
+              </SectionHeading>
               <ul className="mt-3 space-y-3">
                 {WHAT_IS_CHECKED.map((item) => (
                   <li
@@ -128,14 +134,18 @@ export default async function CertifyPage() {
             </section>
 
             <section aria-labelledby="not-proven">
-              <SectionHeading id="not-proven">What they do not prove</SectionHeading>
+              <SectionHeading id="not-proven">
+                What they do not prove
+              </SectionHeading>
               <p className="mt-3 border-l-2 border-warning-border pl-3 text-micro leading-5 text-muted-foreground">
                 {WHAT_IS_NOT_PROVEN}
               </p>
             </section>
 
             <section aria-labelledby="policies-heading">
-              <SectionHeading id="policies-heading">Admission policies</SectionHeading>
+              <SectionHeading id="policies-heading">
+                Admission policies
+              </SectionHeading>
               {policies.length > 0 ? (
                 <dl className="mt-3 space-y-4">
                   {policies.map((policy) => (
@@ -144,7 +154,8 @@ export default async function CertifyPage() {
                         {policy.id}
                       </dt>
                       <dd className="mt-1 text-micro leading-5 text-muted-foreground">
-                        {policy.description} Maximum validity {policy.max_validity_days} days.
+                        {policy.description} Maximum validity{" "}
+                        {policy.max_validity_days} days.
                       </dd>
                     </div>
                   ))}
@@ -159,11 +170,14 @@ export default async function CertifyPage() {
             </section>
 
             <section aria-labelledby="cli-heading">
-              <SectionHeading id="cli-heading">Verify without this page</SectionHeading>
+              <SectionHeading id="cli-heading">
+                Verify without this page
+              </SectionHeading>
               <p className="mt-3 text-micro leading-5 text-muted-foreground">
-                The bundle is verifiable by anyone with the schema and the issuer
-                key — the Python SDK ships that verifier, and the signature does
-                not depend on Q-Trust infrastructure staying online.
+                The bundle is verifiable by anyone with the schema and the
+                issuer key — the Python SDK ships that verifier, and the
+                signature does not depend on Q-Trust infrastructure staying
+                online.
               </p>
               <pre className="mt-3 overflow-x-auto rounded-xl border border-night-edge bg-night p-3 font-mono text-micro leading-5 text-night-ink-soft">
                 <code>{`from qtrust import verify_bundle_file

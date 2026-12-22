@@ -11,6 +11,7 @@ Endpoints:
     POST /plan             — plan a migration from a CBOM (+ optional deadline)
     POST /plan/deadline    — deadline feasibility + schedule
 """
+
 from __future__ import annotations
 
 import json
@@ -40,8 +41,10 @@ async def lifespan(app: FastAPI):
 # FASTAPI-OPENAPI-001: interactive docs and the OpenAPI schema are disabled in
 # production (they enumerate every route for anyone who can reach the service)
 # and stay available in dev for local docker-compose workflows.
-_IS_PROD_EARLY = os.environ.get("NODE_ENV", "").lower() in {"production", "prod"} or \
-    os.environ.get("QTRUST_ENV", "").lower() == "production"
+_IS_PROD_EARLY = (
+    os.environ.get("NODE_ENV", "").lower() in {"production", "prod"}
+    or os.environ.get("QTRUST_ENV", "").lower() == "production"
+)
 app = FastAPI(
     title="Q-Trust Planner",
     version="0.3.0",
@@ -59,7 +62,9 @@ logger = logging.getLogger("qtrust_planner.server")
 # Override with QTRUST_MAX_CBOM_ASSETS (e.g. for batch offline jobs).
 DEFAULT_MAX_CBOM_ASSETS = 5_000
 try:
-    MAX_CBOM_ASSETS = int(os.environ.get("QTRUST_MAX_CBOM_ASSETS", DEFAULT_MAX_CBOM_ASSETS))
+    MAX_CBOM_ASSETS = int(
+        os.environ.get("QTRUST_MAX_CBOM_ASSETS", DEFAULT_MAX_CBOM_ASSETS)
+    )
 except ValueError:
     MAX_CBOM_ASSETS = DEFAULT_MAX_CBOM_ASSETS
 if MAX_CBOM_ASSETS <= 0:
@@ -119,7 +124,10 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
     REDIS_RETRY_SECONDS = 30.0
 
     def __init__(
-        self, app, max_requests: int | None = None, window_seconds: int | None = None,
+        self,
+        app,
+        max_requests: int | None = None,
+        window_seconds: int | None = None,
     ):
         super().__init__(app)
         if max_requests is None:
@@ -135,12 +143,14 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
 
     def _warn_fallback(self, reason: str) -> None:
         logger.warning(
-            json.dumps({
-                "event": "rate_limiter_fallback",
-                "level": "WARNING",
-                "message": "Redis rate limiter unavailable — using in-memory fallback",
-                "reason": reason,
-            })
+            json.dumps(
+                {
+                    "event": "rate_limiter_fallback",
+                    "level": "WARNING",
+                    "message": "Redis rate limiter unavailable — using in-memory fallback",
+                    "reason": reason,
+                }
+            )
         )
 
     def _get_redis(self):
@@ -168,11 +178,13 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
             client.ping()
             self._redis = client
             logger.info(
-                json.dumps({
-                    "event": "rate_limiter_redis",
-                    "level": "INFO",
-                    "message": "Rate limiter using Redis sliding window",
-                })
+                json.dumps(
+                    {
+                        "event": "rate_limiter_redis",
+                        "level": "INFO",
+                        "message": "Rate limiter using Redis sliding window",
+                    }
+                )
             )
             return client
         except Exception as exc:
@@ -270,8 +282,10 @@ app.add_middleware(RateLimitMiddleware)
 #   * no key, prod    → inference routes return 503 (fail closed).
 # ---------------------------------------------------------------------------
 _PLANNER_API_KEY = os.environ.get("QTRUST_PLANNER_API_KEY", "")
-_IS_PROD = os.environ.get("NODE_ENV", "").lower() in {"production", "prod"} or \
-    os.environ.get("QTRUST_ENV", "").lower() == "production"
+_IS_PROD = (
+    os.environ.get("NODE_ENV", "").lower() in {"production", "prod"}
+    or os.environ.get("QTRUST_ENV", "").lower() == "production"
+)
 
 
 class ApiKeyMiddleware(BaseHTTPMiddleware):
@@ -289,21 +303,26 @@ class ApiKeyMiddleware(BaseHTTPMiddleware):
                 )
         elif _IS_PROD:
             logger.error(
-                json.dumps({
-                    "event": "planner_auth_disabled_in_production",
-                    "level": "ERROR",
-                    "message": "QTRUST_PLANNER_API_KEY not set — inference routes disabled",
-                })
+                json.dumps(
+                    {
+                        "event": "planner_auth_disabled_in_production",
+                        "level": "ERROR",
+                        "message": "QTRUST_PLANNER_API_KEY not set — inference routes disabled",
+                    }
+                )
             )
             return JSONResponse(
                 status_code=503,
-                content={"detail": "Planner authentication is not configured (set QTRUST_PLANNER_API_KEY)"},
+                content={
+                    "detail": "Planner authentication is not configured (set QTRUST_PLANNER_API_KEY)"
+                },
             )
         return await call_next(request)
 
 
 def _constant_time_equals(a: str, b: str) -> bool:
     import hmac
+
     return hmac.compare_digest(a.encode("utf-8"), b.encode("utf-8"))
 
 
@@ -342,13 +361,25 @@ app.add_middleware(ApiKeyMiddleware)
 DEFAULT_MODEL_PATH = str(Path(__file__).resolve().parent / "model.pt")
 MODEL_PATH = os.environ.get("QTRUST_MODEL_PATH", DEFAULT_MODEL_PATH)
 # P0-3: wire v3 and real variants via env vars (ship empty by default, operator sets them)
-MODEL_PATH_V3 = os.environ.get("QTRUST_MODEL_PATH_V3", str(Path(__file__).resolve().parent / "model_gpu_v3.pt"))
-MODEL_PATH_DDP = os.environ.get("QTRUST_MODEL_PATH_DDP", str(Path(__file__).resolve().parent / "model_ddp_v3.pt"))
-MODEL_PATH_REAL = os.environ.get("QTRUST_PLANNER_MODEL_REAL", str(Path(__file__).resolve().parent / "model_real_v3.pt"))
-RL_MODEL_PATH = os.environ.get("QTRUST_RL_MODEL_PATH", str(Path(__file__).resolve().parent / "rl_agent.pt"))
-RL_MODEL_PATH_REAL = os.environ.get("QTRUST_RL_MODEL_REAL", str(Path(__file__).resolve().parent / "rl_agent_real.pt"))
+MODEL_PATH_V3 = os.environ.get(
+    "QTRUST_MODEL_PATH_V3", str(Path(__file__).resolve().parent / "model_gpu_v3.pt")
+)
+MODEL_PATH_DDP = os.environ.get(
+    "QTRUST_MODEL_PATH_DDP", str(Path(__file__).resolve().parent / "model_ddp_v3.pt")
+)
+MODEL_PATH_REAL = os.environ.get(
+    "QTRUST_PLANNER_MODEL_REAL",
+    str(Path(__file__).resolve().parent / "model_real_v3.pt"),
+)
+RL_MODEL_PATH = os.environ.get(
+    "QTRUST_RL_MODEL_PATH", str(Path(__file__).resolve().parent / "rl_agent.pt")
+)
+RL_MODEL_PATH_REAL = os.environ.get(
+    "QTRUST_RL_MODEL_REAL", str(Path(__file__).resolve().parent / "rl_agent_real.pt")
+)
 DEADLINES_PATH = os.environ.get(
-    "QTRUST_DEADLINES_PATH", str(Path(__file__).resolve().parent / "data" / "algorithms.json")
+    "QTRUST_DEADLINES_PATH",
+    str(Path(__file__).resolve().parent / "data" / "algorithms.json"),
 )
 
 _model = None
@@ -367,12 +398,14 @@ _MODEL_CANDIDATES = {
 
 def _warn_heuristic_mode(reason: str) -> None:
     logger.warning(
-        json.dumps({
-            "event": "planner_heuristic_mode",
-            "level": "WARNING",
-            "message": "PQC planner weights unavailable — serving heuristic mode",
-            "reason": reason,
-        })
+        json.dumps(
+            {
+                "event": "planner_heuristic_mode",
+                "level": "WARNING",
+                "message": "PQC planner weights unavailable — serving heuristic mode",
+                "reason": reason,
+            }
+        )
     )
 
 
@@ -396,17 +429,37 @@ def _verify_checkpoint_integrity(path: str, *, kind: str) -> dict[str, str]:
         result = verify_checkpoint(path)
     except CheckpointVerificationError as exc:
         logger.error(
-            json.dumps({"event": "planner_checkpoint_integrity_failed", "level": "ERROR", "kind": kind, "message": str(exc)})
+            json.dumps(
+                {
+                    "event": "planner_checkpoint_integrity_failed",
+                    "level": "ERROR",
+                    "kind": kind,
+                    "message": str(exc),
+                }
+            )
         )
         raise
     status = result["status"]
     if status == "verified":
         logger.info(
-            json.dumps({"event": "planner_checkpoint_verified", "kind": kind, "path": str(path), "sha256": result.get("sha256")})
+            json.dumps(
+                {
+                    "event": "planner_checkpoint_verified",
+                    "kind": kind,
+                    "path": str(path),
+                    "sha256": result.get("sha256"),
+                }
+            )
         )
     elif status == "unlisted":
         logger.warning(
-            json.dumps({"event": "planner_checkpoint_unlisted", "kind": kind, "message": f"{path} is not pinned in models.sha256 — serving operator-selected artifact without a hash pin (TM-PL-02)"})
+            json.dumps(
+                {
+                    "event": "planner_checkpoint_unlisted",
+                    "kind": kind,
+                    "message": f"{path} is not pinned in models.sha256 — serving operator-selected artifact without a hash pin (TM-PL-02)",
+                }
+            )
         )
     else:  # no-manifest
         if enforce_manifest():
@@ -414,7 +467,13 @@ def _verify_checkpoint_integrity(path: str, *, kind: str) -> dict[str, str]:
                 f"no model integrity manifest found for {path} and QTRUST_ENFORCE_MODEL_MANIFEST=1 — refusing to start (TM-PL-02)"
             )
         logger.warning(
-            json.dumps({"event": "planner_checkpoint_no_manifest", "kind": kind, "message": f"no models.sha256 found for {path} — integrity pin skipped (set QTRUST_ENFORCE_MODEL_MANIFEST=1 to fail closed)"})
+            json.dumps(
+                {
+                    "event": "planner_checkpoint_no_manifest",
+                    "kind": kind,
+                    "message": f"no models.sha256 found for {path} — integrity pin skipped (set QTRUST_ENFORCE_MODEL_MANIFEST=1 to fail closed)",
+                }
+            )
         )
     _last_integrity[kind] = status
     return result
@@ -449,15 +508,18 @@ def _resolve_checkpoint_path() -> tuple[str | None, str]:
         return MODEL_PATH_REAL, "v3_real"
     v2_default = str(Path(__file__).resolve().parent / "model.pt")
     candidates = []
-    candidates.extend([
-        (MODEL_PATH_V3, "v3_gpu"),
-        (MODEL_PATH_DDP, "v3_ddp"),
-        (v2_default, "v2_fallback"),
-    ])
+    candidates.extend(
+        [
+            (MODEL_PATH_V3, "v3_gpu"),
+            (MODEL_PATH_DDP, "v3_ddp"),
+            (v2_default, "v2_fallback"),
+        ]
+    )
     for p, variant in candidates:
         if p and os.path.exists(p):
             return p, variant
     return None, "no checkpoint found in any candidate"
+
 
 def _instantiate_model_from_checkpoint(checkpoint: dict, path: str):
     """Instantiate MigrationGNN or MigrationGNNv3 based on checkpoint config/shape."""
@@ -476,18 +538,36 @@ def _instantiate_model_from_checkpoint(checkpoint: dict, path: str):
     # Also handle legacy checkpoints that stored flat state_dict (no wrapper)
     if not isinstance(state_dict, dict) or len(state_dict) == 0:
         # Could be flat state_dict for v3
-        is_v3 = any(k.startswith("conv4") or k.startswith("bn4") for k in checkpoint) if isinstance(checkpoint, dict) else False
+        is_v3 = (
+            any(k.startswith("conv4") or k.startswith("bn4") for k in checkpoint)
+            if isinstance(checkpoint, dict)
+            else False
+        )
         if is_v3:
             state_dict = checkpoint
             config = {"input_features": 6, "hidden_dim": 256, "embedding_dim": 128}
     if is_v3:
         from qtrust_planner.model_v3 import MigrationGNNv3
-        cfg = dict(config) if config else {"input_features": 6, "hidden_dim": 256, "embedding_dim": 128}
+
+        cfg = (
+            dict(config)
+            if config
+            else {"input_features": 6, "hidden_dim": 256, "embedding_dim": 128}
+        )
         # Handle Lite config mapping
         if "heads" not in cfg:
             cfg["heads"] = 8
         # Filter to known kwargs
-        allowed = {"input_features", "hidden_dim", "embedding_dim", "heads", "dropout", "use_centrality", "variant", "norm"}
+        allowed = {
+            "input_features",
+            "hidden_dim",
+            "embedding_dim",
+            "heads",
+            "dropout",
+            "use_centrality",
+            "variant",
+            "norm",
+        }
         cfg = {k: v for k, v in cfg.items() if k in allowed}
         model = MigrationGNNv3(**cfg)
         # state_dict already extracted
@@ -497,12 +577,18 @@ def _instantiate_model_from_checkpoint(checkpoint: dict, path: str):
         return model, cfg, "v3"
     else:
         from qtrust_planner.model import MigrationGNN
+
         if state_dict is None:
             raise ValueError("checkpoint contains no usable model_state_dict")
-        cfg = config if config else {"input_features": 6, "hidden_dim": 64, "embedding_dim": 32}
+        cfg = (
+            config
+            if config
+            else {"input_features": 6, "hidden_dim": 64, "embedding_dim": 32}
+        )
         model = MigrationGNN(**cfg)
         model.load_state_dict(state_dict)
         return model, cfg, "v2"
+
 
 def _load_model() -> None:
     global _model, _model_info
@@ -510,15 +596,25 @@ def _load_model() -> None:
         import torch
     except ImportError as exc:
         _warn_heuristic_mode(f"torch/model deps not importable: {exc}")
-        _model_info = {"mode": "heuristic", "reason": "torch not installed", "candidates": _MODEL_CANDIDATES}
+        _model_info = {
+            "mode": "heuristic",
+            "reason": "torch not installed",
+            "candidates": _MODEL_CANDIDATES,
+        }
         return
 
     resolved_path, variant = _resolve_checkpoint_path()
     # P0-3: report candidate discovery for serving gap audit
     candidates_status = {k: os.path.exists(v) for k, v in _MODEL_CANDIDATES.items()}
     if resolved_path is None:
-        _warn_heuristic_mode(f"model file not found — checked {list(_MODEL_CANDIDATES.values())}")
-        _model_info = {"mode": "heuristic", "reason": "no checkpoint found", "candidates": candidates_status}
+        _warn_heuristic_mode(
+            f"model file not found — checked {list(_MODEL_CANDIDATES.values())}"
+        )
+        _model_info = {
+            "mode": "heuristic",
+            "reason": "no checkpoint found",
+            "candidates": candidates_status,
+        }
         return
 
     # TM-PL-02: verify the resolved GNN checkpoint before torch.load — a
@@ -534,7 +630,11 @@ def _load_model() -> None:
         # nosemgrep — torch.load with weights_only=True: safe deserialization
         checkpoint = torch.load(resolved_path, map_location="cpu", weights_only=True)
         # Handle flat state_dict case (no wrapper dict)
-        if isinstance(checkpoint, dict) and "model_state_dict" not in checkpoint and "state_dict" not in checkpoint:
+        if (
+            isinstance(checkpoint, dict)
+            and "model_state_dict" not in checkpoint
+            and "state_dict" not in checkpoint
+        ):
             # Assume flat state_dict
             if all(isinstance(v, torch.Tensor) for v in checkpoint.values()):
                 checkpoint = {"model_state_dict": checkpoint, "model_config": {}}
@@ -542,7 +642,9 @@ def _load_model() -> None:
         model.eval()
         _model = model
         # Robust metrics extraction
-        eval_metrics = checkpoint.get("eval_metrics", {}) if isinstance(checkpoint, dict) else {}
+        eval_metrics = (
+            checkpoint.get("eval_metrics", {}) if isinstance(checkpoint, dict) else {}
+        )
         if not eval_metrics:
             eval_metrics = checkpoint.get("best_val_kendall", {})
             if isinstance(eval_metrics, float):
@@ -560,12 +662,27 @@ def _load_model() -> None:
             "integrity": _last_integrity.get("gnn", "no-manifest"),
             "served": True,
         }
-        logger.info(json.dumps({"event": "planner_model_loaded", "path": resolved_path, "arch": arch, "variant": variant}))
+        logger.info(
+            json.dumps(
+                {
+                    "event": "planner_model_loaded",
+                    "path": resolved_path,
+                    "arch": arch,
+                    "variant": variant,
+                }
+            )
+        )
     except Exception as exc:
         # Full detail goes to the log only — the response carries just the
         # exception class, since str(exc) can embed filesystem paths.
-        _warn_heuristic_mode(f"model load failed at {resolved_path}: {type(exc).__name__}: {exc}")
-        _model_info = {"mode": "heuristic", "reason": f"model load failed ({type(exc).__name__})", "candidates": candidates_status}
+        _warn_heuristic_mode(
+            f"model load failed at {resolved_path}: {type(exc).__name__}: {exc}"
+        )
+        _model_info = {
+            "mode": "heuristic",
+            "reason": f"model load failed ({type(exc).__name__})",
+            "candidates": candidates_status,
+        }
 
 
 def _heuristic_priority(asset: dict[str, Any]) -> float:
@@ -617,7 +734,9 @@ def _heuristic_risk(asset: dict[str, Any]) -> float:
 class PlanRequest(BaseModel):
     cbom: dict[str, Any] = Field(..., description="CBOM JSON (assets list required)")
     deps: dict[str, Any] | None = None
-    deadline: str | None = Field(None, description="ISO date (YYYY-MM-DD) of the migration deadline")
+    deadline: str | None = Field(
+        None, description="ISO date (YYYY-MM-DD) of the migration deadline"
+    )
 
 
 class DeadlineRequest(BaseModel):
@@ -630,7 +749,8 @@ def _estimate_migrate_days(algorithm: str, key_size: int) -> float:
     family = algorithm.split("-")[0] if "-" in algorithm else algorithm
     for name, profile in _deadlines.items():
         if algorithm.upper() == name.upper() or (
-            algorithm.upper().startswith(name.upper()) and len(algorithm) <= len(name) + 4
+            algorithm.upper().startswith(name.upper())
+            and len(algorithm) <= len(name) + 4
         ):
             return float(profile.get("migrate_days", 1.0))
     if family in ("RSA", "ECC", "DSA", "DH", "ECDH", "ECDSA"):
@@ -659,7 +779,10 @@ def plan(req: PlanRequest) -> dict[str, Any]:
     asset_records = _parse_assets(req.cbom)
     try:
         from qtrust_planner.predict import cbom_to_graph
-        data, asset_records = cbom_to_graph({**req.cbom, "assets": asset_records}, req.deps)
+
+        data, asset_records = cbom_to_graph(
+            {**req.cbom, "assets": asset_records}, req.deps
+        )
     except HTTPException:
         raise
     except (ImportError, ValueError, TypeError, KeyError, AttributeError):
@@ -683,6 +806,7 @@ def plan(req: PlanRequest) -> dict[str, Any]:
 
     if use_gnn:
         import torch
+
         with torch.no_grad():
             order_logits, risk_logits = _model(data)
         priority_scores = order_logits.cpu().numpy()
@@ -691,33 +815,39 @@ def plan(req: PlanRequest) -> dict[str, Any]:
         priority_scores = [_heuristic_priority(a) for a in asset_records]
         risk_scores = [_heuristic_risk(a) for a in asset_records]
 
-    sorted_indices = sorted(range(len(asset_records)), key=lambda i: -priority_scores[i])
+    sorted_indices = sorted(
+        range(len(asset_records)), key=lambda i: -priority_scores[i]
+    )
 
     deadline_date = None
     if req.deadline:
         try:
             deadline_date = datetime.fromisoformat(req.deadline).date()
         except ValueError as exc:
-            raise HTTPException(status_code=422, detail="deadline must be ISO date YYYY-MM-DD") from exc
+            raise HTTPException(
+                status_code=422, detail="deadline must be ISO date YYYY-MM-DD"
+            ) from exc
 
     migration_order: list[dict[str, Any]] = []
     for rank, idx in enumerate(sorted_indices):
         asset = asset_records[idx]
         algorithm = asset["algorithm"]
         migrate_days = _estimate_migrate_days(algorithm, asset["key_size"])
-        migration_order.append({
-            "rank": rank + 1,
-            "asset_id": asset["asset_id"],
-            "algorithm": algorithm,
-            "host": asset.get("host", ""),
-            "port": asset.get("port", 0),
-            "key_size": asset["key_size"],
-            "criticality": asset["criticality"],
-            "pqc_ready": asset["pqc_ready"],
-            "priority_score": float(priority_scores[idx]),
-            "risk_score": float(risk_scores[idx]),
-            "migrate_days": migrate_days,
-        })
+        migration_order.append(
+            {
+                "rank": rank + 1,
+                "asset_id": asset["asset_id"],
+                "algorithm": algorithm,
+                "host": asset.get("host", ""),
+                "port": asset.get("port", 0),
+                "key_size": asset["key_size"],
+                "criticality": asset["criticality"],
+                "pqc_ready": asset["pqc_ready"],
+                "priority_score": float(priority_scores[idx]),
+                "risk_score": float(risk_scores[idx]),
+                "migrate_days": migrate_days,
+            }
+        )
 
     schedule = None
     if deadline_date:
@@ -739,9 +869,18 @@ def plan_with_deadline(req: DeadlineRequest) -> dict[str, Any]:
 
 
 _RL_BUDGET_SECONDS = 2.0
-_RL_MODEL_PATH = Path(RL_MODEL_PATH) if RL_MODEL_PATH else Path(__file__).resolve().parent / "rl_agent.pt"
-_RL_MODEL_PATH_REAL = Path(RL_MODEL_PATH_REAL) if RL_MODEL_PATH_REAL else Path(__file__).resolve().parent / "rl_agent_real.pt"
+_RL_MODEL_PATH = (
+    Path(RL_MODEL_PATH)
+    if RL_MODEL_PATH
+    else Path(__file__).resolve().parent / "rl_agent.pt"
+)
+_RL_MODEL_PATH_REAL = (
+    Path(RL_MODEL_PATH_REAL)
+    if RL_MODEL_PATH_REAL
+    else Path(__file__).resolve().parent / "rl_agent_real.pt"
+)
 _RL_AGENT_CACHE: dict[str, Any] | None = None
+
 
 def _resolve_rl_model_path() -> Path | None:
     """P0-3: resolve RL model — real variant has priority when present."""
@@ -800,23 +939,27 @@ def _rl_migration_order(req: PlanRequest) -> tuple[list[dict[str, Any]], str] | 
         key_size = a["key_size"]
         criticality = a.get("criticality", "Medium")
         crit = crit_map.get(str(criticality).lower(), 2)
-        features.append([
-            encode_algorithm_type(algorithm) / 14.0,
-            min(key_size / 4096.0, 1.0),
-            1.0 if a.get("pqc_ready", False) else 0.0,
-            crit / 5.0,
-            365.0 / 3650.0,
-            0.5,
-        ])
-        records.append({
-            "asset_id": a.get("asset_id", f"asset-{i:04d}"),
-            "algorithm": algorithm,
-            "host": a.get("host", ""),
-            "port": a.get("port", 0),
-            "key_size": key_size,
-            "criticality": criticality,
-            "pqc_ready": bool(a.get("pqc_ready", False)),
-        })
+        features.append(
+            [
+                encode_algorithm_type(algorithm) / 14.0,
+                min(key_size / 4096.0, 1.0),
+                1.0 if a.get("pqc_ready", False) else 0.0,
+                crit / 5.0,
+                365.0 / 3650.0,
+                0.5,
+            ]
+        )
+        records.append(
+            {
+                "asset_id": a.get("asset_id", f"asset-{i:04d}"),
+                "algorithm": algorithm,
+                "host": a.get("host", ""),
+                "port": a.get("port", 0),
+                "key_size": key_size,
+                "criticality": criticality,
+                "pqc_ready": bool(a.get("pqc_ready", False)),
+            }
+        )
 
     n = len(records)
     x = torch.tensor(features, dtype=torch.float32, device=device)
@@ -832,7 +975,9 @@ def _rl_migration_order(req: PlanRequest) -> tuple[list[dict[str, Any]], str] | 
         except (TypeError, ValueError, IndexError, KeyError):
             continue
     if dep_pairs:
-        edge_index = torch.tensor(dep_pairs, dtype=torch.long).t().contiguous().to(device)
+        edge_index = (
+            torch.tensor(dep_pairs, dtype=torch.long).t().contiguous().to(device)
+        )
     else:
         edge_index = torch.empty((2, 0), dtype=torch.long, device=device)
 
@@ -859,13 +1004,17 @@ def _rl_migration_order(req: PlanRequest) -> tuple[list[dict[str, Any]], str] | 
     migration_order: list[dict[str, Any]] = []
     for rank, idx in enumerate(order_idx):
         asset = records[idx]
-        migration_order.append({
-            "rank": rank + 1,
-            **asset,
-            "priority_score": float(policy_logits[idx].item()),
-            "risk_score": float(_heuristic_risk({**asset, "index": idx})),
-            "migrate_days": _estimate_migrate_days(asset["algorithm"], asset["key_size"]),
-        })
+        migration_order.append(
+            {
+                "rank": rank + 1,
+                **asset,
+                "priority_score": float(policy_logits[idx].item()),
+                "risk_score": float(_heuristic_risk({**asset, "index": idx})),
+                "migrate_days": _estimate_migrate_days(
+                    asset["algorithm"], asset["key_size"]
+                ),
+            }
+        )
     return migration_order, "rl_policy"
 
 
@@ -911,13 +1060,17 @@ def rl_plan(req: PlanRequest) -> dict[str, Any]:
         migration_order = []
         for rank, idx in enumerate(sorted_indices):
             asset = records[idx]
-            migration_order.append({
-                "rank": rank + 1,
-                **{k: v for k, v in asset.items() if k != "index"},
-                "priority_score": float(scores[idx]),
-                "risk_score": float(_heuristic_risk(asset)),
-                "migrate_days": _estimate_migrate_days(asset["algorithm"], asset["key_size"]),
-            })
+            migration_order.append(
+                {
+                    "rank": rank + 1,
+                    **{k: v for k, v in asset.items() if k != "index"},
+                    "priority_score": float(scores[idx]),
+                    "risk_score": float(_heuristic_risk(asset)),
+                    "migrate_days": _estimate_migrate_days(
+                        asset["algorithm"], asset["key_size"]
+                    ),
+                }
+            )
         method = "heuristic_fallback"
 
     deadline_date = None
@@ -925,7 +1078,9 @@ def rl_plan(req: PlanRequest) -> dict[str, Any]:
         try:
             deadline_date = datetime.fromisoformat(req.deadline).date()
         except ValueError as exc:
-            raise HTTPException(status_code=422, detail="deadline must be ISO date YYYY-MM-DD") from exc
+            raise HTTPException(
+                status_code=422, detail="deadline must be ISO date YYYY-MM-DD"
+            ) from exc
 
     schedule = None
     if deadline_date:
@@ -942,7 +1097,9 @@ def rl_plan(req: PlanRequest) -> dict[str, Any]:
     }
 
 
-def _build_schedule(migration_order: list[dict[str, Any]], deadline: date) -> dict[str, Any]:
+def _build_schedule(
+    migration_order: list[dict[str, Any]], deadline: date
+) -> dict[str, Any]:
     """Greedy schedule: migrate in priority order, one asset at a time, backfilled
     from the deadline so the most critical assets finish first.
     """
@@ -963,13 +1120,15 @@ def _build_schedule(migration_order: list[dict[str, Any]], deadline: date) -> di
         effort = timedelta(days=float(asset["migrate_days"]))
         start = cursor - effort
         clamped_start = max(start, today)
-        windows.append({
-            "asset_id": asset["asset_id"],
-            "start": clamped_start.isoformat(),
-            "end": cursor.isoformat(),
-            "migrate_days": asset["migrate_days"],
-            "clamped_to_today": clamped_start != start,
-        })
+        windows.append(
+            {
+                "asset_id": asset["asset_id"],
+                "start": clamped_start.isoformat(),
+                "end": cursor.isoformat(),
+                "migrate_days": asset["migrate_days"],
+                "clamped_to_today": clamped_start != start,
+            }
+        )
         cursor = start
 
     windows.reverse()
@@ -999,31 +1158,47 @@ def _build_schedule(migration_order: list[dict[str, Any]], deadline: date) -> di
 # other POST route.
 # ---------------------------------------------------------------------------
 
+
 class ObjectiveRequest(BaseModel):
     cbom: dict[str, Any] = Field(..., description="CBOM JSON (assets list required)")
-    beam_width: int = Field(64, ge=8, le=256,
-                            description="beam width for estates beyond the exact-DP size cap")
+    beam_width: int = Field(
+        64,
+        ge=8,
+        le=256,
+        description="beam width for estates beyond the exact-DP size cap",
+    )
 
 
 @app.post("/v1/plan/objective")
 def plan_objective(req: ObjectiveRequest) -> dict[str, Any]:
     from qtrust_planner.outcome_sim import (
-        SIM_SPEC_VERSION, estate_from_cbom, explain_order, feasible_projection,
-        heuristic_priority_scores, optimal_order, smith_rule_order)
+        SIM_SPEC_VERSION,
+        estate_from_cbom,
+        explain_order,
+        feasible_projection,
+        heuristic_priority_scores,
+        optimal_order,
+        smith_rule_order,
+    )
 
     asset_records = _parse_assets(req.cbom)
     try:
-        estate = estate_from_cbom({**req.cbom, "assets": asset_records},
-                                  name=str(req.cbom.get("target", "api-estate")))
+        estate = estate_from_cbom(
+            {**req.cbom, "assets": asset_records},
+            name=str(req.cbom.get("target", "api-estate")),
+        )
     except ValueError as exc:
         logger.warning({"event": "objective_request_rejected", "detail": str(exc)})
-        raise HTTPException(status_code=422, detail="invalid CBOM for objective planning") from exc
+        raise HTTPException(
+            status_code=422, detail="invalid CBOM for objective planning"
+        ) from exc
 
     n = estate.n
     opt_qrd = estate.total_quantum_risk_days(optimal_order(estate))
 
-    def _lane(name: str, description: str, order: list[int],
-              explain: bool = False) -> dict[str, Any]:
+    def _lane(
+        name: str, description: str, order: list[int], explain: bool = False
+    ) -> dict[str, Any]:
         qrd = estate.total_quantum_risk_days(order)
         facts = explain_order(estate, order) if explain else None
         elapsed = 0.0
@@ -1058,30 +1233,37 @@ def plan_objective(req: ObjectiveRequest) -> dict[str, Any]:
             "Simulation-grounded ordering from real CBOM structure and the "
             "documented qrd-sim/1.0 assumptions — not observed organizational "
             "outcomes. The optimal lane is exact for estates of up to 14 "
-            "assets (subset DP) and beam-approximated beyond that."),
+            "assets (subset DP) and beam-approximated beyond that."
+        ),
         "why_fields": {
             "qrd_share": "asset's own w×C objective term as a share of total QRD",
             "smith_ratio": "exposure_weight / duration_days (Smith's rule key; "
-                           "high = short, heavy job)",
+            "high = short, heavy job)",
             "unlocks": "direct dependents blocked until this asset migrates",
             "neighbor_swap_delta_qrd": "total QRD delta if the asset swapped "
-                                       "places with the next-ranked asset; null "
-                                       "when the swap is dependency-infeasible; "
-                                       "≥0 at every locally-optimal position",
+            "places with the next-ranked asset; null "
+            "when the swap is dependency-infeasible; "
+            "≥0 at every locally-optimal position",
         },
         "n_assets": n,
         "qrd_optimal": round(opt_qrd, 2),
         "plans": [
-            _lane("outcome_optimal",
-                  "exact optimum (subset DP; beam-approximated above 14 assets)",
-                  optimal_order(estate, beam_width=req.beam_width),
-                  explain=True),
-            _lane("smith_rule",
-                  "shortest-weighted-job-first — provably optimal without "
-                  "dependency constraints",
-                  smith_rule_order(estate)),
-            _lane("doctrine_formula",
-                  "the shipped priority formula — shown for comparison",
-                  feasible_projection(heuristic_priority_scores(estate), estate)),
+            _lane(
+                "outcome_optimal",
+                "exact optimum (subset DP; beam-approximated above 14 assets)",
+                optimal_order(estate, beam_width=req.beam_width),
+                explain=True,
+            ),
+            _lane(
+                "smith_rule",
+                "shortest-weighted-job-first — provably optimal without "
+                "dependency constraints",
+                smith_rule_order(estate),
+            ),
+            _lane(
+                "doctrine_formula",
+                "the shipped priority formula — shown for comparison",
+                feasible_projection(heuristic_priority_scores(estate), estate),
+            ),
         ],
     }

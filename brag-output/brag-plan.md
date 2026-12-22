@@ -158,4 +158,3 @@ Transition mood: final hold.
 - Hook accent: 1.60s soft impact; stage rail accent: 5.80s.
 - Sequential text is deliberately not snapped to the 0.51s beat grid; rows reveal quickly as a set, then hold. Non-text ticks may follow the pulse.
 - Restraint: ignore any cue that would shorten a readable hold. The last 1.0s is music fade only.
-

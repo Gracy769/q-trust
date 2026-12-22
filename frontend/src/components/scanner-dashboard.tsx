@@ -47,20 +47,29 @@ export function ScannerDashboard() {
    * text content (and therefore its accessible name) stays exactly the label.
    */
   const badges: Partial<Record<TabId, string>> = {};
-  if (state.scanResult) badges.scan = String(state.scanResult.summary.totalFindings);
-  if (state.riskScores.length > 0) badges.risk = String(state.riskScores.length);
-  if (state.complianceReport) badges.compliance = `${state.complianceReport.scorePercent}%`;
+  if (state.scanResult)
+    badges.scan = String(state.scanResult.summary.totalFindings);
+  if (state.riskScores.length > 0)
+    badges.risk = String(state.riskScores.length);
+  if (state.complianceReport)
+    badges.compliance = `${state.complianceReport.scorePercent}%`;
   if (state.roadmap) badges.roadmap = String(state.roadmap.phases.length);
   if (state.evidenceVerify?.valid) badges.evidence = "✓";
 
   return (
-    <Tabs.Root value={state.tab} onValueChange={(value) => state.setTab(value as TabId)}>
+    <Tabs.Root
+      value={state.tab}
+      onValueChange={(value) => state.setTab(value as TabId)}
+    >
       {/* Surface bar: states up front which parts are open, and keeps the
           operator key reachable without making it the first thing a
           visitor reads. */}
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <p className="flex items-center gap-2 text-micro text-muted-foreground">
-          <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
+          <span
+            className="h-1.5 w-1.5 rounded-full bg-success"
+            aria-hidden="true"
+          />
           Verification, risk &amp; compliance open
           <span aria-hidden="true">·</span>
           <span>scans &amp; planner need an operator key</span>
@@ -131,7 +140,10 @@ export function ScannerDashboard() {
       <EvidencePanel state={state} />
 
       {/* ==================== 06 · SIDE CHANNEL ==================== */}
-      <Tabs.Content value="sidechannel" className="mt-5 focus-visible:outline-none">
+      <Tabs.Content
+        value="sidechannel"
+        className="mt-5 focus-visible:outline-none"
+      >
         <SurfaceEyebrow index="06 / leakage" />
         <div className="mt-3 max-w-xl">
           <SideChannelPanel />

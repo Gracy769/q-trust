@@ -117,13 +117,13 @@ purpose.
 
 ## Key environment variables
 
-| Variable | Purpose |
-| --- | --- |
-| `QTRUST_BASE_SEPOLIA_RPC` | RPC endpoint (default `http://127.0.0.1:8545`) |
-| `QTRUST_CHAIN_ID` | Expected chain ID (default `84532`) |
-| `QTRUST_DEPLOYER_PRIVATE_KEY` | Signer key (omit for read-only mode) |
-| `QTRUST_ASSET_REGISTRY_ADDRESS` | Deployed AssetRegistry |
-| `QTRUST_IPFS_PROVIDERS` | Comma-separated providers: `pinata`, `kubo`, `web3` |
+| Variable                        | Purpose                                             |
+| ------------------------------- | --------------------------------------------------- |
+| `QTRUST_BASE_SEPOLIA_RPC`       | RPC endpoint (default `http://127.0.0.1:8545`)      |
+| `QTRUST_CHAIN_ID`               | Expected chain ID (default `84532`)                 |
+| `QTRUST_DEPLOYER_PRIVATE_KEY`   | Signer key (omit for read-only mode)                |
+| `QTRUST_ASSET_REGISTRY_ADDRESS` | Deployed AssetRegistry                              |
+| `QTRUST_IPFS_PROVIDERS`         | Comma-separated providers: `pinata`, `kubo`, `web3` |
 
 The full table (vendor/migration/audit/governance addresses, Pinata/Kubo/
 web3.storage credentials) lives in `sdk/README.md`.

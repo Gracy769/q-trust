@@ -49,7 +49,9 @@ export function Toast({
       </span>
       <div className="min-w-0 flex-1">
         {title ? <div className="text-sm font-semibold">{title}</div> : null}
-        {description ? <div className="mt-1 text-xs leading-5 opacity-90">{description}</div> : null}
+        {description ? (
+          <div className="mt-1 text-xs leading-5 opacity-90">{description}</div>
+        ) : null}
         {children ? <div className="mt-1 text-xs">{children}</div> : null}
       </div>
       {onClose ? (
@@ -66,7 +68,10 @@ export function Toast({
   );
 }
 
-export function ToastViewport({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+export function ToastViewport({
+  className,
+  ...props
+}: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
       className={cn(

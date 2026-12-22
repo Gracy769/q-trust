@@ -83,7 +83,11 @@ function readFromStorage(): OperatorSession | null {
       window.sessionStorage.removeItem(STORAGE_KEY);
       return null;
     }
-    return { kind: "session", token: parsed.token, expiresAt: parsed.expiresAt };
+    return {
+      kind: "session",
+      token: parsed.token,
+      expiresAt: parsed.expiresAt,
+    };
   } catch {
     // Storage can be unavailable (private mode, blocked cookies) or the stored
     // value can be unparseable JSON. Degrade to "no session" rather than
@@ -130,7 +134,11 @@ export function setOperatorSession(
   if (typeof window === "undefined") return;
   const next =
     session && typeof session.token === "string" && session.token.trim() !== ""
-      ? { kind: "session" as const, token: session.token.trim(), expiresAt: session.expiresAt }
+      ? {
+          kind: "session" as const,
+          token: session.token.trim(),
+          expiresAt: session.expiresAt,
+        }
       : null;
   cached = next;
   initialized = true;
@@ -203,7 +211,9 @@ export type ExchangeResult =
  * Importing `lib/api.ts` here would also create an import cycle — api.ts
  * imports this module to scope headers and to self-heal stale sessions.
  */
-export async function exchangeOperatorKey(rawKey: string): Promise<ExchangeResult> {
+export async function exchangeOperatorKey(
+  rawKey: string,
+): Promise<ExchangeResult> {
   let response: Response;
   try {
     response = await fetch("/api/v1/auth/session", {
@@ -222,12 +232,18 @@ export async function exchangeOperatorKey(rawKey: string): Promise<ExchangeResul
   if (response.ok) {
     let body: { sessionToken?: unknown; expiresAt?: unknown };
     try {
-      body = (await response.json()) as { sessionToken?: unknown; expiresAt?: unknown };
+      body = (await response.json()) as {
+        sessionToken?: unknown;
+        expiresAt?: unknown;
+      };
     } catch {
       // A 200 without parseable JSON is infra misbehaving, not a key problem.
       return { ok: false, reason: "unavailable" };
     }
-    if (typeof body.sessionToken !== "string" || typeof body.expiresAt !== "string") {
+    if (
+      typeof body.sessionToken !== "string" ||
+      typeof body.expiresAt !== "string"
+    ) {
       return { ok: false, reason: "unavailable" };
     }
     setOperatorSession({ token: body.sessionToken, expiresAt: body.expiresAt });
@@ -238,7 +254,11 @@ export async function exchangeOperatorKey(rawKey: string): Promise<ExchangeResul
     return { ok: true, expiresAt: body.expiresAt };
   }
 
-  if (response.status === 400 || response.status === 401 || response.status === 403) {
+  if (
+    response.status === 400 ||
+    response.status === 401 ||
+    response.status === 403
+  ) {
     return { ok: false, reason: "rejected" };
   }
 

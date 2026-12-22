@@ -5,6 +5,7 @@ without the full inspector's optional dependencies. ``backend/tests/
 scanner-service-sync.test.ts`` fails if any copy drifts from the source of
 truth in ``inspector/qtrust_inspector``.
 """
+
 from .models import AssetFinding, ScanResult
 
 __all__ = ["AssetFinding", "ScanResult"]

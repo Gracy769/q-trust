@@ -60,7 +60,9 @@ test.describe("wallet-gated a11y (TD-12)", () => {
   test.setTimeout(240_000);
 
   for (const route of ["/dashboard", "/vendors"]) {
-    test(`${route} connected state has no critical or serious violations`, async ({ page }) => {
+    test(`${route} connected state has no critical or serious violations`, async ({
+      page,
+    }) => {
       await page.addInitScript(ETH_PROVIDER_INIT);
       // No third-party egress — but respond 403 rather than abort: a network
       // error triggers fetchers' retry/backoff (appkit's remote-config loop,
@@ -69,8 +71,14 @@ test.describe("wallet-gated a11y (TD-12)", () => {
       // degrades on: RainbowKit logs "Using local/default values", and the
       // role queries error out immediately (retry: false) so the connected
       // empty state renders.
-      await page.route(/reown\.com|walletconnect\.com|web3modal\.org|sepolia\.base\.org/, (r) =>
-        r.fulfill({ status: 403, contentType: "application/json", body: "{}" }),
+      await page.route(
+        /reown\.com|walletconnect\.com|web3modal\.org|sepolia\.base\.org/,
+        (r) =>
+          r.fulfill({
+            status: 403,
+            contentType: "application/json",
+            body: "{}",
+          }),
       );
       // The connected EMPTY states ("Your wallet is connected, but you
       // haven't registered any assets yet.") settle only after the backend
@@ -98,7 +106,9 @@ test.describe("wallet-gated a11y (TD-12)", () => {
       // gate must be up and the RainbowKit modal is driven explicitly. All
       // third-party egress is aborted above, so every step here is local.
       const connected = page.getByText(/wallet is connected/i).first();
-      const gateHeading = page.getByRole("heading", { name: "Connect your wallet" });
+      const gateHeading = page.getByRole("heading", {
+        name: "Connect your wallet",
+      });
       const autoConnected = await connected
         .waitFor({ state: "visible", timeout: 90_000 })
         .then(() => true)
@@ -124,8 +134,14 @@ test.describe("wallet-gated a11y (TD-12)", () => {
         // Wallet", "MetaMask", …) are the stable surface.
         await page
           .getByRole("dialog")
-          .getByRole("button", { name: /injected|browser wallet|metamask|coinbase/i })
-          .or(page.getByRole("button", { name: /injected|browser wallet|metamask|coinbase/i }))
+          .getByRole("button", {
+            name: /injected|browser wallet|metamask|coinbase/i,
+          })
+          .or(
+            page.getByRole("button", {
+              name: /injected|browser wallet|metamask|coinbase/i,
+            }),
+          )
           .first()
           .click({ timeout: 30_000 });
       }
@@ -133,7 +149,9 @@ test.describe("wallet-gated a11y (TD-12)", () => {
       // wallet is connected (empty state on a clean chain) — asserting the
       // connected state keeps this test from passing vacuously against the
       // gate.
-      await expect(page.getByText(/connect a wallet/i).first()).toBeHidden({ timeout: 30_000 });
+      await expect(page.getByText(/connect a wallet/i).first()).toBeHidden({
+        timeout: 30_000,
+      });
       await expect(connected).toBeVisible({ timeout: 30_000 });
 
       await waitForSettledAnimations(page);

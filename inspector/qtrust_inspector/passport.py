@@ -136,9 +136,7 @@ def generate_keypair() -> tuple[str, str]:
     )
 
     private_key = Ed25519PrivateKey.generate()
-    private_hex = private_key.private_bytes(
-        Encoding.Raw, PrivateFormat.Raw, NoEncryption()
-    ).hex()
+    private_hex = private_key.private_bytes(Encoding.Raw, PrivateFormat.Raw, NoEncryption()).hex()
     public_hex = private_key.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw).hex()
     return private_hex, public_hex
 
@@ -213,7 +211,10 @@ def _classify(findings: Sequence[AssetFinding]) -> tuple[list[dict], dict[str, i
             counts["pqc_ready"] += 1
         if vulnerability in (QuantumVulnerability.BROKEN, QuantumVulnerability.WEAKENED):
             counts["migration_candidates"] += 1
-        if risk.risk_level in (RiskLevel.CRITICAL, RiskLevel.HIGH) or risk.overall_risk_score >= REVIEW_THRESHOLD:
+        if (
+            risk.risk_level in (RiskLevel.CRITICAL, RiskLevel.HIGH)
+            or risk.overall_risk_score >= REVIEW_THRESHOLD
+        ):
             counts["needs_review"] += 1
         if risk.nist_800_131a_compliant:
             counts["classically_compliant"] += 1
@@ -273,8 +274,9 @@ def _count_verified_migrations(
     return accepted, rejected
 
 
-def _score(counts: dict[str, int], verified_count: int, evidence_anchored: bool,
-           cbom_hash: str) -> tuple[float, dict[str, Any]]:
+def _score(
+    counts: dict[str, int], verified_count: int, evidence_anchored: bool, cbom_hash: str
+) -> tuple[float, dict[str, Any]]:
     asymmetric = counts["asymmetric"]
     candidates = counts["migration_candidates"]
 
@@ -298,9 +300,7 @@ def _score(counts: dict[str, int], verified_count: int, evidence_anchored: bool,
         "classical_hygiene": round(classical_hygiene * 100, 1),
         "evidence_integrity": round(evidence_integrity * 100, 1),
     }
-    score = round(
-        sum(components[name] * WEIGHTS[name] for name in WEIGHTS) / 100.0, 1
-    )
+    score = round(sum(components[name] * WEIGHTS[name] for name in WEIGHTS) / 100.0, 1)
     return score, components
 
 
@@ -602,11 +602,7 @@ def findings_from_cbom(data: dict[str, Any]) -> list[AssetFinding]:
     components = data.get("components")
     if isinstance(components, list):
         return [
-            _from_cyclonedx(component)
-            for component in components
-            if isinstance(component, dict)
+            _from_cyclonedx(component) for component in components if isinstance(component, dict)
         ]
 
-    raise PassportError(
-        "input has no 'findings', 'assets' or 'components' array"
-    )
+    raise PassportError("input has no 'findings', 'assets' or 'components' array")

@@ -22,6 +22,7 @@ Usage:
     agent = MigrationAgent()
     plan = agent.plan_migration(cbom)
 """
+
 from __future__ import annotations
 
 import os
@@ -41,9 +42,11 @@ from torch.distributions import Categorical
 # Migration Environment
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class MigrationState:
     """State of a migration simulation."""
+
     assets: list[dict]  # CBOM assets with features
     dependencies: list[tuple[int, int]]  # (source, target) edges
     migrated: list[bool]  # which assets have been migrated
@@ -71,7 +74,9 @@ class MigrationEnvironment:
         self.n_assets = n_assets
         self._cbom = cbom
         if cbom is not None:
-            self._assets_template, self._cbom_dependencies = self._assets_from_cbom(cbom)
+            self._assets_template, self._cbom_dependencies = self._assets_from_cbom(
+                cbom
+            )
             self.n_assets = len(self._assets_template)
         self.reset()
 
@@ -88,7 +93,13 @@ class MigrationEnvironment:
 
     # Default migration-effort estimates for real assets lacking the fields.
     _CRIT_WEIGHT: ClassVar[dict] = {"low": 1, "medium": 2, "high": 3, "critical": 4}
-    _DEFAULT_KEY_SIZE: ClassVar[dict] = {"ECC": 256, "ECDSA": 256, "ECDH": 256, "EdDSA": 256, "SHA": 256}
+    _DEFAULT_KEY_SIZE: ClassVar[dict] = {
+        "ECC": 256,
+        "ECDSA": 256,
+        "ECDH": 256,
+        "EdDSA": 256,
+        "SHA": 256,
+    }
 
     def _normalize_asset(self, idx: int, asset: dict) -> dict:
         algorithm = str(asset.get("algorithm") or "Unknown").upper()
@@ -155,15 +166,19 @@ class MigrationEnvironment:
                 alg = self.rng.choice(algorithms)
                 tail = alg.split("-")[-1]
                 key_size = int(tail) if tail.isdigit() else 256
-                self.assets.append({
-                    "id": i,
-                    "algorithm": alg,
-                    "key_size": key_size,
-                    "criticality": self.rng.choice(criticalities, p=[0.2, 0.4, 0.3, 0.1]),
-                    "pqc_ready": False,
-                    "migration_time_days": int(self.rng.integers(1, 14)),
-                    "downtime_hours": float(self.rng.uniform(0, 24)),
-                })
+                self.assets.append(
+                    {
+                        "id": i,
+                        "algorithm": alg,
+                        "key_size": key_size,
+                        "criticality": self.rng.choice(
+                            criticalities, p=[0.2, 0.4, 0.3, 0.1]
+                        ),
+                        "pqc_ready": False,
+                        "migration_time_days": int(self.rng.integers(1, 14)),
+                        "downtime_hours": float(self.rng.uniform(0, 24)),
+                    }
+                )
 
             # Generate dependency edges as a DAG: edges always point from an
             # earlier asset to a later one, guaranteeing a feasible order exists.
@@ -173,7 +188,9 @@ class MigrationEnvironment:
                 if i > 0 and n_deps > 0:
                     deps = self.rng.choice(i, size=min(n_deps, i), replace=False)
                     for dep in np.atleast_1d(deps):
-                        self.dependencies.append((int(dep), i))  # dep must migrate before i
+                        self.dependencies.append(
+                            (int(dep), i)
+                        )  # dep must migrate before i
 
         # Initial state
         self.migrated = [False] * self.n_assets
@@ -273,6 +290,7 @@ class MigrationEnvironment:
 # Policy Network
 # ---------------------------------------------------------------------------
 
+
 class MigrationAgent(nn.Module):
     """Policy network for migration sequencing.
 
@@ -332,7 +350,7 @@ class MigrationAgent(nn.Module):
         policy_logits, value = self.forward(x, edge_index)
 
         # Mask unavailable assets
-        mask = torch.full_like(policy_logits, float('-inf'))
+        mask = torch.full_like(policy_logits, float("-inf"))
         for a in available:
             mask[a] = 0
         masked_logits = policy_logits + mask
@@ -376,7 +394,10 @@ class MigrationAgent(nn.Module):
 # State conversion
 # ---------------------------------------------------------------------------
 
-def state_to_tensors(state: MigrationState, device: str | torch.device | None = None) -> tuple:
+
+def state_to_tensors(
+    state: MigrationState, device: str | torch.device | None = None
+) -> tuple:
     """Convert a MigrationState to PyG-compatible tensors."""
     from qtrust_planner.model_v3 import encode_algorithm_type
 
@@ -388,19 +409,26 @@ def state_to_tensors(state: MigrationState, device: str | torch.device | None = 
         alg_type = encode_algorithm_type(asset["algorithm"])
         crit_map = {"low": 1, "medium": 2, "high": 3, "critical": 4}
 
-        features.append([
-            alg_type / 14.0,
-            min(asset["key_size"] / 4096.0, 1.0),
-            1.0 if asset["pqc_ready"] else 0.0,
-            crit_map.get(asset["criticality"], 2) / 5.0,
-            max(0, (state.deadline_days - state.elapsed_days)) / 3650.0,
-            1.0 if state.migrated[i] else 0.0,
-        ])
+        features.append(
+            [
+                alg_type / 14.0,
+                min(asset["key_size"] / 4096.0, 1.0),
+                1.0 if asset["pqc_ready"] else 0.0,
+                crit_map.get(asset["criticality"], 2) / 5.0,
+                max(0, (state.deadline_days - state.elapsed_days)) / 3650.0,
+                1.0 if state.migrated[i] else 0.0,
+            ]
+        )
 
     x = torch.tensor(features, dtype=torch.float32).to(device)
 
     if state.dependencies:
-        edge_index = torch.tensor(state.dependencies, dtype=torch.long).t().contiguous().to(device)
+        edge_index = (
+            torch.tensor(state.dependencies, dtype=torch.long)
+            .t()
+            .contiguous()
+            .to(device)
+        )
     else:
         edge_index = torch.empty(2, 0, dtype=torch.long).to(device)
 
@@ -410,6 +438,7 @@ def state_to_tensors(state: MigrationState, device: str | torch.device | None = 
 # ---------------------------------------------------------------------------
 # Training
 # ---------------------------------------------------------------------------
+
 
 def _env_static_features(env: MigrationEnvironment, device: torch.device):
     """Precompute the per-asset features that never change during an episode.
@@ -436,7 +465,9 @@ def _env_static_features(env: MigrationEnvironment, device: torch.device):
         static[i, 2] = 1.0 if asset["pqc_ready"] else 0.0
         static[i, 3] = crit_map.get(asset["criticality"], 2) / 5.0
     if env.dependencies:
-        edge_index = torch.tensor(env.dependencies, dtype=torch.long).t().contiguous().to(device)
+        edge_index = (
+            torch.tensor(env.dependencies, dtype=torch.long).t().contiguous().to(device)
+        )
     else:
         edge_index = torch.empty(2, 0, dtype=torch.long).to(device)
     return static, edge_index
@@ -518,10 +549,14 @@ def train_agent_ppo(
     # QTRUST_DISABLE_COMPILE=1 opts out (recommended for RL rollouts).
     agent = MigrationAgent(n_features=6, hidden_dim=128).to(device)
     if init_path and os.path.exists(init_path):
-        agent.load_state_dict(torch.load(init_path, map_location=device, weights_only=True))  # REG-04: weights_only=True
+        agent.load_state_dict(
+            torch.load(init_path, map_location=device, weights_only=True)
+        )  # REG-04: weights_only=True
         print(f"Initialized from pretrained checkpoint: {init_path}")
-    if not os.environ.get("QTRUST_DISABLE_COMPILE", "0") == "1" \
-            and not (torch.backends.cudnn.deterministic and torch.are_deterministic_algorithms_enabled()):
+    if not os.environ.get("QTRUST_DISABLE_COMPILE", "0") == "1" and not (
+        torch.backends.cudnn.deterministic
+        and torch.are_deterministic_algorithms_enabled()
+    ):
         try:
             agent = torch.compile(agent)  # type: ignore[attr-defined]
         except Exception:
@@ -530,15 +565,19 @@ def train_agent_ppo(
 
     # Scheduler: warmup-cosine (fixes constant 1e-3)
     warmup = max(1, int(n_episodes * 0.03))
+
     def _lr_lambda(e: int) -> float:
         if e < warmup:
             return float(e + 1) / float(max(1, warmup))
         import math
+
         prog = (e - warmup) / max(1, n_episodes - warmup)
         return 0.1 + 0.9 * 0.5 * (1.0 + math.cos(math.pi * prog))
+
     scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, _lr_lambda)
 
     best_avg_reward = float("-inf")
+
     # Vectorized env pool
     def _make_env(idx: int) -> MigrationEnvironment:
         if env_factory is not None:
@@ -562,12 +601,14 @@ def train_agent_ppo(
     # env per step). Padding rows are masked to -inf so they never get sampled.
     max_assets = max(e.n_assets for e in envs)
 
-    def _padded_dist(logits: torch.Tensor, counts: list[int], avail_pad: torch.Tensor) -> Categorical:
+    def _padded_dist(
+        logits: torch.Tensor, counts: list[int], avail_pad: torch.Tensor
+    ) -> Categorical:
         """Per-env Categorical from batched node logits (padded to max_assets)."""
         logits_pad = torch.full((len(counts), max_assets), float("-inf"), device=device)
         start = 0
         for r, n in enumerate(counts):
-            logits_pad[r, :n] = logits[start:start + n]
+            logits_pad[r, :n] = logits[start : start + n]
             start += n
         return Categorical(logits=logits_pad.masked_fill(~avail_pad, float("-inf")))
 
@@ -607,19 +648,36 @@ def train_agent_ppo(
             for r, i in enumerate(active):
                 st = statics[i]
                 n = st.shape[0]
-                feat[offset:offset + n, :4] = st
-                rem = max(0.0, float(envs[i].deadline_days - envs[i].elapsed_days)) / 3650.0
-                feat[offset:offset + n, 4] = rem
-                feat[offset:offset + n, 5] = np.asarray(envs[i].migrated, dtype=np.float32)
-                eis.append(edge_tensors[i] + offset if edge_tensors[i].numel() else edge_tensors[i])
+                feat[offset : offset + n, :4] = st
+                rem = (
+                    max(0.0, float(envs[i].deadline_days - envs[i].elapsed_days))
+                    / 3650.0
+                )
+                feat[offset : offset + n, 4] = rem
+                feat[offset : offset + n, 5] = np.asarray(
+                    envs[i].migrated, dtype=np.float32
+                )
+                eis.append(
+                    edge_tensors[i] + offset
+                    if edge_tensors[i].numel()
+                    else edge_tensors[i]
+                )
                 counts.append(n)
                 offset += n
             X = torch.from_numpy(feat).to(device)
-            EI = torch.cat(eis, dim=1) if eis else torch.empty(2, 0, dtype=torch.long, device=device)
+            EI = (
+                torch.cat(eis, dim=1)
+                if eis
+                else torch.empty(2, 0, dtype=torch.long, device=device)
+            )
             # Per-env graph ids via repeat (one tensor, no per-env allocations).
-            B = torch.from_numpy(np.repeat(np.arange(len(active), dtype=np.int64), counts)).to(device)
+            B = torch.from_numpy(
+                np.repeat(np.arange(len(active), dtype=np.int64), counts)
+            ).to(device)
             # Padded availability (len(active), max_assets) — padded slots stay False.
-            avail_pad = torch.zeros((len(active), max_assets), dtype=torch.bool, device=device)
+            avail_pad = torch.zeros(
+                (len(active), max_assets), dtype=torch.bool, device=device
+            )
             for r, i in enumerate(active):
                 avail = envs[i].available
                 if avail:
@@ -641,7 +699,9 @@ def train_agent_ppo(
                     done[i] = True
             step_log_probs.append(log_probs)
             step_values.append(values)
-            step_rewards.append(torch.as_tensor(step_reward_list, dtype=torch.float32, device=device))
+            step_rewards.append(
+                torch.as_tensor(step_reward_list, dtype=torch.float32, device=device)
+            )
             step_records.append((X, EI, B, counts, avail_pad, actions, active))
 
         if not step_log_probs:
@@ -702,7 +762,7 @@ def train_agent_ppo(
             new_values_t = torch.cat(new_val_list)
             perm = torch.randperm(n_trans)
             for i in range(n_batches):
-                idx = perm[i*batch_size:(i+1)*batch_size]
+                idx = perm[i * batch_size : (i + 1) * batch_size]
                 batch_adv = advantages[idx]
                 batch_ret = returns_t[idx]
                 batch_old_lp = old_log_probs[idx]
@@ -716,7 +776,9 @@ def train_agent_ppo(
                 # Entropy bonus from the current policy's log-probs
                 entropy = -new_log_probs_t[idx].mean()
                 loss = actor_loss + value_coef * critic_loss - entropy_coef * entropy
-                accumulated_loss = loss if accumulated_loss is None else accumulated_loss + loss
+                accumulated_loss = (
+                    loss if accumulated_loss is None else accumulated_loss + loss
+                )
         optimizer.zero_grad()
         accumulated_loss.backward()
         torch.nn.utils.clip_grad_norm_(agent.parameters(), max_norm=max_grad_norm)
@@ -733,46 +795,56 @@ def train_agent_ppo(
                 # (checkpoint_manifest.py flags them NO-LINEAGE), so every new
                 # save records config + seed + protocol alongside the weights.
                 to_save = agent._orig_mod if hasattr(agent, "_orig_mod") else agent  # type: ignore[attr-defined]
-                torch.save({
-                    "state_dict": to_save.state_dict(),
-                    "model_config": {
-                        "input_dim": getattr(to_save, "input_dim", None),
-                        "hidden_dim": getattr(to_save, "hidden_dim", None),
+                torch.save(
+                    {
+                        "state_dict": to_save.state_dict(),
+                        "model_config": {
+                            "input_dim": getattr(to_save, "input_dim", None),
+                            "hidden_dim": getattr(to_save, "hidden_dim", None),
+                        },
+                        "seed": seed,
+                        "n_episodes": rollout + 1,
+                        "n_envs": n_envs,
+                        "learning_rate": learning_rate,
+                        "ppo_epochs": ppo_epochs,
+                        "clip_ratio": clip_ratio,
+                        "entropy_coef": entropy_coef,
+                        "best_avg_reward": best_avg_reward,
+                        "gamma": gamma,
+                        "saved_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                     },
-                    "seed": seed,
-                    "n_episodes": rollout + 1,
-                    "n_envs": n_envs,
-                    "learning_rate": learning_rate,
-                    "ppo_epochs": ppo_epochs,
-                    "clip_ratio": clip_ratio,
-                    "entropy_coef": entropy_coef,
-                    "best_avg_reward": best_avg_reward,
-                    "gamma": gamma,
-                    "saved_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                }, save_path)
+                    save_path,
+                )
             lr_now = optimizer.param_groups[0]["lr"]
-            print(f"PPO rollout {rollout+1:>5}/{n_episodes} | avg_reward={avg_reward:.2f} | best={best_avg_reward:.2f} | lr={lr_now:.2e} | envs={n_envs}")
+            print(
+                f"PPO rollout {rollout+1:>5}/{n_episodes} | avg_reward={avg_reward:.2f} | best={best_avg_reward:.2f} | lr={lr_now:.2e} | envs={n_envs}"
+            )
 
     if not os.path.exists(save_path):
         to_save = agent._orig_mod if hasattr(agent, "_orig_mod") else agent  # type: ignore[attr-defined]
-        torch.save({
-            "state_dict": to_save.state_dict(),
-            "model_config": {
-                "input_dim": getattr(to_save, "input_dim", None),
-                "hidden_dim": getattr(to_save, "hidden_dim", None),
+        torch.save(
+            {
+                "state_dict": to_save.state_dict(),
+                "model_config": {
+                    "input_dim": getattr(to_save, "input_dim", None),
+                    "hidden_dim": getattr(to_save, "hidden_dim", None),
+                },
+                "seed": seed,
+                "n_episodes": n_episodes,
+                "n_envs": n_envs,
+                "learning_rate": learning_rate,
+                "ppo_epochs": ppo_epochs,
+                "clip_ratio": clip_ratio,
+                "entropy_coef": entropy_coef,
+                "best_avg_reward": best_avg_reward,
+                "gamma": gamma,
+                "saved_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             },
-            "seed": seed,
-            "n_episodes": n_episodes,
-            "n_envs": n_envs,
-            "learning_rate": learning_rate,
-            "ppo_epochs": ppo_epochs,
-            "clip_ratio": clip_ratio,
-            "entropy_coef": entropy_coef,
-            "best_avg_reward": best_avg_reward,
-            "gamma": gamma,
-            "saved_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        }, save_path)
-    print(f"\nPPO training complete. Best avg reward: {best_avg_reward:.2f} (vectorized {n_envs} envs)")
+            save_path,
+        )
+    print(
+        f"\nPPO training complete. Best avg reward: {best_avg_reward:.2f} (vectorized {n_envs} envs)"
+    )
     print(f"Model saved to: {save_path}")
     raw = agent._orig_mod if hasattr(agent, "_orig_mod") else agent  # type: ignore[attr-defined]
     return raw

@@ -3,6 +3,7 @@ Robustness — §40 adversarial.
 
 Tests model on obfuscated, aliased, wrapped, dynamic import samples.
 """
+
 from __future__ import annotations
 
 from typing import Any, Dict

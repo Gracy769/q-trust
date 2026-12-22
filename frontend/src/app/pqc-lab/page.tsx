@@ -29,15 +29,17 @@ export default function PqcLabPage() {
             Post-Quantum Cryptography Lab.
           </h1>
           <p className="mt-5 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base sm:leading-7">
-            Generate, sign, encapsulate, tamper-test, and benchmark real NIST post-quantum algorithms
-            alongside classical Ed25519 and ECDSA baselines.
+            Generate, sign, encapsulate, tamper-test, and benchmark real NIST
+            post-quantum algorithms alongside classical Ed25519 and ECDSA
+            baselines.
           </p>
           <div className="mt-6 flex flex-wrap gap-3 text-xs">
             <Link
               href="/passport"
               className="inline-flex items-center gap-1.5 rounded-full bg-qtrust-600 px-4 py-2 font-semibold text-white transition hover:bg-qtrust-700"
             >
-              View Quantum Readiness Passport <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
+              View Quantum Readiness Passport{" "}
+              <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
             <Link
               href="/v"

@@ -55,7 +55,9 @@ export function AttestationForm({ vendor }: { vendor: string }) {
     setStatus("signing");
     try {
       if (!isConnected || !address) {
-        throw new Error("Connect a wallet (RainbowKit) to sign gasless attestations.");
+        throw new Error(
+          "Connect a wallet (RainbowKit) to sign gasless attestations.",
+        );
       }
       // Security: the verifyingContract ALWAYS comes from the locally
       // configured environment (QTRUST_VENDOR_REGISTRY_ADDRESS via
@@ -131,8 +133,9 @@ export function AttestationForm({ vendor }: { vendor: string }) {
     <div className="mt-4 rounded-xl border border-border bg-card p-5 shadow-sm">
       <PanelTitle>Issue a gasless attestation</PanelTitle>
       <p className="mt-1.5 text-micro leading-6 text-muted-foreground">
-        You sign a typed message in your wallet; the Q-Trust relayer submits it on-chain and the
-        contract records <span className="font-mono">{vendor}</span> as the vendor.
+        You sign a typed message in your wallet; the Q-Trust relayer submits it
+        on-chain and the contract records{" "}
+        <span className="font-mono">{vendor}</span> as the vendor.
       </p>
 
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -200,14 +203,16 @@ export function AttestationForm({ vendor }: { vendor: string }) {
         <div className="mt-3 flex flex-col items-start gap-2">
           <ConnectButton />
           <p className="text-micro text-warning">
-            Connect a wallet to sign the attestation — the relayer submits it on-chain.
+            Connect a wallet to sign the attestation — the relayer submits it
+            on-chain.
           </p>
         </div>
       ) : null}
 
       {status === "done" && txHash ? (
         <p role="status" className="mt-3 text-micro font-medium text-success">
-          ✓ Attestation on-chain. Tx: <span className="font-mono">{txHash}</span>
+          ✓ Attestation on-chain. Tx:{" "}
+          <span className="font-mono">{txHash}</span>
         </p>
       ) : null}
       {status === "error" && error ? (
@@ -222,7 +227,10 @@ export function AttestationForm({ vendor }: { vendor: string }) {
       ) : null}
 
       {operatorEndpoint ? (
-        <OperatorAccessInline endpoint={operatorEndpoint} onSaved={() => void submit()} />
+        <OperatorAccessInline
+          endpoint={operatorEndpoint}
+          onSaved={() => void submit()}
+        />
       ) : null}
     </div>
   );

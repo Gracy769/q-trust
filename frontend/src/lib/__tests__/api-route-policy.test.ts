@@ -26,7 +26,9 @@ import {
 const SRC_ROOT = join(process.cwd(), "src");
 
 /** Directories whose entire content is UI that talks to the backend. */
-const SCAN_ROOTS = ["app", "components", "hooks", "lib"].map((d) => join(SRC_ROOT, d));
+const SCAN_ROOTS = ["app", "components", "hooks", "lib"].map((d) =>
+  join(SRC_ROOT, d),
+);
 
 /**
  * Files that legitimately contain endpoint literals but are not UI call sites:
@@ -95,8 +97,12 @@ describe("API route policy", () => {
 
   it("longest prefix wins so parameterised public reads stay reachable", () => {
     // Broader operator rules must not shadow the narrower public reads.
-    expect(classifyEndpoint("/v1/relay/nonce/did:web:example", "GET")).toBe("public-read");
-    expect(classifyEndpoint("/v1/relay/cbom-nonce/did:web:example", "GET")).toBe("public-read");
+    expect(classifyEndpoint("/v1/relay/nonce/did:web:example", "GET")).toBe(
+      "public-read",
+    );
+    expect(
+      classifyEndpoint("/v1/relay/cbom-nonce/did:web:example", "GET"),
+    ).toBe("public-read");
     // R1: GET /v1/plans/:did was retired — the planner is stateless, so the
     // proxy intentionally exposes nothing there (default-deny 403).
     expect(classifyEndpoint("/v1/plans/did:web:example", "GET")).toBeNull();
@@ -141,7 +147,10 @@ describe("API route policy", () => {
       ["/v1/auth/session/revoke-all", "POST"],
     ];
     for (const [path, method] of operatorEndpoints) {
-      expect(endpointRequiresOperatorKey(path, method), `${method} ${path}`).toBe(true);
+      expect(
+        endpointRequiresOperatorKey(path, method),
+        `${method} ${path}`,
+      ).toBe(true);
     }
 
     // Session rules are POST-only: no introspection surface leaks through.
@@ -167,8 +176,13 @@ describe("API route policy", () => {
       ["/v1/assurance/report", "POST"],
       ["/v1/stats", "GET"],
     ] as Array<[string, string]>) {
-      expect(endpointRequiresOperatorKey(path, method), `${method} ${path}`).toBe(true);
-      expect(classifyEndpoint(path, method), `${method} ${path}`).toBe("operator");
+      expect(
+        endpointRequiresOperatorKey(path, method),
+        `${method} ${path}`,
+      ).toBe(true);
+      expect(classifyEndpoint(path, method), `${method} ${path}`).toBe(
+        "operator",
+      );
     }
 
     // Stateless compute for anonymous browsers (backend-open routes only).
@@ -179,7 +193,10 @@ describe("API route policy", () => {
       ["/v1/roadmap/generate", "POST"],
       ["/v1/certify/verify", "POST"],
     ] as Array<[string, string]>) {
-      expect(endpointRequiresOperatorKey(path, method), `${method} ${path}`).toBe(false);
+      expect(
+        endpointRequiresOperatorKey(path, method),
+        `${method} ${path}`,
+      ).toBe(false);
       expect(classifyEndpoint(path, method)).toBe("public-compute");
     }
   });
@@ -190,16 +207,24 @@ describe("API route policy", () => {
     expect(classifyEndpoint("/v1/certify", "POST")).toBe("operator");
     expect(endpointRequiresOperatorKey("/v1/certify", "POST")).toBe(true);
     // Public verification and the policy catalogue stay reachable anonymously.
-    expect(classifyEndpoint("/v1/certify/verify", "POST")).toBe("public-compute");
-    expect(endpointRequiresOperatorKey("/v1/certify/verify", "POST")).toBe(false);
+    expect(classifyEndpoint("/v1/certify/verify", "POST")).toBe(
+      "public-compute",
+    );
+    expect(endpointRequiresOperatorKey("/v1/certify/verify", "POST")).toBe(
+      false,
+    );
     expect(classifyEndpoint("/v1/certify/policies", "GET")).toBe("public-read");
     // The issuer identity endpoint is what an auditor pins, so it must be
     // reachable without a key — otherwise pinning is impossible out of band.
     expect(classifyEndpoint("/v1/certify/issuer", "GET")).toBe("public-read");
-    expect(endpointRequiresOperatorKey("/v1/certify/issuer", "GET")).toBe(false);
+    expect(endpointRequiresOperatorKey("/v1/certify/issuer", "GET")).toBe(
+      false,
+    );
     expect(classifyEndpoint("/v1/certify/issuer", "POST")).toBeNull();
     // Longest prefix wins: the broad issuer rule must not swallow verification.
-    expect(matchRouteRule("/v1/certify/verify")?.prefix).toBe("/v1/certify/verify");
+    expect(matchRouteRule("/v1/certify/verify")?.prefix).toBe(
+      "/v1/certify/verify",
+    );
     // Methods are still constrained on the open paths.
     expect(classifyEndpoint("/v1/certify/policies", "POST")).toBeNull();
     expect(classifyEndpoint("/v1/certify/verify", "GET")).toBeNull();
@@ -211,14 +236,19 @@ describe("API route policy", () => {
       const identity = `${rule.prefix}|${[...rule.methods].sort().join(",")}`;
       expect(seen.has(identity), `duplicate rule ${identity}`).toBe(false);
       seen.add(identity);
-      expect(rule.methods.size, `rule ${rule.prefix} has no methods`).toBeGreaterThan(0);
+      expect(
+        rule.methods.size,
+        `rule ${rule.prefix} has no methods`,
+      ).toBeGreaterThan(0);
     }
   });
 
   it("validates operator key shape", () => {
     expect(isValidOperatorKeyShape("abc123")).toBe(true);
     expect(isValidOperatorKeyShape("")).toBe(false);
-    expect(isValidOperatorKeyShape("k".repeat(MAX_OPERATOR_KEY_LENGTH + 1))).toBe(false);
+    expect(
+      isValidOperatorKeyShape("k".repeat(MAX_OPERATOR_KEY_LENGTH + 1)),
+    ).toBe(false);
     expect(isValidOperatorKeyShape("bad\nkey")).toBe(false);
     expect(isValidOperatorKeyShape("bad\u0000key")).toBe(false);
   });

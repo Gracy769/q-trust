@@ -6,6 +6,7 @@ legacy Java 8, HSM unsupported, downstream consumers, TLS compat, no rollback.
 
 Trained from successful/failed/reverted/hotfix incidents.
 """
+
 from __future__ import annotations
 
 import random
@@ -32,7 +33,9 @@ class MigrationFailurePredictor:
 
     def predict(self, f: FailureFeatures | Dict[str, Any]) -> Dict[str, Any]:
         if isinstance(f, dict):
-            f = FailureFeatures(**{k: f.get(k, "") for k in FailureFeatures.__dataclass_fields__})
+            f = FailureFeatures(
+                **{k: f.get(k, "") for k in FailureFeatures.__dataclass_fields__}
+            )
         rnd = random.Random(hash(f.migration_id) % 10000)
         # HSM + old Java + high deps → high failure
         base = 0.08
@@ -57,4 +60,9 @@ class MigrationFailurePredictor:
                 reasons.append("TLS packet size / MTU overflow")
             if not reasons:
                 reasons.append("High dependency ripple")
-        return {"failure_prob": round(prob, 4), "success_prob": round(1 - prob, 4), "reasons": reasons, "rollback_prob": round(prob * 0.4, 4)}
+        return {
+            "failure_prob": round(prob, 4),
+            "success_prob": round(1 - prob, 4),
+            "reasons": reasons,
+            "rollback_prob": round(prob * 0.4, 4),
+        }

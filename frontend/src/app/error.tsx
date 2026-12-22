@@ -21,7 +21,8 @@ export default function GlobalError({
         <div className="mx-auto max-w-md rounded-lg border border-border bg-card p-8 text-center shadow-sm">
           <h1 className="mb-2 text-2xl font-bold">Something went wrong</h1>
           <p className="mb-6 text-sm text-muted-foreground">
-            An unexpected error occurred while rendering this page. The issue has been logged.
+            An unexpected error occurred while rendering this page. The issue
+            has been logged.
           </p>
           {error.digest ? (
             <p className="mb-6 font-mono text-xs text-muted-foreground">

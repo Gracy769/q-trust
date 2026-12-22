@@ -79,7 +79,9 @@ export function useScannerState() {
   const riskOp = useApiOperation<ScoredFinding[]>();
 
   /* ---- Compliance state ---- */
-  const [complianceFramework, setComplianceFramework] = useState<string>(COMPLIANCE_FRAMEWORKS[0].value);
+  const [complianceFramework, setComplianceFramework] = useState<string>(
+    COMPLIANCE_FRAMEWORKS[0].value,
+  );
   const complianceOp = useApiOperation<ComplianceReport>();
 
   /* ---- Roadmap state ---- */
@@ -145,7 +147,9 @@ export function useScannerState() {
         includeSource: scanSource,
         includeManifests: scanManifest,
       });
-      const findings = data.findings.map((finding) => normalizeFinding(finding, target.trim()));
+      const findings = data.findings.map((finding) =>
+        normalizeFinding(finding, target.trim()),
+      );
       return {
         ...data,
         findings,
@@ -166,7 +170,9 @@ export function useScannerState() {
         scanType: "full",
       });
       const label = data.repo;
-      const findings = data.findings.map((finding) => normalizeFinding(finding, label));
+      const findings = data.findings.map((finding) =>
+        normalizeFinding(finding, label),
+      );
       return {
         target: label,
         scanType: data.scanType,
@@ -190,7 +196,9 @@ export function useScannerState() {
         code: snippetCode,
         filename: snippetFilename.trim() || "snippet.sol",
       });
-      const findings = data.findings.map((finding) => normalizeFinding(finding, data.target));
+      const findings = data.findings.map((finding) =>
+        normalizeFinding(finding, data.target),
+      );
       return {
         target: data.target,
         scanType: data.scanType,
@@ -207,9 +215,12 @@ export function useScannerState() {
   async function fetchRiskScores() {
     if (!scanResult) return;
     await riskOp.run(async () => {
-      const data = await apiPostJson<{ findings: ScoredFinding[] }>("/v1/risk/score", {
-        findings: scanResult.findings,
-      });
+      const data = await apiPostJson<{ findings: ScoredFinding[] }>(
+        "/v1/risk/score",
+        {
+          findings: scanResult.findings,
+        },
+      );
       return Array.isArray(data.findings) ? data.findings : [];
     });
   }
@@ -230,7 +241,10 @@ export function useScannerState() {
       return {
         ...data,
         // The evaluate endpoint returns counts only; percentage derived here.
-        scorePercent: data.total > 0 ? Math.round((data.compliant / data.total) * 100) : 100,
+        scorePercent:
+          data.total > 0
+            ? Math.round((data.compliant / data.total) * 100)
+            : 100,
       };
     });
   }
@@ -259,13 +273,18 @@ export function useScannerState() {
     // evidence-error string.
     evidenceVerifyOp.clear();
     await evidenceCreateOp.run(async () => {
-      const scanResultHash = await sha256Hex(JSON.stringify(scanResult.findings));
-      const data = await apiPostJson<{ ledger: EvidenceLedger }>("/v1/evidence/create", {
-        scanResultHash,
-        scanTarget: scanResult.target,
-        findingsCount: scanResult.findings.length,
-        riskSummary: scanResult.summary,
-      });
+      const scanResultHash = await sha256Hex(
+        JSON.stringify(scanResult.findings),
+      );
+      const data = await apiPostJson<{ ledger: EvidenceLedger }>(
+        "/v1/evidence/create",
+        {
+          scanResultHash,
+          scanTarget: scanResult.target,
+          findingsCount: scanResult.findings.length,
+          riskSummary: scanResult.summary,
+        },
+      );
       return data.ledger;
     });
   }
@@ -273,9 +292,12 @@ export function useScannerState() {
   async function verifyLedger() {
     if (!evidenceLedger) return;
     await evidenceVerifyOp.run(async () => {
-      const data = await apiPostJson<EvidenceVerifyResult>("/v1/evidence/verify", {
-        ledger: evidenceLedger,
-      });
+      const data = await apiPostJson<EvidenceVerifyResult>(
+        "/v1/evidence/verify",
+        {
+          ledger: evidenceLedger,
+        },
+      );
       return data;
     });
   }
@@ -331,7 +353,11 @@ export function useScannerState() {
     setExportLoading("oscal");
     try {
       downloadBlob(
-        JSON.stringify(buildOscalAssessmentResults(scanResult, complianceOp.data), null, 2),
+        JSON.stringify(
+          buildOscalAssessmentResults(scanResult, complianceOp.data),
+          null,
+          2,
+        ),
         `oscal-assessment-${safeName(scanResult.target)}.json`,
         "application/json",
       );

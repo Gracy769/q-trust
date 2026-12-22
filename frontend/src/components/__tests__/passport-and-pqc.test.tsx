@@ -41,18 +41,30 @@ describe("DeFy'27 Quantum Passport, PQC Lab, and Tx Verifier UI", () => {
         trust_assumptions: ["Private CBOM stays off-chain."],
         verify_cli_command: "qtrust passport verify",
         assets_preview: [
-          { asset_id: "bridge-ecdsa-signer", algorithm: "ECDSA-secp256k1", status: "migration_candidate" },
-          { asset_id: "oracle-ml-dsa-envelope", algorithm: "ML-DSA-65", status: "verified_migration" },
+          {
+            asset_id: "bridge-ecdsa-signer",
+            algorithm: "ECDSA-secp256k1",
+            status: "migration_candidate",
+          },
+          {
+            asset_id: "oracle-ml-dsa-envelope",
+            algorithm: "ML-DSA-65",
+            status: "verified_migration",
+          },
         ],
       }),
     });
     vi.stubGlobal("fetch", fetchMock);
 
     render(<QuantumPassportView />);
-    await waitFor(() => expect(screen.getByText("DeFy Reference Protocol")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText("DeFy Reference Protocol")).toBeInTheDocument(),
+    );
     expect(screen.getByText("57")).toBeInTheDocument();
     expect(screen.getByText("Verified migration")).toBeInTheDocument();
-    expect(screen.getByText("Planned candidate (not complete)")).toBeInTheDocument();
+    expect(
+      screen.getByText("Planned candidate (not complete)"),
+    ).toBeInTheDocument();
   });
 
   it("renders PqcLabView benchmark table and proof verdict", async () => {
@@ -127,7 +139,9 @@ describe("DeFy'27 Quantum Passport, PQC Lab, and Tx Verifier UI", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     render(<PqcLabView />);
-    await waitFor(() => expect(screen.getByText("Authentic: PASS")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText("Authentic: PASS")).toBeInTheDocument(),
+    );
     expect(screen.getByText("Tampered: REJECTED")).toBeInTheDocument();
     expect(screen.getByText("NIST FIPS 204")).toBeInTheDocument();
   });
@@ -167,7 +181,11 @@ describe("DeFy'27 Quantum Passport, PQC Lab, and Tx Verifier UI", () => {
     fireEvent.change(input, { target: { value: validHash } });
     fireEvent.click(screen.getByRole("button", { name: "Verify Tx Hash" }));
 
-    await waitFor(() => expect(screen.getByText(/Block #18421000/)).toBeInTheDocument());
-    expect(screen.getByText(/AssetRegistry · AssetRegistered/)).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByText(/Block #18421000/)).toBeInTheDocument(),
+    );
+    expect(
+      screen.getByText(/AssetRegistry · AssetRegistered/),
+    ).toBeInTheDocument();
   });
 });

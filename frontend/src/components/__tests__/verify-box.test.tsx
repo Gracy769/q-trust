@@ -23,10 +23,15 @@ describe("VerifyBox", () => {
     render(<VerifyBox />);
 
     expect(screen.getByText("Verify an attestation")).toBeInTheDocument();
-    expect(screen.getByText("Public, wallet-free, checked on-chain.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Public, wallet-free, checked on-chain."),
+    ).toBeInTheDocument();
     expect(screen.getByText("Live")).toBeInTheDocument();
     expect(screen.getByText(/Paste a full asset ID/)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Asset ID/)).toHaveAttribute("name", "assetId");
+    expect(screen.getByLabelText(/Asset ID/)).toHaveAttribute(
+      "name",
+      "assetId",
+    );
   });
 
   it("rejects an invalid asset ID with an accessible error", async () => {
@@ -39,7 +44,10 @@ describe("VerifyBox", () => {
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toMatch(/0x-prefixed 64-char hex/);
     expect(input).toHaveAttribute("aria-invalid", "true");
-    expect(input).toHaveAttribute("aria-describedby", "verify-error verify-help");
+    expect(input).toHaveAttribute(
+      "aria-describedby",
+      "verify-error verify-help",
+    );
   });
 
   it("navigates to the asset page for a valid ID and shows the pending state", async () => {
@@ -83,8 +91,12 @@ describe("VerifyBox", () => {
   it("prints the independent verification command", () => {
     render(<VerifyBox />);
 
-    const region = screen.getByRole("region", { name: "Independent verification command" });
+    const region = screen.getByRole("region", {
+      name: "Independent verification command",
+    });
     expect(region.textContent).toContain("qtrust verify");
-    expect(screen.getByRole("link", { name: /Learn about asset IDs/ })).toHaveAttribute("href", "/v");
+    expect(
+      screen.getByRole("link", { name: /Learn about asset IDs/ }),
+    ).toHaveAttribute("href", "/v");
   });
 });

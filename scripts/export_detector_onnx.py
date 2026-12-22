@@ -8,6 +8,7 @@ checkpoint and checks ONNX Runtime against PyTorch on fixed samples.
 Run:
     python scripts/export_detector_onnx.py
 """
+
 from __future__ import annotations
 
 import argparse
@@ -106,8 +107,12 @@ def export(checkpoint: Path, out_dir: Path, opset: int) -> dict:
         fp32_diffs.append(abs(pt - fp))
         int8_diffs.append(abs(pt - q8))
         rows.append(
-            {"sample": name, "torch": round(pt, 6), "onnx_fp32": round(fp, 6),
-             "onnx_int8": round(q8, 6)}
+            {
+                "sample": name,
+                "torch": round(pt, 6),
+                "onnx_fp32": round(fp, 6),
+                "onnx_int8": round(q8, 6),
+            }
         )
 
     max_fp32 = max(fp32_diffs)
@@ -131,10 +136,14 @@ def export(checkpoint: Path, out_dir: Path, opset: int) -> dict:
             "onnxruntime": onnxruntime.__version__,
         },
         "files": {
-            "fp32": {"path": str(fp32_path.relative_to(ROOT)),
-                     "bytes": fp32_path.stat().st_size},
-            "int8": {"path": str(int8_path.relative_to(ROOT)),
-                     "bytes": int8_path.stat().st_size},
+            "fp32": {
+                "path": str(fp32_path.relative_to(ROOT)),
+                "bytes": fp32_path.stat().st_size,
+            },
+            "int8": {
+                "path": str(int8_path.relative_to(ROOT)),
+                "bytes": int8_path.stat().st_size,
+            },
         },
         "samples": rows,
         "max_abs_diff": {"fp32_vs_torch": max_fp32, "int8_vs_torch": max_int8},
@@ -148,8 +157,9 @@ def export(checkpoint: Path, out_dir: Path, opset: int) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--checkpoint", type=Path, default=DEFAULT_CHECKPOINT)
-    ap.add_argument("--out-dir", type=Path, default=None,
-                    help="defaults to <checkpoint>/onnx")
+    ap.add_argument(
+        "--out-dir", type=Path, default=None, help="defaults to <checkpoint>/onnx"
+    )
     ap.add_argument("--opset", type=int, default=17)
     args = ap.parse_args()
 
@@ -159,12 +169,18 @@ def main() -> int:
         return 2
     out_dir = args.out_dir or checkpoint / "onnx"
     report = export(checkpoint, out_dir, args.opset)
-    print(f"ONNX export verified: max diff fp32={report['max_abs_diff']['fp32_vs_torch']:.2e}, "
-          f"int8={report['max_abs_diff']['int8_vs_torch']:.2e}")
-    print(f"fp32: {report['files']['fp32']['path']} "
-          f"({report['files']['fp32']['bytes'] / 1e6:.1f} MB)")
-    print(f"int8: {report['files']['int8']['path']} "
-          f"({report['files']['int8']['bytes'] / 1e6:.1f} MB)")
+    print(
+        f"ONNX export verified: max diff fp32={report['max_abs_diff']['fp32_vs_torch']:.2e}, "
+        f"int8={report['max_abs_diff']['int8_vs_torch']:.2e}"
+    )
+    print(
+        f"fp32: {report['files']['fp32']['path']} "
+        f"({report['files']['fp32']['bytes'] / 1e6:.1f} MB)"
+    )
+    print(
+        f"int8: {report['files']['int8']['path']} "
+        f"({report['files']['int8']['bytes'] / 1e6:.1f} MB)"
+    )
     return 0
 
 

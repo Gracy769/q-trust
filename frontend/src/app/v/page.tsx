@@ -40,12 +40,17 @@ const EXPLAINER = [
 ];
 
 interface Props {
-  searchParams: Promise<{ assetId?: string | string[]; tx?: string | string[] }>;
+  searchParams: Promise<{
+    assetId?: string | string[];
+    tx?: string | string[];
+  }>;
 }
 
 export default async function VerifyIndexPage({ searchParams }: Props) {
   const params = await searchParams;
-  const raw = Array.isArray(params.assetId) ? params.assetId[0] : params.assetId;
+  const raw = Array.isArray(params.assetId)
+    ? params.assetId[0]
+    : params.assetId;
   const txParam = Array.isArray(params.tx) ? params.tx[0] : params.tx;
   let resolved: string | null = null;
   if (raw) {
@@ -91,10 +96,15 @@ export default async function VerifyIndexPage({ searchParams }: Props) {
         </div>
 
         <section aria-labelledby="tx-verify-heading" className="mt-10">
-          <h2 id="tx-verify-heading" className="mb-3 text-lg font-semibold tracking-[-0.02em] text-foreground">
+          <h2
+            id="tx-verify-heading"
+            className="mb-3 text-lg font-semibold tracking-[-0.02em] text-foreground"
+          >
             Or inspect a Base Sepolia transaction hash directly
           </h2>
-          <TxVerifier initialHash={typeof txParam === "string" ? txParam : ""} />
+          <TxVerifier
+            initialHash={typeof txParam === "string" ? txParam : ""}
+          />
         </section>
 
         <dl className="mt-10 grid border-t border-border sm:grid-cols-3">
@@ -102,19 +112,29 @@ export default async function VerifyIndexPage({ searchParams }: Props) {
             <div
               key={item.label}
               className={`py-6 sm:px-6 first:sm:pl-0 last:sm:pr-0 ${
-                index > 0 ? "border-t border-border sm:border-l sm:border-t-0" : ""
+                index > 0
+                  ? "border-t border-border sm:border-l sm:border-t-0"
+                  : ""
               }`}
             >
               <dt className="font-mono text-label font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                 {item.label}
               </dt>
-              <dd className="mt-3 text-xs leading-6 text-muted-foreground">{item.body}</dd>
+              <dd className="mt-3 text-xs leading-6 text-muted-foreground">
+                {item.body}
+              </dd>
             </div>
           ))}
         </dl>
 
-        <section aria-labelledby="cli-heading" className="mt-12 border-t border-border pt-8">
-          <h2 id="cli-heading" className="text-lg font-semibold tracking-[-0.02em] text-foreground">
+        <section
+          aria-labelledby="cli-heading"
+          className="mt-12 border-t border-border pt-8"
+        >
+          <h2
+            id="cli-heading"
+            className="text-lg font-semibold tracking-[-0.02em] text-foreground"
+          >
             Prefer to verify outside the browser?
           </h2>
           <p className="mt-3 max-w-xl text-sm leading-7 text-muted-foreground">

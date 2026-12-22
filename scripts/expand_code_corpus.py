@@ -32,6 +32,7 @@ Usage:
     python scripts/expand_code_corpus.py            # fetch + build v2
     python scripts/expand_code_corpus.py --max-per-source 150
 """
+
 from __future__ import annotations
 
 import argparse
@@ -58,18 +59,44 @@ NEW_SOURCES = [
 ]
 
 LANG_BY_EXT = {
-    ".java": "java", ".cc": "cpp", ".cpp": "cpp", ".c": "c", ".h": "c",
-    ".hpp": "cpp", ".py": "python", ".pyx": "python",
+    ".java": "java",
+    ".cc": "cpp",
+    ".cpp": "cpp",
+    ".c": "c",
+    ".h": "c",
+    ".hpp": "cpp",
+    ".py": "python",
+    ".pyx": "python",
 }
 
 # Transparent keyword labeling (coarse, mirrors the corpus taxonomy).
 LABEL_RULES: list[tuple[str, re.Pattern]] = [
-    ("PQC", re.compile(r"\b(ML[- ]?KEM|ML[- ]?DSA|SLH[- ]?DSA|Kyber|Dilithium|SPHINCS|Falcon|HQC)\b", re.I)),
-    ("RSA/ECC", re.compile(r"\b(RSA|ECDSA|ECDH|Ed25519|X25519|secp256r1|P-256|elliptic)\b", re.I)),
+    (
+        "PQC",
+        re.compile(
+            r"\b(ML[- ]?KEM|ML[- ]?DSA|SLH[- ]?DSA|Kyber|Dilithium|SPHINCS|Falcon|HQC)\b",
+            re.I,
+        ),
+    ),
+    (
+        "RSA/ECC",
+        re.compile(
+            r"\b(RSA|ECDSA|ECDH|Ed25519|X25519|secp256r1|P-256|elliptic)\b", re.I
+        ),
+    ),
     ("CERT", re.compile(r"\bx509\b|certificate|X509_", re.I)),
-    ("HASH", re.compile(r"\b(SHA[- ]?(1|256|384|512)|SHA3|MD5|blake2|blake3|hmac)\b", re.I)),
+    (
+        "HASH",
+        re.compile(r"\b(SHA[- ]?(1|256|384|512)|SHA3|MD5|blake2|blake3|hmac)\b", re.I),
+    ),
     ("AES", re.compile(r"\b(AES|GCM|CBC|CTR|chacha20?|poly1305)\b", re.I)),
-    ("LIB", re.compile(r"\b(openssl|libsodium|boringssl|wolfssl|botan|libcrypto|EVP_|crypto_\w+)\b", re.I)),
+    (
+        "LIB",
+        re.compile(
+            r"\b(openssl|libsodium|boringssl|wolfssl|botan|libcrypto|EVP_|crypto_\w+)\b",
+            re.I,
+        ),
+    ),
 ]
 
 
@@ -95,10 +122,13 @@ def fetch_repo_zip(repo: str, branch: str) -> bytes:
 def records_from_zip(repo: str, blob: bytes, path_filters, max_files: int):
     recs = []
     with zipfile.ZipFile(io.BytesIO(blob)) as zf:
-        names = [n for n in zf.namelist()
-                 if not n.endswith("/")
-                 and "__MACOSX" not in n
-                 and "/test-fixtures/" not in n]
+        names = [
+            n
+            for n in zf.namelist()
+            if not n.endswith("/")
+            and "__MACOSX" not in n
+            and "/test-fixtures/" not in n
+        ]
         # deterministic order
         for name in sorted(names):
             if len(recs) >= max_files:
@@ -117,17 +147,27 @@ def records_from_zip(repo: str, blob: bytes, path_filters, max_files: int):
             if not code.strip() or len(code) > 400_000:
                 continue
             is_crypto, label = label_code(code)
-            recs.append({
-                "code": code, "language": lang, "label": label,
-                "is_crypto": is_crypto, "source": repo, "path": rel,
-            })
+            recs.append(
+                {
+                    "code": code,
+                    "language": lang,
+                    "label": label,
+                    "is_crypto": is_crypto,
+                    "source": repo,
+                    "path": rel,
+                }
+            )
     return recs
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--max-per-source", type=int, default=None,
-                    help="override the per-source file cap")
+    ap.add_argument(
+        "--max-per-source",
+        type=int,
+        default=None,
+        help="override the per-source file cap",
+    )
     args = ap.parse_args()
 
     if not CORPUS_V1.exists():
@@ -154,8 +194,10 @@ def main() -> int:
         n_pos = sum(1 for r in recs if r["is_crypto"])
         added.append((repo, len(recs), n_pos))
         corpus.extend(recs)
-        print(f"  + {repo:28s} {len(recs):4d} files ({n_pos:4d} crypto) "
-              f"{time.time()-t0:.1f}s")
+        print(
+            f"  + {repo:28s} {len(recs):4d} files ({n_pos:4d} crypto) "
+            f"{time.time()-t0:.1f}s"
+        )
 
     by_lang: dict[str, dict] = {}
     for r in corpus:
@@ -182,15 +224,19 @@ def main() -> int:
                 "added_files": sum(a[1] for a in added),
                 "added_crypto": sum(a[2] for a in added),
                 "labeling": "transparent keyword rules (see script docstring)",
-                "excluded": ("CryptoAPI-Bench + ApacheCryptoAPI-Bench kept "
-                             "evaluation-only to protect HEAD-TO-HEAD.md "
-                             "metric integrity"),
+                "excluded": (
+                    "CryptoAPI-Bench + ApacheCryptoAPI-Bench kept "
+                    "evaluation-only to protect HEAD-TO-HEAD.md "
+                    "metric integrity"
+                ),
             },
         },
     }
     CORPUS_V2.write_text(json.dumps(v2), encoding="utf-8")
-    print(f"\nv2: {len(corpus)} files, {v2['stats']['sources']} sources; "
-          f"wrote {CORPUS_V2}")
+    print(
+        f"\nv2: {len(corpus)} files, {v2['stats']['sources']} sources; "
+        f"wrote {CORPUS_V2}"
+    )
     return 0
 
 

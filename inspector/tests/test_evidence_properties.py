@@ -1,4 +1,5 @@
 """Property-based tests for the evidence ledger hash chain."""
+
 from __future__ import annotations
 
 import tempfile
@@ -18,16 +19,20 @@ scalars = st.one_of(
     ),
 )
 
-cboms = st.fixed_dictionaries({
-    "schema_version": st.just("qtrust.cbom.v1"),
-    "target": st.text(alphabet="abcdefghijklmnopqrstuvwxyz0123456789.-", min_size=1, max_size=15),
-    "assets": st.lists(
-        st.dictionaries(
-            st.text(alphabet="abcdefghij_", min_size=1, max_size=8), scalars, max_size=4
+cboms = st.fixed_dictionaries(
+    {
+        "schema_version": st.just("qtrust.cbom.v1"),
+        "target": st.text(
+            alphabet="abcdefghijklmnopqrstuvwxyz0123456789.-", min_size=1, max_size=15
         ),
-        max_size=4,
-    ),
-})
+        "assets": st.lists(
+            st.dictionaries(
+                st.text(alphabet="abcdefghij_", min_size=1, max_size=8), scalars, max_size=4
+            ),
+            max_size=4,
+        ),
+    }
+)
 
 cbom_lists = st.lists(cboms, min_size=1, max_size=20)
 
@@ -82,11 +87,7 @@ def test_removing_head_or_middle_entry_breaks_chain(data):
     ledger = _build(cbom_list)
     removed = data.draw(st.integers(min_value=0, max_value=len(cbom_list) - 2))
 
-    survivors = [
-        entry.model_dump()
-        for i, entry in enumerate(ledger.entries)
-        if i != removed
-    ]
+    survivors = [entry.model_dump() for i, entry in enumerate(ledger.entries) if i != removed]
     truncated = EvidenceLedger.from_dict({"batch_id": ledger.batch_id, "entries": survivors})
 
     assert truncated.verify_chain() is False

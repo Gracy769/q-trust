@@ -27,6 +27,7 @@ Usage:
     python scripts/retrain_rl_real_cbom.py                        # 4000 episodes -> planner/rl_agent_real.pt
     python scripts/retrain_rl_real_cbom.py 190 /tmp/rl.pt 42      # ~10-min CI-sized run
 """
+
 from __future__ import annotations
 
 import importlib.util
@@ -62,8 +63,10 @@ def build_real_pack_factory(n_packs: int = 100, pack_seed: int = 99):
     assets = [trm.normalize_asset(trm.enrich_asset_criticality(f)) for f in findings]
     assets = [a for a in assets if a["algorithm"] != "Unknown" or a["key_size"]]
     packs = trm.pack_graph_cboms(assets, n_packs=n_packs, seed=pack_seed)
-    print(f"Built {len(packs)} packed real-CBOM environments "
-          f"(size {min(len(p['assets']) for p in packs)}-{max(len(p['assets']) for p in packs)})")
+    print(
+        f"Built {len(packs)} packed real-CBOM environments "
+        f"(size {min(len(p['assets']) for p in packs)}-{max(len(p['assets']) for p in packs)})"
+    )
 
     from qtrust_planner.rl_agent import MigrationEnvironment  # noqa: PLC0415
 

@@ -19,6 +19,7 @@ Run after both trainings finish:
     python scripts/compare_stable_models.py \
         --baseline v3-stable --candidate v4-stable
 """
+
 from __future__ import annotations
 
 import argparse
@@ -50,7 +51,9 @@ def _per_language_delta(candidate: dict, baseline: dict) -> dict:
         out[lang] = {
             "baseline_f1": b_f1,
             "candidate_f1": c_f1,
-            "delta_f1": _delta(c_f1, b_f1) if c_f1 is not None and b_f1 is not None else None,
+            "delta_f1": _delta(c_f1, b_f1)
+            if c_f1 is not None and b_f1 is not None
+            else None,
             "baseline_n": b.get("n"),
             "candidate_n": c.get("n"),
         }
@@ -63,7 +66,11 @@ def _f1_from_confusion(row: dict) -> float | None:
         return None
     precision = tp / (tp + fp) if tp + fp else 0.0
     recall = tp / (tp + fn) if tp + fn else 0.0
-    return round(2 * precision * recall / (precision + recall), 4) if precision + recall else 0.0
+    return (
+        round(2 * precision * recall / (precision + recall), 4)
+        if precision + recall
+        else 0.0
+    )
 
 
 def _per_language_f1(per_language: dict) -> dict:
@@ -79,8 +86,12 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--baseline", default="v3-stable")
     ap.add_argument("--candidate", default="v4-stable")
-    ap.add_argument("--minimum-f1-gain", type=float, default=0.002,
-                    help="minimum held-out ML F1 gain to recommend promotion")
+    ap.add_argument(
+        "--minimum-f1-gain",
+        type=float,
+        default=0.002,
+        help="minimum held-out ML F1 gain to recommend promotion",
+    )
     args = ap.parse_args()
 
     base = _load_report(args.baseline)
@@ -96,8 +107,10 @@ def main() -> None:
     c_lang = _per_language_f1(c_ml.get("per_language", {}))
     language_delta = _per_language_delta(c_lang, b_lang)
     regressions = sorted(
-        lang for lang, row in language_delta.items()
-        if row["delta_f1"] is not None and row["delta_f1"] <= -0.02
+        lang
+        for lang, row in language_delta.items()
+        if row["delta_f1"] is not None
+        and row["delta_f1"] <= -0.02
         and (row["candidate_n"] or 0) >= 10
     )
 
@@ -106,7 +119,8 @@ def main() -> None:
     gain = _delta(c_ml["f1"], b_ml["f1"])
     ensemble_gain = (
         _delta(c_ensemble["f1"], b_ensemble["f1"])
-        if b_ensemble and c_ensemble else None
+        if b_ensemble and c_ensemble
+        else None
     )
 
     near_dup_path = REPO_ROOT / "paper" / "analysis" / "near_dup_v4_stable.json"
@@ -134,8 +148,8 @@ def main() -> None:
     promote = not reasons
     recommendation = (
         "promote candidate checkpoint for the research detector"
-        if promote else
-        "retain baseline checkpoint; candidate is an experimental lineage"
+        if promote
+        else "retain baseline checkpoint; candidate is an experimental lineage"
     )
 
     comparison = {
@@ -240,10 +254,19 @@ def _to_markdown(c: dict) -> str:
         f"**Decision:** {c['promotion']['decision']}",
     ]
     if c["promotion"]["blocked_by"]:
-        lines += ["", "Blocked by:", *[f"- {reason}" for reason in c["promotion"]["blocked_by"]]]
+        lines += [
+            "",
+            "Blocked by:",
+            *[f"- {reason}" for reason in c["promotion"]["blocked_by"]],
+        ]
     if c["per_language"]:
-        lines += ["", "## Per-language F1", "", "| Language | Baseline | Candidate | Δ | n (candidate) |",
-                  "|---|---:|---:|---:|---:|"]
+        lines += [
+            "",
+            "## Per-language F1",
+            "",
+            "| Language | Baseline | Candidate | Δ | n (candidate) |",
+            "|---|---:|---:|---:|---:|",
+        ]
         for lang, row in c["per_language"].items():
             lines.append(
                 f"| {lang} | {row['baseline_f1']} | {row['candidate_f1']} | "
@@ -253,7 +276,9 @@ def _to_markdown(c: dict) -> str:
     if c.get("near_duplicate_audit"):
         nd = c["near_duplicate_audit"]
         lines += [
-            "", "## Near-duplicate audit (v4 eval vs fit)", "",
+            "",
+            "## Near-duplicate audit (v4 eval vs fit)",
+            "",
             f"- eval files: {nd['n_eval']}",
             f"- median max-Jaccard: {nd['median']}",
             f"- p90 / p99 / max: {nd['p90']} / {nd['p99']} / {nd['max']}",

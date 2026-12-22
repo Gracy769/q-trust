@@ -126,7 +126,9 @@ def _safe_rows(rows: Sequence[dict[str, Any]], *, include_hosts: bool) -> list[d
         item = {name: row.get(name) for name in PROMPT_FIELDS if name in row}
         host = str(row.get("asset") or "")
         # Only keep a host if it looks like a hostname and not like a file path.
-        item["label"] = host if host and _HOSTNAME.match(host) else str(row.get("asset_type", "asset"))
+        item["label"] = (
+            host if host and _HOSTNAME.match(host) else str(row.get("asset_type", "asset"))
+        )
         cleaned.append(item)
     return cleaned
 
@@ -150,9 +152,8 @@ def build_prompt(
         "findings": selected,
         "total_findings": len(rows),
     }
-    user = (
-        "Write the migration brief for these findings, highest priority first.\n\n"
-        + json.dumps(payload, indent=2, sort_keys=True)
+    user = "Write the migration brief for these findings, highest priority first.\n\n" + json.dumps(
+        payload, indent=2, sort_keys=True
     )
     return _SYSTEM_PROMPT, user
 
@@ -297,8 +298,9 @@ def deterministic_explanation(
 # --------------------------------------------------------------------------
 
 
-def _post_chat(base_url: str, api_key: str, model: str, system: str, user: str,
-               timeout: float) -> str:
+def _post_chat(
+    base_url: str, api_key: str, model: str, system: str, user: str, timeout: float
+) -> str:
     body = json.dumps(
         {
             "model": model,
@@ -369,8 +371,14 @@ def explain(
     system, user = build_prompt(rows, project, include_hosts=include_hosts)
     try:
         text = _post_chat(base_url, api_key, chosen_model, system, user, timeout)
-    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, ValueError,
-            KeyError, json.JSONDecodeError) as exc:
+    except (
+        urllib.error.URLError,
+        urllib.error.HTTPError,
+        TimeoutError,
+        ValueError,
+        KeyError,
+        json.JSONDecodeError,
+    ) as exc:
         deterministic.degraded_reason = f"LLM call failed: {type(exc).__name__}: {exc}"
         return deterministic
 

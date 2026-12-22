@@ -15,9 +15,19 @@ FFPROBE = Path(
 
 def duration(path: Path) -> float:
     out = subprocess.run(
-        [str(FFPROBE), "-v", "error", "-show_entries", "format=duration",
-         "-of", "default=noprint_wrappers=1:nokey=1", str(path)],
-        capture_output=True, text=True, check=True,
+        [
+            str(FFPROBE),
+            "-v",
+            "error",
+            "-show_entries",
+            "format=duration",
+            "-of",
+            "default=noprint_wrappers=1:nokey=1",
+            str(path),
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
     )
     return float(out.stdout.strip())
 
@@ -31,7 +41,10 @@ async def main() -> None:
     for line in spec["lines"]:
         target = out_dir / f"{line['id']}.mp3"
         communicate = edge_tts.Communicate(
-            line["text"], spec["voice"], rate=line.get("rate", spec["rate"]), pitch=spec["pitch"]
+            line["text"],
+            spec["voice"],
+            rate=line.get("rate", spec["rate"]),
+            pitch=spec["pitch"],
         )
         words = []
         with open(target, "wb") as audio:
@@ -40,19 +53,23 @@ async def main() -> None:
                     audio.write(chunk["data"])
                 elif chunk["type"] == "WordBoundary":
                     start = chunk["offset"] / 10_000_000
-                    words.append({
-                        "text": chunk["text"],
-                        "start": round(start, 3),
-                        "end": round(start + chunk["duration"] / 10_000_000, 3),
-                    })
+                    words.append(
+                        {
+                            "text": chunk["text"],
+                            "start": round(start, 3),
+                            "end": round(start + chunk["duration"] / 10_000_000, 3),
+                        }
+                    )
         d = duration(target)
         total += d
-        report.append({
-            "id": line["id"],
-            "scene": line["scene"],
-            "duration": round(d, 3),
-            "words": words,
-        })
+        report.append(
+            {
+                "id": line["id"],
+                "scene": line["scene"],
+                "duration": round(d, 3),
+                "words": words,
+            }
+        )
         print(f"{line['id']}  {line['scene']:<9} {d:6.2f}s  {len(words):2d} words")
     (out_dir / "timings.json").write_text(
         json.dumps({"lines": report, "total": round(total, 3)}, indent=2),
@@ -64,4 +81,3 @@ async def main() -> None:
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 asyncio.run(main())
-

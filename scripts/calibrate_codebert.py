@@ -16,6 +16,7 @@ Usage:
     python scripts/calibrate_codebert.py
     python scripts/calibrate_codebert.py --predictions <jsonl> --out <json>
 """
+
 from __future__ import annotations
 
 import argparse
@@ -43,8 +44,11 @@ def main() -> None:
     p.add_argument("--out", type=Path, default=DEFAULT_OUT)
     args = p.parse_args()
 
-    rows = [json.loads(line) for line in
-            args.predictions.read_text().splitlines() if line.strip()]
+    rows = [
+        json.loads(line)
+        for line in args.predictions.read_text().splitlines()
+        if line.strip()
+    ]
     probs = [float(r["prob_crypto"]) for r in rows]
     labels = [int(r["label"]) for r in rows]
     print(f"Loaded {len(probs)} held-out predictions from {args.predictions}")
@@ -57,22 +61,28 @@ def main() -> None:
     }
     winner = min(cf_by_method, key=lambda m: cf_by_method[m]["ece_10bin_after"])
     cf = cf_by_method[winner]
-    print(f"Cross-fitted ECE — temperature: "
-          f"{cf_by_method['temperature']['ece_10bin_after']:.4f} | "
-          f"platt: {cf_by_method['platt']['ece_10bin_after']:.4f} "
-          f"-> shipping '{winner}'")
+    print(
+        f"Cross-fitted ECE — temperature: "
+        f"{cf_by_method['temperature']['ece_10bin_after']:.4f} | "
+        f"platt: {cf_by_method['platt']['ece_10bin_after']:.4f} "
+        f"-> shipping '{winner}'"
+    )
 
     if winner == "temperature":
-        pooled = statistics.median(
-            [p["temperature"] for p in cf["params_per_fold"]])
-        scaler = TemperatureScaler(temperature=round(pooled, 6), fitted=True,
-                                   n_calibration=len(probs))
+        pooled = statistics.median([p["temperature"] for p in cf["params_per_fold"]])
+        scaler = TemperatureScaler(
+            temperature=round(pooled, 6), fitted=True, n_calibration=len(probs)
+        )
         shipped = {"temperature": round(pooled, 6)}
     else:
         a_pool = statistics.median([p["a"] for p in cf["params_per_fold"]])
         b_pool = statistics.median([p["b"] for p in cf["params_per_fold"]])
-        scaler = PlattScaler(a=round(a_pool, 6), b=round(b_pool, 6),
-                             fitted=True, n_calibration=len(probs))
+        scaler = PlattScaler(
+            a=round(a_pool, 6),
+            b=round(b_pool, 6),
+            fitted=True,
+            n_calibration=len(probs),
+        )
         shipped = {"a": round(a_pool, 6), "b": round(b_pool, 6)}
     scaler.save(args.out)
 
@@ -81,8 +91,8 @@ def main() -> None:
         "n": cf["n"],
         "model_selection": {
             "cross_fitted_ece_after": {
-                m: round(cf_by_method[m]["ece_10bin_after"], 6)
-                for m in cf_by_method},
+                m: round(cf_by_method[m]["ece_10bin_after"], 6) for m in cf_by_method
+            },
             "selected": winner,
         },
         "cross_fitted": {
@@ -94,22 +104,25 @@ def main() -> None:
         },
         "shipped_params": shipped,
         "ece_reduction_pct": round(
-            100.0 * (1 - cf["ece_10bin_after"] / cf["ece_10bin_before"]), 2),
+            100.0 * (1 - cf["ece_10bin_after"] / cf["ece_10bin_before"]), 2
+        ),
         "note": (
             "Calibration is monotone: ranking, ROC-AUC, and "
             "precision/recall/F1 at any fixed threshold ranking are "
             "unchanged. Threshold choice may be revisited on calibrated "
-            "values; defaults kept."),
+            "values; defaults kept."
+        ),
     }
     artifact = json.loads(args.out.read_text())
     artifact["evaluation"] = report
     args.out.write_text(json.dumps(artifact, indent=2))
 
-    print(f"ECE 10-bin: {cf['ece_10bin_before']:.4f} -> "
-          f"{cf['ece_10bin_after']:.4f} "
-          f"(-{report['ece_reduction_pct']:.1f}%)")
-    print(f"Brier:      {cf['brier_before']:.4f} -> "
-          f"{cf['brier_after']:.4f}")
+    print(
+        f"ECE 10-bin: {cf['ece_10bin_before']:.4f} -> "
+        f"{cf['ece_10bin_after']:.4f} "
+        f"(-{report['ece_reduction_pct']:.1f}%)"
+    )
+    print(f"Brier:      {cf['brier_before']:.4f} -> " f"{cf['brier_after']:.4f}")
     print(f"Shipped params: {shipped}")
     print(f"Wrote {args.out}")
 

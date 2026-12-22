@@ -31,29 +31,29 @@ TLS_GROUP_CODEPOINTS: dict[int, str] = {
     0x0103: "ffdhe6144",
     0x0104: "ffdhe8192",
     # --- ECDHE groups (RFC 8422 / RFC 8734) ---
-    0x0017: "secp256r1",   # NIST P-256 (23)
-    0x0018: "secp384r1",   # NIST P-384 (24)
-    0x0019: "secp521r1",   # NIST P-521 (25)
-    0x001A: "brainpoolP256r1",   # 26
-    0x001B: "brainpoolP384r1",   # 27
-    0x001C: "brainpoolP512r1",   # 28
-    0x001D: "x25519",            # 29
-    0x001E: "x448",              # 30
+    0x0017: "secp256r1",  # NIST P-256 (23)
+    0x0018: "secp384r1",  # NIST P-384 (24)
+    0x0019: "secp521r1",  # NIST P-521 (25)
+    0x001A: "brainpoolP256r1",  # 26
+    0x001B: "brainpoolP384r1",  # 27
+    0x001C: "brainpoolP512r1",  # 28
+    0x001D: "x25519",  # 29
+    0x001E: "x448",  # 30
     0x001F: "brainpoolP256r1tls13",  # 31
     0x0020: "brainpoolP384r1tls13",  # 32
     0x0021: "brainpoolP512r1tls13",  # 33
-    0x0016: "secp256k1",         # 22
+    0x0016: "secp256k1",  # 22
     # --- Pure PQC KEM groups (FIPS 203; draft-connolly-tls-mlkem-key-agreement) ---
-    0x0200: "MLKEM512",          # 512
-    0x0201: "MLKEM768",          # 513
-    0x0202: "MLKEM1024",         # 514
+    0x0200: "MLKEM512",  # 512
+    0x0201: "MLKEM768",  # 513
+    0x0202: "MLKEM1024",  # 514
     # --- PQ/T hybrid groups (RFC 10024 and active drafts) ---
-    0x11E9: "SecP256r1MLKEM512",     # 4585
-    0x11EA: "MLKEM512X25519",        # 4586
-    0x11EB: "SecP256r1MLKEM768",     # 4587 (RFC 10024)
-    0x11EC: "X25519MLKEM768",        # 4588 (RFC 10024)
-    0x11ED: "SecP384r1MLKEM1024",    # 4589 (RFC 10024)
-    0x11EE: "curveSM2MLKEM768",      # 4590
+    0x11E9: "SecP256r1MLKEM512",  # 4585
+    0x11EA: "MLKEM512X25519",  # 4586
+    0x11EB: "SecP256r1MLKEM768",  # 4587 (RFC 10024)
+    0x11EC: "X25519MLKEM768",  # 4588 (RFC 10024)
+    0x11ED: "SecP384r1MLKEM1024",  # 4589 (RFC 10024)
+    0x11EE: "curveSM2MLKEM768",  # 4590
     # --- Obsolete pre-standards hybrid groups (still seen on the wire) ---
     # IANA: 25497 (0x6399) X25519Kyber768Draft00, obsoleted by RFC 10024.
     # IANA: 25498 (0x639A) SecP256r1Kyber768Draft00, obsoleted by RFC 10024.

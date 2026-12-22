@@ -14,6 +14,7 @@ E = Exposure (time window of capture)
 Also ingests Zeek ssl.log (TSV and JSON variants) and Suricata EVE JSON (tls events),
 normalizing them into the same flow-record shape.
 """
+
 from __future__ import annotations
 
 import json
@@ -42,11 +43,11 @@ class FlowProtocol(str, Enum):
 
 
 class QuantumVulnerability(str, Enum):
-    BROKEN = "BROKEN"          # RSA, ECDSA, ECDH, DH, DSA - broken by Shor's
-    WEAKENED = "WEAKENED"      # AES-128, 3DES, SHA-1, MD5 - weakened by Grover's
-    SAFE = "SAFE"              # AES-256, SHA-256/384/512, ChaCha20
-    PQC_READY = "PQC_READY"    # ML-KEM, ML-DSA, SLH-DSA, HQC
-    HYBRID = "HYBRID"          # X25519+ML-KEM, etc.
+    BROKEN = "BROKEN"  # RSA, ECDSA, ECDH, DH, DSA - broken by Shor's
+    WEAKENED = "WEAKENED"  # AES-128, 3DES, SHA-1, MD5 - weakened by Grover's
+    SAFE = "SAFE"  # AES-256, SHA-256/384/512, ChaCha20
+    PQC_READY = "PQC_READY"  # ML-KEM, ML-DSA, SLH-DSA, HQC
+    HYBRID = "HYBRID"  # X25519+ML-KEM, etc.
 
 
 MAX_PACKETS_DEFAULT = 200_000
@@ -89,12 +90,12 @@ GROUP_NAMES: dict[int, str] = {
     0x0102: "ffdhe4096",
     0x0103: "ffdhe6144",
     0x0104: "ffdhe8192",
-    0x11E9: "SecP256r1MLKEM512",   # 4585 (draft-rosomakho-tls-ecdhe-mlkem512)
-    0x11EA: "MLKEM512X25519",      # 4586 (draft-rosomakho-tls-ecdhe-mlkem512)
-    0x11EB: "SecP256r1MLKEM768",   # 4587 RFC 10024
-    0x11EC: "X25519MLKEM768",      # 4588 RFC 10024
+    0x11E9: "SecP256r1MLKEM512",  # 4585 (draft-rosomakho-tls-ecdhe-mlkem512)
+    0x11EA: "MLKEM512X25519",  # 4586 (draft-rosomakho-tls-ecdhe-mlkem512)
+    0x11EB: "SecP256r1MLKEM768",  # 4587 RFC 10024
+    0x11EC: "X25519MLKEM768",  # 4588 RFC 10024
     0x11ED: "SecP384r1MLKEM1024",  # 4589 RFC 10024
-    0x11EE: "curveSM2MLKEM768",    # 4590 (draft-yang-tls-hybrid-sm2-mlkem)
+    0x11EE: "curveSM2MLKEM768",  # 4590 (draft-yang-tls-hybrid-sm2-mlkem)
     0x11E5: "X25519Kyber768 (legacy draft name)",
     0x11E4: "SecP256r1MLKEM768 (legacy draft name)",
     # IANA-verified obsolete pre-standards hybrids: 25497/25498. The old table
@@ -110,28 +111,100 @@ SIGALG_NAMES: dict[int, str] = dict(TLS_SIGALG_CODEPOINTS)
 _CIPHER_SUITE_TABLE: dict[int, dict[str, Any]] = {
     0x1301: {"name": "TLS_AES_128_GCM_SHA256", "kex": "TLS1.3-(EC)DHE", "enc": "AES-128-GCM"},
     0x1302: {"name": "TLS_AES_256_GCM_SHA384", "kex": "TLS1.3-(EC)DHE", "enc": "AES-256-GCM"},
-    0x1303: {"name": "TLS_CHACHA20_POLY1305_SHA256", "kex": "TLS1.3-(EC)DHE", "enc": "ChaCha20-Poly1305"},
+    0x1303: {
+        "name": "TLS_CHACHA20_POLY1305_SHA256",
+        "kex": "TLS1.3-(EC)DHE",
+        "enc": "ChaCha20-Poly1305",
+    },
     0x1304: {"name": "TLS_AES_128_CCM_SHA256", "kex": "TLS1.3-(EC)DHE", "enc": "AES-128-CCM"},
     0x1305: {"name": "TLS_AES_128_CCM_8_SHA256", "kex": "TLS1.3-(EC)DHE", "enc": "AES-128-CCM-8"},
-    0xC030: {"name": "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384", "kex": "ECDHE-RSA", "enc": "AES-256-GCM"},
-    0xC02F: {"name": "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256", "kex": "ECDHE-RSA", "enc": "AES-128-GCM"},
-    0xC02E: {"name": "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256", "kex": "ECDHE-ECDSA", "enc": "AES-128-GCM"},
-    0xC02C: {"name": "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384", "kex": "ECDHE-ECDSA", "enc": "AES-256-GCM"},
-    0xC02B: {"name": "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256", "kex": "ECDHE-ECDSA", "enc": "AES-128-GCM"},
-    0xC02D: {"name": "TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256", "kex": "ECDHE-ECDSA", "enc": "ChaCha20-Poly1305"},
-    0xCCA9: {"name": "TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256", "kex": "ECDHE-ECDSA", "enc": "ChaCha20-Poly1305"},
-    0xCCA8: {"name": "TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256", "kex": "ECDHE-RSA", "enc": "ChaCha20-Poly1305"},
-    0xC028: {"name": "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384", "kex": "ECDHE-RSA", "enc": "AES-256-CBC"},
-    0xC027: {"name": "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256", "kex": "ECDHE-RSA", "enc": "AES-128-CBC"},
-    0xC024: {"name": "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384", "kex": "ECDHE-ECDSA", "enc": "AES-256-CBC"},
-    0xC023: {"name": "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256", "kex": "ECDHE-ECDSA", "enc": "AES-128-CBC"},
-    0xC014: {"name": "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA", "kex": "ECDHE-RSA", "enc": "AES-256-CBC"},
-    0xC013: {"name": "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA", "kex": "ECDHE-RSA", "enc": "AES-128-CBC"},
-    0xC00A: {"name": "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA", "kex": "ECDHE-ECDSA", "enc": "AES-256-CBC"},
-    0xC009: {"name": "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA", "kex": "ECDHE-ECDSA", "enc": "AES-128-CBC"},
+    0xC030: {
+        "name": "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+        "kex": "ECDHE-RSA",
+        "enc": "AES-256-GCM",
+    },
+    0xC02F: {
+        "name": "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+        "kex": "ECDHE-RSA",
+        "enc": "AES-128-GCM",
+    },
+    0xC02E: {
+        "name": "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+        "kex": "ECDHE-ECDSA",
+        "enc": "AES-128-GCM",
+    },
+    0xC02C: {
+        "name": "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+        "kex": "ECDHE-ECDSA",
+        "enc": "AES-256-GCM",
+    },
+    0xC02B: {
+        "name": "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+        "kex": "ECDHE-ECDSA",
+        "enc": "AES-128-GCM",
+    },
+    0xC02D: {
+        "name": "TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256",
+        "kex": "ECDHE-ECDSA",
+        "enc": "ChaCha20-Poly1305",
+    },
+    0xCCA9: {
+        "name": "TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256",
+        "kex": "ECDHE-ECDSA",
+        "enc": "ChaCha20-Poly1305",
+    },
+    0xCCA8: {
+        "name": "TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256",
+        "kex": "ECDHE-RSA",
+        "enc": "ChaCha20-Poly1305",
+    },
+    0xC028: {
+        "name": "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384",
+        "kex": "ECDHE-RSA",
+        "enc": "AES-256-CBC",
+    },
+    0xC027: {
+        "name": "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+        "kex": "ECDHE-RSA",
+        "enc": "AES-128-CBC",
+    },
+    0xC024: {
+        "name": "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+        "kex": "ECDHE-ECDSA",
+        "enc": "AES-256-CBC",
+    },
+    0xC023: {
+        "name": "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+        "kex": "ECDHE-ECDSA",
+        "enc": "AES-128-CBC",
+    },
+    0xC014: {
+        "name": "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
+        "kex": "ECDHE-RSA",
+        "enc": "AES-256-CBC",
+    },
+    0xC013: {
+        "name": "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+        "kex": "ECDHE-RSA",
+        "enc": "AES-128-CBC",
+    },
+    0xC00A: {
+        "name": "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+        "kex": "ECDHE-ECDSA",
+        "enc": "AES-256-CBC",
+    },
+    0xC009: {
+        "name": "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+        "kex": "ECDHE-ECDSA",
+        "enc": "AES-128-CBC",
+    },
     0x009F: {"name": "TLS_DHE_RSA_WITH_AES_256_GCM_SHA384", "kex": "DHE-RSA", "enc": "AES-256-GCM"},
     0x009E: {"name": "TLS_DHE_RSA_WITH_AES_128_GCM_SHA256", "kex": "DHE-RSA", "enc": "AES-128-GCM"},
-    0x00AA: {"name": "TLS_DHE_RSA_WITH_CHACHA20_POLY1305_SHA256", "kex": "DHE-RSA", "enc": "ChaCha20-Poly1305"},
+    0x00AA: {
+        "name": "TLS_DHE_RSA_WITH_CHACHA20_POLY1305_SHA256",
+        "kex": "DHE-RSA",
+        "enc": "ChaCha20-Poly1305",
+    },
     0x006B: {"name": "TLS_DHE_RSA_WITH_AES_256_CBC_SHA256", "kex": "DHE-RSA", "enc": "AES-256-CBC"},
     0x0067: {"name": "TLS_DHE_RSA_WITH_AES_128_CBC_SHA256", "kex": "DHE-RSA", "enc": "AES-128-CBC"},
     0x0039: {"name": "TLS_DHE_RSA_WITH_AES_256_CBC_SHA", "kex": "DHE-RSA", "enc": "AES-256-CBC"},
@@ -227,6 +300,7 @@ PORT_SENSITIVITY: dict[int, float] = {
 @dataclass
 class TLSFlow:
     """A parsed TLS flow from capture or log data."""
+
     src_ip: str
     dst_ip: str
     src_port: int
@@ -303,15 +377,15 @@ def _iter_tls_records(data: bytes) -> Iterator[tuple[int, int, bytes]]:
     n = len(data)
     while pos + 5 <= n:
         ctype = data[pos]
-        version = int.from_bytes(data[pos + 1:pos + 3], "big")
-        rlen = int.from_bytes(data[pos + 3:pos + 5], "big")
+        version = int.from_bytes(data[pos + 1 : pos + 3], "big")
+        rlen = int.from_bytes(data[pos + 3 : pos + 5], "big")
         if ctype not in (20, 21, 22, 23):
             return
         if not (0x0300 <= version <= 0x0304):
             return
         if rlen > MAX_STREAM_BYTES * 4:
             return
-        body = data[pos + 5:pos + 5 + rlen]
+        body = data[pos + 5 : pos + 5 + rlen]
         if len(body) < rlen:
             return
         yield ctype, version, body
@@ -323,10 +397,10 @@ def _walk_handshake_messages(handshake_stream: bytes) -> Iterator[tuple[int, byt
     n = len(handshake_stream)
     while pos + 4 <= n:
         htype = handshake_stream[pos]
-        hlen = int.from_bytes(handshake_stream[pos + 1:pos + 4], "big")
+        hlen = int.from_bytes(handshake_stream[pos + 1 : pos + 4], "big")
         if hlen > MAX_STREAM_BYTES * 4:
             return
-        msg = handshake_stream[pos + 4:pos + 4 + hlen]
+        msg = handshake_stream[pos + 4 : pos + 4 + hlen]
         if len(msg) < hlen:
             return
         yield htype, msg
@@ -336,7 +410,7 @@ def _walk_handshake_messages(handshake_stream: bytes) -> Iterator[tuple[int, byt
 def _read_u16(buf: bytes, pos: int) -> tuple[int, int]:
     if pos + 2 > len(buf):
         return -1, pos
-    return int.from_bytes(buf[pos:pos + 2], "big"), pos + 2
+    return int.from_bytes(buf[pos : pos + 2], "big"), pos + 2
 
 
 def _parse_client_hello(msg: bytes) -> dict[str, Any] | None:
@@ -359,7 +433,7 @@ def _parse_client_hello(msg: bytes) -> dict[str, Any] | None:
         if cs_len < 0 or pos + cs_len > len(msg):
             return None
         for i in range(pos, pos + cs_len - 1, 2):
-            out["cipher_suites"].append(int.from_bytes(msg[i:i + 2], "big"))
+            out["cipher_suites"].append(int.from_bytes(msg[i : i + 2], "big"))
         pos += cs_len
         comp_len = msg[pos]
         pos += 1 + comp_len
@@ -374,35 +448,35 @@ def _parse_client_hello(msg: bytes) -> dict[str, Any] | None:
             elen, pos = _read_u16(msg, pos)
             if elen < 0 or pos + elen > len(msg):
                 return out
-            edata = msg[pos:pos + elen]
+            edata = msg[pos : pos + elen]
             pos += elen
             if etype == 0x0000 and len(edata) >= 5:
                 sni_type = edata[2]
                 name_len = int.from_bytes(edata[3:5], "big")
                 if sni_type == 0 and 5 + name_len <= len(edata):
-                    out["sni"] = edata[5:5 + name_len].decode("ascii", errors="replace")
+                    out["sni"] = edata[5 : 5 + name_len].decode("ascii", errors="replace")
             elif etype == 0x000A and len(edata) >= 2:
                 glen = int.from_bytes(edata[0:2], "big")
                 for i in range(2, min(2 + glen, len(edata)) - 1, 2):
-                    g = int.from_bytes(edata[i:i + 2], "big")
+                    g = int.from_bytes(edata[i : i + 2], "big")
                     if not _is_grease(g):
                         out["groups"].append(g)
             elif etype == 0x000D and len(edata) >= 2:
                 slen = int.from_bytes(edata[0:2], "big")
                 for i in range(2, min(2 + slen, len(edata)) - 1, 2):
-                    out["sigalgs"].append(int.from_bytes(edata[i:i + 2], "big"))
+                    out["sigalgs"].append(int.from_bytes(edata[i : i + 2], "big"))
             elif etype == 0x0017:
                 out["max_fragment"] = int.from_bytes(edata[0:2], "big") if len(edata) >= 2 else 0
             elif etype == 0x002B and len(edata) >= 1:
                 vlen = edata[0]
                 for i in range(1, min(1 + vlen, len(edata)) - 1, 2):
-                    out["supported_versions"].append(int.from_bytes(edata[i:i + 2], "big"))
+                    out["supported_versions"].append(int.from_bytes(edata[i : i + 2], "big"))
             elif etype == 0x0033 and len(edata) >= 2:
                 klen = int.from_bytes(edata[0:2], "big")
                 kp = 2
                 while kp + 4 <= min(2 + klen, len(edata)):
-                    g = int.from_bytes(edata[kp:kp + 2], "big")
-                    kx_len = int.from_bytes(edata[kp + 2:kp + 4], "big")
+                    g = int.from_bytes(edata[kp : kp + 2], "big")
+                    kx_len = int.from_bytes(edata[kp + 2 : kp + 4], "big")
                     if not _is_grease(g):
                         out["key_share_groups"].append(g)
                     kp += 4 + kx_len
@@ -426,7 +500,7 @@ def _parse_server_hello(msg: bytes) -> dict[str, Any] | None:
         pos += 1 + sid_len
         if pos + 3 > len(msg):
             return None
-        out["cipher_suite"] = int.from_bytes(msg[pos:pos + 2], "big")
+        out["cipher_suite"] = int.from_bytes(msg[pos : pos + 2], "big")
         pos += 2 + 1
         if pos + 2 > len(msg):
             return out
@@ -439,7 +513,7 @@ def _parse_server_hello(msg: bytes) -> dict[str, Any] | None:
             elen, pos = _read_u16(msg, pos)
             if elen < 0 or pos + elen > len(msg):
                 return out
-            edata = msg[pos:pos + elen]
+            edata = msg[pos : pos + elen]
             pos += elen
             if etype == 0x002B and len(edata) >= 2:
                 out["selected_version"] = int.from_bytes(edata[0:2], "big")
@@ -475,7 +549,7 @@ class _DirStream:
         if seq + len(payload) <= self.next_seq:
             return
         if seq < self.next_seq:
-            payload = payload[self.next_seq - seq:]
+            payload = payload[self.next_seq - seq :]
             seq = self.next_seq
         if seq == self.next_seq:
             self._append(payload)
@@ -564,7 +638,11 @@ class _CaptureParser:
         if not data:
             return
         candidates = [0]
-        if not (data[0] == 0x16 and len(data) >= 5 and 0x0300 <= int.from_bytes(data[1:3], "big") <= 0x0304):
+        if not (
+            data[0] == 0x16
+            and len(data) >= 5
+            and 0x0300 <= int.from_bytes(data[1:3], "big") <= 0x0304
+        ):
             candidates = [
                 m.start() for m in re.finditer(rb"\x16\x03[\x00-\x04]", data[:MAX_STREAM_BYTES])
             ][:64] or [0]
@@ -616,8 +694,10 @@ class _CaptureParser:
         if conn.ssh_banner and ch is None and sh is None:
             key = conn.key_a if conn.streams[conn.key_a].data else conn.key_b
             return TLSFlow(
-                src_ip=key[0], dst_ip=key[2],
-                src_port=key[1], dst_port=key[3],
+                src_ip=key[0],
+                dst_ip=key[2],
+                src_port=key[1],
+                dst_port=key[3],
                 protocol=FlowProtocol.SSH,
                 source="pcap",
             )
@@ -638,8 +718,10 @@ class _CaptureParser:
                 return None
             proto = _protocol_from_record_version(conn.record_version)
             return TLSFlow(
-                src_ip=dk[0], dst_ip=dk[2],
-                src_port=dk[1], dst_port=dk[3],
+                src_ip=dk[0],
+                dst_ip=dk[2],
+                src_port=dk[1],
+                dst_port=dk[3],
                 protocol=proto,
                 tls_version=proto.value if proto != FlowProtocol.UNKNOWN else "",
                 cipher_extraction=False,
@@ -649,8 +731,10 @@ class _CaptureParser:
             return None
 
         flow = TLSFlow(
-            src_ip=ck[0], dst_ip=ck[2],
-            src_port=ck[1], dst_port=ck[3],
+            src_ip=ck[0],
+            dst_ip=ck[2],
+            src_port=ck[1],
+            dst_port=ck[3],
             protocol=FlowProtocol.TLS_1_2,
             source="pcap",
         )
@@ -666,7 +750,8 @@ class _CaptureParser:
                 flow.tls_version = "TLSv1.3"
             else:
                 flow.protocol = _protocol_from_record_version(
-                    ch.get("version") or conn.record_version)
+                    ch.get("version") or conn.record_version
+                )
                 flow.tls_version = flow.protocol.value
         if sh is not None:
             chosen = sh.get("cipher_suite", -1)
@@ -691,9 +776,9 @@ class _CaptureParser:
         if flow.negotiated_group:
             flow.pq_hybrid = _group_is_pqc(flow.negotiated_group)
         elif ch is not None:
-            flow.pq_hybrid = any(
-                _group_is_pqc(g) for g in flow.supported_groups
-            ) or any(_group_is_pqc(_group_name(g)) for g in ch.get("key_share_groups", []))
+            flow.pq_hybrid = any(_group_is_pqc(g) for g in flow.supported_groups) or any(
+                _group_is_pqc(_group_name(g)) for g in ch.get("key_share_groups", [])
+            )
 
         return flow
 
@@ -723,7 +808,7 @@ def _decode_link_layer(linktype: int, pkt: bytes) -> bytes | None:
         while ethertype in VLAN_ETHERTYPES and hops < 4:
             if len(pkt) < offset + 4:
                 return None
-            ethertype = int.from_bytes(pkt[offset + 2:offset + 4], "big")
+            ethertype = int.from_bytes(pkt[offset + 2 : offset + 4], "big")
             offset += 4
             hops += 1
         if ethertype not in (ETHERTYPE_IPV4, ETHERTYPE_IPV6):
@@ -738,7 +823,7 @@ def _decode_link_layer(linktype: int, pkt: bytes) -> bytes | None:
         while protocol in VLAN_ETHERTYPES and hops < 4:
             if len(pkt) < offset + 4:
                 return None
-            protocol = int.from_bytes(pkt[offset + 2:offset + 4], "big")
+            protocol = int.from_bytes(pkt[offset + 2 : offset + 4], "big")
             offset += 4
             hops += 1
         if protocol not in (ETHERTYPE_IPV4, ETHERTYPE_IPV6):
@@ -897,7 +982,7 @@ def _iter_pcapng(fh, max_packets: int, max_bytes: int) -> Iterator[tuple[int, by
             cap_len = struct.unpack(endian + "I", body[12:16])[0]
             if cap_len > len(body) - 20:
                 continue
-            pkt = body[20:20 + cap_len]
+            pkt = body[20 : 20 + cap_len]
             lt = interfaces[iid] if iid < len(interfaces) else DLT_EN10MB
             count += 1
             if count > max_packets:
@@ -906,7 +991,7 @@ def _iter_pcapng(fh, max_packets: int, max_bytes: int) -> Iterator[tuple[int, by
         elif btype == 0x00000003 and len(body) >= 4:
             orig_len = struct.unpack(endian + "I", body[0:4])[0]
             avail = len(body) - 4
-            pkt = body[4:4 + min(orig_len, avail)]
+            pkt = body[4 : 4 + min(orig_len, avail)]
             lt = interfaces[0] if interfaces else DLT_EN10MB
             count += 1
             if count > max_packets:
@@ -1173,8 +1258,10 @@ def _flow_from_log_record(
     ja3_hash: str = "",
 ) -> TLSFlow:
     flow = TLSFlow(
-        src_ip=src_ip, dst_ip=dst_ip,
-        src_port=src_port, dst_port=dst_port,
+        src_ip=src_ip,
+        dst_ip=dst_ip,
+        src_port=src_port,
+        dst_port=dst_port,
         protocol=_protocol_from_label(version_raw),
         sni=sni,
         tls_version=_normalize_version(version_raw),
@@ -1246,18 +1333,20 @@ def analyze_zeek_ssl_log(
             except json.JSONDecodeError:
                 continue
             ident = obj.get("id", {})
-            flows.append(_flow_from_log_record(
-                str(ident.get("orig_h", obj.get("id.orig_h", ""))),
-                int(ident.get("orig_p", obj.get("id.orig_p", 0)) or 0),
-                str(ident.get("resp_h", obj.get("id.resp_h", ""))),
-                int(ident.get("resp_p", obj.get("id.resp_p", 0)) or 0),
-                cipher_raw=obj.get("cipher", ""),
-                group_raw=obj.get("curve", ""),
-                sni=obj.get("server_name", ""),
-                version_raw=obj.get("version", ""),
-                source="zeek",
-                validation_status=obj.get("validation_status", ""),
-            ))
+            flows.append(
+                _flow_from_log_record(
+                    str(ident.get("orig_h", obj.get("id.orig_h", ""))),
+                    int(ident.get("orig_p", obj.get("id.orig_p", 0)) or 0),
+                    str(ident.get("resp_h", obj.get("id.resp_h", ""))),
+                    int(ident.get("resp_p", obj.get("id.resp_p", 0)) or 0),
+                    cipher_raw=obj.get("cipher", ""),
+                    group_raw=obj.get("curve", ""),
+                    sni=obj.get("server_name", ""),
+                    version_raw=obj.get("version", ""),
+                    source="zeek",
+                    validation_status=obj.get("validation_status", ""),
+                )
+            )
     else:
         separator = "\t"
         columns: list[str] | None = None
@@ -1286,16 +1375,20 @@ def analyze_zeek_ssl_log(
                 dst_port = int(row.get("id.resp_p", "0"))
             except ValueError:
                 continue
-            flows.append(_flow_from_log_record(
-                row.get("id.orig_h", ""), src_port,
-                row.get("id.resp_h", ""), dst_port,
-                cipher_raw=row.get("cipher", ""),
-                group_raw=row.get("curve", ""),
-                sni=row.get("server_name", ""),
-                version_raw=row.get("version", ""),
-                source="zeek",
-                validation_status=row.get("validation_status", ""),
-            ))
+            flows.append(
+                _flow_from_log_record(
+                    row.get("id.orig_h", ""),
+                    src_port,
+                    row.get("id.resp_h", ""),
+                    dst_port,
+                    cipher_raw=row.get("cipher", ""),
+                    group_raw=row.get("curve", ""),
+                    sni=row.get("server_name", ""),
+                    version_raw=row.get("version", ""),
+                    source="zeek",
+                    validation_status=row.get("validation_status", ""),
+                )
+            )
 
     return _finalize_result([f for f in flows if f.src_ip], str(path), "zeek", deep_scan, top_n)
 
@@ -1323,17 +1416,19 @@ def analyze_suricata_eve(
             continue
         tls = obj.get("tls", {}) or {}
         ja3 = tls.get("ja3") if isinstance(tls.get("ja3"), dict) else {}
-        flows.append(_flow_from_log_record(
-            str(obj.get("src_ip", "")),
-            int(obj.get("src_port", 0) or 0),
-            str(obj.get("dest_ip", "")),
-            int(obj.get("dest_port", 0) or 0),
-            cipher_raw=tls.get("ciphersuite", tls.get("cipher", "")),
-            group_raw="",
-            sni=tls.get("sni", ""),
-            version_raw=tls.get("version", ""),
-            source="suricata",
-            ja3_hash=ja3.get("hash", "") or tls.get("ja3_hash", ""),
-        ))
+        flows.append(
+            _flow_from_log_record(
+                str(obj.get("src_ip", "")),
+                int(obj.get("src_port", 0) or 0),
+                str(obj.get("dest_ip", "")),
+                int(obj.get("dest_port", 0) or 0),
+                cipher_raw=tls.get("ciphersuite", tls.get("cipher", "")),
+                group_raw="",
+                sni=tls.get("sni", ""),
+                version_raw=tls.get("version", ""),
+                source="suricata",
+                ja3_hash=ja3.get("hash", "") or tls.get("ja3_hash", ""),
+            )
+        )
 
     return _finalize_result([f for f in flows if f.src_ip], str(path), "suricata", deep_scan, top_n)

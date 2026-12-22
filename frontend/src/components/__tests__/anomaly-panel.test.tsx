@@ -41,7 +41,12 @@ describe("AnomalyPanel", () => {
         threshold: 0.28,
         asset_count: 1,
         top_anomalous_assets: [
-          { asset_index: 0, location: "legacy.example.com", algorithm: "RSA-1024", reconstruction_error: 0.41 },
+          {
+            asset_index: 0,
+            location: "legacy.example.com",
+            algorithm: "RSA-1024",
+            reconstruction_error: 0.41,
+          },
         ],
         evidence_hash: "0x" + "ef".repeat(32),
         timestamp: "2026-08-25T00:00:00Z",
@@ -56,7 +61,10 @@ describe("AnomalyPanel", () => {
   });
 
   it("surfaces the training hint on 409", async () => {
-    vi.stubGlobal("fetch", mockFetch(409, { error: "anomaly_detector_untrained" }));
+    vi.stubGlobal(
+      "fetch",
+      mockFetch(409, { error: "anomaly_detector_untrained" }),
+    );
     render(<AnomalyPanel />);
     fireEvent.click(screen.getByRole("button", { name: "Score CBOM" }));
     await waitFor(() =>

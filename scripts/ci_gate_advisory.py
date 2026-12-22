@@ -31,6 +31,7 @@ Usage:
 With ``--output`` the markdown is written to the file; without it the
 markdown goes to stdout. Exit code is 0 in every case handled here.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -74,9 +75,7 @@ def blocking_findings(findings: list[dict], threshold: str) -> list[dict]:
     Raises ValueError for a threshold outside critical|high|medium.
     """
     if threshold not in THRESHOLD_ORDER:
-        raise ValueError(
-            f"threshold must be one of: {', '.join(THRESHOLD_ORDER)}"
-        )
+        raise ValueError(f"threshold must be one of: {', '.join(THRESHOLD_ORDER)}")
     min_index = THRESHOLD_ORDER.index(threshold)
     allowed = THRESHOLD_ORDER[: min_index + 1]
     return [f for f in findings if str(f.get("criticality", "")) in allowed]
@@ -112,8 +111,7 @@ def _verdict_line(findings: list[dict], threshold: str) -> str:
             f"`{threshold}` threshold."
         )
     return (
-        f"**Verdict: PASS** — no findings at or above the `{threshold}` "
-        "threshold."
+        f"**Verdict: PASS** — no findings at or above the `{threshold}` " "threshold."
     )
 
 

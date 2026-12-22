@@ -5,8 +5,16 @@ import { HorizontalTour } from "@/components/motion/horizontal-tour.client";
 import type { TourClip } from "@/components/motion/horizontal-tour.client";
 
 const clips: TourClip[] = [
-  { src: "/media/one.mp4", title: "Scan the estate", copy: "Collect the cryptographic inventory." },
-  { src: "/media/two.mp4", title: "Rank the exposure", copy: "Get an ordered migration plan." },
+  {
+    src: "/media/one.mp4",
+    title: "Scan the estate",
+    copy: "Collect the cryptographic inventory.",
+  },
+  {
+    src: "/media/two.mp4",
+    title: "Rank the exposure",
+    copy: "Get an ordered migration plan.",
+  },
 ];
 
 const { motionState } = vi.hoisted(() => ({
@@ -48,7 +56,12 @@ function installIntersection(visible: boolean) {
       constructor(private cb: IntersectionObserverCallback) {}
       observe = (element: Element) =>
         this.cb(
-          [{ isIntersecting: visible, target: element } as unknown as IntersectionObserverEntry],
+          [
+            {
+              isIntersecting: visible,
+              target: element,
+            } as unknown as IntersectionObserverEntry,
+          ],
           this as unknown as IntersectionObserver,
         );
       disconnect = vi.fn();
@@ -70,11 +83,21 @@ describe("HorizontalTour", () => {
     installIntersection(true);
     render(<HorizontalTour clips={clips} heading="Seven clips, one loop" />);
 
-    expect(screen.getByRole("heading", { name: "Seven clips, one loop" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Scan the estate" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Rank the exposure" })).toBeInTheDocument();
-    expect(screen.getByText("Collect the cryptographic inventory.")).toBeInTheDocument();
-    expect(screen.getByText("Get an ordered migration plan.")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Seven clips, one loop" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Scan the estate" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Rank the exposure" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Collect the cryptographic inventory."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Get an ordered migration plan."),
+    ).toBeInTheDocument();
     // Each clip is a playable video, not an image or a link.
     expect(screen.getAllByRole("figure")).toHaveLength(clips.length);
   });
@@ -82,17 +105,23 @@ describe("HorizontalTour", () => {
   it("exposes the section through the heading reference", () => {
     installMatchMedia(true);
     installIntersection(true);
-    const { container } = render(<HorizontalTour clips={clips} heading="Feature tour" />);
+    const { container } = render(
+      <HorizontalTour clips={clips} heading="Feature tour" />,
+    );
 
     const section = container.querySelector("section");
     expect(section).toHaveAttribute("aria-labelledby", "tour-heading");
-    expect(document.getElementById("tour-heading")?.textContent).toBe("Feature tour");
+    expect(document.getElementById("tour-heading")?.textContent).toBe(
+      "Feature tour",
+    );
   });
 
   it("keeps the progress HUD decorative with the first slide", () => {
     installMatchMedia(true);
     installIntersection(true);
-    const { container } = render(<HorizontalTour clips={clips} heading="HUD" />);
+    const { container } = render(
+      <HorizontalTour clips={clips} heading="HUD" />,
+    );
 
     const hud = container.querySelector(".tour-hud");
     expect(hud).toHaveAttribute("aria-hidden", "true");
@@ -105,19 +134,25 @@ describe("HorizontalTour", () => {
     installMatchMedia(true);
     installIntersection(true);
     motionState.reduced = true;
-    const { container } = render(<HorizontalTour clips={clips} heading="Reduced" />);
+    const { container } = render(
+      <HorizontalTour clips={clips} heading="Reduced" />,
+    );
 
     await new Promise((resolve) => setTimeout(resolve, 0));
     const section = container.querySelector("section");
     expect(section).not.toHaveClass("tour-live");
     // The same clips stay reachable — nothing is hidden in the fallback.
-    expect(screen.getByRole("heading", { name: "Scan the estate" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Scan the estate" }),
+    ).toBeInTheDocument();
   });
 
   it("never activates the pinned layout below the desktop breakpoint", async () => {
     installMatchMedia(false);
     installIntersection(true);
-    const { container } = render(<HorizontalTour clips={clips} heading="Narrow" />);
+    const { container } = render(
+      <HorizontalTour clips={clips} heading="Narrow" />,
+    );
 
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(container.querySelector("section")).not.toHaveClass("tour-live");

@@ -171,8 +171,10 @@ def main() -> int:
     txt_path.write_text(text, encoding="utf-8")
     print(f"\nwrote {txt_path}")
     print("offline backend: speak it with the OS voice, e.g.")
-    print(f'  powershell -c "Add-Type -AssemblyName System.Speech; '
-          f'(New-Object System.Speech.Synthesis.SpeechSynthesizer).Speak((Get-Content -Raw {txt_path}))"')
+    print(
+        f'  powershell -c "Add-Type -AssemblyName System.Speech; '
+        f'(New-Object System.Speech.Synthesis.SpeechSynthesizer).Speak((Get-Content -Raw {txt_path}))"'
+    )
     return 0
 
 

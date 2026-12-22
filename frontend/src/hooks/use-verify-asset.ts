@@ -35,13 +35,18 @@ export function useVerifyAsset() {
         setPending(true);
         router.push(`/v/${assetId}`);
       } catch (reason) {
-        setError(reason instanceof Error ? reason.message : "Invalid asset ID.");
+        setError(
+          reason instanceof Error ? reason.message : "Invalid asset ID.",
+        );
       }
     },
     [router],
   );
 
-  const clearError = useCallback(() => setError((current) => (current ? null : current)), []);
+  const clearError = useCallback(
+    () => setError((current) => (current ? null : current)),
+    [],
+  );
 
   return { error, pending, verify, clearError };
 }

@@ -40,17 +40,17 @@ scanner.
 
 ## Threat-model recheck (T-1…T-9, from the Mission 3 / DeFy'audit register)
 
-| ID | Threat | Status after Mission 4 |
-| --- | --- | --- |
-| T-1 | Declared-size extraction budget | **FIXED** — written-bytes charging + cleanup + tests |
-| T-2 | No commit SHA pinning on repo scan | **FIXED** — fail-closed SHA resolution, fetch-by-SHA, manifest binding |
-| T-3 | Scanner compromise rewrites truth | Mitigated — assessments are commit-bound & independently verifiable (§06); a compromised scanner cannot forge a VALID verdict against a real attestation |
-| T-4 | Issuer key compromise, ≤365d bundles | **Hardened** — default policy max validity now 90d; revocation root required at issuance (Phase 6) |
-| T-5 | Dev-open auth posture | Verified unchanged & bounded: fail-closed in production (`NODE_ENV=production`), dev-open only with zero keys outside production (`middleware/auth.ts`). Deployment discipline, not a code hole. |
-| T-6 | Operator-key evidence append | Unchanged by this mission; proxy invariant (Missions 1–3) still holds and is test-pinned |
-| T-7 | `.pt` pickle deserialization RCE | **Verified mitigated in existing code**: every `torch.load` in planner/inspector uses `weights_only=True` (grep-verified this session: benchmark.py, eval_harness.py, server.py ×2, train_gpu.py, export.py), plus SHA-256 manifest enforcement (`QTRUST_ENFORCE_MODEL_MANIFEST=1`, TM-PL-02) |
-| T-8 | Sentry/error-channel exfiltration | Unchanged; generic client errors (M1/M2) limit leakage |
-| T-9 | Rate-limit kill switch / CPU exhaustion | Unchanged (M1/M2 planner bounds); scanner extraction now also CPU/disk-bounded by T-1 fix |
+| ID  | Threat                                  | Status after Mission 4                                                                                                                                                                                                                                                                        |
+| --- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T-1 | Declared-size extraction budget         | **FIXED** — written-bytes charging + cleanup + tests                                                                                                                                                                                                                                          |
+| T-2 | No commit SHA pinning on repo scan      | **FIXED** — fail-closed SHA resolution, fetch-by-SHA, manifest binding                                                                                                                                                                                                                        |
+| T-3 | Scanner compromise rewrites truth       | Mitigated — assessments are commit-bound & independently verifiable (§06); a compromised scanner cannot forge a VALID verdict against a real attestation                                                                                                                                      |
+| T-4 | Issuer key compromise, ≤365d bundles    | **Hardened** — default policy max validity now 90d; revocation root required at issuance (Phase 6)                                                                                                                                                                                            |
+| T-5 | Dev-open auth posture                   | Verified unchanged & bounded: fail-closed in production (`NODE_ENV=production`), dev-open only with zero keys outside production (`middleware/auth.ts`). Deployment discipline, not a code hole.                                                                                              |
+| T-6 | Operator-key evidence append            | Unchanged by this mission; proxy invariant (Missions 1–3) still holds and is test-pinned                                                                                                                                                                                                      |
+| T-7 | `.pt` pickle deserialization RCE        | **Verified mitigated in existing code**: every `torch.load` in planner/inspector uses `weights_only=True` (grep-verified this session: benchmark.py, eval_harness.py, server.py ×2, train_gpu.py, export.py), plus SHA-256 manifest enforcement (`QTRUST_ENFORCE_MODEL_MANIFEST=1`, TM-PL-02) |
+| T-8 | Sentry/error-channel exfiltration       | Unchanged; generic client errors (M1/M2) limit leakage                                                                                                                                                                                                                                        |
+| T-9 | Rate-limit kill switch / CPU exhaustion | Unchanged (M1/M2 planner bounds); scanner extraction now also CPU/disk-bounded by T-1 fix                                                                                                                                                                                                     |
 
 ## Residual risks (stated, not hidden)
 

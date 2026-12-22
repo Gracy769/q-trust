@@ -55,8 +55,15 @@ __all__ = [
 
 __version__: str = "1.0.0-graph"
 LAYER_ORDER: List[str] = [
-    "application", "library", "crypto_primitive", "protocol", "certificate", "key", "data"
+    "application",
+    "library",
+    "crypto_primitive",
+    "protocol",
+    "certificate",
+    "key",
+    "data",
 ]
+
 
 @dataclass
 class GraphHealth:
@@ -82,7 +89,10 @@ def get_graph_info() -> Dict[str, Any]:
         "package": "qtrust_ai.graph",
         "version": __version__,
         "phase": "1 Foundation",
-        "models": ["DependencyGraph (6-layer)", "BlastRadius (direct+indirect+critical+datasets)"],
+        "models": [
+            "DependencyGraph (6-layer)",
+            "BlastRadius (direct+indirect+critical+datasets)",
+        ],
         "layers": LAYER_ORDER,
         "architecture_doc": "qtrust_ai/README.md",
         "has_dependency_graph": DependencyGraph is not None,
@@ -97,9 +107,21 @@ if __name__ == "__main__":
         g = DependencyGraph()  # type: ignore
         g.build_from_findings(  # type: ignore
             [
-                {"algorithm": "RSA-2048", "file": "services/payment/api.py", "criticality": "critical"},
-                {"algorithm": "ECDSA-P256", "file": "services/auth/tls.go", "criticality": "high"},
-                {"algorithm": "AES-256", "file": "services/crypto/util.py", "criticality": "high"},
+                {
+                    "algorithm": "RSA-2048",
+                    "file": "services/payment/api.py",
+                    "criticality": "critical",
+                },
+                {
+                    "algorithm": "ECDSA-P256",
+                    "file": "services/auth/tls.go",
+                    "criticality": "high",
+                },
+                {
+                    "algorithm": "AES-256",
+                    "file": "services/crypto/util.py",
+                    "criticality": "high",
+                },
             ],
             app_name="demo-platform",
         )
@@ -107,6 +129,8 @@ if __name__ == "__main__":
         br = BlastRadius(g)  # type: ignore
         for prim in ["RSA-2048", "ECDSA-P256", "AES-256"]:
             r = br.compute(prim)  # type: ignore
-            print(f"[BlastRadius] {prim:12s} -> {r.level:8s} {r.score:5.1f} {r.breakdown}")
+            print(
+                f"[BlastRadius] {prim:12s} -> {r.level:8s} {r.score:5.1f} {r.breakdown}"
+            )
     else:
         print("Graph models not importable (missing dependencies)")

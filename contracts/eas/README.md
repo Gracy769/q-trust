@@ -16,14 +16,14 @@ Public, first-mover publication of post-quantum compliance schemas for
   indexer required.
 
 Q-Trust's own contracts (`contracts/src/`) keep rich application state
-(registries, roles, revocation). The EAS layer publishes *minimal,
-interoperable claims* derived from that state. See `schemas.md` for exact
+(registries, roles, revocation). The EAS layer publishes _minimal,
+interoperable claims_ derived from that state. See `schemas.md` for exact
 field mappings.
 
 ## Schema registry addresses
 
-| Network      | EAS (proxy)                            | SchemaRegistry                         |
-| ------------ | -------------------------------------- | -------------------------------------- |
+| Network      | EAS (proxy)                                  | SchemaRegistry                               |
+| ------------ | -------------------------------------------- | -------------------------------------------- |
 | Base mainnet | `0x4200000000000000000000000000000000000021` | `0x4200000000000000000000000000000000000020` |
 | Base Sepolia | `0x4200000000000000000000000000000000000021` | `0x4200000000000000000000000000000000000020` |
 

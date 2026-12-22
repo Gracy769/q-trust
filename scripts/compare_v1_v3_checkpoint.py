@@ -10,6 +10,7 @@ evaluate(), plus per-language breakdown.
 
 Run: python scripts/compare_v1_v3_checkpoint.py
 """
+
 from __future__ import annotations
 
 import json
@@ -21,8 +22,12 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
-CORPUS_V3 = Path(r"C:\Users\Devesh tiwari\q-trust-projects\q-trust-datasets\code_corpus_v3.json")
-V1_CKPT = Path(r"C:\Users\Devesh tiwari\q-trust-projects\q-trust-codebert")  # released HF repo (canonical 0.9395 checkpoint)
+CORPUS_V3 = Path(
+    r"C:\Users\Devesh tiwari\q-trust-projects\q-trust-datasets\code_corpus_v3.json"
+)
+V1_CKPT = Path(
+    r"C:\Users\Devesh tiwari\q-trust-projects\q-trust-codebert"
+)  # released HF repo (canonical 0.9395 checkpoint)
 V3_CKPT = REPO_ROOT / "qtrust_ai" / "artifacts" / "crypto_codebert_v3"
 OUT = REPO_ROOT / "qtrust_ai" / "artifacts" / "v1_vs_v3_same_eval.json"
 
@@ -33,8 +38,10 @@ def main() -> None:
 
     v3 = json.loads(CORPUS_V3.read_text(encoding="utf-8"))
     _, eval_corpus = _code_splits(v3["corpus"], seed=42)
-    print(f"eval: {len(eval_corpus)} files, "
-          f"{sum(1 for r in eval_corpus if r['is_crypto'])} crypto")
+    print(
+        f"eval: {len(eval_corpus)} files, "
+        f"{sum(1 for r in eval_corpus if r['is_crypto'])} crypto"
+    )
 
     results = {}
     for name, ckpt in (("v1", V1_CKPT), ("v3", V3_CKPT)):
@@ -42,8 +49,7 @@ def main() -> None:
         loaded = det.load_fine_tuned(str(ckpt))
         assert loaded, f"cannot load {ckpt}"
         res = det.evaluate(dataset=eval_corpus)
-        keep = {k: v for k, v in res.items()
-                if not isinstance(v, (list, dict))}
+        keep = {k: v for k, v in res.items() if not isinstance(v, (list, dict))}
         results[name] = keep
         print(f"{name}: {json.dumps(keep, default=str)[:400]}")
 
@@ -76,8 +82,9 @@ def main() -> None:
     langs = {m: per_lang(m) for m in ("v1", "v3")}
     delta = {}
     for lang in sorted(set(langs["v1"]) | set(langs["v3"])):
-        n = max(langs["v1"].get(lang, {}).get("n", 0),
-                langs["v3"].get(lang, {}).get("n", 0))
+        n = max(
+            langs["v1"].get(lang, {}).get("n", 0), langs["v3"].get(lang, {}).get("n", 0)
+        )
         if n >= 20:
             delta[lang] = {
                 "n": n,
@@ -90,11 +97,14 @@ def main() -> None:
         "ensemble": "full detector.evaluate() (static+AST+dataflow+ML)",
         "headline": results,
         "per_language": delta,
-        "note": ("v1 = the canonical 4-epoch/256-len GPU fine-tune (F1 0.9395 "
-                 "on the v1 eval split). v3 = 2-epoch/128-len CPU fine-tune "
-                 "on corpus v3. Same eval files, same recipe."),
+        "note": (
+            "v1 = the canonical 4-epoch/256-len GPU fine-tune (F1 0.9395 "
+            "on the v1 eval split). v3 = 2-epoch/128-len CPU fine-tune "
+            "on corpus v3. Same eval files, same recipe."
+        ),
         "generated_at": __import__("time").strftime(
-            "%Y-%m-%dT%H:%M:%SZ", __import__("time").gmtime()),
+            "%Y-%m-%dT%H:%M:%SZ", __import__("time").gmtime()
+        ),
     }
     OUT.write_text(json.dumps(report, indent=2))
     print(f"wrote {OUT}")

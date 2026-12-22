@@ -144,7 +144,14 @@ export function useUserRole(): UserRoleInfo {
 
   return useMemo(() => {
     if (walletLoading || !address) {
-      return { role: "none" as const, isOrg: false, isVendor: false, isAuditor: false, isPrivileged: false, isLoading: walletLoading };
+      return {
+        role: "none" as const,
+        isOrg: false,
+        isVendor: false,
+        isAuditor: false,
+        isPrivileged: false,
+        isLoading: walletLoading,
+      };
     }
 
     const orgData = orgAssets.data;
@@ -155,7 +162,9 @@ export function useUserRole(): UserRoleInfo {
     const orgTotal = Array.isArray(orgData) ? orgData.length : 0;
     const isOrg = orgTotal > 0;
     const hasAttestations = Boolean(
-      vendorData && "attestations" in vendorData && vendorData.attestations.length > 0,
+      vendorData &&
+      "attestations" in vendorData &&
+      vendorData.attestations.length > 0,
     );
     const isVendor = hasAttestations || vendorActive.data === true;
 

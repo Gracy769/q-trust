@@ -19,6 +19,7 @@ Usage::
 
     python -m qtrust.bundle certification.json     # exits 0/1
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -45,6 +46,7 @@ BUNDLE_SCHEMA = "qtrust.certification.v1"
 # ---------------------------------------------------------------------------
 # Canonicalisation and commitments
 # ---------------------------------------------------------------------------
+
 
 def canonical_json(value: Any) -> str:
     """Byte-compatible with the backend's canonicalJson()."""
@@ -84,11 +86,12 @@ def bundle_digest(bundle: dict[str, Any]) -> str:
 # Keys and result model
 # ---------------------------------------------------------------------------
 
+
 def did_key_to_public_key(did: str) -> bytes | None:
     if not did.startswith("did:key:z"):
         return None
     try:
-        raw = base58.b58decode(did[len("did:key:z"):])
+        raw = base58.b58decode(did[len("did:key:z") :])
     except Exception:
         return None
     if len(raw) == 34 and raw[0] == 0xED and raw[1] == 0x01:
@@ -138,6 +141,7 @@ def _as_str(value: Any) -> str | None:
 # Verification (fail-closed)
 # ---------------------------------------------------------------------------
 
+
 def verify_bundle(
     raw: Any,
     *,
@@ -162,8 +166,22 @@ def verify_bundle(
         result.reasons.append(f"not a {BUNDLE_SCHEMA} bundle")
         return result
 
-    required = ("bundle_id", "issuer", "subject", "issued_at", "valid_from", "valid_until", "claims", "evidence", "proof")
-    if any(k not in raw for k in required) or not isinstance(raw.get("evidence"), dict) or not isinstance(raw.get("proof"), dict):
+    required = (
+        "bundle_id",
+        "issuer",
+        "subject",
+        "issued_at",
+        "valid_from",
+        "valid_until",
+        "claims",
+        "evidence",
+        "proof",
+    )
+    if (
+        any(k not in raw for k in required)
+        or not isinstance(raw.get("evidence"), dict)
+        or not isinstance(raw.get("proof"), dict)
+    ):
         result.reasons.append("bundle is missing required fields")
         return result
 

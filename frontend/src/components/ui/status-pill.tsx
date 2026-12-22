@@ -27,12 +27,7 @@ import { cn } from "@/lib/utils";
  * name, a version, a count) and is not a status at all.
  */
 export type StatusTone =
-  | "success"
-  | "danger"
-  | "warning"
-  | "info"
-  | "neutral"
-  | "accent";
+  "success" | "danger" | "warning" | "info" | "neutral" | "accent";
 
 const TONE_CLASSES: Record<StatusTone, string> = {
   success: "bg-success-surface text-success ring-success-border",

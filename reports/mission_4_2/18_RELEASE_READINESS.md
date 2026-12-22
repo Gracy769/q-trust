@@ -5,23 +5,23 @@
 
 ## Readiness checklist
 
-| Gate | State | Evidence |
-|---|---|---|
-| Suites green (backend/frontend/forge/Python) | ✅ 471 / 339 / 236 / 196-0-fail | §14 |
-| Contract guards + non-vacuous invariants | ✅ code + tests | §07 |
-| Verifier fail-closed incl. CLI path | ✅ | §06 |
-| EAS encoding vs live predeploy | ✅ externally verified (read-only) | §07 |
-| Demo stack: zero-env cold boot | ✅ proven | §12 |
-| Images rebuilt with release source | ✅ backend + frontend | §12/§14 |
-| Frontend production build | ✅ (demo opt-in env) | §14 |
-| Secrets hygiene | ✅ none added/read; `.env` untouched | §11 |
-| `git diff --check` | ✅ clean | §14 |
-| Evidence package + checksums | ✅ §00–20 + SHA256SUMS (freeze at commit) | this dir |
-| Independent acceptance review | ⏳ running at first write (§16 appended on return) | §16 |
-| Live EAS anchoring | ❌ owner key gated — NOT claimed | §19 |
-| On-chain 4.2 guards | ❌ timelock upgrade pending — NOT claimed | §19 |
-| Production hosting | ❌ Vercel paused (owner) | §19 |
-| PR opened | ❌ not authorized in 4.2 (branch pushed; PR title/description in §20) | §20 |
+| Gate                                         | State                                                                 | Evidence |
+| -------------------------------------------- | --------------------------------------------------------------------- | -------- |
+| Suites green (backend/frontend/forge/Python) | ✅ 471 / 339 / 236 / 196-0-fail                                       | §14      |
+| Contract guards + non-vacuous invariants     | ✅ code + tests                                                       | §07      |
+| Verifier fail-closed incl. CLI path          | ✅                                                                    | §06      |
+| EAS encoding vs live predeploy               | ✅ externally verified (read-only)                                    | §07      |
+| Demo stack: zero-env cold boot               | ✅ proven                                                             | §12      |
+| Images rebuilt with release source           | ✅ backend + frontend                                                 | §12/§14  |
+| Frontend production build                    | ✅ (demo opt-in env)                                                  | §14      |
+| Secrets hygiene                              | ✅ none added/read; `.env` untouched                                  | §11      |
+| `git diff --check`                           | ✅ clean                                                              | §14      |
+| Evidence package + checksums                 | ✅ §00–20 + SHA256SUMS (freeze at commit)                             | this dir |
+| Independent acceptance review                | ⏳ running at first write (§16 appended on return)                    | §16      |
+| Live EAS anchoring                           | ❌ owner key gated — NOT claimed                                      | §19      |
+| On-chain 4.2 guards                          | ❌ timelock upgrade pending — NOT claimed                             | §19      |
+| Production hosting                           | ❌ Vercel paused (owner)                                              | §19      |
+| PR opened                                    | ❌ not authorized in 4.2 (branch pushed; PR title/description in §20) | §20      |
 
 ## Branch hygiene
 
@@ -45,5 +45,5 @@
 ## Verdict pointer
 
 Final verdict in **§20_FINAL_RECOMMENDATION.md** (exactly one of the five
-authorized labels). Release *candidate* status requires the reviewer
+authorized labels). Release _candidate_ status requires the reviewer
 PASS in §16; owner-gated items cap the label regardless.

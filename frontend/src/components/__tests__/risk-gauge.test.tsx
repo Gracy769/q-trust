@@ -17,7 +17,9 @@ describe("RiskGauge", () => {
   });
 
   it("applies the low severity band classes for low scores", () => {
-    const { container } = render(<RiskGauge score={20} level="LOW" label="Low exposure" />);
+    const { container } = render(
+      <RiskGauge score={20} level="LOW" label="Low exposure" />,
+    );
     expect(container.querySelector(".bg-risk-low\\/10")).not.toBeNull();
     expect(screen.getByText("20").className).toContain("text-risk-low");
     expect(screen.getByText("Low exposure")).toBeInTheDocument();

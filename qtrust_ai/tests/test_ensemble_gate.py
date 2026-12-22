@@ -1,4 +1,5 @@
 """The ML-only decision gate must be explicit and held-out-selectable."""
+
 from __future__ import annotations
 
 import sys
@@ -14,18 +15,28 @@ from qtrust_ai.discovery.code_detector import (  # noqa: E402
 
 def _finding(algorithm: str = "AES") -> CryptoFinding:
     return CryptoFinding(
-        file="<test>", line=1, language="python", algorithm=algorithm,
-        category="crypto", confidence=0.9, method="static", context="x",
+        file="<test>",
+        line=1,
+        language="python",
+        algorithm=algorithm,
+        category="crypto",
+        confidence=0.9,
+        method="static",
+        context="x",
     )
 
 
-def _detector(*, static=False, ast=False, dataflow=False, ml_prob=0.0, real_ml=True) -> CryptoCodeDetector:
+def _detector(
+    *, static=False, ast=False, dataflow=False, ml_prob=0.0, real_ml=True
+) -> CryptoCodeDetector:
     detector = CryptoCodeDetector(seed=42)
     detector._static_layer = lambda code, language: [_finding()] if static else []
     detector._ast_layer = lambda code, language: [_finding()] if ast else []
     detector._dataflow_layer = lambda code, language: [_finding()] if dataflow else []
     detector._ml_layer = lambda code, language: (
-        ml_prob >= detector.config.threshold, "AES", ml_prob
+        ml_prob >= detector.config.threshold,
+        "AES",
+        ml_prob,
     )
     # Mission 4 R-3: the decisive ML-only gate may fire ONLY on real
     # transformer inference. These gate-logic tests stub _ml_layer, so

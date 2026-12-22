@@ -19,7 +19,7 @@ Project vault updated at freeze (`~/.local/share/pli/projects/q-trust/`).
 - **Timelock ergonomics**: a 7-day delay is only as strong as the path that queues calls.
   Allowlisting the upgrade target + probing UUPS compatibility at schedule time converts
   "review harder" into code (§07).
-- **Fail-closed error shapes**: an unconfigured dependency must answer a *typed* 503, not a
+- **Fail-closed error shapes**: an unconfigured dependency must answer a _typed_ 503, not a
   500 with internals — and the frontend must preserve machine codes to render it honestly
   (§11 G-9/G-10).
 - **Agent evidence discipline**: subagent reports are hypotheses until reproduced against

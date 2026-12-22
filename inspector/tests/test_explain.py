@@ -125,7 +125,7 @@ def test_redaction_hides_hostnames_but_keeps_advice():
 
 def test_prompt_contains_only_allowlisted_fields():
     _system, user = build_prompt(_rows(), "demo")
-    payload = json.loads(user[user.index("{"):])
+    payload = json.loads(user[user.index("{") :])
     for finding in payload["findings"]:
         assert set(finding) <= set(PROMPT_FIELDS) | {"label"}
 
@@ -170,7 +170,7 @@ def test_prompt_truncates_long_estates():
         for _ in range(40)
     ]
     _system, user = build_prompt(rows, "demo", limit=5)
-    payload = json.loads(user[user.index("{"):])
+    payload = json.loads(user[user.index("{") :])
     assert len(payload["findings"]) == 5
     assert payload["total_findings"] == 40
 

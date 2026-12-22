@@ -7,7 +7,10 @@ import { Type } from "@sinclair/typebox";
 import type { FastifyBaseLogger, FastifyInstance } from "fastify";
 import { requireApiKey } from "../middleware/auth.js";
 import { RepoScanError, scanGithubRepo } from "../services/repo-scan.js";
-import { MAX_SNIPPET_BYTES, scanCodeSnippet } from "../services/snippet-scan.js";
+import {
+  MAX_SNIPPET_BYTES,
+  scanCodeSnippet,
+} from "../services/snippet-scan.js";
 import {
   computeIntegrityHash,
   evidenceStore,
@@ -83,7 +86,9 @@ export interface ScoredFinding extends InspectorFinding {
 
 const execFileAsync = promisify(execFile);
 
-const INSPECTOR_SCRIPT = fileURLToPath(new URL("../../scripts/run_inspector.py", import.meta.url));
+const INSPECTOR_SCRIPT = fileURLToPath(
+  new URL("../../scripts/run_inspector.py", import.meta.url),
+);
 
 /**
  * Execute the real Python inspector and parse its JSON output.
@@ -102,7 +107,9 @@ async function runInspector(args: string[]): Promise<InspectorResult> {
 /** Validate a scan directory against SSRF/path-traversal abuse. Throws on invalid input. */
 export async function validateScanDirectory(rawDir: string): Promise<string> {
   if (!path.isAbsolute(rawDir)) {
-    throw Object.assign(new Error("directory must be an absolute path"), { statusCode: 400 });
+    throw Object.assign(new Error("directory must be an absolute path"), {
+      statusCode: 400,
+    });
   }
   const allowedRootsRaw = process.env.QTRUST_SCAN_ALLOWED_ROOTS;
   if (!allowedRootsRaw && process.env.NODE_ENV === "production") {
@@ -132,7 +139,9 @@ export async function validateScanDirectory(rawDir: string): Promise<string> {
         .map(async (root) => {
           if (!path.isAbsolute(root)) {
             throw Object.assign(
-              new Error("QTRUST_SCAN_ALLOWED_ROOTS must contain only absolute paths"),
+              new Error(
+                "QTRUST_SCAN_ALLOWED_ROOTS must contain only absolute paths",
+              ),
               { statusCode: 503 },
             );
           }
@@ -143,7 +152,9 @@ export async function validateScanDirectory(rawDir: string): Promise<string> {
             return rootPath;
           } catch {
             throw Object.assign(
-              new Error("QTRUST_SCAN_ALLOWED_ROOTS contains a missing or invalid directory"),
+              new Error(
+                "QTRUST_SCAN_ALLOWED_ROOTS contains a missing or invalid directory",
+              ),
               { statusCode: 503 },
             );
           }
@@ -163,11 +174,15 @@ export async function validateScanDirectory(rawDir: string): Promise<string> {
   try {
     resolved = await fsp.realpath(normalized);
   } catch {
-    throw Object.assign(new Error("directory does not exist"), { statusCode: 400 });
+    throw Object.assign(new Error("directory does not exist"), {
+      statusCode: 400,
+    });
   }
   const stat = await fsp.stat(resolved).catch(() => null);
   if (!stat?.isDirectory()) {
-    throw Object.assign(new Error("path is not a directory"), { statusCode: 400 });
+    throw Object.assign(new Error("path is not a directory"), {
+      statusCode: 400,
+    });
   }
   if (roots.length > 0 && !roots.some((root) => isInsideRoot(resolved, root))) {
     throw Object.assign(
@@ -183,51 +198,134 @@ export async function validateScanDirectory(rawDir: string): Promise<string> {
 // scanner.ts no longer diverge (RSA-2048 scored 74 vs 90 before unification).
 
 const ALGORITHM_VULNERABILITY_DB: Record<string, string> = {
-  RSA: "BROKEN", "RSA-1024": "BROKEN", "RSA-2048": "BROKEN", "RSA-4096": "BROKEN",
-  ECDSA: "BROKEN", "ECDSA-P256": "BROKEN", "ECDSA-P384": "BROKEN", "ECDSA-P521": "BROKEN",
-  ECDH: "BROKEN", "ECDH-P256": "BROKEN", "ECDH-P384": "BROKEN", "ECDH-P521": "BROKEN",
-  DSA: "BROKEN", Ed25519: "BROKEN", Ed448: "BROKEN", DH: "BROKEN", "DH-2048": "BROKEN", "DH-4096": "BROKEN",
-  X25519: "BROKEN", X448: "BROKEN",
-  "AES-128": "WEAKENED", "3DES": "WEAKENED", DES: "WEAKENED", "HMAC-MD5": "WEAKENED",
-  "AES-256": "SAFE", "AES-192": "SAFE", "ChaCha20-Poly1305": "SAFE", "SHA-256": "SAFE", "SHA-384": "SAFE", "SHA-512": "SAFE",
-  "SHA3-256": "SAFE", "SHA3-384": "SAFE", "SHA3-512": "SAFE", "HMAC-SHA256": "SAFE", "HMAC-SHA384": "SAFE", "HMAC-SHA512": "SAFE",
-  "ML-KEM-512": "PQC_READY", "ML-KEM-768": "PQC_READY", "ML-KEM-1024": "PQC_READY",
-  "ML-DSA-44": "PQC_READY", "ML-DSA-65": "PQC_READY", "ML-DSA-87": "PQC_READY",
-  "SLH-DSA-SHA2-128s": "PQC_READY", "SLH-DSA-SHA2-128f": "PQC_READY", "SLH-DSA-SHA2-192s": "PQC_READY", "SLH-DSA-SHA2-192f": "PQC_READY",
-  "SLH-DSA-SHA2-256s": "PQC_READY", "SLH-DSA-SHA2-256f": "PQC_READY",
-  "HQC-128": "PQC_READY", "HQC-192": "PQC_READY", "HQC-256": "PQC_READY",
-  "FALCON-512": "PQC_READY", "FALCON-1024": "PQC_READY",
+  RSA: "BROKEN",
+  "RSA-1024": "BROKEN",
+  "RSA-2048": "BROKEN",
+  "RSA-4096": "BROKEN",
+  ECDSA: "BROKEN",
+  "ECDSA-P256": "BROKEN",
+  "ECDSA-P384": "BROKEN",
+  "ECDSA-P521": "BROKEN",
+  ECDH: "BROKEN",
+  "ECDH-P256": "BROKEN",
+  "ECDH-P384": "BROKEN",
+  "ECDH-P521": "BROKEN",
+  DSA: "BROKEN",
+  Ed25519: "BROKEN",
+  Ed448: "BROKEN",
+  DH: "BROKEN",
+  "DH-2048": "BROKEN",
+  "DH-4096": "BROKEN",
+  X25519: "BROKEN",
+  X448: "BROKEN",
+  "AES-128": "WEAKENED",
+  "3DES": "WEAKENED",
+  DES: "WEAKENED",
+  "HMAC-MD5": "WEAKENED",
+  "AES-256": "SAFE",
+  "AES-192": "SAFE",
+  "ChaCha20-Poly1305": "SAFE",
+  "SHA-256": "SAFE",
+  "SHA-384": "SAFE",
+  "SHA-512": "SAFE",
+  "SHA3-256": "SAFE",
+  "SHA3-384": "SAFE",
+  "SHA3-512": "SAFE",
+  "HMAC-SHA256": "SAFE",
+  "HMAC-SHA384": "SAFE",
+  "HMAC-SHA512": "SAFE",
+  "ML-KEM-512": "PQC_READY",
+  "ML-KEM-768": "PQC_READY",
+  "ML-KEM-1024": "PQC_READY",
+  "ML-DSA-44": "PQC_READY",
+  "ML-DSA-65": "PQC_READY",
+  "ML-DSA-87": "PQC_READY",
+  "SLH-DSA-SHA2-128s": "PQC_READY",
+  "SLH-DSA-SHA2-128f": "PQC_READY",
+  "SLH-DSA-SHA2-192s": "PQC_READY",
+  "SLH-DSA-SHA2-192f": "PQC_READY",
+  "SLH-DSA-SHA2-256s": "PQC_READY",
+  "SLH-DSA-SHA2-256f": "PQC_READY",
+  "HQC-128": "PQC_READY",
+  "HQC-192": "PQC_READY",
+  "HQC-256": "PQC_READY",
+  "FALCON-512": "PQC_READY",
+  "FALCON-1024": "PQC_READY",
 };
 
 const NIST_800_131A_DEPRECATION: Record<string, number> = {
-  "RSA-1024": 2030, "RSA-2048": 2030, "ECDSA-P256": 2030, "ECDSA-P384": 2030, "SHA-1": 2030, "3DES": 2030, DES: 2030, RC4: 2030,
-  RSA: 2035, "RSA-4096": 2035, ECDSA: 2035, "ECDSA-P521": 2035, DSA: 2035,
+  "RSA-1024": 2030,
+  "RSA-2048": 2030,
+  "ECDSA-P256": 2030,
+  "ECDSA-P384": 2030,
+  "SHA-1": 2030,
+  "3DES": 2030,
+  DES: 2030,
+  RC4: 2030,
+  RSA: 2035,
+  "RSA-4096": 2035,
+  ECDSA: 2035,
+  "ECDSA-P521": 2035,
+  DSA: 2035,
 };
-const CNSA2_ALLOWED = new Set(["ML-KEM-1024","ML-DSA-87","SLH-DSA-SHA2-256s","AES-256","SHA-384","SHA-512","SHA3-384","SHA3-512","HMAC-SHA384","HMAC-SHA512"]);
-const _CNSA2_ALLOWED_UPPER = new Set([...CNSA2_ALLOWED].map(s => s.toUpperCase()));
-const _ASYMMETRIC_MARKERS = ["RSA","ECDSA","ECDH","ED25519","ED448","X25519","X448","DSA","DH"] as const;
-const _SYMMETRIC_MARKERS = ["AES","CHACHA20"] as const;
+const CNSA2_ALLOWED = new Set([
+  "ML-KEM-1024",
+  "ML-DSA-87",
+  "SLH-DSA-SHA2-256s",
+  "AES-256",
+  "SHA-384",
+  "SHA-512",
+  "SHA3-384",
+  "SHA3-512",
+  "HMAC-SHA384",
+  "HMAC-SHA512",
+]);
+const _CNSA2_ALLOWED_UPPER = new Set(
+  [...CNSA2_ALLOWED].map((s) => s.toUpperCase()),
+);
+const _ASYMMETRIC_MARKERS = [
+  "RSA",
+  "ECDSA",
+  "ECDH",
+  "ED25519",
+  "ED448",
+  "X25519",
+  "X448",
+  "DSA",
+  "DH",
+] as const;
+const _SYMMETRIC_MARKERS = ["AES", "CHACHA20"] as const;
 
-function _normalizeAlg(n: string): string { return n.toUpperCase().replace(/ /g,"").replace(/_/g,"-"); }
-function _isAsymmetric(u: string): boolean { return _ASYMMETRIC_MARKERS.some(m => u.includes(m)); }
+function _normalizeAlg(n: string): string {
+  return n.toUpperCase().replace(/ /g, "").replace(/_/g, "-");
+}
+function _isAsymmetric(u: string): boolean {
+  return _ASYMMETRIC_MARKERS.some((m) => u.includes(m));
+}
 function _lookupVuln(algorithm: string, keySize?: number | null): string {
   const up = _normalizeAlg(algorithm);
   let vuln = ALGORITHM_VULNERABILITY_DB[up];
   if (!vuln) {
     vuln = "BROKEN";
-    for (const [k,v] of Object.entries(ALGORITHM_VULNERABILITY_DB)) {
+    for (const [k, v] of Object.entries(ALGORITHM_VULNERABILITY_DB)) {
       const nk = _normalizeAlg(k);
-      if (nk.includes(up) || up.includes(nk)) { vuln = v; break; }
+      if (nk.includes(up) || up.includes(nk)) {
+        vuln = v;
+        break;
+      }
     }
   }
   if (_isAsymmetric(up)) return vuln;
-  if (keySize != null && _SYMMETRIC_MARKERS.some(m => up.includes(m))) {
+  if (keySize != null && _SYMMETRIC_MARKERS.some((m) => up.includes(m))) {
     return keySize < 256 ? "WEAKENED" : "SAFE";
   }
   return vuln;
 }
-function _checkNIST(algorithm: string, keySize?: number | null): [boolean, number | null] {
-  const up = algorithm.toUpperCase().replace(/ /g,"");
+function _checkNIST(
+  algorithm: string,
+  keySize?: number | null,
+): [boolean, number | null] {
+  const up = algorithm.toUpperCase().replace(/ /g, "");
   const now = new Date().getFullYear();
   if (up in NIST_800_131A_DEPRECATION) {
     const d = NIST_800_131A_DEPRECATION[up];
@@ -239,14 +337,26 @@ function _checkNIST(algorithm: string, keySize?: number | null): [boolean, numbe
   }
   return [true, null];
 }
-function _checkCNSA(algorithm: string): boolean { return _CNSA2_ALLOWED_UPPER.has(_normalizeAlg(algorithm)); }
-function _hndlScore(vuln: string, sensitivity = 3, lifetimeYears = 2, exposureYears = 0): number {
-  const w: Record<string, number> = { BROKEN:5, WEAKENED:3, SAFE:0, PQC_READY:0 };
+function _checkCNSA(algorithm: string): boolean {
+  return _CNSA2_ALLOWED_UPPER.has(_normalizeAlg(algorithm));
+}
+function _hndlScore(
+  vuln: string,
+  sensitivity = 3,
+  lifetimeYears = 2,
+  exposureYears = 0,
+): number {
+  const w: Record<string, number> = {
+    BROKEN: 5,
+    WEAKENED: 3,
+    SAFE: 0,
+    PQC_READY: 0,
+  };
   const v = w[vuln] ?? 0;
   const s = Math.max(0, Math.min(5, sensitivity));
   const l = Math.max(0, Math.min(5, lifetimeYears));
   const e = Math.max(0, exposureYears);
-  return Math.min(100, v*s*l*(1+e/10)*(100/125));
+  return Math.min(100, v * s * l * (1 + e / 10) * (100 / 125));
 }
 function classifyRisk(score: number): string {
   if (score >= 80) return "CRITICAL";
@@ -256,8 +366,17 @@ function classifyRisk(score: number): string {
   return "NONE";
 }
 const LIBRARY_ALGORITHMS = new Set([
-  "HAZMAT", "OPENSSL", "BORINGSSL", "LIBGCRYPT", "LIBOQS", "WOLFSSL",
-  "CRYPTOGRAPHY", "CRYPTO", "NODEFORGE", "NODE-FORGE", "PYOPENSSL",
+  "HAZMAT",
+  "OPENSSL",
+  "BORINGSSL",
+  "LIBGCRYPT",
+  "LIBOQS",
+  "WOLFSSL",
+  "CRYPTOGRAPHY",
+  "CRYPTO",
+  "NODEFORGE",
+  "NODE-FORGE",
+  "PYOPENSSL",
 ]);
 const PROTOCOL_ALGORITHMS = new Set(["TLS", "JWT", "SSH"]);
 
@@ -280,7 +399,9 @@ const PROTOCOL_ALGORITHMS = new Set(["TLS", "JWT", "SSH"]);
  * `riskLevel` (not the classification string) drives the roadmap buckets, so
  * the new labels are additive and do not change phase assignment.
  */
-function _classifyNonAlgorithm(finding: InspectorFinding): ScoredFinding | null {
+function _classifyNonAlgorithm(
+  finding: InspectorFinding,
+): ScoredFinding | null {
   const algorithm = finding.algorithm || finding.name || "unknown";
   const up = _normalizeAlg(algorithm);
   const meta = finding.metadata ?? {};
@@ -288,11 +409,15 @@ function _classifyNonAlgorithm(finding: InspectorFinding): ScoredFinding | null 
 
   if (assetType === "dependency_crypto_library") {
     const score = meta.supports_pqc === true ? 8 : 30;
-    return _inventory(finding, algorithm, score,
+    return _inventory(
+      finding,
+      algorithm,
+      score,
       meta.supports_pqc === true
         ? `${algorithm} dependency ships post-quantum algorithms`
         : `${algorithm} dependency — inventory only, inherited from the manifest`,
-      meta.supports_pqc === true ? "PQC_READY" : "INVENTORY");
+      meta.supports_pqc === true ? "PQC_READY" : "INVENTORY",
+    );
   }
 
   const isLibrary =
@@ -301,26 +426,50 @@ function _classifyNonAlgorithm(finding: InspectorFinding): ScoredFinding | null 
     Boolean(meta.library);
   if (isLibrary) {
     if (meta.supports_pqc === true) {
-      return _inventory(finding, algorithm, 6,
-        `${meta.library ?? algorithm} ships post-quantum algorithms (ML-KEM / ML-DSA)`, "PQC_READY");
+      return _inventory(
+        finding,
+        algorithm,
+        6,
+        `${meta.library ?? algorithm} ships post-quantum algorithms (ML-KEM / ML-DSA)`,
+        "PQC_READY",
+      );
     }
     if (meta.supports_pqc === false) {
-      return _inventory(finding, algorithm, 62,
-        `${meta.library ?? algorithm} is classical-only: no ML-KEM or ML-DSA support`, "WEAKENED");
+      return _inventory(
+        finding,
+        algorithm,
+        62,
+        `${meta.library ?? algorithm} is classical-only: no ML-KEM or ML-DSA support`,
+        "WEAKENED",
+      );
     }
-    return _inventory(finding, algorithm, 18,
-      `Crypto library inventory — resolve to the algorithms it provides`, "INVENTORY");
+    return _inventory(
+      finding,
+      algorithm,
+      18,
+      `Crypto library inventory — resolve to the algorithms it provides`,
+      "INVENTORY",
+    );
   }
 
   if (PROTOCOL_ALGORITHMS.has(up)) {
-    return _inventory(finding, algorithm, 45,
-      `${algorithm} usage — inherits the negotiated cipher suite`, "DEPENDENCY");
+    return _inventory(
+      finding,
+      algorithm,
+      45,
+      `${algorithm} usage — inherits the negotiated cipher suite`,
+      "DEPENDENCY",
+    );
   }
   return null;
 }
 
 function _inventory(
-  finding: InspectorFinding, algorithm: string, score: number, message: string, classification: string,
+  finding: InspectorFinding,
+  algorithm: string,
+  score: number,
+  message: string,
+  classification: string,
 ): ScoredFinding {
   return {
     ...finding,
@@ -348,14 +497,23 @@ function computeRiskFinding(finding: InspectorFinding): ScoredFinding {
   // Exposure years from first_seen if present
   let exposureYears = 0;
   if (finding.first_seen) {
-    try { exposureYears = (Date.now() - new Date(finding.first_seen).getTime())/ (365.25*864e5); } catch {}
+    try {
+      exposureYears =
+        (Date.now() - new Date(finding.first_seen).getTime()) /
+        (365.25 * 864e5);
+    } catch {}
   }
   const hndl = _hndlScore(vuln, 3, 2, exposureYears);
-  const penalties: Record<string, number> = { BROKEN:50, WEAKENED:25, SAFE:5, PQC_READY:0 };
+  const penalties: Record<string, number> = {
+    BROKEN: 50,
+    WEAKENED: 25,
+    SAFE: 5,
+    PQC_READY: 0,
+  };
   let penalty = penalties[vuln] ?? 5;
   if (!nistCompliant) penalty += 15;
   if (!cnsaCompliant) penalty += 10;
-  const overall = Math.min(100, Math.round((hndl + penalty)*100)/100);
+  const overall = Math.min(100, Math.round((hndl + penalty) * 100) / 100);
   const level = classifyRisk(overall);
   // Preserve backward-compatible fields plus new detailed ones
   return {
@@ -364,26 +522,49 @@ function computeRiskFinding(finding: InspectorFinding): ScoredFinding {
     quantumVulnerability: vuln,
     nist800131aCompliant: nistCompliant,
     cnsa2Compliant: cnsaCompliant,
-    hndlExposureScore: Math.round(hndl*100)/100,
+    hndlExposureScore: Math.round(hndl * 100) / 100,
     riskScore: overall,
     overallRiskScore: overall,
     riskLevel: level,
   };
 }
 
-function evaluateNISTCompliance(finding: InspectorFinding): { compliant: boolean; reason: string } {
-  const [compliant, deadline] = _checkNIST(finding.algorithm || "", finding.key_size ?? finding.keySize ?? null);
-  if (!compliant) return { compliant:false, reason: `${finding.algorithm} is below NIST SP 800-131A deadline ${deadline}` };
-  return { compliant:true, reason: "Algorithm is acceptable under NIST guidelines" };
+function evaluateNISTCompliance(finding: InspectorFinding): {
+  compliant: boolean;
+  reason: string;
+} {
+  const [compliant, deadline] = _checkNIST(
+    finding.algorithm || "",
+    finding.key_size ?? finding.keySize ?? null,
+  );
+  if (!compliant)
+    return {
+      compliant: false,
+      reason: `${finding.algorithm} is below NIST SP 800-131A deadline ${deadline}`,
+    };
+  return {
+    compliant: true,
+    reason: "Algorithm is acceptable under NIST guidelines",
+  };
 }
-function evaluateCNSACompliance(finding: InspectorFinding): { compliant: boolean; reason: string } {
+function evaluateCNSACompliance(finding: InspectorFinding): {
+  compliant: boolean;
+  reason: string;
+} {
   const alg = finding.algorithm || "";
-  if (_checkCNSA(alg)) return { compliant:true, reason: `${alg} is CNSA approved` };
-  return { compliant:false, reason: `${alg} is not on the CNSA approved list` };
+  if (_checkCNSA(alg))
+    return { compliant: true, reason: `${alg} is CNSA approved` };
+  return {
+    compliant: false,
+    reason: `${alg} is not on the CNSA approved list`,
+  };
 }
 
 /** A failed history write must never fail the scan that produced it. */
-async function recordScan(log: FastifyBaseLogger, entry: ScanHistoryEntry): Promise<void> {
+async function recordScan(
+  log: FastifyBaseLogger,
+  entry: ScanHistoryEntry,
+): Promise<void> {
   try {
     await appendScanHistory(entry);
   } catch (err) {
@@ -396,526 +577,712 @@ function publicScanTarget(resolvedPath: string): string {
   return `scan-${hashScanTarget(resolvedPath)}`;
 }
 
-export async function registerScannerRoutes(app: FastifyInstance): Promise<void> {
+export async function registerScannerRoutes(
+  app: FastifyInstance,
+): Promise<void> {
   app.get("/v1/health", async () => {
-    return { status: "ok", version: "1.0.0", services: { scanner: true, risk: true, compliance: true } };
-  });
-
-  app.post("/v1/scan/source", {
-    preHandler: requireApiKey,
-    config: { rateLimit: { max: 30, timeWindow: "1 minute" } },
-    schema: { body: ScanRequestSchema, response: scanResponseSchemas },
-  }, async (request, reply) => {
-    const { directory } = request.body as { directory: string };
-    let resolvedDir: string;
-    try {
-      resolvedDir = await validateScanDirectory(directory);
-    } catch (err) {
-      const statusCode = (err as { statusCode?: number }).statusCode;
-      reply.code(statusCode === 403 || statusCode === 503 ? statusCode : 400);
-      return { error: (err as Error).message };
-    }
-    let result: InspectorResult;
-    try {
-      result = await runInspector(["--scan-type", "source", "--path", resolvedDir]);
-    } catch (err) {
-      // REG-15: internal inspector stderr/raw error strings are logged, but
-      // never returned to the caller — only a generic 503.
-      request.log.error(err, "Inspector scan failed");
-      reply.code(503);
-      return { error: "Cryptographic scanner unavailable or failed" };
-    }
-    if (result?.error) {
-      reply.code(503);
-      return { error: "Cryptographic scanner failed" };
-    }
-    const findings = Array.isArray(result.findings) ? result.findings : [];
-    const timestamp = new Date().toISOString();
-    await recordScan(request.log, { targetHash: hashScanTarget(resolvedDir), type: "source", timestamp, count: findings.length });
-    return { directory: publicScanTarget(resolvedDir), findings, scanType: "source", timestamp };
-  });
-
-  app.post("/v1/scan/manifests", {
-    preHandler: requireApiKey,
-    config: { rateLimit: { max: 30, timeWindow: "1 minute" } },
-    schema: { body: ScanRequestSchema, response: scanResponseSchemas },
-  }, async (request, reply) => {
-    const { directory } = request.body as { directory: string };
-    let resolvedDir: string;
-    try {
-      resolvedDir = await validateScanDirectory(directory);
-    } catch (err) {
-      const statusCode = (err as { statusCode?: number }).statusCode;
-      reply.code(statusCode === 403 || statusCode === 503 ? statusCode : 400);
-      return { error: (err as Error).message };
-    }
-    let result: InspectorResult;
-    try {
-      result = await runInspector(["--scan-type", "manifests", "--path", resolvedDir]);
-    } catch (err) {
-      // REG-15: internal inspector stderr/raw error strings are logged, but
-      // never returned to the caller — only a generic 503.
-      request.log.error(err, "Inspector scan failed");
-      reply.code(503);
-      return { error: "Cryptographic scanner unavailable or failed" };
-    }
-    if (result?.error) {
-      reply.code(503);
-      return { error: "Cryptographic scanner failed" };
-    }
-    const findings = Array.isArray(result.findings) ? result.findings : [];
-    const timestamp = new Date().toISOString();
-    await recordScan(request.log, { targetHash: hashScanTarget(resolvedDir), type: "manifests", timestamp, count: findings.length });
-    return { directory: publicScanTarget(resolvedDir), findings, scanType: "manifests", timestamp };
-  });
-
-  app.post("/v1/scan/full", {
-    preHandler: requireApiKey,
-    config: { rateLimit: { max: 30, timeWindow: "1 minute" } },
-    schema: { body: ScanFullRequestSchema, response: scanResponseSchemas },
-  }, async (request, reply) => {
-    const { target, includeSource = true, includeManifests = true } = request.body as {
-      target: string;
-      includeSource?: boolean;
-      includeManifests?: boolean;
+    return {
+      status: "ok",
+      version: "1.0.0",
+      services: { scanner: true, risk: true, compliance: true },
     };
-    if (!includeSource && !includeManifests) {
-      reply.code(400);
-      return { error: "at least one of includeSource or includeManifests must be true" };
-    }
-    let resolvedTarget: string;
-    try {
-      resolvedTarget = await validateScanDirectory(target);
-    } catch (err) {
-      const statusCode = (err as { statusCode?: number }).statusCode;
-      reply.code(statusCode === 403 || statusCode === 503 ? statusCode : 400);
-      return { error: (err as Error).message };
-    }
-    const scanType =
-      includeSource && includeManifests ? "full" : includeSource ? "source" : "manifests";
-    let result: InspectorResult;
-    try {
-      result = await runInspector(["--scan-type", scanType, "--path", resolvedTarget]);
-    } catch (err) {
-      // REG-15: internal inspector stderr/raw error strings are logged, but
-      // never returned to the caller — only a generic 503.
-      request.log.error(err, "Inspector scan failed");
-      reply.code(503);
-      return { error: "Cryptographic scanner unavailable or failed" };
-    }
-    if (result?.error) {
-      reply.code(503);
-      return { error: "Cryptographic scanner failed" };
-    }
-    const allFindings = Array.isArray(result.findings) ? result.findings : [];
-    const timestamp = new Date().toISOString();
-    await recordScan(request.log, { targetHash: hashScanTarget(resolvedTarget), type: "full", timestamp, count: allFindings.length });
-    return { target: publicScanTarget(resolvedTarget), findings: allFindings, scanType: "full", timestamp };
   });
 
-  app.post("/v1/scan/repo", {
-    preHandler: requireApiKey,
-    config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
-    schema: {
-      body: ScanRepoRequestSchema,
-      response: {
-        200: ScanRepoResponseSchema,
-        400: ErrorResponseSchema,
-        404: ErrorResponseSchema,
-        413: ErrorResponseSchema,
-        422: ErrorResponseSchema,
-        502: ErrorResponseSchema,
-        503: ErrorResponseSchema,
-      },
+  app.post(
+    "/v1/scan/source",
+    {
+      preHandler: requireApiKey,
+      config: { rateLimit: { max: 30, timeWindow: "1 minute" } },
+      schema: { body: ScanRequestSchema, response: scanResponseSchemas },
     },
-  }, async (request, reply) => {
-    const { repo, ref, scanType = "full" } = request.body as {
-      repo: string;
-      ref?: string;
-      scanType?: "source" | "manifests" | "full";
-    };
-    try {
-      const result = await scanGithubRepo({ repo, ref, scanType, log: request.log });
+    async (request, reply) => {
+      const { directory } = request.body as { directory: string };
+      let resolvedDir: string;
+      try {
+        resolvedDir = await validateScanDirectory(directory);
+      } catch (err) {
+        const statusCode = (err as { statusCode?: number }).statusCode;
+        reply.code(statusCode === 403 || statusCode === 503 ? statusCode : 400);
+        return { error: (err as Error).message };
+      }
+      let result: InspectorResult;
+      try {
+        result = await runInspector([
+          "--scan-type",
+          "source",
+          "--path",
+          resolvedDir,
+        ]);
+      } catch (err) {
+        // REG-15: internal inspector stderr/raw error strings are logged, but
+        // never returned to the caller — only a generic 503.
+        request.log.error(err, "Inspector scan failed");
+        reply.code(503);
+        return { error: "Cryptographic scanner unavailable or failed" };
+      }
+      if (result?.error) {
+        reply.code(503);
+        return { error: "Cryptographic scanner failed" };
+      }
+      const findings = Array.isArray(result.findings) ? result.findings : [];
       const timestamp = new Date().toISOString();
       await recordScan(request.log, {
-        targetHash: hashScanTarget(`repo:${result.repo}`),
-        type: scanType,
+        targetHash: hashScanTarget(resolvedDir),
+        type: "source",
         timestamp,
+        count: findings.length,
+      });
+      return {
+        directory: publicScanTarget(resolvedDir),
+        findings,
+        scanType: "source",
+        timestamp,
+      };
+    },
+  );
+
+  app.post(
+    "/v1/scan/manifests",
+    {
+      preHandler: requireApiKey,
+      config: { rateLimit: { max: 30, timeWindow: "1 minute" } },
+      schema: { body: ScanRequestSchema, response: scanResponseSchemas },
+    },
+    async (request, reply) => {
+      const { directory } = request.body as { directory: string };
+      let resolvedDir: string;
+      try {
+        resolvedDir = await validateScanDirectory(directory);
+      } catch (err) {
+        const statusCode = (err as { statusCode?: number }).statusCode;
+        reply.code(statusCode === 403 || statusCode === 503 ? statusCode : 400);
+        return { error: (err as Error).message };
+      }
+      let result: InspectorResult;
+      try {
+        result = await runInspector([
+          "--scan-type",
+          "manifests",
+          "--path",
+          resolvedDir,
+        ]);
+      } catch (err) {
+        // REG-15: internal inspector stderr/raw error strings are logged, but
+        // never returned to the caller — only a generic 503.
+        request.log.error(err, "Inspector scan failed");
+        reply.code(503);
+        return { error: "Cryptographic scanner unavailable or failed" };
+      }
+      if (result?.error) {
+        reply.code(503);
+        return { error: "Cryptographic scanner failed" };
+      }
+      const findings = Array.isArray(result.findings) ? result.findings : [];
+      const timestamp = new Date().toISOString();
+      await recordScan(request.log, {
+        targetHash: hashScanTarget(resolvedDir),
+        type: "manifests",
+        timestamp,
+        count: findings.length,
+      });
+      return {
+        directory: publicScanTarget(resolvedDir),
+        findings,
+        scanType: "manifests",
+        timestamp,
+      };
+    },
+  );
+
+  app.post(
+    "/v1/scan/full",
+    {
+      preHandler: requireApiKey,
+      config: { rateLimit: { max: 30, timeWindow: "1 minute" } },
+      schema: { body: ScanFullRequestSchema, response: scanResponseSchemas },
+    },
+    async (request, reply) => {
+      const {
+        target,
+        includeSource = true,
+        includeManifests = true,
+      } = request.body as {
+        target: string;
+        includeSource?: boolean;
+        includeManifests?: boolean;
+      };
+      if (!includeSource && !includeManifests) {
+        reply.code(400);
+        return {
+          error:
+            "at least one of includeSource or includeManifests must be true",
+        };
+      }
+      let resolvedTarget: string;
+      try {
+        resolvedTarget = await validateScanDirectory(target);
+      } catch (err) {
+        const statusCode = (err as { statusCode?: number }).statusCode;
+        reply.code(statusCode === 403 || statusCode === 503 ? statusCode : 400);
+        return { error: (err as Error).message };
+      }
+      const scanType =
+        includeSource && includeManifests
+          ? "full"
+          : includeSource
+            ? "source"
+            : "manifests";
+      let result: InspectorResult;
+      try {
+        result = await runInspector([
+          "--scan-type",
+          scanType,
+          "--path",
+          resolvedTarget,
+        ]);
+      } catch (err) {
+        // REG-15: internal inspector stderr/raw error strings are logged, but
+        // never returned to the caller — only a generic 503.
+        request.log.error(err, "Inspector scan failed");
+        reply.code(503);
+        return { error: "Cryptographic scanner unavailable or failed" };
+      }
+      if (result?.error) {
+        reply.code(503);
+        return { error: "Cryptographic scanner failed" };
+      }
+      const allFindings = Array.isArray(result.findings) ? result.findings : [];
+      const timestamp = new Date().toISOString();
+      await recordScan(request.log, {
+        targetHash: hashScanTarget(resolvedTarget),
+        type: "full",
+        timestamp,
+        count: allFindings.length,
+      });
+      return {
+        target: publicScanTarget(resolvedTarget),
+        findings: allFindings,
+        scanType: "full",
+        timestamp,
+      };
+    },
+  );
+
+  app.post(
+    "/v1/scan/repo",
+    {
+      preHandler: requireApiKey,
+      config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
+      schema: {
+        body: ScanRepoRequestSchema,
+        response: {
+          200: ScanRepoResponseSchema,
+          400: ErrorResponseSchema,
+          404: ErrorResponseSchema,
+          413: ErrorResponseSchema,
+          422: ErrorResponseSchema,
+          502: ErrorResponseSchema,
+          503: ErrorResponseSchema,
+        },
+      },
+    },
+    async (request, reply) => {
+      const {
+        repo,
+        ref,
+        scanType = "full",
+      } = request.body as {
+        repo: string;
+        ref?: string;
+        scanType?: "source" | "manifests" | "full";
+      };
+      try {
+        const result = await scanGithubRepo({
+          repo,
+          ref,
+          scanType,
+          log: request.log,
+        });
+        const timestamp = new Date().toISOString();
+        await recordScan(request.log, {
+          targetHash: hashScanTarget(`repo:${result.repo}`),
+          type: scanType,
+          timestamp,
+          count: result.findings.length,
+        });
+        return {
+          repo: result.repo,
+          ...(result.ref ? { ref: result.ref } : {}),
+          commitSha: result.commitSha,
+          manifest: result.manifest,
+          findings: result.findings,
+          scanType,
+          ...(result.filesScanned !== undefined
+            ? { filesScanned: result.filesScanned }
+            : {}),
+          ...(result.detector ? { detector: result.detector } : {}),
+          timestamp,
+        };
+      } catch (err) {
+        if (err instanceof RepoScanError) {
+          request.log.warn(
+            { err, statusCode: err.statusCode },
+            "Repository scan failed",
+          );
+          reply.code(err.statusCode);
+          return { error: err.message };
+        }
+        request.log.error(err, "Repository scan failed unexpectedly");
+        reply.code(503);
+        return { error: "Cryptographic scanner unavailable or failed" };
+      }
+    },
+  );
+
+  app.post(
+    "/v1/scan/snippet",
+    {
+      preHandler: requireApiKey,
+      config: { rateLimit: { max: 30, timeWindow: "1 minute" } },
+      schema: {
+        body: ScanSnippetRequestSchema,
+        response: {
+          200: ScanSnippetResponseSchema,
+          400: ErrorResponseSchema,
+          413: ErrorResponseSchema,
+        },
+      },
+    },
+    async (request, reply) => {
+      const { code, filename, language } = request.body as {
+        code: string;
+        filename?: string;
+        language?: string;
+      };
+      if (Buffer.byteLength(code, "utf8") > MAX_SNIPPET_BYTES) {
+        reply.code(413);
+        return {
+          error: `code snippet exceeds ${MAX_SNIPPET_BYTES} byte limit`,
+        };
+      }
+      const result = scanCodeSnippet({ code, filename, language });
+      await recordScan(request.log, {
+        targetHash: hashScanTarget(result.target),
+        type: "snippet",
+        timestamp: result.timestamp,
         count: result.findings.length,
       });
+      return result;
+    },
+  );
+
+  app.post(
+    "/v1/risk/score",
+    {
+      // Audit G-8 (2026-12-12): public-compute routes previously relied solely
+      // on the global 120/min limiter. A 60/min per-route ceiling matches the
+      // F5 pattern applied to keyed routes and bounds CPU per endpoint.
+      config: { rateLimit: { max: 60, timeWindow: "1 minute" } },
+      schema: {
+        body: RiskScoreSchema,
+        response: { 200: ScoredFindingsResponseSchema },
+      },
+    },
+    async (request) => {
+      const { findings } = request.body as { findings: InspectorFinding[] };
+      const scored = findings.map(computeRiskFinding);
+      return { findings: scored };
+    },
+  );
+
+  app.post(
+    "/v1/risk/summary",
+    {
+      config: { rateLimit: { max: 60, timeWindow: "1 minute" } },
+      schema: {
+        body: RiskScoreSchema,
+        response: {
+          200: Type.Object({
+            totalFindings: Type.Integer(),
+            critical: Type.Integer(),
+            high: Type.Integer(),
+            medium: Type.Integer(),
+            low: Type.Integer(),
+            none: Type.Integer(),
+            averageRiskScore: Type.Integer(),
+            overallRiskLevel: Type.String(),
+          }),
+        },
+      },
+    },
+    async (request) => {
+      const { findings } = request.body as { findings: InspectorFinding[] };
+      const scored = findings.map(computeRiskFinding);
+      const critical = scored.filter((f) => f.riskLevel === "CRITICAL").length;
+      const high = scored.filter((f) => f.riskLevel === "HIGH").length;
+      const medium = scored.filter((f) => f.riskLevel === "MEDIUM").length;
+      const low = scored.filter((f) => f.riskLevel === "LOW").length;
+      const none = scored.filter((f) => f.riskLevel === "NONE").length;
+      const totalScore = scored.reduce((sum, f) => sum + f.riskScore, 0);
+      const averageScore =
+        scored.length > 0 ? Math.round(totalScore / scored.length) : 0;
       return {
-        repo: result.repo,
-        ...(result.ref ? { ref: result.ref } : {}),
-        commitSha: result.commitSha,
-        manifest: result.manifest,
-        findings: result.findings,
-        scanType,
-        ...(result.filesScanned !== undefined ? { filesScanned: result.filesScanned } : {}),
-        ...(result.detector ? { detector: result.detector } : {}),
-        timestamp,
+        totalFindings: scored.length,
+        critical,
+        high,
+        medium,
+        low,
+        none,
+        averageRiskScore: averageScore,
+        overallRiskLevel: classifyRisk(averageScore),
       };
-    } catch (err) {
-      if (err instanceof RepoScanError) {
-        request.log.warn({ err, statusCode: err.statusCode }, "Repository scan failed");
-        reply.code(err.statusCode);
-        return { error: err.message };
-      }
-      request.log.error(err, "Repository scan failed unexpectedly");
-      reply.code(503);
-      return { error: "Cryptographic scanner unavailable or failed" };
-    }
-  });
+    },
+  );
 
-  app.post("/v1/scan/snippet", {
-    preHandler: requireApiKey,
-    config: { rateLimit: { max: 30, timeWindow: "1 minute" } },
-    schema: {
-      body: ScanSnippetRequestSchema,
-      response: {
-        200: ScanSnippetResponseSchema,
-        400: ErrorResponseSchema,
-        413: ErrorResponseSchema,
+  app.post(
+    "/v1/compliance/evaluate",
+    {
+      config: { rateLimit: { max: 60, timeWindow: "1 minute" } },
+      schema: {
+        body: ComplianceEvaluateSchema,
+        response: { 200: ComplianceEvaluateResponseSchema },
       },
     },
-  }, async (request, reply) => {
-    const { code, filename, language } = request.body as {
-      code: string;
-      filename?: string;
-      language?: string;
-    };
-    if (Buffer.byteLength(code, "utf8") > MAX_SNIPPET_BYTES) {
-      reply.code(413);
-      return { error: `code snippet exceeds ${MAX_SNIPPET_BYTES} byte limit` };
-    }
-    const result = scanCodeSnippet({ code, filename, language });
-    await recordScan(request.log, {
-      targetHash: hashScanTarget(result.target),
-      type: "snippet",
-      timestamp: result.timestamp,
-      count: result.findings.length,
-    });
-    return result;
-  });
-
-  app.post("/v1/risk/score", {
-    // Audit G-8 (2026-12-12): public-compute routes previously relied solely
-    // on the global 120/min limiter. A 60/min per-route ceiling matches the
-    // F5 pattern applied to keyed routes and bounds CPU per endpoint.
-    config: { rateLimit: { max: 60, timeWindow: "1 minute" } },
-    schema: { body: RiskScoreSchema, response: { 200: ScoredFindingsResponseSchema } },
-  }, async (request) => {
-    const { findings } = request.body as { findings: InspectorFinding[] };
-    const scored = findings.map(computeRiskFinding);
-    return { findings: scored };
-  });
-
-  app.post("/v1/risk/summary", {
-    config: { rateLimit: { max: 60, timeWindow: "1 minute" } },
-    schema: {
-      body: RiskScoreSchema,
-      response: {
-        200: Type.Object({
-          totalFindings: Type.Integer(),
-          critical: Type.Integer(),
-          high: Type.Integer(),
-          medium: Type.Integer(),
-          low: Type.Integer(),
-          none: Type.Integer(),
-          averageRiskScore: Type.Integer(),
-          overallRiskLevel: Type.String(),
-        }),
-      },
-    },
-  }, async (request) => {
-    const { findings } = request.body as { findings: InspectorFinding[] };
-    const scored = findings.map(computeRiskFinding);
-    const critical = scored.filter((f) => f.riskLevel === "CRITICAL").length;
-    const high = scored.filter((f) => f.riskLevel === "HIGH").length;
-    const medium = scored.filter((f) => f.riskLevel === "MEDIUM").length;
-    const low = scored.filter((f) => f.riskLevel === "LOW").length;
-    const none = scored.filter((f) => f.riskLevel === "NONE").length;
-    const totalScore = scored.reduce((sum, f) => sum + f.riskScore, 0);
-    const averageScore = scored.length > 0 ? Math.round(totalScore / scored.length) : 0;
-    return {
-      totalFindings: scored.length,
-      critical,
-      high,
-      medium,
-      low,
-      none,
-      averageRiskScore: averageScore,
-      overallRiskLevel: classifyRisk(averageScore),
-    };
-  });
-
-  app.post("/v1/compliance/evaluate", {
-    config: { rateLimit: { max: 60, timeWindow: "1 minute" } },
-    schema: { body: ComplianceEvaluateSchema, response: { 200: ComplianceEvaluateResponseSchema } },
-  }, async (request) => {
-    const { findings, framework } = request.body as { findings: InspectorFinding[]; framework: string };
-    const evaluator = framework.toUpperCase() === "CNSA" ? evaluateCNSACompliance : evaluateNISTCompliance;
-    const results = findings.map((f) => ({
-      ...f,
-      compliance: evaluator(f),
-    }));
-    const compliant = results.filter((r) => r.compliance.compliant).length;
-    const nonCompliant = results.length - compliant;
-    return { framework, results, compliant, nonCompliant, total: results.length };
-  });
-
-  app.post("/v1/compliance/full-report", {
-    config: { rateLimit: { max: 60, timeWindow: "1 minute" } },
-    schema: { body: RiskScoreSchema },
-  }, async (request) => {
-    const { findings } = request.body as { findings: InspectorFinding[] };
-    const frameworks = ["NIST", "CNSA"];
-    const reports: Record<string, any> = {};
-    for (const fw of frameworks) {
-      const evaluator = fw === "CNSA" ? evaluateCNSACompliance : evaluateNISTCompliance;
-      const results = findings.map((f) => ({ ...f, compliance: evaluator(f) }));
+    async (request) => {
+      const { findings, framework } = request.body as {
+        findings: InspectorFinding[];
+        framework: string;
+      };
+      const evaluator =
+        framework.toUpperCase() === "CNSA"
+          ? evaluateCNSACompliance
+          : evaluateNISTCompliance;
+      const results = findings.map((f) => ({
+        ...f,
+        compliance: evaluator(f),
+      }));
       const compliant = results.filter((r) => r.compliance.compliant).length;
-      reports[fw] = {
-        framework: fw,
+      const nonCompliant = results.length - compliant;
+      return {
+        framework,
         results,
         compliant,
-        nonCompliant: results.length - compliant,
+        nonCompliant,
         total: results.length,
-        complianceScore: results.length > 0 ? Math.round((compliant / results.length) * 100) : 100,
       };
-    }
-    return { reports, timestamp: new Date().toISOString() };
-  });
-
-  app.post("/v1/evidence/create", {
-    // Appends to the shared SHA-256 chain, so it must not be anonymous or
-    // unbounded. Storage is Postgres when configured, JSONL for local dev.
-    preHandler: requireApiKey,
-    config: { rateLimit: { max: 30, timeWindow: "1 minute" } },
-    schema: {
-      body: EvidenceCreateSchema,
-      response: { 200: EvidenceCreateResponseSchema, 503: ErrorResponseSchema },
     },
-  }, async (request, reply) => {
-    const { scanResultHash, scanTarget, findingsCount, riskSummary } = request.body as {
-      scanResultHash: string;
-      scanTarget: string;
-      findingsCount: number;
-      riskSummary: object;
-    };
-    try {
-      const ledger = await evidenceStore.append({
-        scanResultHash,
-        scanTarget,
-        findingsCount,
-        riskSummary,
-        timestamp: new Date().toISOString(),
-      });
-      return { ledger };
-    } catch (err) {
-      request.log.error({ err }, "evidence ledger append failed");
-      return reply.code(503).send({
-        error: "evidence ledger storage is unavailable",
-        code: "evidence_store_unavailable",
-      });
-    }
-  });
+  );
 
-  app.post("/v1/evidence/verify", {
-    // F5: a self-consistent entry triggers a full-chain re-hash. Throttle
-    // per route well below the global budget so chain growth cannot be
-    // turned into anonymous CPU/DB amplification.
-    config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
-    schema: { body: EvidenceVerifySchema },
-  }, async (request, reply) => {
-    const { ledger } = request.body as {
-      ledger: Partial<LedgerEntry> & { data: unknown; integrityHash: string };
-    };
-    if (typeof ledger.previousHash !== "string" || typeof ledger.chainIndex !== "number") {
-      return {
-        valid: false,
-        reason: "malformed_entry",
-        detail: "Ledger entry is missing chain metadata (previousHash/chainIndex)",
-        expectedHash: null,
-        providedHash: ledger.integrityHash,
+  app.post(
+    "/v1/compliance/full-report",
+    {
+      config: { rateLimit: { max: 60, timeWindow: "1 minute" } },
+      schema: { body: RiskScoreSchema },
+    },
+    async (request) => {
+      const { findings } = request.body as { findings: InspectorFinding[] };
+      const frameworks = ["NIST", "CNSA"];
+      const reports: Record<string, any> = {};
+      for (const fw of frameworks) {
+        const evaluator =
+          fw === "CNSA" ? evaluateCNSACompliance : evaluateNISTCompliance;
+        const results = findings.map((f) => ({
+          ...f,
+          compliance: evaluator(f),
+        }));
+        const compliant = results.filter((r) => r.compliance.compliant).length;
+        reports[fw] = {
+          framework: fw,
+          results,
+          compliant,
+          nonCompliant: results.length - compliant,
+          total: results.length,
+          complianceScore:
+            results.length > 0
+              ? Math.round((compliant / results.length) * 100)
+              : 100,
+        };
+      }
+      return { reports, timestamp: new Date().toISOString() };
+    },
+  );
+
+  app.post(
+    "/v1/evidence/create",
+    {
+      // Appends to the shared SHA-256 chain, so it must not be anonymous or
+      // unbounded. Storage is Postgres when configured, JSONL for local dev.
+      preHandler: requireApiKey,
+      config: { rateLimit: { max: 30, timeWindow: "1 minute" } },
+      schema: {
+        body: EvidenceCreateSchema,
+        response: {
+          200: EvidenceCreateResponseSchema,
+          503: ErrorResponseSchema,
+        },
+      },
+    },
+    async (request, reply) => {
+      const { scanResultHash, scanTarget, findingsCount, riskSummary } =
+        request.body as {
+          scanResultHash: string;
+          scanTarget: string;
+          findingsCount: number;
+          riskSummary: object;
+        };
+      try {
+        const ledger = await evidenceStore.append({
+          scanResultHash,
+          scanTarget,
+          findingsCount,
+          riskSummary,
+          timestamp: new Date().toISOString(),
+        });
+        return { ledger };
+      } catch (err) {
+        request.log.error({ err }, "evidence ledger append failed");
+        return reply.code(503).send({
+          error: "evidence ledger storage is unavailable",
+          code: "evidence_store_unavailable",
+        });
+      }
+    },
+  );
+
+  app.post(
+    "/v1/evidence/verify",
+    {
+      // F5: a self-consistent entry triggers a full-chain re-hash. Throttle
+      // per route well below the global budget so chain growth cannot be
+      // turned into anonymous CPU/DB amplification.
+      config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
+      schema: { body: EvidenceVerifySchema },
+    },
+    async (request, reply) => {
+      const { ledger } = request.body as {
+        ledger: Partial<LedgerEntry> & { data: unknown; integrityHash: string };
       };
-    }
-    // Past the guard, previousHash/chainIndex are known strings/numbers.
-    // `version` is hashed but not required by the verify schema, so default
-    // it the way the store does for legacy entries — never invent data here
-    // beyond making the already-validated shape type-complete.
-    const entry: Omit<LedgerEntry, "integrityHash"> = {
-      version: typeof ledger.version === "string" ? ledger.version : "1",
-      data: ledger.data,
-      previousHash: ledger.previousHash,
-      chainIndex: ledger.chainIndex,
-    };
+      if (
+        typeof ledger.previousHash !== "string" ||
+        typeof ledger.chainIndex !== "number"
+      ) {
+        return {
+          valid: false,
+          reason: "malformed_entry",
+          detail:
+            "Ledger entry is missing chain metadata (previousHash/chainIndex)",
+          expectedHash: null,
+          providedHash: ledger.integrityHash,
+        };
+      }
+      // Past the guard, previousHash/chainIndex are known strings/numbers.
+      // `version` is hashed but not required by the verify schema, so default
+      // it the way the store does for legacy entries — never invent data here
+      // beyond making the already-validated shape type-complete.
+      const entry: Omit<LedgerEntry, "integrityHash"> = {
+        version: typeof ledger.version === "string" ? ledger.version : "1",
+        data: ledger.data,
+        previousHash: ledger.previousHash,
+        chainIndex: ledger.chainIndex,
+      };
 
-    // 1. Re-compute the submitted entry's own integrity hash.
-    const recomputed = computeIntegrityHash(entry);
-    if (recomputed !== ledger.integrityHash) {
+      // 1. Re-compute the submitted entry's own integrity hash.
+      const recomputed = computeIntegrityHash(entry);
+      if (recomputed !== ledger.integrityHash) {
+        return {
+          valid: false,
+          reason: "integrity_hash_mismatch",
+          expectedHash: recomputed,
+          providedHash: ledger.integrityHash,
+        };
+      }
+
+      let entries: LedgerEntry[];
+      let known: LedgerEntry | null;
+      try {
+        // 2. Validate the whole chain (tamper detection across history). With
+        //    Postgres this is the shared chain, so a ledger issued by any
+        //    instance verifies here — the old per-process array could not.
+        entries = await evidenceStore.list();
+        // 3. Confirm this entry still matches the chain record at its index.
+        known = await evidenceStore.find(ledger.chainIndex);
+      } catch (err) {
+        request.log.error({ err }, "evidence ledger read failed");
+        return reply.code(503).send({
+          error: "evidence ledger storage is unavailable",
+          code: "evidence_store_unavailable",
+        });
+      }
+
+      const chainCheck = verifyChain(entries);
+      if (!chainCheck.valid) {
+        return {
+          valid: false,
+          reason: `chain_broken_at_index_${chainCheck.failedIndex}`,
+          detail: chainCheck.reason,
+        };
+      }
+
+      if (known && known.integrityHash !== ledger.integrityHash) {
+        return {
+          valid: false,
+          reason: "entry_not_in_chain",
+          detail: "Entry does not match the chain record at its index",
+        };
+      }
+      if (!known) {
+        return {
+          valid: false,
+          reason: "unknown_chain_index",
+          detail: `No ledger entry exists at chainIndex ${ledger.chainIndex}`,
+        };
+      }
+
       return {
-        valid: false,
-        reason: "integrity_hash_mismatch",
+        valid: true,
         expectedHash: recomputed,
         providedHash: ledger.integrityHash,
-      };
-    }
-
-    let entries: LedgerEntry[];
-    let known: LedgerEntry | null;
-    try {
-      // 2. Validate the whole chain (tamper detection across history). With
-      //    Postgres this is the shared chain, so a ledger issued by any
-      //    instance verifies here — the old per-process array could not.
-      entries = await evidenceStore.list();
-      // 3. Confirm this entry still matches the chain record at its index.
-      known = await evidenceStore.find(ledger.chainIndex);
-    } catch (err) {
-      request.log.error({ err }, "evidence ledger read failed");
-      return reply.code(503).send({
-        error: "evidence ledger storage is unavailable",
-        code: "evidence_store_unavailable",
-      });
-    }
-
-    const chainCheck = verifyChain(entries);
-    if (!chainCheck.valid) {
-      return {
-        valid: false,
-        reason: `chain_broken_at_index_${chainCheck.failedIndex}`,
-        detail: chainCheck.reason,
-      };
-    }
-
-    if (known && known.integrityHash !== ledger.integrityHash) {
-      return {
-        valid: false,
-        reason: "entry_not_in_chain",
-        detail: "Entry does not match the chain record at its index",
-      };
-    }
-    if (!known) {
-      return {
-        valid: false,
-        reason: "unknown_chain_index",
-        detail: `No ledger entry exists at chainIndex ${ledger.chainIndex}`,
-      };
-    }
-
-    return { valid: true, expectedHash: recomputed, providedHash: ledger.integrityHash, chainLength: entries.length };
-  });
-
-  app.get("/v1/evidence/ledger", {
-    config: { rateLimit: { max: 60, timeWindow: "1 minute" } },
-  }, async (request, reply) => {
-    const query = request.query as { limit?: string };
-    const parsedLimit = Number.parseInt(query.limit ?? "50", 10);
-    const limit = Number.isFinite(parsedLimit) && parsedLimit > 0 ? Math.min(parsedLimit, 200) : 50;
-    try {
-      const entries = await evidenceStore.list();
-      const check = verifyChain(entries);
-      return {
-        mode: evidenceStore.mode,
-        valid: check.valid,
-        reason: check.reason ?? null,
-        failedIndex: check.failedIndex ?? null,
         chainLength: entries.length,
-        entries: entries.slice(-limit).reverse(),
+      };
+    },
+  );
+
+  app.get(
+    "/v1/evidence/ledger",
+    {
+      config: { rateLimit: { max: 60, timeWindow: "1 minute" } },
+    },
+    async (request, reply) => {
+      const query = request.query as { limit?: string };
+      const parsedLimit = Number.parseInt(query.limit ?? "50", 10);
+      const limit =
+        Number.isFinite(parsedLimit) && parsedLimit > 0
+          ? Math.min(parsedLimit, 200)
+          : 50;
+      try {
+        const entries = await evidenceStore.list();
+        const check = verifyChain(entries);
+        return {
+          mode: evidenceStore.mode,
+          valid: check.valid,
+          reason: check.reason ?? null,
+          failedIndex: check.failedIndex ?? null,
+          chainLength: entries.length,
+          entries: entries.slice(-limit).reverse(),
+          timestamp: new Date().toISOString(),
+        };
+      } catch (err) {
+        request.log.error({ err }, "evidence ledger list failed");
+        return reply.code(503).send({
+          error: "evidence ledger storage is unavailable",
+          code: "evidence_store_unavailable",
+        });
+      }
+    },
+  );
+
+  app.post(
+    "/v1/roadmap/generate",
+    {
+      config: { rateLimit: { max: 60, timeWindow: "1 minute" } },
+      schema: { body: RiskScoreSchema },
+    },
+    async (request) => {
+      const { findings, dailyRate } = request.body as {
+        findings: InspectorFinding[];
+        dailyRate?: number;
+      };
+      const rate = dailyRate || 1500;
+      const scored = findings.map(computeRiskFinding);
+      const broken = scored.filter((f) => f.riskLevel === "CRITICAL");
+      const weakened = scored.filter((f) => f.riskLevel === "HIGH");
+      const medium = scored.filter((f) => f.riskLevel === "MEDIUM");
+      const safe = scored.filter(
+        (f) => f.riskLevel === "NONE" || f.riskLevel === "LOW",
+      );
+
+      const phases = [
+        {
+          phase: 1,
+          title: "Critical: Replace Broken Cryptography",
+          findings: broken,
+          estimatedDays: Math.max(1, broken.length * 3),
+          priority: "CRITICAL",
+        },
+        {
+          phase: 2,
+          title: "High: Strengthen Weakened Algorithms",
+          findings: weakened,
+          estimatedDays: Math.max(1, weakened.length * 2),
+          priority: "HIGH",
+        },
+        {
+          // R2 fix: MEDIUM findings (typically WEAKENED penalty 25 + HNDL
+          // exposure) were silently dropped while summary.totalFindings still
+          // counted them. They get their own review phase between HIGH and LOW.
+          phase: 3,
+          title: "Medium: Review Weakened Cryptography",
+          findings: medium,
+          estimatedDays: Math.max(1, medium.length * 1),
+          priority: "MEDIUM",
+        },
+        {
+          phase: 4,
+          title: "Standard: Validate Safe Algorithms",
+          findings: safe,
+          estimatedDays: Math.max(1, safe.length * 0.5),
+          priority: "LOW",
+        },
+      ];
+      const totalDays = phases.reduce((sum, p) => sum + p.estimatedDays, 0);
+      const totalCost = totalDays * rate;
+      return {
+        phases,
+        summary: {
+          totalFindings: scored.length,
+          totalDays,
+          totalCost,
+          dailyRate: rate,
+          completionDate: new Date(
+            Date.now() + totalDays * 86400000,
+          ).toISOString(),
+        },
+      };
+    },
+  );
+
+  app.get(
+    "/v1/stats",
+    {
+      // Audit M-7: only keyed target hashes are stored, never the absolute
+      // resolved filesystem paths of scanned directories.
+      preHandler: requireApiKey,
+    },
+    async (request, reply) => {
+      let totals: { totalScans: number; totalFindings: number };
+      let scanHistory: ScanHistoryEntry[];
+      try {
+        [totals, scanHistory] = await Promise.all([
+          scanHistoryStore.stats(),
+          scanHistoryStore.list(500),
+        ]);
+      } catch (err) {
+        request.log.error({ err }, "scan history read failed");
+        reply.code(503);
+        return {
+          error: "scan history storage is unavailable",
+          code: "scan_history_unavailable",
+        };
+      }
+      return {
+        totalScans: totals.totalScans,
+        totalFindings: totals.totalFindings,
+        historyPersistent: scanHistoryStore.mode === "postgres",
+        riskLevels: { CRITICAL: 0, HIGH: 0, MEDIUM: 0, LOW: 0, NONE: 0 },
+        complianceScores: { NIST: 100, CNSA: 100 },
+        scanHistory,
         timestamp: new Date().toISOString(),
       };
-    } catch (err) {
-      request.log.error({ err }, "evidence ledger list failed");
-      return reply.code(503).send({
-        error: "evidence ledger storage is unavailable",
-        code: "evidence_store_unavailable",
-      });
-    }
-  });
-
-  app.post("/v1/roadmap/generate", {
-    config: { rateLimit: { max: 60, timeWindow: "1 minute" } },
-    schema: { body: RiskScoreSchema },
-  }, async (request) => {
-    const { findings, dailyRate } = request.body as { findings: InspectorFinding[]; dailyRate?: number };
-    const rate = dailyRate || 1500;
-    const scored = findings.map(computeRiskFinding);
-    const broken = scored.filter((f) => f.riskLevel === "CRITICAL");
-    const weakened = scored.filter((f) => f.riskLevel === "HIGH");
-    const medium = scored.filter((f) => f.riskLevel === "MEDIUM");
-    const safe = scored.filter((f) => f.riskLevel === "NONE" || f.riskLevel === "LOW");
-
-    const phases = [
-      {
-        phase: 1,
-        title: "Critical: Replace Broken Cryptography",
-        findings: broken,
-        estimatedDays: Math.max(1, broken.length * 3),
-        priority: "CRITICAL",
-      },
-      {
-        phase: 2,
-        title: "High: Strengthen Weakened Algorithms",
-        findings: weakened,
-        estimatedDays: Math.max(1, weakened.length * 2),
-        priority: "HIGH",
-      },
-      {
-        // R2 fix: MEDIUM findings (typically WEAKENED penalty 25 + HNDL
-        // exposure) were silently dropped while summary.totalFindings still
-        // counted them. They get their own review phase between HIGH and LOW.
-        phase: 3,
-        title: "Medium: Review Weakened Cryptography",
-        findings: medium,
-        estimatedDays: Math.max(1, medium.length * 1),
-        priority: "MEDIUM",
-      },
-      {
-        phase: 4,
-        title: "Standard: Validate Safe Algorithms",
-        findings: safe,
-        estimatedDays: Math.max(1, safe.length * 0.5),
-        priority: "LOW",
-      },
-    ];
-    const totalDays = phases.reduce((sum, p) => sum + p.estimatedDays, 0);
-    const totalCost = totalDays * rate;
-    return {
-      phases,
-      summary: {
-        totalFindings: scored.length,
-        totalDays,
-        totalCost,
-        dailyRate: rate,
-        completionDate: new Date(Date.now() + totalDays * 86400000).toISOString(),
-      },
-    };
-  });
-
-  app.get("/v1/stats", {
-    // Audit M-7: only keyed target hashes are stored, never the absolute
-    // resolved filesystem paths of scanned directories.
-    preHandler: requireApiKey,
-  }, async (request, reply) => {
-    let totals: { totalScans: number; totalFindings: number };
-    let scanHistory: ScanHistoryEntry[];
-    try {
-      [totals, scanHistory] = await Promise.all([
-        scanHistoryStore.stats(),
-        scanHistoryStore.list(500),
-      ]);
-    } catch (err) {
-      request.log.error({ err }, "scan history read failed");
-      reply.code(503);
-      return { error: "scan history storage is unavailable", code: "scan_history_unavailable" };
-    }
-    return {
-      totalScans: totals.totalScans,
-      totalFindings: totals.totalFindings,
-      historyPersistent: scanHistoryStore.mode === "postgres",
-      riskLevels: { CRITICAL: 0, HIGH: 0, MEDIUM: 0, LOW: 0, NONE: 0 },
-      complianceScores: { NIST: 100, CNSA: 100 },
-      scanHistory,
-      timestamp: new Date().toISOString(),
-    };
-  });
+    },
+  );
 }

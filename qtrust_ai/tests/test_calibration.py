@@ -5,6 +5,7 @@ cross-fitted metric sanity (ECE can only be trusted when computed on
 calibrated probabilities), and the shipped-artifact contract (method field,
 fitted flag, params present, evaluation block with before/after ECE).
 """
+
 from __future__ import annotations
 
 import json
@@ -25,14 +26,14 @@ from qtrust_ai.discovery.calibration import (  # noqa: E402
     load_shipped_calibrator,
 )
 
-ARTIFACT = (Path(__file__).resolve().parents[1] / "artifacts"
-            / "calibration.json")
+ARTIFACT = Path(__file__).resolve().parents[1] / "artifacts" / "calibration.json"
 
 
 def _toy_probs(n: int = 400, seed: int = 7):
     """Deterministic synthetic logits with a known under-confidence bias."""
     import math
     import random
+
     rng = random.Random(seed)
     probs, labels = [], []
     for _ in range(n):
@@ -154,10 +155,11 @@ class TestShippedArtifact:
         assert "ece_10bin_before" in ev["cross_fitted"]
         assert "ece_10bin_after" in ev["cross_fitted"]
         # Before must reproduce the published eval number (0.1557).
-        assert ev["cross_fitted"]["ece_10bin_before"] == pytest.approx(
-            0.1557, abs=1e-3)
-        assert ev["cross_fitted"]["ece_10bin_after"] < \
-            ev["cross_fitted"]["ece_10bin_before"]
+        assert ev["cross_fitted"]["ece_10bin_before"] == pytest.approx(0.1557, abs=1e-3)
+        assert (
+            ev["cross_fitted"]["ece_10bin_after"]
+            < ev["cross_fitted"]["ece_10bin_before"]
+        )
 
     def test_load_shipped_and_apply(self):
         if not ARTIFACT.exists():

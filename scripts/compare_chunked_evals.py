@@ -15,6 +15,7 @@ Run:
     python scripts/compare_chunked_evals.py \
         --baseline v3-stable-chunked --candidate v4-stable-chunked
 """
+
 from __future__ import annotations
 
 import argparse
@@ -108,7 +109,8 @@ def main() -> None:
     c_lang = (cand.get("evaluation") or {}).get("per_language", {})
     languages = _language_delta(c_lang, b_lang)
     regressions = sorted(
-        language for language, row in languages.items()
+        language
+        for language, row in languages.items()
         if row["delta_f1"] is not None
         and row["delta_f1"] <= -0.03
         and (row["candidate_n"] or 0) >= 10
@@ -120,10 +122,9 @@ def main() -> None:
     c_ensemble = (cand.get("ensemble") or {}).get("f1")
     ensemble_gain = _delta(c_ensemble, b_ensemble)
 
-    same_eval_sources = (
-        (base.get("evaluation") or {}).get("sources", [])
-        == (cand.get("evaluation") or {}).get("sources", [])
-    )
+    same_eval_sources = (base.get("evaluation") or {}).get("sources", []) == (
+        cand.get("evaluation") or {}
+    ).get("sources", [])
 
     blockers = []
     if gain is None or gain < args.minimum_f1_gain:
@@ -132,7 +133,9 @@ def main() -> None:
             f"is below the {args.minimum_f1_gain:+.4f} gate"
         )
     if not same_eval_sources:
-        blockers.append("evaluation source lists differ; the comparison is not apples-to-apples")
+        blockers.append(
+            "evaluation source lists differ; the comparison is not apples-to-apples"
+        )
     if hold_gain is not None and hold_gain < -0.01:
         blockers.append(f"clean new-source holdout regressed by {hold_gain:+.4f} F1")
     if ensemble_gain is not None and ensemble_gain < -0.002:
@@ -173,8 +176,8 @@ def main() -> None:
             "blocked_by": blockers,
             "decision": (
                 "promote the candidate for the research detector"
-                if promote else
-                "retain the baseline; the candidate remains an experimental lineage"
+                if promote
+                else "retain the baseline; the candidate remains an experimental lineage"
             ),
         },
         "ensemble": {
@@ -214,12 +217,18 @@ def _markdown(c: dict) -> str:
         f"**Decision:** {c['promotion']['decision']}",
     ]
     if c["promotion"]["blocked_by"]:
-        lines += ["", "Blocked by:", *[f"- {reason}" for reason in c["promotion"]["blocked_by"]]]
+        lines += [
+            "",
+            "Blocked by:",
+            *[f"- {reason}" for reason in c["promotion"]["blocked_by"]],
+        ]
     hold = c.get("clean_holdout") or {}
     if hold.get("baseline") and hold.get("candidate"):
         hb, hq = hold["baseline"], hold["candidate"]
         lines += [
-            "", "## Clean new-source holdout", "",
+            "",
+            "## Clean new-source holdout",
+            "",
             f"Sources: {', '.join(hq['sources'])}; "
             f"n={hq['n']} ({hq['crypto']} crypto).",
             "",
@@ -232,7 +241,9 @@ def _markdown(c: dict) -> str:
         ]
     if c.get("per_language"):
         lines += [
-            "", "## Per-language F1", "",
+            "",
+            "## Per-language F1",
+            "",
             "| Language | Baseline | Candidate | Δ | n (candidate) |",
             "|---|---:|---:|---:|---:|",
         ]
@@ -245,7 +256,9 @@ def _markdown(c: dict) -> str:
     if c.get("near_duplicate_audit"):
         nd = c["near_duplicate_audit"]
         lines += [
-            "", "## Near-duplicate audit", "",
+            "",
+            "## Near-duplicate audit",
+            "",
             f"- evaluation/fit pairs audited: {nd['n_eval']} × {nd['n_train']}",
             f"- max Jaccard: {nd['max']}; p99: {nd['p99']}",
             f"- pairs ≥ 0.80: {nd['counts'].get('0.8')}; pairs ≥ 0.95: {nd['counts'].get('0.95')}",
@@ -253,7 +266,9 @@ def _markdown(c: dict) -> str:
     if c.get("ensemble", {}).get("baseline_f1") is not None:
         e = c["ensemble"]
         lines += [
-            "", "## Ensemble (rules + AST + ML)", "",
+            "",
+            "## Ensemble (rules + AST + ML)",
+            "",
             f"Baseline {e['baseline_f1']:.4f} → candidate {e['candidate_f1']:.4f} "
             f"({e['delta']:+.4f}).",
         ]

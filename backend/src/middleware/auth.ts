@@ -1,12 +1,15 @@
-import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
-import { timingSafeEqual } from 'node:crypto';
-import { keyFingerprint, validateSession } from '../services/operator-sessions.js';
+import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
+import { timingSafeEqual } from "node:crypto";
+import {
+  keyFingerprint,
+  validateSession,
+} from "../services/operator-sessions.js";
 import {
   operatorOnlyViolation,
   orgScopeViolation,
   parseOrgBinding,
   type OrgBinding,
-} from '../services/org-binding.js';
+} from "../services/org-binding.js";
 
 // Tenant scoping rules live in services/org-binding.ts; re-exported here so
 // routes take authentication and authorisation from one import.
@@ -16,7 +19,7 @@ export {
   bindingAddress,
   subjectAddress,
   parseOrgBinding,
-} from '../services/org-binding.js';
+} from "../services/org-binding.js";
 
 /**
  * Constant-time string comparison.
@@ -28,8 +31,8 @@ export {
  * differing byte — defeating the point.)
  */
 function safeEquals(a: string, b: string): boolean {
-  const ab = Buffer.from(a, 'utf8');
-  const bb = Buffer.from(b, 'utf8');
+  const ab = Buffer.from(a, "utf8");
+  const bb = Buffer.from(b, "utf8");
   const n = Math.max(ab.length, bb.length);
   const pa = Buffer.alloc(n);
   const pb = Buffer.alloc(n);
@@ -46,7 +49,7 @@ function safeEquals(a: string, b: string): boolean {
  * key or the token itself.
  */
 export interface OperatorAuth {
-  type: 'static' | 'session';
+  type: "static" | "session";
   keyFingerprint: string;
   /**
    * Present on a tenant credential (QTRUST_API_KEYS entry `key=binding`, or a
@@ -61,7 +64,7 @@ export interface OperatorAuth {
 // authenticated (e.g. revoke-all needs the static key's fingerprint to target
 // the per-key revoke index). Declared here so every importer of the
 // middleware picks up the augmentation with no extra d.ts file.
-declare module 'fastify' {
+declare module "fastify" {
   interface FastifyRequest {
     operatorAuth?: OperatorAuth;
   }
@@ -72,11 +75,12 @@ interface ConfiguredKey {
   key: string;
   org?: OrgBinding;
 }
-let cachedKeys: { keys: ConfiguredKey[]; at: number; raw: string | undefined } = {
-  keys: [],
-  at: 0,
-  raw: undefined,
-};
+let cachedKeys: { keys: ConfiguredKey[]; at: number; raw: string | undefined } =
+  {
+    keys: [],
+    at: 0,
+    raw: undefined,
+  };
 
 /**
  * Parse QTRUST_API_KEYS. Each comma-separated entry is a bare operator key or
@@ -91,8 +95,11 @@ let cachedKeys: { keys: ConfiguredKey[]; at: number; raw: string | undefined } =
 function parseConfiguredKeys(raw: string | undefined): ConfiguredKey[] {
   const keys: ConfiguredKey[] = [];
   let dropped = 0;
-  for (const entry of (raw ?? '').split(',').map((k) => k.trim()).filter(Boolean)) {
-    const eq = entry.lastIndexOf('=');
+  for (const entry of (raw ?? "")
+    .split(",")
+    .map((k) => k.trim())
+    .filter(Boolean)) {
+    const eq = entry.lastIndexOf("=");
     if (eq === -1 || eq === entry.length - 1) {
       keys.push({ key: entry });
       continue;
@@ -104,7 +111,7 @@ function parseConfiguredKeys(raw: string | undefined): ConfiguredKey[] {
   if (dropped > 0) {
     // No key material in the message: the entries themselves are secrets.
     console.warn(
-      `[auth] QTRUST_API_KEYS: ${dropped} entr${dropped === 1 ? 'y' : 'ies'} ignored — expected key=0xAddress or key=did:…`,
+      `[auth] QTRUST_API_KEYS: ${dropped} entr${dropped === 1 ? "y" : "ies"} ignored — expected key=0xAddress or key=did:…`,
     );
   }
   return keys;
@@ -114,10 +121,7 @@ function parseConfiguredKeys(raw: string | undefined): ConfiguredKey[] {
  *  updates is picked up without re-parsing on every request. */
 function configuredApiKeys(): ConfiguredKey[] {
   const raw = process.env.QTRUST_API_KEYS;
-  if (
-    cachedKeys.raw === raw &&
-    Date.now() - cachedKeys.at < KEY_CACHE_TTL_MS
-  ) {
+  if (cachedKeys.raw === raw && Date.now() - cachedKeys.at < KEY_CACHE_TTL_MS) {
     return cachedKeys.keys;
   }
   const keys = parseConfiguredKeys(raw);
@@ -135,14 +139,16 @@ function configuredApiKeys(): ConfiguredKey[] {
  * anonymous traffic. keyFingerprint() (scrypt) remains the identifier stored
  * in sessions and audit records.
  */
-export function presentedKeyBucket(request: Pick<FastifyRequest, "headers">): string {
-  const provided = request.headers['x-api-key'];
-  if (typeof provided !== 'string' || !provided) return 'anon';
+export function presentedKeyBucket(
+  request: Pick<FastifyRequest, "headers">,
+): string {
+  const provided = request.headers["x-api-key"];
+  if (typeof provided !== "string" || !provided) return "anon";
   const keys = configuredApiKeys();
   for (let i = 0; i < keys.length; i++) {
     if (safeEquals(provided, keys[i].key)) return `k${i}`;
   }
-  return 'k?';
+  return "k?";
 }
 
 /**
@@ -164,7 +170,7 @@ export async function requireApiKey(
   request: FastifyRequest,
   reply: FastifyReply,
 ): Promise<unknown> {
-  const isProduction = process.env.NODE_ENV === 'production';
+  const isProduction = process.env.NODE_ENV === "production";
   const validKeys = configuredApiKeys();
 
   if (!validKeys.length) {
@@ -175,12 +181,12 @@ export async function requireApiKey(
     // Production with no keys configured — refuse everything (fail-closed).
     return reply
       .code(401)
-      .send({ error: 'API keys not configured — write routes disabled' });
+      .send({ error: "API keys not configured — write routes disabled" });
   }
 
-  const providedKey = request.headers['x-api-key'];
-  if (typeof providedKey !== 'string') {
-    return reply.code(401).send({ error: 'Invalid or missing API key' });
+  const providedKey = request.headers["x-api-key"];
+  if (typeof providedKey !== "string") {
+    return reply.code(401).send({ error: "Invalid or missing API key" });
   }
   // Constant-time across all configured keys: always compare against every
   // key with safeEquals (hash + timingSafeEqual). Using Array.some would
@@ -197,16 +203,16 @@ export async function requireApiKey(
     const session = await validateSession(providedKey);
     if (session) {
       request.operatorAuth = {
-        type: 'session',
+        type: "session",
         keyFingerprint: session.keyFingerprint,
         ...(session.org ? { org: session.org } : {}),
       };
       return undefined;
     }
-    return reply.code(401).send({ error: 'Invalid or missing API key' });
+    return reply.code(401).send({ error: "Invalid or missing API key" });
   }
   request.operatorAuth = {
-    type: 'static',
+    type: "static",
     keyFingerprint: keyFingerprint(matchedKey.key),
     ...(matchedKey.org ? { org: matchedKey.org } : {}),
   };
@@ -225,7 +231,7 @@ export async function requireStaticApiKey(
   request: FastifyRequest,
   reply: FastifyReply,
 ): Promise<unknown> {
-  const isProduction = process.env.NODE_ENV === 'production';
+  const isProduction = process.env.NODE_ENV === "production";
   const validKeys = configuredApiKeys();
 
   if (!validKeys.length) {
@@ -236,12 +242,12 @@ export async function requireStaticApiKey(
     }
     return reply
       .code(401)
-      .send({ error: 'API keys not configured — write routes disabled' });
+      .send({ error: "API keys not configured — write routes disabled" });
   }
 
-  const providedKey = request.headers['x-api-key'];
-  if (typeof providedKey !== 'string') {
-    return reply.code(401).send({ error: 'Invalid or missing API key' });
+  const providedKey = request.headers["x-api-key"];
+  if (typeof providedKey !== "string") {
+    return reply.code(401).send({ error: "Invalid or missing API key" });
   }
   // Same no-short-circuit loop as requireApiKey: safeEquals runs against
   // every configured key so the timing profile is identical.
@@ -255,13 +261,14 @@ export async function requireStaticApiKey(
     const session = await validateSession(providedKey);
     if (session) {
       return reply.code(401).send({
-        error: 'Session tokens cannot mint sessions — authenticate with a static API key',
+        error:
+          "Session tokens cannot mint sessions — authenticate with a static API key",
       });
     }
-    return reply.code(401).send({ error: 'Invalid or missing API key' });
+    return reply.code(401).send({ error: "Invalid or missing API key" });
   }
   request.operatorAuth = {
-    type: 'static',
+    type: "static",
     keyFingerprint: keyFingerprint(matchedKey.key),
     ...(matchedKey.org ? { org: matchedKey.org } : {}),
   };
@@ -279,7 +286,8 @@ export async function requireOperatorKey(
   reply: FastifyReply,
 ): Promise<unknown> {
   const denied = operatorOnlyViolation(request.operatorAuth);
-  if (denied) return reply.code(403).send({ error: denied, code: 'operator_only' });
+  if (denied)
+    return reply.code(403).send({ error: denied, code: "operator_only" });
   return undefined;
 }
 
@@ -293,20 +301,20 @@ export function gracefulShutdown(
   cleanup?: () => Promise<void>,
 ): void {
   const handler = async () => {
-    server.log.info({ signal }, 'Received signal, shutting down gracefully');
+    server.log.info({ signal }, "Received signal, shutting down gracefully");
     try {
       if (cleanup) {
         await cleanup();
       }
       await server.close();
-      server.log.info('Server closed successfully');
+      server.log.info("Server closed successfully");
       process.exit(0);
     } catch (err) {
-      server.log.error(err, 'Error during shutdown');
+      server.log.error(err, "Error during shutdown");
       process.exit(1);
     }
   };
 
-  process.on('SIGTERM', handler);
-  process.on('SIGINT', handler);
+  process.on("SIGTERM", handler);
+  process.on("SIGINT", handler);
 }

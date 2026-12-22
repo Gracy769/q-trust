@@ -16,6 +16,7 @@ Execute with:     jupyter nbconvert --to notebook --inplace --execute \\
                       --ExecutePreprocessor.timeout=-1 \\
                       research/notebooks/03_train_and_benchmark_real.ipynb
 """
+
 from __future__ import annotations
 
 import json
@@ -28,7 +29,11 @@ OUT = ROOT / "research" / "notebooks" / "03_train_and_benchmark_real.ipynb"
 
 nb = nbf.v4.new_notebook()
 nb.metadata = {
-    "kernelspec": {"display_name": "Python 3 (fignn)", "language": "python", "name": "python3"},
+    "kernelspec": {
+        "display_name": "Python 3 (fignn)",
+        "language": "python",
+        "name": "python3",
+    },
     "language_info": {"name": "python", "version": "3.13"},
 }
 cells = []
@@ -135,7 +140,9 @@ print(f"host-disjoint real CBOM corpus: {len(cboms)} CBOMs "
 traces = sorted(glob.glob("/tmp/real_data/traces_*.txt"))
 print(f"real liboqs timing traces: {[Path(t).stem.removeprefix('traces_') for t in traces]}")""")
 
-md("## 2. Train all 15 `qtrust_ai` models on the real datasets\n\nRuns `scripts/train_qtrust_all.py --real`: discovery (CodeBERTa fine-tune, GPU), purpose classifier, blast radius, temporal GNN, quantum-exposure risk, PQC recommender, cost/failure/interop (labels proprietary → synthetic, stated), multi-objective RL, anomaly, regression, vendor supply-chain, copilot, policy — **plus** the baseline comparison (models vs naive baselines on the same real splits).")
+md(
+    "## 2. Train all 15 `qtrust_ai` models on the real datasets\n\nRuns `scripts/train_qtrust_all.py --real`: discovery (CodeBERTa fine-tune, GPU), purpose classifier, blast radius, temporal GNN, quantum-exposure risk, PQC recommender, cost/failure/interop (labels proprietary → synthetic, stated), multi-objective RL, anomaly, regression, vendor supply-chain, copilot, policy — **plus** the baseline comparison (models vs naive baselines on the same real splits)."
+)
 
 code("""print(">>> train_qtrust_all.py --real (hf_epochs =", N_HF, ")")
 t0 = time.time()
@@ -154,7 +161,9 @@ for e in rep["results"]:
     if isinstance(ev, dict) and ("accuracy" in ev or "f1" in ev):
         print(f"  {e['model']:<40} { {k: round(ev[k],3) for k in ('accuracy','f1','precision','recall') if k in ev} }")""")
 
-md("## 3. GNN planner — honest out-of-sample benchmark (40-fold LOO)\n\n`scripts/eval_real_cbom_loo.py` runs the host-disjoint leave-one-out protocol: for each real CBOM, fine-tune a fresh model on the other 39 (+ synthetic doctrine mix) and evaluate on the held-out estate only. Baselines (priority heuristic, random) are scored on the identical folds. In `FULL` mode the cell first tries to **merge the 4 GPU shards** already produced by the 4-A100 campaign (`--merge-shards`); if they are missing it prints the exact shard commands to launch. Smoke mode runs `--quick` (3 folds) into a suffixed artifact.")
+md(
+    "## 3. GNN planner — honest out-of-sample benchmark (40-fold LOO)\n\n`scripts/eval_real_cbom_loo.py` runs the host-disjoint leave-one-out protocol: for each real CBOM, fine-tune a fresh model on the other 39 (+ synthetic doctrine mix) and evaluate on the held-out estate only. Baselines (priority heuristic, random) are scored on the identical folds. In `FULL` mode the cell first tries to **merge the 4 GPU shards** already produced by the 4-A100 campaign (`--merge-shards`); if they are missing it prints the exact shard commands to launch. Smoke mode runs `--quick` (3 folds) into a suffixed artifact."
+)
 
 code("""print(">>> eval_real_cbom_loo.py (FULL: merge 4-GPU shards; else quick smoke)")
 t0 = time.time()
@@ -190,7 +199,9 @@ if loo_path.exists():
           "| random", round(a["random"]["kendall"]["mean"],4),
           "| Δmodel-heur", round(rep["model_vs_heuristic_tau_b"],4))""")
 
-md("## 4. RL migration agent — retrain on real CBOMs, benchmark vs heuristic/random\n\nReal TLS findings carry only the CBOM builder's blanket `criticality: medium`, which would leave the reward with no sequencing signal — the retrain and eval scripts derive risk labels from the real scan fields (`risk_criticality_from_scan`: RSA-1024 → critical, RSA-2048 → high, expired/self-signed/near-expiry raise the class). `scripts/retrain_rl_real_cbom.py` runs PPO (64 vectorized envs, deterministic kernels) on 100 packed real-CBOM estates; `scripts/eval_rl_real_cbom.py` then does greedy rollouts of agent vs criticality heuristic vs random on 40 packed real environments.")
+md(
+    "## 4. RL migration agent — retrain on real CBOMs, benchmark vs heuristic/random\n\nReal TLS findings carry only the CBOM builder's blanket `criticality: medium`, which would leave the reward with no sequencing signal — the retrain and eval scripts derive risk labels from the real scan fields (`risk_criticality_from_scan`: RSA-1024 → critical, RSA-2048 → high, expired/self-signed/near-expiry raise the class). `scripts/retrain_rl_real_cbom.py` runs PPO (64 vectorized envs, deterministic kernels) on 100 packed real-CBOM estates; `scripts/eval_rl_real_cbom.py` then does greedy rollouts of agent vs criticality heuristic vs random on 40 packed real environments."
+)
 
 code("""if FULL:
     print(">>> retrain_rl_real_cbom.py", N_RL_EPISODES, "episodes")
@@ -206,7 +217,9 @@ print(r.stdout[-2500:])
 print(r.stderr[-600:] if r.returncode else "", flush=True)
 print("exit:", r.returncode)""")
 
-md("## 5. Side-channel detector on real liboqs traces\n\nTrains a CNN on bootstrap-resampled windows of **real** liboqs ML-KEM-512/768 and ML-DSA-44 timing traces (+ keyed leak injection on the same noise floor), then validates clean vs leak-injected held-out real trace sets.")
+md(
+    "## 5. Side-channel detector on real liboqs traces\n\nTrains a CNN on bootstrap-resampled windows of **real** liboqs ML-KEM-512/768 and ML-DSA-44 timing traces (+ keyed leak injection on the same noise floor), then validates clean vs leak-injected held-out real trace sets."
+)
 
 code("""print(">>> train_real_side_channel.py", N_SIDE_EPOCHS, "epochs")
 SIDE_SAVE = "inspector/side_channel_model_real.pt" if FULL else \
@@ -219,7 +232,9 @@ print(r.stdout[-2200:])
 print(r.stderr[-600:] if r.returncode else "", flush=True)
 print("exit:", r.returncode, "| saved:", SIDE_SAVE)""")
 
-md("## 6. Anomaly detector on the real host-disjoint CBOM corpus\n\nVAE trained on 80% of the real CBOMs (per-host), evaluated on the held-out 20% plus three real-world attack injections (weak-key rollback, config drift, renewal failure).")
+md(
+    "## 6. Anomaly detector on the real host-disjoint CBOM corpus\n\nVAE trained on 80% of the real CBOMs (per-host), evaluated on the held-out 20% plus three real-world attack injections (weak-key rollback, config drift, renewal failure)."
+)
 
 code("""print(">>> train_real_models.py --model anomaly (epochs =", N_ANOMALY_EPOCHS, ")")
 r = subprocess.run([sys.executable, "scripts/train_real_models.py", "--model", "anomaly",
@@ -231,7 +246,9 @@ if not FULL:
     print("NOTE: smoke retrains the canonical anomaly_model_real.pt at reduced epochs;",
           "re-run `python scripts/train_real_models.py --model anomaly --epochs 120` for the canonical artifact")""")
 
-md("## 7. Recap — the honest headline table\n\nEvery number above is out-of-sample on real data (host-disjoint CBOMs, repo-disjoint code splits, held-out liboqs trace sets), with device + config recorded in the artifacts. The GNN reproduces the migration doctrine on 38/40 held-out real CBOMs (τ-b 0.7263) and the RL agent matches the doctrine heuristic on real estates (Δ −0.28) while beating random (+2.6%) — neither beats the doctrine, because the doctrine is the label; the ceiling break requires expert pairwise labels (`QTrust-RiskBench`).")
+md(
+    "## 7. Recap — the honest headline table\n\nEvery number above is out-of-sample on real data (host-disjoint CBOMs, repo-disjoint code splits, held-out liboqs trace sets), with device + config recorded in the artifacts. The GNN reproduces the migration doctrine on 38/40 held-out real CBOMs (τ-b 0.7263) and the RL agent matches the doctrine heuristic on real estates (Δ −0.28) while beating random (+2.6%) — neither beats the doctrine, because the doctrine is the label; the ceiling break requires expert pairwise labels (`QTrust-RiskBench`)."
+)
 
 code("""print("campaign artifacts:")
 for name in [TR, BC, LOO, RL]:

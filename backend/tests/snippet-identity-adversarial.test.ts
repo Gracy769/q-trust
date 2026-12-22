@@ -14,11 +14,17 @@ import {
  * coerceTypes:false) so mistyped JSON is rejected, not silently coerced.
  */
 function buildApp(): FastifyInstance {
-  return Fastify({ logger: false, ajv: { customOptions: { coerceTypes: false } } });
+  return Fastify({
+    logger: false,
+    ajv: { customOptions: { coerceTypes: false } },
+  });
 }
 describe("snippet detector identity (adversarial)", () => {
   it("emits exactly the frozen pattern identity, nothing else", () => {
-    const res = scanCodeSnippet({ code: "x = hashlib.md5(b'a')", filename: "a.py" });
+    const res = scanCodeSnippet({
+      code: "x = hashlib.md5(b'a')",
+      filename: "a.py",
+    });
     expect(Object.isFrozen(PATTERN_DETECTOR_IDENTITY)).toBe(true);
     expect(Object.isFrozen(PATTERN_DETECTOR_IDENTITY.inference)).toBe(true);
     expect(Object.keys(res.detector).sort()).toEqual([
@@ -43,7 +49,10 @@ describe("snippet detector identity (adversarial)", () => {
   });
 
   it("unknown/empty code yields truthful empty findings, still pattern identity", () => {
-    const res = scanCodeSnippet({ code: "print('hello world')", filename: "a.py" });
+    const res = scanCodeSnippet({
+      code: "print('hello world')",
+      filename: "a.py",
+    });
     expect(res.findings).toEqual([]);
     expect(res.detector.engine_type).toBe("pattern");
     expect(res.detector.model).toBeNull();
@@ -54,13 +63,33 @@ describe("snippet detector identity (adversarial)", () => {
     await registerScannerRoutes(app);
     await app.ready();
     const attempts: Array<Record<string, unknown>> = [
-      { code: "k = rsa.generate_private_key(key_size=2048)", filename: "a.py", detector: { engine_id: "codebert", model: "x" } },
-      { code: "k = rsa.generate_private_key(key_size=2048)", filename: "a.py", engine_id: "codebert" },
-      { code: "k = rsa.generate_private_key(key_size=2048)", filename: "a.py", inference: { ran: true } },
-      { code: "k = rsa.generate_private_key(key_size=2048)", filename: "a.py", model_id: "KRISHNAPURI/q-trust-crypto-detector" },
+      {
+        code: "k = rsa.generate_private_key(key_size=2048)",
+        filename: "a.py",
+        detector: { engine_id: "codebert", model: "x" },
+      },
+      {
+        code: "k = rsa.generate_private_key(key_size=2048)",
+        filename: "a.py",
+        engine_id: "codebert",
+      },
+      {
+        code: "k = rsa.generate_private_key(key_size=2048)",
+        filename: "a.py",
+        inference: { ran: true },
+      },
+      {
+        code: "k = rsa.generate_private_key(key_size=2048)",
+        filename: "a.py",
+        model_id: "KRISHNAPURI/q-trust-crypto-detector",
+      },
     ];
     for (const payload of attempts) {
-      const res = await app.inject({ method: "POST", url: "/v1/scan/snippet", payload });
+      const res = await app.inject({
+        method: "POST",
+        url: "/v1/scan/snippet",
+        payload,
+      });
       expect([200, 400]).toContain(res.statusCode);
       if (res.statusCode === 200) {
         const body = res.json();

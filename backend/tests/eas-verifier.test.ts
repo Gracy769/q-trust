@@ -9,7 +9,10 @@ import {
   anchorAssessmentToEas,
   EasNotConfiguredError,
 } from "../src/services/eas-anchor.js";
-import { verifyAssessment, type ChainAttestationView } from "../src/services/assessment-verifier.js";
+import {
+  verifyAssessment,
+  type ChainAttestationView,
+} from "../src/services/assessment-verifier.js";
 
 /** Mission 4 R-2/R-9: EAS encode round-trip + adversarial verifier matrix. */
 const SCHEMA_UID = "0x" + "ab".repeat(32);
@@ -40,7 +43,10 @@ function manifest(): AssessmentManifest {
   });
 }
 
-function chainView(m: AssessmentManifest, overrides: Partial<ChainAttestationView> = {}): ChainAttestationView {
+function chainView(
+  m: AssessmentManifest,
+  overrides: Partial<ChainAttestationView> = {},
+): ChainAttestationView {
   return {
     schemaUid: SCHEMA_UID,
     attester: ISSUER,
@@ -65,7 +71,9 @@ const policy = {
 describe("EAS bound-assessment encoding (R-2)", () => {
   it("round-trips every bound field", () => {
     const m = manifest();
-    const decoded = decodeBoundAssessmentData(encodeBoundAssessmentData({ manifest: m, validUntil: VALID_UNTIL }));
+    const decoded = decodeBoundAssessmentData(
+      encodeBoundAssessmentData({ manifest: m, validUntil: VALID_UNTIL }),
+    );
     expect(decoded.repository).toBe(m.repository);
     expect(decoded.commitSha).toBe(m.commit_sha);
     expect(decoded.engineId).toBe("qtrust-inspector");
@@ -95,15 +103,28 @@ describe("standalone verifier adversarial matrix (R-9)", () => {
   it("tampered manifest field -> INVALID (digest/id mismatch)", () => {
     const m = manifest();
     const tampered = { ...m, evidence_digest: "d".repeat(64) };
-    const r = verifyAssessment({ manifest: tampered, chain: chainView(m), policy });
+    const r = verifyAssessment({
+      manifest: tampered,
+      chain: chainView(m),
+      policy,
+    });
     expect(r.verdict).toBe("INCOMPLETE"); // id no longer matches identity fields
     expect(r.reasons.join(" ")).toContain("assessment_id does not match");
   });
 
   it("attestation data for a different manifest -> INVALID", () => {
     const m = manifest();
-    const other = buildManifest({ ...m, assessment_id: undefined as never, findings_count: 9, created_at: m.created_at });
-    const r = verifyAssessment({ manifest: m, chain: chainView(other), policy });
+    const other = buildManifest({
+      ...m,
+      assessment_id: undefined as never,
+      findings_count: 9,
+      created_at: m.created_at,
+    });
+    const r = verifyAssessment({
+      manifest: m,
+      chain: chainView(other),
+      policy,
+    });
     expect(r.verdict).toBe("INVALID");
     expect(r.reasons.join(" ")).toContain("does not match");
   });
@@ -112,7 +133,9 @@ describe("standalone verifier adversarial matrix (R-9)", () => {
     const m = manifest();
     const r = verifyAssessment({
       manifest: m,
-      chain: chainView(m, { attester: "0x2222222222222222222222222222222222222222" }),
+      chain: chainView(m, {
+        attester: "0x2222222222222222222222222222222222222222",
+      }),
       policy,
     });
     expect(r.verdict).toBe("INVALID");
@@ -143,7 +166,11 @@ describe("standalone verifier adversarial matrix (R-9)", () => {
 
   it("revoked attestation -> REVOKED", () => {
     const m = manifest();
-    const r = verifyAssessment({ manifest: m, chain: chainView(m, { revoked: true }), policy });
+    const r = verifyAssessment({
+      manifest: m,
+      chain: chainView(m, { revoked: true }),
+      policy,
+    });
     expect(r.verdict).toBe("REVOKED");
   });
 
@@ -175,7 +202,11 @@ describe("standalone verifier adversarial matrix (R-9)", () => {
 
   it("unsupported schema version -> UNSUPPORTED", () => {
     const m = { ...manifest(), schema_version: 99 };
-    const r = verifyAssessment({ manifest: m, chain: chainView(manifest()), policy });
+    const r = verifyAssessment({
+      manifest: m,
+      chain: chainView(manifest()),
+      policy,
+    });
     expect(r.verdict).toBe("UNSUPPORTED");
   });
 });

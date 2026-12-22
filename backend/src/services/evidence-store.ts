@@ -64,13 +64,16 @@ function canonicalize(value: unknown): unknown {
   if (value && typeof value === "object") {
     const source = value as Record<string, unknown>;
     const sorted: Record<string, unknown> = {};
-    for (const key of Object.keys(source).sort()) sorted[key] = canonicalize(source[key]);
+    for (const key of Object.keys(source).sort())
+      sorted[key] = canonicalize(source[key]);
     return sorted;
   }
   return value;
 }
 
-export function computeIntegrityHash(entry: Omit<LedgerEntry, "integrityHash">): string {
+export function computeIntegrityHash(
+  entry: Omit<LedgerEntry, "integrityHash">,
+): string {
   return createHash("sha256")
     .update(
       JSON.stringify({
@@ -92,8 +95,15 @@ export function verifyChain(entries: LedgerEntry[]): {
 
   for (let i = 0; i < entries.length; i++) {
     const entry = entries[i];
-    if (typeof entry.chainIndex !== "number" || typeof entry.previousHash !== "string") {
-      return { valid: false, reason: "malformed_entry", failedIndex: entry.chainIndex ?? i };
+    if (
+      typeof entry.chainIndex !== "number" ||
+      typeof entry.previousHash !== "string"
+    ) {
+      return {
+        valid: false,
+        reason: "malformed_entry",
+        failedIndex: entry.chainIndex ?? i,
+      };
     }
     // The retained view may intentionally start after an evicted prefix. The
     // first retained entry must still point to a valid predecessor; its own
@@ -105,14 +115,26 @@ export function verifyChain(entries: LedgerEntry[]): {
           : entry.previousHash
         : entries[i - 1].integrityHash;
     if (entry.previousHash !== expectedPrevious) {
-      return { valid: false, reason: "previous_hash_mismatch", failedIndex: entry.chainIndex };
+      return {
+        valid: false,
+        reason: "previous_hash_mismatch",
+        failedIndex: entry.chainIndex,
+      };
     }
     if (i > 0 && entry.chainIndex !== entries[i - 1].chainIndex + 1) {
-      return { valid: false, reason: "chain_index_mismatch", failedIndex: entry.chainIndex };
+      return {
+        valid: false,
+        reason: "chain_index_mismatch",
+        failedIndex: entry.chainIndex,
+      };
     }
     const recomputed = computeIntegrityHash(entry);
     if (recomputed !== entry.integrityHash) {
-      return { valid: false, reason: "integrity_hash_mismatch", failedIndex: entry.chainIndex };
+      return {
+        valid: false,
+        reason: "integrity_hash_mismatch",
+        failedIndex: entry.chainIndex,
+      };
     }
   }
   return { valid: true };
@@ -142,7 +164,10 @@ function rowToEntry(row: EvidenceRow): LedgerEntry {
 
 const IDENTIFIER = /^[a-z_][a-z0-9_]*$/;
 
-function createPostgresStore(connectionString: string, table = TABLE): EvidenceStore {
+function createPostgresStore(
+  connectionString: string,
+  table = TABLE,
+): EvidenceStore {
   if (!IDENTIFIER.test(table)) {
     throw new Error(`invalid evidence table name: ${table}`);
   }
@@ -201,8 +226,13 @@ function createPostgresStore(connectionString: string, table = TABLE): EvidenceS
       const client = await pool.connect();
       try {
         await client.query("BEGIN");
-        await client.query("SELECT pg_advisory_xact_lock($1)", [CHAIN_LOCK_KEY]);
-        const { rows } = await client.query<{ chain_index: string; integrity_hash: string }>(
+        await client.query("SELECT pg_advisory_xact_lock($1)", [
+          CHAIN_LOCK_KEY,
+        ]);
+        const { rows } = await client.query<{
+          chain_index: string;
+          integrity_hash: string;
+        }>(
           `SELECT chain_index, integrity_hash FROM ${table} ORDER BY chain_index DESC LIMIT 1`,
         );
         const last = rows[0] ?? null;
@@ -213,11 +243,20 @@ function createPostgresStore(connectionString: string, table = TABLE): EvidenceS
           previousHash: last ? last.integrity_hash : GENESIS_HASH,
           chainIndex,
         };
-        const full: LedgerEntry = { ...entry, integrityHash: computeIntegrityHash(entry) };
+        const full: LedgerEntry = {
+          ...entry,
+          integrityHash: computeIntegrityHash(entry),
+        };
         await client.query(
           `INSERT INTO ${table} (chain_index, version, data, previous_hash, integrity_hash)
            VALUES ($1, $2, $3, $4, $5)`,
-          [full.chainIndex, full.version, data, full.previousHash, full.integrityHash],
+          [
+            full.chainIndex,
+            full.version,
+            data,
+            full.previousHash,
+            full.integrityHash,
+          ],
         );
         await client.query("COMMIT");
         return full;
@@ -257,7 +296,10 @@ function createPostgresStore(connectionString: string, table = TABLE): EvidenceS
 function createJsonlStore(): EvidenceStore {
   const filePath =
     process.env.QTRUST_EVIDENCE_DB_PATH ||
-    path.join(process.env.QTRUST_DATA_DIR || "/var/lib/qtrust", "evidence_chain.jsonl");
+    path.join(
+      process.env.QTRUST_DATA_DIR || "/var/lib/qtrust",
+      "evidence_chain.jsonl",
+    );
 
   const chain: LedgerEntry[] = [];
 
@@ -286,7 +328,8 @@ function createJsonlStore(): EvidenceStore {
       return;
     }
     const lines = raw.split("\n");
-    while (lines.length > 0 && lines[lines.length - 1].trim() === "") lines.pop();
+    while (lines.length > 0 && lines[lines.length - 1].trim() === "")
+      lines.pop();
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i].trim();
       if (!line) continue;
@@ -304,9 +347,13 @@ function createJsonlStore(): EvidenceStore {
         // A torn final write (crash mid-append) leaves a partial trailing line —
         // skip it quietly-ish; corruption elsewhere is worth a louder warning.
         if (i === lines.length - 1) {
-          console.warn(`Evidence chain: skipping incomplete trailing line in ${filePath}`);
+          console.warn(
+            `Evidence chain: skipping incomplete trailing line in ${filePath}`,
+          );
         } else {
-          console.warn(`Evidence chain: skipping corrupt line ${i + 1} in ${filePath}`);
+          console.warn(
+            `Evidence chain: skipping corrupt line ${i + 1} in ${filePath}`,
+          );
         }
       }
     }
@@ -338,7 +385,10 @@ function createJsonlStore(): EvidenceStore {
         previousHash: last ? last.integrityHash : GENESIS_HASH,
         chainIndex: last ? last.chainIndex + 1 : 0,
       };
-      const full: LedgerEntry = { ...entry, integrityHash: computeIntegrityHash(entry) };
+      const full: LedgerEntry = {
+        ...entry,
+        integrityHash: computeIntegrityHash(entry),
+      };
       push(full);
       persist(full);
       return full;
@@ -354,8 +404,13 @@ function createJsonlStore(): EvidenceStore {
 
 /* -------------------------------------------------------------------------- */
 
-export function createEvidenceStore(connectionString = PG_URL, table = TABLE): EvidenceStore {
-  return connectionString ? createPostgresStore(connectionString, table) : createJsonlStore();
+export function createEvidenceStore(
+  connectionString = PG_URL,
+  table = TABLE,
+): EvidenceStore {
+  return connectionString
+    ? createPostgresStore(connectionString, table)
+    : createJsonlStore();
 }
 
 /** Process-wide store used by the routes; Postgres when configured. */

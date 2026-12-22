@@ -95,7 +95,9 @@ export function DeadlineCountdown() {
                   </span>
                 )}
               </div>
-              <p className="mt-3 text-xs leading-5 text-night-ink-soft">{d.copy}</p>
+              <p className="mt-3 text-xs leading-5 text-night-ink-soft">
+                {d.copy}
+              </p>
               <p className="mt-2 text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
                 {d.source}
               </p>

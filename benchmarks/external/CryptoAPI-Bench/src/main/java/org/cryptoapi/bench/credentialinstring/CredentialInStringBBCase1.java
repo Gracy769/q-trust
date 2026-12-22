@@ -18,7 +18,7 @@ public class CredentialInStringBBCase1 {
         SecretKeySpec keySpec = new SecretKeySpec(keyBytes, "AES");
 
         String originalString = "Testing";
-        
+
         Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5PADDING");
         cipher.init(Cipher.ENCRYPT_MODE, keySpec);
         String encrypt = Base64.getEncoder().encodeToString(cipher.doFinal(originalString.getBytes("UTF-8")));

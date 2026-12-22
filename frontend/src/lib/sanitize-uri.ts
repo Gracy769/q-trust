@@ -17,7 +17,11 @@ export function sanitizeUri(raw: string | null | undefined): string | null {
   } catch {
     return null; // not a valid absolute URI
   }
-  if (!ALLOWED_SCHEMES.includes(parsed.protocol as (typeof ALLOWED_SCHEMES)[number])) {
+  if (
+    !ALLOWED_SCHEMES.includes(
+      parsed.protocol as (typeof ALLOWED_SCHEMES)[number],
+    )
+  ) {
     return null;
   }
   // Block credentials-in-URL tricks like https://evil.com@example.com

@@ -67,13 +67,76 @@ export const MIGRATION_RACE: MigrationRaceData = {
     nAssets: 7,
     simSpecVersion: "qrd-sim/1.0",
     assets: [
-      { idx: 0, algorithm: "UNKNOWN", keySize: 2048, criticality: "medium", vendorPqcReady: false, riskRate: 0.5, durationDays: 32.0, host: "uic.edu" },
-      { idx: 1, algorithm: "RSA-2048", keySize: 2048, criticality: "medium", vendorPqcReady: false, riskRate: 1.0, durationDays: 32.0, host: "medicare.gov" },
-      { idx: 2, algorithm: "RSA-2048", keySize: 2048, criticality: "medium", vendorPqcReady: false, riskRate: 1.0, durationDays: 32.0, host: "cornell.edu" },
-      { idx: 3, algorithm: "ECDSA-P256", keySize: 256, criticality: "medium", vendorPqcReady: false, riskRate: 1.0, durationDays: 28.5, host: "umich.edu" },
-      { idx: 4, algorithm: "RSA-2048", keySize: 2048, criticality: "medium", vendorPqcReady: false, riskRate: 1.0, durationDays: 32.0, host: "nih.gov" },
-      { idx: 5, algorithm: "RSA-2048", keySize: 2048, criticality: "medium", vendorPqcReady: false, riskRate: 1.0, durationDays: 32.0, host: "stanford.edu" },
-      { idx: 6, algorithm: "RSA-2048", keySize: 2048, criticality: "medium", vendorPqcReady: false, riskRate: 1.0, durationDays: 32.0, host: "mit.edu" },
+      {
+        idx: 0,
+        algorithm: "UNKNOWN",
+        keySize: 2048,
+        criticality: "medium",
+        vendorPqcReady: false,
+        riskRate: 0.5,
+        durationDays: 32.0,
+        host: "uic.edu",
+      },
+      {
+        idx: 1,
+        algorithm: "RSA-2048",
+        keySize: 2048,
+        criticality: "medium",
+        vendorPqcReady: false,
+        riskRate: 1.0,
+        durationDays: 32.0,
+        host: "medicare.gov",
+      },
+      {
+        idx: 2,
+        algorithm: "RSA-2048",
+        keySize: 2048,
+        criticality: "medium",
+        vendorPqcReady: false,
+        riskRate: 1.0,
+        durationDays: 32.0,
+        host: "cornell.edu",
+      },
+      {
+        idx: 3,
+        algorithm: "ECDSA-P256",
+        keySize: 256,
+        criticality: "medium",
+        vendorPqcReady: false,
+        riskRate: 1.0,
+        durationDays: 28.5,
+        host: "umich.edu",
+      },
+      {
+        idx: 4,
+        algorithm: "RSA-2048",
+        keySize: 2048,
+        criticality: "medium",
+        vendorPqcReady: false,
+        riskRate: 1.0,
+        durationDays: 32.0,
+        host: "nih.gov",
+      },
+      {
+        idx: 5,
+        algorithm: "RSA-2048",
+        keySize: 2048,
+        criticality: "medium",
+        vendorPqcReady: false,
+        riskRate: 1.0,
+        durationDays: 32.0,
+        host: "stanford.edu",
+      },
+      {
+        idx: 6,
+        algorithm: "RSA-2048",
+        keySize: 2048,
+        criticality: "medium",
+        vendorPqcReady: false,
+        riskRate: 1.0,
+        durationDays: 32.0,
+        host: "mit.edu",
+      },
     ],
   },
   strategies: {
@@ -116,10 +179,18 @@ export const MIGRATION_RACE: MigrationRaceData = {
 
 /** Continuous quantum-risk-days accumulated by a strategy at day `t`:
  * exposure accrues at Σ weights of not-yet-completed assets per day. */
-export function qrdAtDay(strategy: RaceStrategy, assets: RaceAsset[], day: number): number {
+export function qrdAtDay(
+  strategy: RaceStrategy,
+  assets: RaceAsset[],
+  day: number,
+): number {
   let total = 0;
   for (const step of strategy.steps) {
-    const weight = assets[step.idx].riskRate * ({ low: 1, medium: 2, high: 3, critical: 4 } as const)[assets[step.idx].criticality];
+    const weight =
+      assets[step.idx].riskRate *
+      ({ low: 1, medium: 2, high: 3, critical: 4 } as const)[
+        assets[step.idx].criticality
+      ];
     total += weight * Math.max(0, Math.min(day, step.completionDay));
   }
   return total;

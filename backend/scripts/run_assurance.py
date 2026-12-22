@@ -17,6 +17,7 @@ Input (stdin, JSON):
 Output (stdout, one JSON object). Errors are returned as {"error": "..."}
 with exit code 2 so the caller can distinguish a bad request from a crash.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -29,6 +30,7 @@ from pathlib import Path
 def _ensure_importable() -> None:
     try:
         import qtrust_inspector  # noqa: F401
+
         return
     except ImportError:
         pass
@@ -107,18 +109,23 @@ def main() -> int:
     result: dict = {
         "op": op,
         "asset_count": len(findings),
-        "input_digest": "sha256:" + hashlib.sha256(canonical.encode("utf-8")).hexdigest(),
+        "input_digest": "sha256:"
+        + hashlib.sha256(canonical.encode("utf-8")).hexdigest(),
     }
 
     try:
         if op in ("report", "agility"):
-            result["agility"] = score_estate(findings, top_n=top).model_dump(mode="json")
+            result["agility"] = score_estate(findings, top_n=top).model_dump(
+                mode="json"
+            )
         if op in ("report", "crqc"):
             crqc_kwargs = dict(overrides)
             top_n = crqc_kwargs.pop("top_n", max(top, 10))
             if not isinstance(top_n, int) or not 1 <= top_n <= 100:
                 return _fail("crqc.top_n must be an integer in [1, 100]")
-            result["crqc"] = assess(findings, top_n=top_n, **crqc_kwargs).model_dump(mode="json")
+            result["crqc"] = assess(findings, top_n=top_n, **crqc_kwargs).model_dump(
+                mode="json"
+            )
         if op == "packs":
             pack_id = payload.get("pack")
             if pack_id is None:
@@ -129,7 +136,9 @@ def main() -> int:
             elif not isinstance(pack_id, str):
                 return _fail("pack must be a string")
             else:
-                result["packs"] = {pack_id: evaluate_pack(findings, pack_id).model_dump(mode="json")}
+                result["packs"] = {
+                    pack_id: evaluate_pack(findings, pack_id).model_dump(mode="json")
+                }
         if op == "report":
             result["packs"] = {
                 key: report.model_dump(mode="json")
@@ -138,7 +147,9 @@ def main() -> int:
             result["available_packs"] = list_packs()
     except ValueError as exc:
         return _fail(str(exc))
-    except Exception as exc:  # pragma: no cover - defensive: surface, don't crash silently
+    except (
+        Exception
+    ) as exc:  # pragma: no cover - defensive: surface, don't crash silently
         return _fail(f"assurance evaluation failed: {exc}")
 
     print(json.dumps(result, default=str))

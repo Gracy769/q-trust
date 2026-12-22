@@ -10,13 +10,13 @@ anywhere, because two of the items below are decisions only you can make.
 The previous draft (`paper/main.tex`) was already strong. This version is a rewrite, not a
 proofread. Five substantive changes:
 
-| # | Change | Why it matters for acceptance |
-|---|---|---|
-| 1 | **Retitled and reframed.** "Beyond Doctrine Imitation: A Ceiling Analysis" → "When a Tie Is a Ceiling: Tie-Saturated Rank Evaluation in Learned Prioritization for Post-Quantum Migration" | The old title described a correction. The new one describes a finding. Editors triage on the title. |
-| 2 | **New Section III-D: two estimands.** The mean-of-folds ceiling (0.7210) and the pooled ceiling (0.7075) are different numbers. | This was a live inconsistency in the old draft — it quotes both 0.721 and 0.707 in different places without reconciling them. A sharp reviewer would have found it and used it to question everything else. It is now an explicit remark, and the discrepancy (0.014) is *larger* than the effect the original study was interpreting, which turns a vulnerability into an argument. |
-| 3 | **Theorem 2 (labelling) corrected.** The old statement claimed a balanced two-way split maximises newly distinguishable pairs. That is false in general: full separation into singletons yields m(m−1)/2, which exceeds m²/4. | This was a real mathematical error. Restated with j (number of subgroups) explicit, so the two-way case is a special case rather than the general claim. The corollary now also says something useful about rubric granularity. |
-| 4 | **The "24–42%" claim corrected to "6–42%".** The old text said the largest-group-first policy beats random by 24–42% at n ≥ 100. The artifact shows 6.2–41.9%, and at n = 50 with 70% concentration the policy is *worse* than random. | Overstating your own result in a paper whose thesis is "stop overstating results" is the single fastest way to get desk-rejected. The measured range is now reported, including the case where the policy loses. |
-| 5 | **New positioning table (Table II)** against datasheets, model cards, the leakage taxonomy, and technical debt. | Answers "what is new here?" in one glance, instead of making the reviewer construct the answer. |
+| #   | Change                                                                                                                                                                                                                                 | Why it matters for acceptance                                                                                                                                                                                                                                                                                                                                                        |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | **Retitled and reframed.** "Beyond Doctrine Imitation: A Ceiling Analysis" → "When a Tie Is a Ceiling: Tie-Saturated Rank Evaluation in Learned Prioritization for Post-Quantum Migration"                                             | The old title described a correction. The new one describes a finding. Editors triage on the title.                                                                                                                                                                                                                                                                                  |
+| 2   | **New Section III-D: two estimands.** The mean-of-folds ceiling (0.7210) and the pooled ceiling (0.7075) are different numbers.                                                                                                        | This was a live inconsistency in the old draft — it quotes both 0.721 and 0.707 in different places without reconciling them. A sharp reviewer would have found it and used it to question everything else. It is now an explicit remark, and the discrepancy (0.014) is _larger_ than the effect the original study was interpreting, which turns a vulnerability into an argument. |
+| 3   | **Theorem 2 (labelling) corrected.** The old statement claimed a balanced two-way split maximises newly distinguishable pairs. That is false in general: full separation into singletons yields m(m−1)/2, which exceeds m²/4.          | This was a real mathematical error. Restated with j (number of subgroups) explicit, so the two-way case is a special case rather than the general claim. The corollary now also says something useful about rubric granularity.                                                                                                                                                      |
+| 4   | **The "24–42%" claim corrected to "6–42%".** The old text said the largest-group-first policy beats random by 24–42% at n ≥ 100. The artifact shows 6.2–41.9%, and at n = 50 with 70% concentration the policy is _worse_ than random. | Overstating your own result in a paper whose thesis is "stop overstating results" is the single fastest way to get desk-rejected. The measured range is now reported, including the case where the policy loses.                                                                                                                                                                     |
+| 5   | **New positioning table (Table II)** against datasheets, model cards, the leakage taxonomy, and technical debt.                                                                                                                        | Answers "what is new here?" in one glance, instead of making the reviewer construct the answer.                                                                                                                                                                                                                                                                                      |
 
 Also: prose rewritten end to end, all floats re-laid-out, three previously unreferenced floats now
 referenced, one table that overflowed its column fixed, and the positive-control figure regenerated
@@ -56,7 +56,7 @@ committing; those change.
 ### Third choice — IEEE Transactions on Quantum Engineering
 
 - **Why:** the domain audience for PQC migration is here, and TQE is open access.
-- **Risk:** TQE reviewers will want the paper to be *about migration*, and roughly half of this paper
+- **Risk:** TQE reviewers will want the paper to be _about migration_, and roughly half of this paper
   is about rank metrics. They may ask you to cut the metric taxonomy, which would gut it. Only send
   here if you are willing to reframe around the migration finding and demote the methodology.
 
@@ -134,6 +134,7 @@ Use this in the submission system's abstract field, in email, anywhere you have 
 Print this. The first three will almost certainly come up.
 
 **R1. "The ceiling theorem is a one-line proof. This is not a contribution."**
+
 > The theorem is a lemma and we say so in the paper. The contribution is that the lemma was omitted
 > from a real evaluation where it reversed the conclusion, plus three things the lemma alone does
 > not give: the decomposition τ_b = γ√(d/n₀), which shows attainment is a standard statistic rather
@@ -143,6 +144,7 @@ Print this. The first three will almost certainly come up.
 > is elementary too.
 
 **R2. "This is an audit of the authors' own prior work. Limited general interest."**
+
 > The audit is possible only because the prior work released its artifacts, which is rare and is
 > itself the point. More importantly the instrument is not self-referential: a companion audit
 > applies the same eight-mode checklist to a second, independent PQC system with better artifact
@@ -151,6 +153,7 @@ Print this. The first three will almost certainly come up.
 > compares models, not about our system.
 
 **R3. "The corpus is too small: 42 estates, mostly seven assets, public TLS only."**
+
 > Correct, and scoped explicitly. The ceiling is a theorem and needs no corpus; what needs a corpus
 > is its magnitude, which we study over a designed space from 10 to 5,000 assets and four
 > concentration levels. The field-audit claim is scoped to the 42 released estates in the text and
@@ -158,44 +161,52 @@ Print this. The first three will almost certainly come up.
 > the error the paper documents.
 
 **R4. "The positive control is synthetic, so 'the GNN loses to the doctrine' is not credible."**
+
 > We do not claim the GNN is bad, and the paper says so twice. The control's job is to show the
 > metric discriminates when the target carries more than one signal — and it does, with the
 > key-size rule collapsing from 0.72 to 0.19. Whether the architecture can learn a multi-hop reach
 > term is a separate question we explicitly cannot answer from one run, and we say that too.
 
 **R5. "Why publish a negative result at all?"**
+
 > Because a positive claim is in the literature and is being read as evidence that learned rankers
 > are viable for PQC migration. In a domain with a 2030 statutory deadline and active procurement,
 > that reading has consequences.
 
 **R6. "The corrected discovery F1 barely moves, so the original number stands."**
+
 > The F1 gap is the least interesting part. The prevalence correction matters more: the evaluation
 > set is 76.7% positive, not 54.6%, so the majority-class baseline is 0.868 rather than 0.700 and
 > the claimed lift over majority falls from +0.11 to +0.07. And the cross-corpus contamination
 > result is not a rounding issue at all.
 
 **R7. "Mode M8 (30+ documentation contradictions) is self-incriminating. Why include it?"**
+
 > Because it is the evidence for a failure mode no other checklist covers, and because a paper
 > arguing for evaluation honesty cannot quietly omit its own worst hygiene failure. The alternative
 > would have been to delete the row and keep the finding.
 
 **R8. "The labelling theorem assumes item-level expert labels that do not exist in practice."**
+
 > The theorem's practical content runs the other way: yield per label rises with the granularity of
 > the instrument, so a coarse five-level rubric already returns 1.6× a binary judgement. The label
 > counts we report come from a conservative two-way policy and are therefore upper bounds.
 
 **R9. "Why no Wilcoxon signed-rank test for the main comparison?"**
+
 > Because 41 of 42 paired differences are exactly zero and the statistic is undefined or
 > uninformative. The paper explains the degeneracy and substitutes a sign-flip permutation test with
 > a bootstrap interval and an explicit minimum detectable effect.
 
 **R10. "Isn't the leave-one-out protocol invalid, given the checkpoint saw 40 of 42 estates?"**
+
 > Yes, in the narrow sense, and that is mode M1 of our own checklist. We quantify it rather than
 > argue about it: from a synthetic-only initialisation the model scores 0.6009 against the
 > doctrine's 0.7210, p = 0.0018. The structural conclusion is unaffected, because the key-size rule
 > reaches the doctrine's exact metric vector with no training at all.
 
 **R11. "You release domain names."**
+
 > Public certificate metadata, served to every TLS client. A hashing utility and a takedown path are
 > released, and the paper states plainly that the published artifacts contain unhashed names rather
 > than claiming anonymisation it does not have.

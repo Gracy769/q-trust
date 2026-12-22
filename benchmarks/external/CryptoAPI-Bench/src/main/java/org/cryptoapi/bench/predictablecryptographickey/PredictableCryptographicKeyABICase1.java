@@ -10,7 +10,7 @@ public class PredictableCryptographicKeyABICase1 {
         go(key);
     }
 
-    
+
     private static void go(byte [] keyBytes) {
         keyBytes = Arrays.copyOf(keyBytes,16);
         SecretKeySpec keySpec = new SecretKeySpec(keyBytes, "AES");

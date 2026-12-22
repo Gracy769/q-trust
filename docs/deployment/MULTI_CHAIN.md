@@ -47,11 +47,11 @@ forge script script/Deploy.s.sol \
 4. Register a smoke CBOM through the SDK and verify via `/v1/assets/:id`.
 5. Record the deployment in this file:
 
-| Chain | Chain ID | AssetRegistry | Status |
-|---|---|---|---|
-| Base Sepolia | 84532 | _pending faucet funding_ | documented, not deployed |
-| Arbitrum Sepolia | 421614 | — | not deployed |
-| Optimism Sepolia | 11155420 | — | not deployed |
+| Chain            | Chain ID | AssetRegistry            | Status                   |
+| ---------------- | -------- | ------------------------ | ------------------------ |
+| Base Sepolia     | 84532    | _pending faucet funding_ | documented, not deployed |
+| Arbitrum Sepolia | 421614   | —                        | not deployed             |
+| Optimism Sepolia | 11155420 | —                        | not deployed             |
 
 > Deployment requires a funded deployer key; addresses are intentionally not
 > fabricated here. The local anvil deployment used in tests/perf docs uses

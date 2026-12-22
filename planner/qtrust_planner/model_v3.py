@@ -59,6 +59,7 @@ AUDIT NOTE — BatchNorm correctness (RESOLVED 2026-10-23):
     a BatchNorm checkpoint are simply ignored when mapped onto a LayerNorm
     module (their shapes match for the affine weights).
 """
+
 from __future__ import annotations
 
 import torch
@@ -69,9 +70,21 @@ from typing import Tuple
 
 
 ALGORITHM_TYPE_MAP = {
-    "RSA": 0, "ECC": 1, "DSA": 2, "DH": 3, "ECDH": 4, "ECDSA": 5,
-    "EdDSA": 6, "SHA": 7, "AES": 8, "HMAC": 9, "ChaCha20": 10,
-    "ML-KEM": 11, "ML-DSA": 12, "SLH-DSA": 13, "Unknown": 14,
+    "RSA": 0,
+    "ECC": 1,
+    "DSA": 2,
+    "DH": 3,
+    "ECDH": 4,
+    "ECDSA": 5,
+    "EdDSA": 6,
+    "SHA": 7,
+    "AES": 8,
+    "HMAC": 9,
+    "ChaCha20": 10,
+    "ML-KEM": 11,
+    "ML-DSA": 12,
+    "SLH-DSA": 13,
+    "Unknown": 14,
 }
 
 
@@ -143,7 +156,14 @@ class MLPHead(nn.Module):
               should use "layer".
     """
 
-    def __init__(self, in_dim: int, hidden_dim: int, out_dim: int, dropout: float = 0.15, norm: str = "layer"):
+    def __init__(
+        self,
+        in_dim: int,
+        hidden_dim: int,
+        out_dim: int,
+        dropout: float = 0.15,
+        norm: str = "layer",
+    ):
         super().__init__()
         self.norm = _make_norm(norm, in_dim)
         self.norm_type = norm.lower()
@@ -151,7 +171,9 @@ class MLPHead(nn.Module):
         self.fc2 = nn.Linear(hidden_dim, out_dim)
         self.dropout = nn.Dropout(dropout)
 
-    def forward(self, x: torch.Tensor, batch: torch.Tensor | None = None) -> torch.Tensor:
+    def forward(
+        self, x: torch.Tensor, batch: torch.Tensor | None = None
+    ) -> torch.Tensor:
         # GraphNorm needs the batch vector; LayerNorm/BatchNorm ignore it.
         if self.norm_type == "graph" and batch is not None:
             try:
@@ -211,13 +233,21 @@ class MigrationGNNv3(nn.Module):
         # Layer 1: GCN (input → hidden)
         self.conv1 = GCNConv(input_features, hidden_dim)
         self.bn1 = _make_norm(self.norm, hidden_dim)
-        self.res1 = nn.Linear(input_features, hidden_dim) if input_features != hidden_dim else nn.Identity()
+        self.res1 = (
+            nn.Linear(input_features, hidden_dim)
+            if input_features != hidden_dim
+            else nn.Identity()
+        )
 
         # Layer 2: GAT (attention)
         if variant == "hybrid":
             self.conv2 = GATv2Conv(
-                hidden_dim, hidden_dim // heads, heads=heads,
-                concat=True, dropout=dropout, share_weights=True,
+                hidden_dim,
+                hidden_dim // heads,
+                heads=heads,
+                concat=True,
+                dropout=dropout,
+                share_weights=True,
             )
         else:
             self.conv2 = GCNConv(hidden_dim, hidden_dim)
@@ -232,11 +262,19 @@ class MigrationGNNv3(nn.Module):
         # Layer 4: GCN (hidden → embedding) — extra layer vs v2
         self.conv4 = GCNConv(hidden_dim, embedding_dim)
         self.bn4 = _make_norm(self.norm, embedding_dim)
-        self.res4 = nn.Linear(hidden_dim, embedding_dim) if hidden_dim != embedding_dim else nn.Identity()
+        self.res4 = (
+            nn.Linear(hidden_dim, embedding_dim)
+            if hidden_dim != embedding_dim
+            else nn.Identity()
+        )
 
         # 2-layer MLP heads (vs single Linear in v2)
-        self.order_head = MLPHead(embedding_dim, embedding_dim, 1, dropout, norm=self.norm)
-        self.risk_head = MLPHead(embedding_dim, embedding_dim, 1, dropout, norm=self.norm)
+        self.order_head = MLPHead(
+            embedding_dim, embedding_dim, 1, dropout, norm=self.norm
+        )
+        self.risk_head = MLPHead(
+            embedding_dim, embedding_dim, 1, dropout, norm=self.norm
+        )
 
     def forward(self, data) -> Tuple[torch.Tensor, torch.Tensor]:
         """Run a forward pass.
@@ -334,11 +372,14 @@ def build_node_features_v3(
         4: days_to_deadline / 3650.0 (normalized to ~0-1 over 10 years)
         5: required_rate / 1.0 (assets per day needed)
     """
-    return torch.tensor([
-        algorithm_type / 14.0,
-        min(key_size / 4096.0, 1.0),
-        1.0 if vendor_pqc_ready else 0.0,
-        criticality / 5.0,
-        min(days_to_deadline / 3650.0, 1.0),
-        min(required_rate, 1.0),
-    ], dtype=torch.float32)
+    return torch.tensor(
+        [
+            algorithm_type / 14.0,
+            min(key_size / 4096.0, 1.0),
+            1.0 if vendor_pqc_ready else 0.0,
+            criticality / 5.0,
+            min(days_to_deadline / 3650.0, 1.0),
+            min(required_rate, 1.0),
+        ],
+        dtype=torch.float32,
+    )

@@ -17,7 +17,7 @@ fails if they drift.
 ```json
 {
   "scan_type": "source | manifests | full",
-  "archive_format": "tar.gz | zip",   // optional, sniffed from the magic bytes
+  "archive_format": "tar.gz | zip", // optional, sniffed from the magic bytes
   "archive_b64": "<base64 archive>"
 }
 ```
@@ -27,12 +27,12 @@ each finding matches the backend's `AssetFinding` contract.
 
 ## Limits
 
-| Limit | Default | Env override |
-|---|---|---|
-| Archive bytes | 3 MiB | `QTRUST_SCANNER_MAX_ARCHIVE_BYTES` |
-| Extracted bytes | 64 MiB | `QTRUST_SCANNER_MAX_EXTRACTED_BYTES` |
-| File count | 5,000 | `QTRUST_SCANNER_MAX_FILES` |
-| Per-file bytes | 8 MiB | — |
+| Limit           | Default | Env override                         |
+| --------------- | ------- | ------------------------------------ |
+| Archive bytes   | 3 MiB   | `QTRUST_SCANNER_MAX_ARCHIVE_BYTES`   |
+| Extracted bytes | 64 MiB  | `QTRUST_SCANNER_MAX_EXTRACTED_BYTES` |
+| File count      | 5,000   | `QTRUST_SCANNER_MAX_FILES`           |
+| Per-file bytes  | 8 MiB   | —                                    |
 
 Extraction skips symlinks, hardlinks, device nodes, absolute paths, `..`
 segments, and Windows drive-letter names. `QTRUST_SCANNER_API_KEY` is required;

@@ -25,14 +25,14 @@ re-validated its load-bearing claims first-hand.
 
 ## Lead validation of reviewer claims (Phase B/C/D, this session)
 
-| Check | Method | Result |
-|---|---|---|
-| No stale stamps anywhere | whole-repo grep (backend/src, frontend/src, services, inspector, qtrust_ai) | zero hits |
-| Canonical arithmetic | recompute from TP932/FP74/FN87 | 0.9264/0.9146/0.9205 exact |
-| Closed schema | read schemas/index.ts:209-235 | `additionalProperties:false` both levels |
-| Coercion before/after | temp vitest (deleted after) | default 200 → strict 400 |
-| Python stub honesty | read code_detector.py:11,416 + backend grep | labeled stub/pseudo-model; unused by backend |
-| Corpus/split (Phase 3 carry) | downloaded corpus-v3, hash==LFS oid, split 2238/1779/459 | exact |
+| Check                        | Method                                                                      | Result                                       |
+| ---------------------------- | --------------------------------------------------------------------------- | -------------------------------------------- |
+| No stale stamps anywhere     | whole-repo grep (backend/src, frontend/src, services, inspector, qtrust_ai) | zero hits                                    |
+| Canonical arithmetic         | recompute from TP932/FP74/FN87                                              | 0.9264/0.9146/0.9205 exact                   |
+| Closed schema                | read schemas/index.ts:209-235                                               | `additionalProperties:false` both levels     |
+| Coercion before/after        | temp vitest (deleted after)                                                 | default 200 → strict 400                     |
+| Python stub honesty          | read code_detector.py:11,416 + backend grep                                 | labeled stub/pseudo-model; unused by backend |
+| Corpus/split (Phase 3 carry) | downloaded corpus-v3, hash==LFS oid, split 2238/1779/459                    | exact                                        |
 
 ## Remediation status
 
@@ -42,15 +42,15 @@ items O-1…O-7 remain open by authority, not by defect.
 
 ## Final regression (Phase E, fresh runs this session)
 
-| Suite | Command | Result |
-|---|---|---|
-| Backend | `npm test` | 430 passed, 2 skipped (33 files) |
-| Frontend | `npm test` | 339 passed (46 files) |
-| SDK | pytest (qt-venv) | 109 passed, 1 skipped |
-| Metric gate | `verify_metric_consistency.py` | PASS rc0 |
-| Manifest | `shasum -a 256 -c models.sha256` | 7/7 OK |
-| Backend build | `npm run build` | rc0 |
-| Frontend build | `npm run build` (demo WC env) | rc0 |
+| Suite          | Command                          | Result                           |
+| -------------- | -------------------------------- | -------------------------------- |
+| Backend        | `npm test`                       | 430 passed, 2 skipped (33 files) |
+| Frontend       | `npm test`                       | 339 passed (46 files)            |
+| SDK            | pytest (qt-venv)                 | 109 passed, 1 skipped            |
+| Metric gate    | `verify_metric_consistency.py`   | PASS rc0                         |
+| Manifest       | `shasum -a 256 -c models.sha256` | 7/7 OK                           |
+| Backend build  | `npm run build`                  | rc0                              |
+| Frontend build | `npm run build` (demo WC env)    | rc0                              |
 
 Skipped explained: backend 2 (pre-existing env-gated), SDK 1
 (pre-existing). No tmp/probe files in suite (verified `ls`).

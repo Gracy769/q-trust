@@ -5,18 +5,18 @@ reading applied — unverified items flagged, none invented).
 
 ## Landscape (verified facts)
 
-| Tool | Commit-bound? | Public verification w/o vendor account? | Basis |
-| --- | --- | --- | --- |
-| OpenSSF Scorecard (20 checks, Apache-2.0, 1.3M repos) | No documented SHA pinning (UNVERIFIED from docs) | Yes (public API/viewer) | checks.md, README |
-| OpenSSF BadgeApp | No — self-certified criteria | Badge public, claims unaudited | best-practices.dev |
-| SonarQube/Cloud | Internal only | No attestation story in official docs | docs.sonarsource.com |
-| GitHub artifact attestations | Artifact+digest (SLSA provenance), not code assessment | Via attestation API; assessment scope none | attest-build-provenance repo |
-| GitHub SBOM/dependency graph | "Current state" scope, no explicit commit binding | Yes (export) | docs.github.com |
-| GitHub secret scanning | History-wide scanning, alerts only | No public attestation output | docs.github.com |
-| EAS | Infrastructure (binds whatever schema you define) | Yes — on-chain, any RPC | eas repo (v1.4.1-beta.1; SDKs updated Oct 2026) |
-| Sigstore policy-controller | Validates existing signatures; produces no assessments | Admission-time only | sigstore/policy-controller |
-| Socket.dev / Snyk Evo | **UNVERIFIED** (403/404 to fetcher) | — | flagged, not guessed |
-| Endor Labs | "Agentic AppSec"; no public commit-bound attestation claim found | Commercial | endorlabs.com |
+| Tool                                                  | Commit-bound?                                                    | Public verification w/o vendor account?    | Basis                                           |
+| ----------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------ | ----------------------------------------------- |
+| OpenSSF Scorecard (20 checks, Apache-2.0, 1.3M repos) | No documented SHA pinning (UNVERIFIED from docs)                 | Yes (public API/viewer)                    | checks.md, README                               |
+| OpenSSF BadgeApp                                      | No — self-certified criteria                                     | Badge public, claims unaudited             | best-practices.dev                              |
+| SonarQube/Cloud                                       | Internal only                                                    | No attestation story in official docs      | docs.sonarsource.com                            |
+| GitHub artifact attestations                          | Artifact+digest (SLSA provenance), not code assessment           | Via attestation API; assessment scope none | attest-build-provenance repo                    |
+| GitHub SBOM/dependency graph                          | "Current state" scope, no explicit commit binding                | Yes (export)                               | docs.github.com                                 |
+| GitHub secret scanning                                | History-wide scanning, alerts only                               | No public attestation output               | docs.github.com                                 |
+| EAS                                                   | Infrastructure (binds whatever schema you define)                | Yes — on-chain, any RPC                    | eas repo (v1.4.1-beta.1; SDKs updated Oct 2026) |
+| Sigstore policy-controller                            | Validates existing signatures; produces no assessments           | Admission-time only                        | sigstore/policy-controller                      |
+| Socket.dev / Snyk Evo                                 | **UNVERIFIED** (403/404 to fetcher)                              | —                                          | flagged, not guessed                            |
+| Endor Labs                                            | "Agentic AppSec"; no public commit-bound attestation claim found | Commercial                                 | endorlabs.com                                   |
 
 ## Positioning (defensible claim, evidence-bounded)
 

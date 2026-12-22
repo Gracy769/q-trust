@@ -55,8 +55,9 @@ export default function ScannerPage() {
               </h1>
               <p className="mt-5 max-w-xl text-sm leading-6 text-muted-foreground sm:mt-6 sm:text-base sm:leading-7">
                 One workspace from inventory to attested remediation: find
-                quantum-vulnerable cryptography, rank the exposure, test it against
-                policy, sequence the work, and anchor the record on-chain.
+                quantum-vulnerable cryptography, rank the exposure, test it
+                against policy, sequence the work, and anchor the record
+                on-chain.
               </p>
             </div>
 
@@ -70,8 +71,12 @@ export default function ScannerPage() {
                     <p className="font-mono text-label tracking-[0.16em] text-muted-foreground">
                       {item.step}
                     </p>
-                    <p className="mt-1 text-xs font-semibold text-foreground">{item.label}</p>
-                    <p className="mt-0.5 text-micro leading-4 text-muted-foreground">{item.copy}</p>
+                    <p className="mt-1 text-xs font-semibold text-foreground">
+                      {item.label}
+                    </p>
+                    <p className="mt-0.5 text-micro leading-4 text-muted-foreground">
+                      {item.copy}
+                    </p>
                   </li>
                 ))}
               </ol>
@@ -81,8 +86,7 @@ export default function ScannerPage() {
                 deployment has one configured; an unconfigured development
                 deployment stays open. Verification, risk scoring and compliance
                 evaluation are open to every visitor, no account, no wallet, no
-                key. For live TLS host scans
-                of your own network, use the{" "}
+                key. For live TLS host scans of your own network, use the{" "}
                 <code className="rounded bg-muted px-1 py-0.5 font-mono text-label text-foreground">
                   crypto-inspector
                 </code>{" "}

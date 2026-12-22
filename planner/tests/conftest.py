@@ -3,6 +3,7 @@
 The planner is not pip-installed (no pyproject); tests import the package
 directly from this directory.
 """
+
 import sys
 from pathlib import Path
 

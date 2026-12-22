@@ -8,7 +8,13 @@
  * read model (fast, paginated); otherwise they fall back to direct RPC calls.
  */
 import { type Address, decodeEventLog, getContract } from "viem";
-import { publicClient, CONTRACTS, CHAIN, parseAssetId, isZeroAddress } from "../config.js";
+import {
+  publicClient,
+  CONTRACTS,
+  CHAIN,
+  parseAssetId,
+  isZeroAddress,
+} from "../config.js";
 import {
   AssetRegistryAbi,
   VendorRegistryAbi,
@@ -20,7 +26,13 @@ import {
   TrustAnchorRegistryAbi,
   auditResultName,
 } from "../lib/abis.js";
-import { pool, queryAssets, queryAttestations, queryMigrations, querySummary } from "./indexer.js";
+import {
+  pool,
+  queryAssets,
+  queryAttestations,
+  queryMigrations,
+  querySummary,
+} from "./indexer.js";
 
 // ------------------------------------------------------------------
 // Types
@@ -229,7 +241,9 @@ export async function getAssetsByOrg(
     return { items, total: indexed.total, offset, limit };
   }
 
-  const ids = (await assetRegistry.read.getAssetsByOrg([orgAddress])) as readonly `0x${string}`[];
+  const ids = (await assetRegistry.read.getAssetsByOrg([
+    orgAddress,
+  ])) as readonly `0x${string}`[];
   const items: AssetInfo[] = [];
   for (const id of ids.slice(offset, offset + limit)) {
     const asset = await getAsset(id);
@@ -251,7 +265,11 @@ export async function getVendorAttestations(
   offset = 0,
   limit = 50,
 ): Promise<Page<VendorAttestationInfo>> {
-  const indexed = await queryAttestations(vendorAddress.toLowerCase(), offset, limit);
+  const indexed = await queryAttestations(
+    vendorAddress.toLowerCase(),
+    offset,
+    limit,
+  );
   if (indexed) {
     const items = indexed.rows.map((r: any) => ({
       attestation_id: r.attestation_id as string,
@@ -301,15 +319,22 @@ export async function checkProductSupport(
   productId: string,
   version: string,
   algorithm: string,
-): Promise<{ supported: boolean; vendor_did: string; attestation_id: string | null }> {
+): Promise<{
+  supported: boolean;
+  vendor_did: string;
+  attestation_id: string | null;
+}> {
   const result = await vendorRegistry.read.checkProductSupport([
-    productId, version, algorithm,
+    productId,
+    version,
+    algorithm,
   ]);
   return {
     supported: result[0],
     vendor_did: result[1],
     attestation_id:
-      result[2] === "0x0000000000000000000000000000000000000000000000000000000000000000"
+      result[2] ===
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
         ? null
         : result[2],
   };
@@ -356,8 +381,9 @@ export async function getMigrationProgress(
     };
   }
 
-  const migrationIds = (await migrationRegistry.read.getMigrationsByOrg([orgAddress])) as
-    readonly `0x${string}`[];
+  const migrationIds = (await migrationRegistry.read.getMigrationsByOrg([
+    orgAddress,
+  ])) as readonly `0x${string}`[];
 
   // RPC fallback: batch all migration lookups concurrently instead of
   // fetching them sequentially.
@@ -385,7 +411,11 @@ export async function getMigrationsByOrg(
   offset = 0,
   limit = 50,
 ): Promise<Page<MigrationInfo>> {
-  const indexed = await queryMigrations(orgAddress.toLowerCase(), offset, limit);
+  const indexed = await queryMigrations(
+    orgAddress.toLowerCase(),
+    offset,
+    limit,
+  );
   if (indexed) {
     const items = indexed.rows.map((r: any) => ({
       migration_id: r.migration_id as string,
@@ -401,8 +431,9 @@ export async function getMigrationsByOrg(
     return { items, total: indexed.total, offset, limit };
   }
 
-  const migrationIds = (await migrationRegistry.read.getMigrationsByOrg([orgAddress])) as
-    readonly `0x${string}`[];
+  const migrationIds = (await migrationRegistry.read.getMigrationsByOrg([
+    orgAddress,
+  ])) as readonly `0x${string}`[];
 
   const results: MigrationInfo[] = [];
   for (const migId of migrationIds.slice(offset, offset + limit)) {
@@ -433,7 +464,9 @@ export async function getMigration(
   migrationId: string,
 ): Promise<MigrationInfo | null> {
   try {
-    const m = await migrationRegistry.read.getMigration([parseAssetId(migrationId)]);
+    const m = await migrationRegistry.read.getMigration([
+      parseAssetId(migrationId),
+    ]);
     return {
       migration_id: migrationId,
       asset_id: m.assetId,
@@ -447,7 +480,10 @@ export async function getMigration(
     };
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    if (msg.includes("MigrationNotFound") || msg.includes("execution reverted")) {
+    if (
+      msg.includes("MigrationNotFound") ||
+      msg.includes("execution reverted")
+    ) {
       return null;
     }
     throw err;
@@ -479,7 +515,10 @@ export async function getLatestAudit(
 export async function getOrgSummary(orgAddress: Address): Promise<OrgSummary> {
   const indexed = await querySummary(orgAddress.toLowerCase());
   if (indexed) {
-    const auditRow = indexed.latest_audit as { result: number; timestamp: string } | null;
+    const auditRow = indexed.latest_audit as {
+      result: number;
+      timestamp: string;
+    } | null;
     return {
       org: orgAddress,
       asset_count: indexed.asset_count,
@@ -542,15 +581,51 @@ export interface TransactionVerification {
   decoded_events: DecodedTxEvent[];
 }
 
-const CONTRACT_ABI_LIST: Array<{ name: string; address: Address; abi: readonly unknown[] }> = [
-  { name: "AssetRegistry", address: CONTRACTS.assetRegistry, abi: AssetRegistryAbi },
-  { name: "VendorRegistry", address: CONTRACTS.vendorRegistry, abi: VendorRegistryAbi },
-  { name: "MigrationRegistry", address: CONTRACTS.migrationRegistry, abi: MigrationRegistryAbi },
-  { name: "AuditRegistry", address: CONTRACTS.auditRegistry, abi: AuditRegistryAbi },
-  { name: "RevocationAnchor", address: CONTRACTS.revocationAnchor, abi: RevocationAnchorAbi },
-  { name: "PolicyCommitment", address: CONTRACTS.policyCommitment, abi: PolicyCommitmentAbi },
-  { name: "SchemaRegistry", address: CONTRACTS.schemaRegistry, abi: SchemaRegistryAbi },
-  { name: "TrustAnchorRegistry", address: CONTRACTS.trustAnchorRegistry, abi: TrustAnchorRegistryAbi },
+const CONTRACT_ABI_LIST: Array<{
+  name: string;
+  address: Address;
+  abi: readonly unknown[];
+}> = [
+  {
+    name: "AssetRegistry",
+    address: CONTRACTS.assetRegistry,
+    abi: AssetRegistryAbi,
+  },
+  {
+    name: "VendorRegistry",
+    address: CONTRACTS.vendorRegistry,
+    abi: VendorRegistryAbi,
+  },
+  {
+    name: "MigrationRegistry",
+    address: CONTRACTS.migrationRegistry,
+    abi: MigrationRegistryAbi,
+  },
+  {
+    name: "AuditRegistry",
+    address: CONTRACTS.auditRegistry,
+    abi: AuditRegistryAbi,
+  },
+  {
+    name: "RevocationAnchor",
+    address: CONTRACTS.revocationAnchor,
+    abi: RevocationAnchorAbi,
+  },
+  {
+    name: "PolicyCommitment",
+    address: CONTRACTS.policyCommitment,
+    abi: PolicyCommitmentAbi,
+  },
+  {
+    name: "SchemaRegistry",
+    address: CONTRACTS.schemaRegistry,
+    abi: SchemaRegistryAbi,
+  },
+  {
+    name: "TrustAnchorRegistry",
+    address: CONTRACTS.trustAnchorRegistry,
+    abi: TrustAnchorRegistryAbi,
+  },
 ];
 
 function matchContractName(addr: string | null | undefined): string | null {
@@ -581,9 +656,13 @@ function serializeEventArgs(raw: unknown): Record<string, string> {
  * Independently verify a transaction hash directly against the configured RPC
  * (Base Sepolia by default), matching known Q-Trust registries and decoding events.
  */
-export async function verifyTransactionHash(txHash: string): Promise<TransactionVerification> {
+export async function verifyTransactionHash(
+  txHash: string,
+): Promise<TransactionVerification> {
   const hash = parseAssetId(txHash);
-  const explorerBase = (CHAIN.blockExplorers?.default?.url ?? "https://sepolia.basescan.org").replace(/\/$/, "");
+  const explorerBase = (
+    CHAIN.blockExplorers?.default?.url ?? "https://sepolia.basescan.org"
+  ).replace(/\/$/, "");
   const explorerUrl = `${explorerBase}/tx/${hash}`;
 
   let receipt: Awaited<ReturnType<typeof publicClient.getTransactionReceipt>>;
@@ -591,7 +670,10 @@ export async function verifyTransactionHash(txHash: string): Promise<Transaction
     receipt = await publicClient.getTransactionReceipt({ hash });
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    if (msg.toLowerCase().includes("not found") || msg.toLowerCase().includes("could not be found")) {
+    if (
+      msg.toLowerCase().includes("not found") ||
+      msg.toLowerCase().includes("could not be found")
+    ) {
       return {
         tx_hash: hash,
         found: false,
@@ -613,7 +695,9 @@ export async function verifyTransactionHash(txHash: string): Promise<Transaction
 
   let timestamp: number | null = null;
   try {
-    const block = await publicClient.getBlock({ blockNumber: receipt.blockNumber });
+    const block = await publicClient.getBlock({
+      blockNumber: receipt.blockNumber,
+    });
     timestamp = Number(block.timestamp);
   } catch {
     timestamp = null;
@@ -650,7 +734,10 @@ export async function verifyTransactionHash(txHash: string): Promise<Transaction
     });
   }
 
-  const toContract = matchContractName(receipt.to) ?? decodedEvents.find((e) => e.contract)?.contract ?? null;
+  const toContract =
+    matchContractName(receipt.to) ??
+    decodedEvents.find((e) => e.contract)?.contract ??
+    null;
 
   return {
     tx_hash: hash,

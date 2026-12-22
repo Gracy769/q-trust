@@ -12,11 +12,11 @@ remains the mkdocs-material build deployed by
 
 ## 1. Current state
 
-| Item | Value |
-| --- | --- |
-| Production site | mkdocs-material, built from `mkdocs.yml` + `docs/` |
-| Workflow | `.github/workflows/docs.yml` → `pip install mkdocs mkdocs-material` → `mkdocs build --site-dir site` → upload `site/` → `actions/deploy-pages` |
-| Triggers | push to `main` touching `docs/**`, `mkdocs.yml`, or the workflow itself |
+| Item            | Value                                                                                                                                          |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Production site | mkdocs-material, built from `mkdocs.yml` + `docs/`                                                                                             |
+| Workflow        | `.github/workflows/docs.yml` → `pip install mkdocs mkdocs-material` → `mkdocs build --site-dir site` → upload `site/` → `actions/deploy-pages` |
+| Triggers        | push to `main` touching `docs/**`, `mkdocs.yml`, or the workflow itself                                                                        |
 
 docs-v2 adds: native Mermaid rendering, local search, per-section sidebars,
 last-updated stamps, and the brand theme — none of which mkdocs-material
@@ -47,7 +47,7 @@ build job changes:
 
 ```yaml
 # BEFORE (mkdocs)
-- uses: actions/setup-python@…  # keep only if other steps need it
+- uses: actions/setup-python@… # keep only if other steps need it
 - run: pip install mkdocs mkdocs-material
 - run: mkdocs build --site-dir site
 - uses: actions/upload-pages-artifact@…
@@ -55,7 +55,7 @@ build job changes:
     path: site
 
 # AFTER (VitePress)
-- uses: actions/setup-node@…          # pin like other workflows in this repo
+- uses: actions/setup-node@… # pin like other workflows in this repo
   with:
     node-version: "20"
     cache: npm
@@ -85,17 +85,17 @@ security model, both PyPI packages). The following mkdocs pages are **not yet
 ported** — keep mkdocs live (or keep the old URLs redirecting) until the ones
 you care about are moved over:
 
-| mkdocs page | Status in docs-v2 |
-| --- | --- |
-| `docs/ARCHITECTURE.md` | summarized in [Architecture](/architecture/overview) — full page not ported |
-| `docs/WHITEPAPER.md` | not ported |
-| `docs/GPU_FEATURES.md` | not ported |
-| `docs/PERFORMANCE.md` (147.8 req/s @ 100 VUs, p95 = 11.3 ms) | not ported |
-| `docs/deployment/BASE_SEPOLIA.md`, `MULTI_CHAIN.md`, `GO_LIVE_CHECKLIST.md` | not ported |
-| `docs/case-studies/CASE_STUDY_EXAMPLE_COM.md` | not ported |
-| `docs/adr/0000`–`0006` (7 ADRs) | referenced/summarized only |
-| `docs/runbook/backup-restore.md`, `incident-response.md` | not ported |
-| `docs/PATENT/*` (invention disclosure, draft claims, prior-art survey) | **recommend NOT porting** — these are currently exposed in the public mkdocs nav; internal invention disclosures usually should not be published (see prior repo audits) |
+| mkdocs page                                                                 | Status in docs-v2                                                                                                                                                        |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `docs/ARCHITECTURE.md`                                                      | summarized in [Architecture](/architecture/overview) — full page not ported                                                                                              |
+| `docs/WHITEPAPER.md`                                                        | not ported                                                                                                                                                               |
+| `docs/GPU_FEATURES.md`                                                      | not ported                                                                                                                                                               |
+| `docs/PERFORMANCE.md` (147.8 req/s @ 100 VUs, p95 = 11.3 ms)                | not ported                                                                                                                                                               |
+| `docs/deployment/BASE_SEPOLIA.md`, `MULTI_CHAIN.md`, `GO_LIVE_CHECKLIST.md` | not ported                                                                                                                                                               |
+| `docs/case-studies/CASE_STUDY_EXAMPLE_COM.md`                               | not ported                                                                                                                                                               |
+| `docs/adr/0000`–`0006` (7 ADRs)                                             | referenced/summarized only                                                                                                                                               |
+| `docs/runbook/backup-restore.md`, `incident-response.md`                    | not ported                                                                                                                                                               |
+| `docs/PATENT/*` (invention disclosure, draft claims, prior-art survey)      | **recommend NOT porting** — these are currently exposed in the public mkdocs nav; internal invention disclosures usually should not be published (see prior repo audits) |
 
 <!-- TODO(owner): decide the fate of docs/PATENT/* in the public nav before
      migrating; also decide whether the 8 PHASE_*.md build logs should ever

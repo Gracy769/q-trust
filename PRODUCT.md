@@ -19,8 +19,8 @@ frontend, 11 UUPS contracts.
 ## Who it is for
 
 1. **Security engineers** running discovery (scan → CBOM → CI gate).
-2. **CISOs / compliance leads** who must show phased migration plans *with
-   evidence* (OMB M-26-15 framing) to auditors and boards.
+2. **CISOs / compliance leads** who must show phased migration plans _with
+   evidence_ (OMB M-26-15 framing) to auditors and boards.
 3. **Auditors / third parties** verifying claims independently (public `/v`
    page, no wallet needed).
 4. **Researchers** evaluating the methodology (paper, `/research` page).
@@ -44,13 +44,13 @@ The τ 0.975 figure is synthetic-only and must always be labeled as such.
 
 ## Surfaces and their modes (impeccable modes)
 
-| Surface | Mode | Note |
-|---|---|---|
-| `/` home, `/why-now`, `/research`, `/compare`, `/demo` | **Persuade** | editorial dark chrome + light bands; the Migration Race is the signature moment |
-| `/scanner` (+ its 8 tabs) | **Operate** | precision and restraint; semantic state palette; data-density earns its place |
-| `/v`, `/v/[id]` | **Persuade → Read** | the public trust surface; must work with no wallet, no JS-dependent content |
-| `/dashboard`, `/vendors` | **Operate** | wallet-gated working surfaces |
-| `/developers` | **Read** | docs-first |
+| Surface                                                | Mode                | Note                                                                            |
+| ------------------------------------------------------ | ------------------- | ------------------------------------------------------------------------------- |
+| `/` home, `/why-now`, `/research`, `/compare`, `/demo` | **Persuade**        | editorial dark chrome + light bands; the Migration Race is the signature moment |
+| `/scanner` (+ its 8 tabs)                              | **Operate**         | precision and restraint; semantic state palette; data-density earns its place   |
+| `/v`, `/v/[id]`                                        | **Persuade → Read** | the public trust surface; must work with no wallet, no JS-dependent content     |
+| `/dashboard`, `/vendors`                               | **Operate**         | wallet-gated working surfaces                                                   |
+| `/developers`                                          | **Read**            | docs-first                                                                      |
 
 ## Non-goals / constraints
 

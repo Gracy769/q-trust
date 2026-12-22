@@ -12,6 +12,7 @@ expectations do not rot; the TypeScript test freezes its clock to the same day.
 Usage:
     python backend/scripts/gen-planner-parity.py
 """
+
 from __future__ import annotations
 
 import json
@@ -74,7 +75,9 @@ def expected_schedule(schedule: dict) -> dict:
         "feasible": schedule["feasible"],
         "overflow_days": r2(schedule["overflow_days"]),
         "suggested_daily_rate": (
-            None if schedule["suggested_daily_rate"] is None else r2(schedule["suggested_daily_rate"])
+            None
+            if schedule["suggested_daily_rate"] is None
+            else r2(schedule["suggested_daily_rate"])
         ),
         "windows": [
             {

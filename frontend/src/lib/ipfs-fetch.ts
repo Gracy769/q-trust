@@ -34,7 +34,11 @@ export function isValidIpfsCid(cidOrUri: string): boolean {
 }
 
 function ipv4ToLong(ip: string): number {
-  return ip.split(".").reduce((acc, octet) => (acc * 256 + Number(octet)) >>> 0, 0) >>> 0;
+  return (
+    ip
+      .split(".")
+      .reduce((acc, octet) => (acc * 256 + Number(octet)) >>> 0, 0) >>> 0
+  );
 }
 
 function ipv4InCidr(ip: string, cidr: string): boolean {
@@ -69,7 +73,8 @@ function expandIpv6(address: string): string[] | null {
   const halves = lower.split("::");
   if (halves.length > 2) return null;
   const head = halves[0] ? halves[0].split(":") : [];
-  const tail = halves.length === 2 ? (halves[1] ? halves[1].split(":") : []) : [];
+  const tail =
+    halves.length === 2 ? (halves[1] ? halves[1].split(":") : []) : [];
   // Embedded IPv4 in the final group, e.g. ::ffff:127.0.0.1
   const last = tail.length ? tail : head;
   if (last.length && last[last.length - 1].includes(".")) {
@@ -84,7 +89,8 @@ function expandIpv6(address: string): string[] | null {
   if (halves.length === 1 && missing !== 0) return null;
   if (missing < 0) return null;
   const groups = [...head, ...Array(Math.max(missing, 0)).fill("0"), ...tail];
-  if (groups.length !== 8 || groups.some((g) => !/^[0-9a-f]{1,4}$/.test(g))) return null;
+  if (groups.length !== 8 || groups.some((g) => !/^[0-9a-f]{1,4}$/.test(g)))
+    return null;
   return groups.map((g) => g.padStart(4, "0"));
 }
 
@@ -106,7 +112,9 @@ export function isPrivateIp(address: string): boolean {
     const g = groups.map((x) => Number.parseInt(x, 16));
     // ::ffff:a.b.c.d — judge by the embedded IPv4.
     if (g.slice(0, 5).every((x) => x === 0) && g[5] === 0xffff) {
-      return isPrivateIp(`${g[6] >> 8}.${g[6] & 255}.${g[7] >> 8}.${g[7] & 255}`);
+      return isPrivateIp(
+        `${g[6] >> 8}.${g[6] & 255}.${g[7] >> 8}.${g[7] & 255}`,
+      );
     }
     if (g.every((x) => x === 0)) return true; // :: unspecified
     if (g.slice(0, 7).every((x) => x === 0) && g[7] === 1) return true; // ::1 loopback
@@ -117,8 +125,14 @@ export function isPrivateIp(address: string): boolean {
     if (g[0] === 0x0100 && g.slice(1, 4).every((x) => x === 0)) return true; // 100::/64 discard
     if (g[0] === 0x2001 && g[1] === 0x0db8) return true; // 2001:db8::/32 documentation
     // 64:ff9b::/96 NAT64 well-known prefix: embedded v4 in the low 32 bits.
-    if (g[0] === 0x0064 && g[1] === 0xff9b && g.slice(2, 6).every((x) => x === 0)) {
-      return isPrivateIp(`${g[6] >> 8}.${g[6] & 255}.${g[7] >> 8}.${g[7] & 255}`);
+    if (
+      g[0] === 0x0064 &&
+      g[1] === 0xff9b &&
+      g.slice(2, 6).every((x) => x === 0)
+    ) {
+      return isPrivateIp(
+        `${g[6] >> 8}.${g[6] & 255}.${g[7] >> 8}.${g[7] & 255}`,
+      );
     }
     return false;
   }
@@ -135,18 +149,27 @@ interface ResolvedHost {
  * Resolve once and validate EVERY returned address. Any private/reserved
  * result rejects the fetch (a mixed answer is a rebinding attempt).
  */
-export async function resolvePublicAddress(hostname: string): Promise<ResolvedHost> {
+export async function resolvePublicAddress(
+  hostname: string,
+): Promise<ResolvedHost> {
   const results = await dns.promises.lookup(hostname, { all: true });
-  if (!results.length) throw new Error(`DNS resolution returned no addresses for ${hostname}`);
+  if (!results.length)
+    throw new Error(`DNS resolution returned no addresses for ${hostname}`);
   for (const { address } of results) {
     if (isPrivateIp(address)) {
-      throw new Error(`Hostname ${hostname} resolves to a blocked (private/reserved) address`);
+      throw new Error(
+        `Hostname ${hostname} resolves to a blocked (private/reserved) address`,
+      );
     }
   }
   return results[0];
 }
 
-function fetchPinnedJson(url: URL, address: string, family: number): Promise<Record<string, unknown> | null> {
+function fetchPinnedJson(
+  url: URL,
+  address: string,
+  family: number,
+): Promise<Record<string, unknown> | null> {
   return new Promise((resolve) => {
     const req = https.request(
       {
@@ -189,9 +212,13 @@ function fetchPinnedJson(url: URL, address: string, family: number): Promise<Rec
         });
         res.on("end", () => {
           try {
-            const parsed = JSON.parse(Buffer.concat(chunks).toString("utf8")) as unknown;
+            const parsed = JSON.parse(
+              Buffer.concat(chunks).toString("utf8"),
+            ) as unknown;
             resolve(
-              parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)
+              parsed !== null &&
+                typeof parsed === "object" &&
+                !Array.isArray(parsed)
                 ? (parsed as Record<string, unknown>)
                 : null,
             );
@@ -216,8 +243,11 @@ function fetchPinnedJson(url: URL, address: string, family: number): Promise<Rec
  * Returns null on any failure (bad input, blocked address, timeout,
  * oversize, non-JSON) — the verification page renders without metadata.
  */
-export async function fetchIpfsJson(cidOrUri: string): Promise<Record<string, unknown> | null> {
-  const gateway = process.env.NEXT_PUBLIC_IPFS_GATEWAY ?? "https://ipfs.io/ipfs/";
+export async function fetchIpfsJson(
+  cidOrUri: string,
+): Promise<Record<string, unknown> | null> {
+  const gateway =
+    process.env.NEXT_PUBLIC_IPFS_GATEWAY ?? "https://ipfs.io/ipfs/";
   let target: URL;
   if (/^https?:\/\//i.test(cidOrUri)) {
     try {
@@ -246,7 +276,12 @@ export async function fetchIpfsJson(cidOrUri: string): Promise<Record<string, un
 
   const host = target.hostname.toLowerCase();
   // Literal private hosts never reach DNS (also covers IP-literal targets).
-  if (isPrivateIp(host) || host === "localhost" || host.endsWith(".local") || host.endsWith(".internal")) {
+  if (
+    isPrivateIp(host) ||
+    host === "localhost" ||
+    host.endsWith(".local") ||
+    host.endsWith(".internal")
+  ) {
     return null;
   }
 

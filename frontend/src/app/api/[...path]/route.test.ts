@@ -20,15 +20,21 @@ async function call(
   // The route module exposes Next's HTTP-method exports; GET and POST share
   // the same underlying handler, so either covers the policy check.
   const handler = (route as Record<string, unknown>)[method] ?? route.GET;
-  if (typeof handler !== "function") throw new Error(`no handler for ${method}`);
-  const request = new Request(`http://localhost:3000/api/${segments.join("/")}`, {
-    method,
-    ...(headers ? { headers } : {}),
-  });
-  return (handler as (req: Request, ctx: { params: Promise<{ path: string[] }> }) => Promise<Response>)(
-    request,
-    { params: Promise.resolve({ path: segments }) },
+  if (typeof handler !== "function")
+    throw new Error(`no handler for ${method}`);
+  const request = new Request(
+    `http://localhost:3000/api/${segments.join("/")}`,
+    {
+      method,
+      ...(headers ? { headers } : {}),
+    },
   );
+  return (
+    handler as (
+      req: Request,
+      ctx: { params: Promise<{ path: string[] }> },
+    ) => Promise<Response>
+  )(request, { params: Promise.resolve({ path: segments }) });
 }
 
 /** Headers the proxy actually sent upstream on the first backend call. */
@@ -119,21 +125,26 @@ describe("S-1 proxy route allowlist", () => {
       ["GET", ["v1", "gpu", "status"]],
       ["GET", ["v1", "gpu", "quantum", "estimate", "2048"]],
       ["GET", ["v1", "stats"]],
-    ])("%s %j requires the caller's own key (never the server key)", async (method, segments) => {
-      const anon = await call(method, segments as string[]);
-      expect(anon.status).toBe(403);
-      await expect(anon.json()).resolves.toMatchObject({ code: "operator_key_required" });
-      expect(fetchMock).not.toHaveBeenCalled();
+    ])(
+      "%s %j requires the caller's own key (never the server key)",
+      async (method, segments) => {
+        const anon = await call(method, segments as string[]);
+        expect(anon.status).toBe(403);
+        await expect(anon.json()).resolves.toMatchObject({
+          code: "operator_key_required",
+        });
+        expect(fetchMock).not.toHaveBeenCalled();
 
-      const keyed = await call(method, segments as string[], {
-        "x-qtrust-api-key": "qtrust-fixture-caller-value",
-      });
-      expect(keyed.status).not.toBe(403);
-      expect(fetchMock).toHaveBeenCalledTimes(1);
-      const sent = upstreamHeaders();
-      expect(sent.get("x-api-key")).toBe("qtrust-fixture-caller-value");
-      expect(sent.get("x-api-key")).not.toBe("qtrust-fixture-server-value");
-    });
+        const keyed = await call(method, segments as string[], {
+          "x-qtrust-api-key": "qtrust-fixture-caller-value",
+        });
+        expect(keyed.status).not.toBe(403);
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        const sent = upstreamHeaders();
+        expect(sent.get("x-api-key")).toBe("qtrust-fixture-caller-value");
+        expect(sent.get("x-api-key")).not.toBe("qtrust-fixture-server-value");
+      },
+    );
   });
 
   describe("privileged routes are denied before reaching the backend", () => {
@@ -207,12 +218,17 @@ describe("S-1 proxy route allowlist", () => {
       ["POST", ["v1", "scan", "../write/assets"]],
       ["GET", ["v1", "stats/../webhooks/subscribers"]],
       ["POST", ["v1", "scan", "..\\write\\assets"]],
-    ])("%s %j is rejected with 400 and never forwarded", async (method, segments) => {
-      const res = await call(method, segments as string[]);
-      expect(res.status).toBe(400);
-      await expect(res.json()).resolves.toMatchObject({ error: expect.any(String) });
-      expect(fetchMock).not.toHaveBeenCalled();
-    });
+    ])(
+      "%s %j is rejected with 400 and never forwarded",
+      async (method, segments) => {
+        const res = await call(method, segments as string[]);
+        expect(res.status).toBe(400);
+        await expect(res.json()).resolves.toMatchObject({
+          error: expect.any(String),
+        });
+        expect(fetchMock).not.toHaveBeenCalled();
+      },
+    );
   });
 
   /**
@@ -237,7 +253,9 @@ describe("S-1 proxy route allowlist", () => {
       async (method, segments) => {
         const res = await call(method, segments);
         expect(res.status).toBe(403);
-        await expect(res.json()).resolves.toMatchObject({ code: "operator_key_required" });
+        await expect(res.json()).resolves.toMatchObject({
+          code: "operator_key_required",
+        });
         expect(fetchMock).not.toHaveBeenCalled();
       },
     );
@@ -250,8 +268,12 @@ describe("S-1 proxy route allowlist", () => {
       });
       expect(res.status).not.toBe(403);
       expect(fetchMock).toHaveBeenCalledTimes(1);
-      expect(upstreamHeaders().get("x-api-key")).toBe("qtrust-fixture-caller-value");
-      expect(upstreamHeaders().get("x-api-key")).not.toBe("qtrust-fixture-server-value");
+      expect(upstreamHeaders().get("x-api-key")).toBe(
+        "qtrust-fixture-caller-value",
+      );
+      expect(upstreamHeaders().get("x-api-key")).not.toBe(
+        "qtrust-fixture-server-value",
+      );
       expect(upstreamHeaders().get("x-qtrust-api-key")).toBeNull();
     });
 
@@ -261,10 +283,14 @@ describe("S-1 proxy route allowlist", () => {
         ["v1", "auth", "session", "revoke-all"],
       ]) {
         fetchMock.mockClear();
-        const res = await call("POST", segments, { "x-qtrust-session": "qtrust-fixture-session-token" });
+        const res = await call("POST", segments, {
+          "x-qtrust-session": "qtrust-fixture-session-token",
+        });
         expect(res.status).not.toBe(403);
         expect(fetchMock).toHaveBeenCalledTimes(1);
-        expect(upstreamHeaders().get("x-api-key")).toBe("qtrust-fixture-session-token");
+        expect(upstreamHeaders().get("x-api-key")).toBe(
+          "qtrust-fixture-session-token",
+        );
       }
     });
 
@@ -289,7 +315,9 @@ describe("S-1 proxy route allowlist", () => {
       expect(res.status).not.toBe(403);
       // A caller that exchanged its key must not be downgraded to replaying
       // the static one.
-      expect(upstreamHeaders().get("x-api-key")).toBe("qtrust-fixture-session-token");
+      expect(upstreamHeaders().get("x-api-key")).toBe(
+        "qtrust-fixture-session-token",
+      );
     });
 
     it("rejects a malformed session token", async () => {
@@ -305,13 +333,19 @@ describe("S-1 proxy route allowlist", () => {
         "x-qtrust-session": "   ",
       });
       expect(res.status).toBe(403);
-      await expect(res.json()).resolves.toMatchObject({ code: "operator_key_required" });
+      await expect(res.json()).resolves.toMatchObject({
+        code: "operator_key_required",
+      });
       expect(fetchMock).not.toHaveBeenCalled();
     });
 
     it("never attaches a caller credential to public routes, even when presented", async () => {
-      await call("GET", ["v1", "assets", "asset-1"], { "x-qtrust-session": "qtrust-fixture-session-token" });
-      expect(upstreamHeaders().get("x-api-key")).toBe("qtrust-fixture-server-value");
+      await call("GET", ["v1", "assets", "asset-1"], {
+        "x-qtrust-session": "qtrust-fixture-session-token",
+      });
+      expect(upstreamHeaders().get("x-api-key")).toBe(
+        "qtrust-fixture-server-value",
+      );
       expect(upstreamHeaders().get("x-qtrust-session")).toBeNull();
     });
 
@@ -327,18 +361,28 @@ describe("S-1 proxy route allowlist", () => {
     });
 
     it("does not leak the caller's header upstream under its own name", async () => {
-      await call("POST", ["v1", "relay", "attestation"], { "x-qtrust-api-key": "qtrust-fixture-caller-value" });
+      await call("POST", ["v1", "relay", "attestation"], {
+        "x-qtrust-api-key": "qtrust-fixture-caller-value",
+      });
       expect(upstreamHeaders().get("x-qtrust-api-key")).toBeNull();
     });
 
     it("ignores a caller key on public routes and keeps using the server key", async () => {
-      await call("GET", ["v1", "assets", "asset-1"], { "x-qtrust-api-key": "qtrust-fixture-caller-value" });
-      expect(upstreamHeaders().get("x-api-key")).toBe("qtrust-fixture-server-value");
+      await call("GET", ["v1", "assets", "asset-1"], {
+        "x-qtrust-api-key": "qtrust-fixture-caller-value",
+      });
+      expect(upstreamHeaders().get("x-api-key")).toBe(
+        "qtrust-fixture-server-value",
+      );
     });
 
     it("attaches the server key to public compute routes (roadmap stays usable)", async () => {
-      await call("POST", ["v1", "roadmap", "generate"], { "x-qtrust-api-key": "qtrust-fixture-caller-value" });
-      expect(upstreamHeaders().get("x-api-key")).toBe("qtrust-fixture-server-value");
+      await call("POST", ["v1", "roadmap", "generate"], {
+        "x-qtrust-api-key": "qtrust-fixture-caller-value",
+      });
+      expect(upstreamHeaders().get("x-api-key")).toBe(
+        "qtrust-fixture-server-value",
+      );
       expect(upstreamHeaders().get("x-qtrust-api-key")).toBeNull();
     });
 
@@ -351,7 +395,9 @@ describe("S-1 proxy route allowlist", () => {
         "x-qtrust-api-key": "   ",
       });
       expect(res.status).toBe(403);
-      await expect(res.json()).resolves.toMatchObject({ code: "operator_key_required" });
+      await expect(res.json()).resolves.toMatchObject({
+        code: "operator_key_required",
+      });
       expect(fetchMock).not.toHaveBeenCalled();
     });
 
@@ -364,18 +410,25 @@ describe("S-1 proxy route allowlist", () => {
     });
 
     it("stays open in local development when no server key is configured", async () => {
-      await withEnv({ QTRUST_API_KEY: undefined, QTRUST_API_KEYS: undefined }, async () => {
-        const res = await call("POST", ["v1", "relay", "attestation"]);
-        expect(res.status).not.toBe(403);
-        // No admin key exists, so nothing is attached — the backend's own
-        // dev-open policy decides.
-        expect(upstreamHeaders().get("x-api-key")).toBeNull();
-      });
+      await withEnv(
+        { QTRUST_API_KEY: undefined, QTRUST_API_KEYS: undefined },
+        async () => {
+          const res = await call("POST", ["v1", "relay", "attestation"]);
+          expect(res.status).not.toBe(403);
+          // No admin key exists, so nothing is attached — the backend's own
+          // dev-open policy decides.
+          expect(upstreamHeaders().get("x-api-key")).toBeNull();
+        },
+      );
     });
 
     it("remains denied in production even with no server key configured", async () => {
       await withEnv(
-        { QTRUST_API_KEY: undefined, QTRUST_API_KEYS: undefined, NODE_ENV: "production" },
+        {
+          QTRUST_API_KEY: undefined,
+          QTRUST_API_KEYS: undefined,
+          NODE_ENV: "production",
+        },
         async () => {
           const res = await call("POST", ["v1", "relay", "attestation"]);
           expect(res.status).toBe(403);

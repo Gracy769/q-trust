@@ -9,6 +9,7 @@ These tests exist because the layer shipped with zero coverage — the sklearn
 regression below (LogisticRegression `multi_class` kwarg removed in sklearn
 1.9) is the kind of bug that silently degraded a model with no test noticing.
 """
+
 from __future__ import annotations
 
 import os
@@ -31,6 +32,7 @@ from qtrust_ai.twin.digital_twin import DigitalTwin
 # Phase 1 — Discovery
 # ---------------------------------------------------------------------------
 
+
 def test_code_detector_finds_rsa_usage() -> None:
     detector = CryptoCodeDetector(seed=42)
     with tempfile.TemporaryDirectory() as td:
@@ -48,9 +50,20 @@ def test_code_detector_finds_rsa_usage() -> None:
 def test_purpose_classifier_disambiguates_dual_use() -> None:
     clf = AlgorithmPurposeClassifier(seed=42)
     clf.train()
-    assert clf.predict("RSA", context="private_key.sign(data, padding=PSS)").purpose.value == "signature"
-    assert clf.predict("RSA", context="public_key.encrypt(plaintext, padding=OAEP)").purpose.value == "encryption"
-    assert clf.predict("ECDH", context="derive shared secret").purpose.value == "key-establishment"
+    assert (
+        clf.predict("RSA", context="private_key.sign(data, padding=PSS)").purpose.value
+        == "signature"
+    )
+    assert (
+        clf.predict(
+            "RSA", context="public_key.encrypt(plaintext, padding=OAEP)"
+        ).purpose.value
+        == "encryption"
+    )
+    assert (
+        clf.predict("ECDH", context="derive shared secret").purpose.value
+        == "key-establishment"
+    )
 
 
 def test_purpose_classifier_uses_sklearn_when_available() -> None:
@@ -60,7 +73,9 @@ def test_purpose_classifier_uses_sklearn_when_available() -> None:
     pytest.importorskip("sklearn")
     clf = AlgorithmPurposeClassifier(seed=42)
     res = clf.train()
-    assert res["has_sklearn"] is True, "sklearn is installed but the TF-IDF/LogReg path failed"
+    assert (
+        res["has_sklearn"] is True
+    ), "sklearn is installed but the TF-IDF/LogReg path failed"
 
 
 def test_code_detector_fine_tune_is_deterministic() -> None:
@@ -72,14 +87,54 @@ def test_code_detector_fine_tune_is_deterministic() -> None:
     pytest.importorskip("torch")
     pytest.importorskip("transformers")
     corpus = [
-        {"code": "import hashlib; hashlib.sha256(b'x')", "language": "python", "label": "HASH", "is_crypto": True},
-        {"code": "def add(a, b): return a + b", "language": "python", "label": "UNKNOWN", "is_crypto": False},
-        {"code": "from Crypto.Cipher import AES; AES.new(k, AES.MODE_GCM)", "language": "python", "label": "AES", "is_crypto": True},
-        {"code": "print('hello')", "language": "python", "label": "UNKNOWN", "is_crypto": False},
-        {"code": "rsa.generate_private_key(2048)", "language": "python", "label": "RSA", "is_crypto": True},
-        {"code": "x = [i for i in range(10)]", "language": "python", "label": "UNKNOWN", "is_crypto": False},
-        {"code": "ecdh.ECDH().generate_keypair()", "language": "python", "label": "RSA/ECC", "is_crypto": True},
-        {"code": "class Foo: pass", "language": "python", "label": "UNKNOWN", "is_crypto": False},
+        {
+            "code": "import hashlib; hashlib.sha256(b'x')",
+            "language": "python",
+            "label": "HASH",
+            "is_crypto": True,
+        },
+        {
+            "code": "def add(a, b): return a + b",
+            "language": "python",
+            "label": "UNKNOWN",
+            "is_crypto": False,
+        },
+        {
+            "code": "from Crypto.Cipher import AES; AES.new(k, AES.MODE_GCM)",
+            "language": "python",
+            "label": "AES",
+            "is_crypto": True,
+        },
+        {
+            "code": "print('hello')",
+            "language": "python",
+            "label": "UNKNOWN",
+            "is_crypto": False,
+        },
+        {
+            "code": "rsa.generate_private_key(2048)",
+            "language": "python",
+            "label": "RSA",
+            "is_crypto": True,
+        },
+        {
+            "code": "x = [i for i in range(10)]",
+            "language": "python",
+            "label": "UNKNOWN",
+            "is_crypto": False,
+        },
+        {
+            "code": "ecdh.ECDH().generate_keypair()",
+            "language": "python",
+            "label": "RSA/ECC",
+            "is_crypto": True,
+        },
+        {
+            "code": "class Foo: pass",
+            "language": "python",
+            "label": "UNKNOWN",
+            "is_crypto": False,
+        },
     ] * 4  # enough to matter for shuffling
     det1 = CryptoCodeDetector(seed=42)
     det2 = CryptoCodeDetector(seed=42)
@@ -97,17 +152,24 @@ def test_code_detector_fine_tune_is_deterministic() -> None:
 # Phase 2 — Migration intel
 # ---------------------------------------------------------------------------
 
+
 def test_pqc_recommender_anchors() -> None:
     rec = PQCRecommender(seed=42)
     rec.train()
-    assert rec.recommend("RSA-2048", purpose="signature").primary_pqc.startswith("ML-DSA")
-    assert rec.recommend("RSA-2048", purpose="key-establishment").primary_pqc.startswith("ML-KEM")
+    assert rec.recommend("RSA-2048", purpose="signature").primary_pqc.startswith(
+        "ML-DSA"
+    )
+    assert rec.recommend(
+        "RSA-2048", purpose="key-establishment"
+    ).primary_pqc.startswith("ML-KEM")
     assert rec.recommend("AES-128", purpose="encryption").primary_pqc == "AES-256"
 
 
 def test_quantum_exposure_ordering() -> None:
     model = QuantumExposureModel()
-    legacy = model.predict(ExposureFactors(algorithm="RSA-2048", lifetime_years=10, attractiveness=4))
+    legacy = model.predict(
+        ExposureFactors(algorithm="RSA-2048", lifetime_years=10, attractiveness=4)
+    )
     pqc = model.predict(ExposureFactors(algorithm="ML-KEM-768", lifetime_years=10))
     # RSA-2048 long-lived must be strictly riskier than a PQC KEM.
     assert legacy.score > pqc.score
@@ -118,10 +180,21 @@ def test_quantum_exposure_ordering() -> None:
 # Phase 3/4 — Planning & enterprise
 # ---------------------------------------------------------------------------
 
+
 def test_anomaly_detector_flags_new_algorithm_and_rsa_spike() -> None:
     mon = CryptoAnomalyDetector(seed=42)
-    mon.establish_baseline([CryptoSnapshot(algorithm_counts={"RSA-2048": 40, "AES-256": 30}, total_assets=70)])
-    alerts = mon.detect(CryptoSnapshot(algorithm_counts={"RSA-2048": 65, "AES-256": 30, "DES": 2}, total_assets=97))
+    mon.establish_baseline(
+        [
+            CryptoSnapshot(
+                algorithm_counts={"RSA-2048": 40, "AES-256": 30}, total_assets=70
+            )
+        ]
+    )
+    alerts = mon.detect(
+        CryptoSnapshot(
+            algorithm_counts={"RSA-2048": 65, "AES-256": 30, "DES": 2}, total_assets=97
+        )
+    )
     types = {a.alert_type for a in alerts}
     assert "new_algorithm" in types
     assert "rsa_spike" in types
@@ -149,10 +222,17 @@ def test_digital_twin_simulates_without_touching_prod() -> None:
 # Phase 5 — Interface
 # ---------------------------------------------------------------------------
 
+
 def test_benchmark_org_level_splits_have_no_leakage() -> None:
     bench = QTrustBenchmark(BenchmarkConfig(n_orgs=30, seed=42)).generate()
     splits = bench.splits()
-    assert set(splits) == {"train", "val", "test", "enterprise_holdout", "adversarial_holdout"}
+    assert set(splits) == {
+        "train",
+        "val",
+        "test",
+        "enterprise_holdout",
+        "adversarial_holdout",
+    }
     assert not (set(splits["train"]["org_ids"]) & set(splits["test"]["org_ids"]))
 
 

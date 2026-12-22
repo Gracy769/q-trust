@@ -84,7 +84,10 @@ describe("operator session store", () => {
   it("treats a corrupt stored value as absent", () => {
     sessionStorage.setItem(STORAGE_KEY, "{not json");
     expect(getOperatorSession()).toBeNull();
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ token: "no-kind-tag" }));
+    sessionStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ token: "no-kind-tag" }),
+    );
     expect(getOperatorSession()).toBeNull();
   });
 
@@ -116,10 +119,17 @@ describe("exchangeOperatorKey", () => {
     setOperatorKey("raw-operator-key");
     const expiresAt = FUTURE;
     fetchMock.mockResolvedValue(
-      new Response(JSON.stringify({ sessionToken: "sess-abc", expiresAt, ttlSeconds: 900 }), {
-        status: 200,
-        headers: { "content-type": "application/json" },
-      }),
+      new Response(
+        JSON.stringify({
+          sessionToken: "sess-abc",
+          expiresAt,
+          ttlSeconds: 900,
+        }),
+        {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        },
+      ),
     );
 
     await expect(exchangeOperatorKey("raw-operator-key")).resolves.toEqual({
@@ -142,10 +152,16 @@ describe("exchangeOperatorKey", () => {
 
   it("maps 503 session_unavailable to 'unavailable' and stores nothing", async () => {
     fetchMock.mockResolvedValue(
-      new Response(JSON.stringify({ error: "sessions not hosted", code: "session_unavailable" }), {
-        status: 503,
-        headers: { "content-type": "application/json" },
-      }),
+      new Response(
+        JSON.stringify({
+          error: "sessions not hosted",
+          code: "session_unavailable",
+        }),
+        {
+          status: 503,
+          headers: { "content-type": "application/json" },
+        },
+      ),
     );
 
     await expect(exchangeOperatorKey("raw-operator-key")).resolves.toEqual({
@@ -160,7 +176,10 @@ describe("exchangeOperatorKey", () => {
     fetchMock.mockResolvedValue(
       new Response(JSON.stringify({ error: "not found" }), { status: 404 }),
     );
-    await expect(exchangeOperatorKey("k")).resolves.toEqual({ ok: false, reason: "unavailable" });
+    await expect(exchangeOperatorKey("k")).resolves.toEqual({
+      ok: false,
+      reason: "unavailable",
+    });
     expect(getOperatorSession()).toBeNull();
   });
 
@@ -171,7 +190,10 @@ describe("exchangeOperatorKey", () => {
         headers: { "content-type": "application/json" },
       }),
     );
-    await expect(exchangeOperatorKey("bad-key")).resolves.toEqual({ ok: false, reason: "rejected" });
+    await expect(exchangeOperatorKey("bad-key")).resolves.toEqual({
+      ok: false,
+      reason: "rejected",
+    });
     expect(getOperatorSession()).toBeNull();
     expect(sessionStorage.getItem(STORAGE_KEY)).toBeNull();
     expect(getOperatorKey()).toBeNull();
@@ -179,7 +201,10 @@ describe("exchangeOperatorKey", () => {
 
   it("maps a network failure to 'unavailable' and stores nothing", async () => {
     fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
-    await expect(exchangeOperatorKey("raw-key")).resolves.toEqual({ ok: false, reason: "unavailable" });
+    await expect(exchangeOperatorKey("raw-key")).resolves.toEqual({
+      ok: false,
+      reason: "unavailable",
+    });
     expect(getOperatorSession()).toBeNull();
     expect(sessionStorage.getItem(STORAGE_KEY)).toBeNull();
   });
@@ -191,7 +216,10 @@ describe("exchangeOperatorKey", () => {
         headers: { "content-type": "application/json" },
       }),
     );
-    await expect(exchangeOperatorKey("raw-key")).resolves.toEqual({ ok: false, reason: "unavailable" });
+    await expect(exchangeOperatorKey("raw-key")).resolves.toEqual({
+      ok: false,
+      reason: "unavailable",
+    });
     expect(getOperatorSession()).toBeNull();
   });
 });
@@ -207,15 +235,21 @@ describe("stale-session self-heal on 403", () => {
   it("clears a stored session before throwing OperatorKeyRequiredError", async () => {
     setOperatorSession({ token: "stale-token", expiresAt: FUTURE });
     fetchMock.mockResolvedValue(
-      new Response(JSON.stringify({ error: "operator access required", code: "operator_key_required" }), {
-        status: 403,
-        headers: { "content-type": "application/json" },
-      }),
+      new Response(
+        JSON.stringify({
+          error: "operator access required",
+          code: "operator_key_required",
+        }),
+        {
+          status: 403,
+          headers: { "content-type": "application/json" },
+        },
+      ),
     );
 
-    await expect(apiPostJson("/v1/relay/attestation", {})).rejects.toBeInstanceOf(
-      OperatorKeyRequiredError,
-    );
+    await expect(
+      apiPostJson("/v1/relay/attestation", {}),
+    ).rejects.toBeInstanceOf(OperatorKeyRequiredError);
     // The stale token is gone, so the next render shows the inline key prompt.
     expect(getOperatorSession()).toBeNull();
     expect(sessionStorage.getItem(STORAGE_KEY)).toBeNull();
@@ -229,9 +263,9 @@ describe("stale-session self-heal on 403", () => {
         headers: { "content-type": "application/json" },
       }),
     );
-    await expect(apiPostJson("/v1/relay/attestation", {})).rejects.not.toBeInstanceOf(
-      OperatorKeyRequiredError,
-    );
+    await expect(
+      apiPostJson("/v1/relay/attestation", {}),
+    ).rejects.not.toBeInstanceOf(OperatorKeyRequiredError);
     expect(getOperatorSession()?.token).toBe("still-fine");
   });
 });

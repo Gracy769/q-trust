@@ -11,7 +11,13 @@
  *     reads (see services/verify.ts).
  */
 import pg from "pg";
-import { getContract, parseAbiItem, type AbiEvent, type Address, type Log } from "viem";
+import {
+  getContract,
+  parseAbiItem,
+  type AbiEvent,
+  type Address,
+  type Log,
+} from "viem";
 import { CONTRACTS, isZeroAddress, PG_URL } from "../config.js";
 import { getPublicClient } from "./rpc-pool.js";
 import { setIndexerLag } from "../plugins/metrics.js";
@@ -112,7 +118,8 @@ const EVENTS = [
     key: "attestations.revoked",
     contract: () => CONTRACTS.vendorRegistry,
     abi: VendorRegistryAbi,
-    event: "event AttestationRevoked(bytes32 indexed attestationId, uint256 timestamp)",
+    event:
+      "event AttestationRevoked(bytes32 indexed attestationId, uint256 timestamp)",
     upsert: `
       INSERT INTO attestations (attestation_id, vendor_did, product_id, version, algorithm, supported, evidence_uri, timestamp, revoked, tx_hash, block_number)
       VALUES ($1,'','','','',FALSE,'', $2, TRUE, $3, $4)
@@ -172,32 +179,61 @@ async function applyLog(spec: EventSpec, log: Log): Promise<void> {
   switch (spec.key) {
     case "assets":
       await pool.query(spec.upsert, [
-        args.assetId, args.orgDid, args.cbomHash, args.metadataURI,
-        Number(args.timestamp), ...row,
+        args.assetId,
+        args.orgDid,
+        args.cbomHash,
+        args.metadataURI,
+        Number(args.timestamp),
+        ...row,
       ]);
       break;
     case "assets.updated":
       await pool.query(spec.upsert, [
-        args.assetId, args.newCbomHash, args.newMetadataURI, Number(args.timestamp), ...row,
+        args.assetId,
+        args.newCbomHash,
+        args.newMetadataURI,
+        Number(args.timestamp),
+        ...row,
       ]);
       break;
     case "assets.retired":
-      await pool.query(spec.upsert, [args.assetId, Number(args.timestamp), ...row]);
+      await pool.query(spec.upsert, [
+        args.assetId,
+        Number(args.timestamp),
+        ...row,
+      ]);
       break;
     case "attestations":
       await pool.query(spec.upsert, [
-        args.attestationId, args.vendorDid, args.productId, args.version,
-        args.algorithm, args.supported, args.evidenceURI, Number(args.timestamp), ...row,
+        args.attestationId,
+        args.vendorDid,
+        args.productId,
+        args.version,
+        args.algorithm,
+        args.supported,
+        args.evidenceURI,
+        Number(args.timestamp),
+        ...row,
       ]);
       break;
     case "attestations.revoked":
-      await pool.query(spec.upsert, [args.attestationId, Number(args.timestamp), ...row]);
+      await pool.query(spec.upsert, [
+        args.attestationId,
+        Number(args.timestamp),
+        ...row,
+      ]);
       break;
     case "migrations":
       await pool.query(spec.upsert, [
-        args.migrationId, args.assetId, args.orgDid, args.fromAlgorithm,
-        args.toAlgorithm, args.evidenceHash, args.evidenceURI,
-        Number(args.timestamp), ...row,
+        args.migrationId,
+        args.assetId,
+        args.orgDid,
+        args.fromAlgorithm,
+        args.toAlgorithm,
+        args.evidenceHash,
+        args.evidenceURI,
+        Number(args.timestamp),
+        ...row,
       ]);
       break;
     case "migrations.verified":
@@ -205,9 +241,16 @@ async function applyLog(spec: EventSpec, log: Log): Promise<void> {
       break;
     case "audits":
       await pool.query(spec.upsert, [
-        args.auditId, args.orgDid, args.auditorDid, Number(args.result),
-        Number(args.assetsReviewed), Number(args.assetsMigrated),
-        args.reportHash, args.reportURI, Number(args.timestamp), ...row,
+        args.auditId,
+        args.orgDid,
+        args.auditorDid,
+        Number(args.result),
+        Number(args.assetsReviewed),
+        Number(args.assetsMigrated),
+        args.reportHash,
+        args.reportURI,
+        Number(args.timestamp),
+        ...row,
       ]);
       break;
     default:
@@ -217,11 +260,17 @@ async function applyLog(spec: EventSpec, log: Log): Promise<void> {
 
 export async function getCursor(key: string): Promise<bigint> {
   if (!pool) return 0n;
-  const res = await pool.query("SELECT block FROM indexer_state WHERE key=$1", [key]);
+  const res = await pool.query("SELECT block FROM indexer_state WHERE key=$1", [
+    key,
+  ]);
   return res.rows.length ? BigInt(res.rows[0].block) : BigInt(0);
 }
 
-export async function setCursor(key: string, block: bigint, blockHash = ""): Promise<void> {
+export async function setCursor(
+  key: string,
+  block: bigint,
+  blockHash = "",
+): Promise<void> {
   if (!pool) return;
   await pool.query(
     `INSERT INTO indexer_state (key, block, block_hash, updated_at) VALUES ($1,$2,$3,now())
@@ -238,7 +287,10 @@ export async function setCursor(key: string, block: bigint, blockHash = ""): Pro
 const REORG_CHECK_DEPTH = Number(process.env.QTRUST_INDEXER_REORG_DEPTH ?? 12);
 
 /** Record a processed block number + hash so forks can be detected later. */
-async function recordProcessedBlock(blockNumber: bigint, blockHash: string): Promise<void> {
+async function recordProcessedBlock(
+  blockNumber: bigint,
+  blockHash: string,
+): Promise<void> {
   if (!pool || !blockNumber || !blockHash) return;
   await pool.query(
     `INSERT INTO processed_blocks (block_number, block_hash) VALUES ($1,$2)
@@ -263,7 +315,9 @@ async function detectAndHandleReorg(spec: EventSpec): Promise<bigint | null> {
     const storedNumber = BigInt(row.block_number);
     let canonical;
     try {
-      canonical = await getPublicClient().getBlock({ blockNumber: storedNumber });
+      canonical = await getPublicClient().getBlock({
+        blockNumber: storedNumber,
+      });
     } catch {
       continue; // transient RPC error — retry on next poll
     }
@@ -279,11 +333,23 @@ async function detectAndHandleReorg(spec: EventSpec): Promise<bigint | null> {
       const client = await pool.connect();
       try {
         await client.query("BEGIN");
-        await client.query("DELETE FROM assets WHERE block_number >= $1", [storedNumber]);
-        await client.query("DELETE FROM attestations WHERE block_number >= $1", [storedNumber]);
-        await client.query("DELETE FROM migrations WHERE block_number >= $1", [storedNumber]);
-        await client.query("DELETE FROM audits WHERE block_number >= $1", [storedNumber]);
-        await client.query("DELETE FROM processed_blocks WHERE block_number >= $1", [storedNumber]);
+        await client.query("DELETE FROM assets WHERE block_number >= $1", [
+          storedNumber,
+        ]);
+        await client.query(
+          "DELETE FROM attestations WHERE block_number >= $1",
+          [storedNumber],
+        );
+        await client.query("DELETE FROM migrations WHERE block_number >= $1", [
+          storedNumber,
+        ]);
+        await client.query("DELETE FROM audits WHERE block_number >= $1", [
+          storedNumber,
+        ]);
+        await client.query(
+          "DELETE FROM processed_blocks WHERE block_number >= $1",
+          [storedNumber],
+        );
         // B-6 remediation: the purge above wipes every spec's data, so every
         // spec cursor must rewind to the fork point — not just the caller's.
         // Otherwise the other streams resume past the fork and permanently
@@ -358,7 +424,9 @@ async function backfill(spec: EventSpec): Promise<void> {
 }
 
 /** Minimum interval between reorg checks triggered by live polls (ms). */
-const REORG_CHECK_INTERVAL_MS = Number(process.env.QTRUST_INDEXER_REORG_CHECK_INTERVAL_MS ?? 30_000);
+const REORG_CHECK_INTERVAL_MS = Number(
+  process.env.QTRUST_INDEXER_REORG_CHECK_INTERVAL_MS ?? 30_000,
+);
 let lastReorgCheckAt = 0;
 
 /** Subscribe to live events after the initial backfill. */
@@ -394,7 +462,9 @@ async function watchLive(spec: EventSpec): Promise<void> {
           // process restart. The purge wipes ALL spec tables/cursors, so
           // re-scan every stream rather than just the triggering spec.
           if (forkBlock !== null) {
-            console.log(`Indexer: re-scanning from fork block ${forkBlock} across all streams`);
+            console.log(
+              `Indexer: re-scanning from fork block ${forkBlock} across all streams`,
+            );
             for (const s of EVENTS as unknown as EventSpec[]) {
               await backfill(s);
             }
@@ -420,9 +490,10 @@ async function watchLive(spec: EventSpec): Promise<void> {
           // Fan out webhook delivery for this event.
           try {
             const { fanOut } = await import("./webhook.js");
-            const orgDid = (log.args as Record<string, unknown>)?.orgDid
-              ?? (log.args as Record<string, unknown>)?.vendorDid
-              ?? "";
+            const orgDid =
+              (log.args as Record<string, unknown>)?.orgDid ??
+              (log.args as Record<string, unknown>)?.vendorDid ??
+              "";
             if (orgDid) {
               await fanOut(orgDid as string, spec.key, {
                 event: spec.key,
@@ -435,7 +506,14 @@ async function watchLive(spec: EventSpec): Promise<void> {
             // Webhook delivery is best-effort — do not block indexing.
           }
         } catch (err) {
-          console.error("Indexer applyLog failed for", spec.key, "at block", blockNum, ":", err);
+          console.error(
+            "Indexer applyLog failed for",
+            spec.key,
+            "at block",
+            blockNum,
+            ":",
+            err,
+          );
           // Do not advance the cursor — backfill will retry on next restart.
         }
       }
@@ -482,7 +560,10 @@ export async function startIndexer(): Promise<void> {
       }
     }
     started = false;
-    console.warn("Indexer failed to start — API will use direct RPC reads and may retry:", err);
+    console.warn(
+      "Indexer failed to start — API will use direct RPC reads and may retry:",
+      err,
+    );
   }
 }
 
@@ -493,7 +574,10 @@ export async function startIndexer(): Promise<void> {
 export async function querySummary(org: string) {
   if (!pool) return null;
   const [assets, migrations, audits] = await Promise.all([
-    pool.query("SELECT COUNT(*)::int AS count FROM assets WHERE lower(org_did)=lower($1)", [org]),
+    pool.query(
+      "SELECT COUNT(*)::int AS count FROM assets WHERE lower(org_did)=lower($1)",
+      [org],
+    ),
     pool.query(
       `SELECT COUNT(*)::int AS total,
               COUNT(*) FILTER (WHERE verified)::int AS verified,
@@ -527,7 +611,10 @@ export async function queryAssets(
        FROM assets ${where} ORDER BY timestamp DESC LIMIT $${org ? 2 : 1} OFFSET $${org ? 3 : 2}`,
       params,
     ),
-    pool.query(`SELECT COUNT(*)::int AS count FROM assets ${where}`, org ? [org] : []),
+    pool.query(
+      `SELECT COUNT(*)::int AS count FROM assets ${where}`,
+      org ? [org] : [],
+    ),
   ]);
   return { rows: rows.rows, total: total.rows[0].count };
 }
@@ -546,7 +633,10 @@ export async function queryAttestations(
        FROM attestations ${where} ORDER BY timestamp DESC LIMIT $${vendor ? 2 : 1} OFFSET $${vendor ? 3 : 2}`,
       params,
     ),
-    pool.query(`SELECT COUNT(*)::int AS count FROM attestations ${where}`, vendor ? [vendor] : []),
+    pool.query(
+      `SELECT COUNT(*)::int AS count FROM attestations ${where}`,
+      vendor ? [vendor] : [],
+    ),
   ]);
   return { rows: rows.rows, total: total.rows[0].count };
 }
@@ -565,7 +655,10 @@ export async function queryMigrations(
        FROM migrations ${where} ORDER BY timestamp DESC LIMIT $${org ? 2 : 1} OFFSET $${org ? 3 : 2}`,
       params,
     ),
-    pool.query(`SELECT COUNT(*)::int AS count FROM migrations ${where}`, org ? [org] : []),
+    pool.query(
+      `SELECT COUNT(*)::int AS count FROM migrations ${where}`,
+      org ? [org] : [],
+    ),
   ]);
   return { rows: rows.rows, total: total.rows[0].count };
 }

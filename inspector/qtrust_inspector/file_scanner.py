@@ -151,7 +151,10 @@ def _cert_finding(path: Path, cert: x509.Certificate) -> AssetFinding:
             else str(cert.signature_algorithm_oid),
             "days_to_expiry": days_to_expiry,
             "organization": next(
-                (a.value for a in cert.subject.get_attributes_for_oid(x509.NameOID.ORGANIZATION_NAME)),
+                (
+                    a.value
+                    for a in cert.subject.get_attributes_for_oid(x509.NameOID.ORGANIZATION_NAME)
+                ),
                 None,
             ),
         },
@@ -172,6 +175,7 @@ def scan_pem_files(directory: str) -> Iterator[AssetFinding]:
                 # Try Certificate (PEM first, then DER)
                 try:
                     from cryptography.x509 import load_pem_x509_certificate
+
                     cert = load_pem_x509_certificate(content)
                     yield _cert_finding(path, cert)
                     continue
@@ -196,6 +200,7 @@ def scan_pem_files(directory: str) -> Iterator[AssetFinding]:
             except Exception:
                 continue
 
+
 def scan_ssh_directory(ssh_dir: str = "~/.ssh") -> Iterator[AssetFinding]:
     """Scan ~/.ssh for public keys."""
     ssh_path = Path(ssh_dir).expanduser()
@@ -205,10 +210,6 @@ def scan_ssh_directory(ssh_dir: str = "~/.ssh") -> Iterator[AssetFinding]:
         try:
             content = key_file.read_bytes()
             load_ssh_public_key(content)
-            yield AssetFinding(
-                asset_type="ssh_key",
-                host=str(key_file),
-                criticality="medium"
-            )
+            yield AssetFinding(asset_type="ssh_key", host=str(key_file), criticality="medium")
         except Exception:
             continue

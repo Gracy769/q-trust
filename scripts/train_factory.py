@@ -9,6 +9,7 @@ Usage:
     python scripts/train_factory.py --phase all
     python scripts/train_factory.py --phase discovery --gold qtrust/data/gold/gold.json
 """
+
 from __future__ import annotations
 
 import argparse
@@ -30,15 +31,25 @@ def phase_discovery(gold_path: Path) -> dict:
     samples = json.loads(gold_path.read_text()) if gold_path.exists() else []
     if not samples:
         # Use real code corpus as fallback
-        corp = json.loads(Path("qtrust_ai/artifacts/real_datasets/code_corpus.json").read_text())
+        corp = json.loads(
+            Path("qtrust_ai/artifacts/real_datasets/code_corpus.json").read_text()
+        )
         samples = corp["corpus"][:2000]
         print(f"Using fallback real code corpus: {len(samples)} samples")
-    split = repository_split(samples, key="source" if "source" in samples[0] else "repo", seed=42)
-    assert_no_leakage(split["train"], split["test"], key="source" if "source" in split["train"][0] else "repo")
+    split = repository_split(
+        samples, key="source" if "source" in samples[0] else "repo", seed=42
+    )
+    assert_no_leakage(
+        split["train"],
+        split["test"],
+        key="source" if "source" in split["train"][0] else "repo",
+    )
     m = DiscoveryModel()
     m.train(split["train"] + split["val"])
     eval_res = m.evaluate(split["test"])
-    print(f"[discovery] F1={eval_res['f1']:.3f} CriticalRecall={eval_res['critical_recall']:.3f} n={eval_res['n']}")
+    print(
+        f"[discovery] F1={eval_res['f1']:.3f} CriticalRecall={eval_res['critical_recall']:.3f} n={eval_res['n']}"
+    )
     return eval_res
 
 
@@ -59,18 +70,31 @@ def phase_risk() -> dict:
                 }
             )
     if not assets:
-        assets = [{"algorithm": "RSA-2048", "internet_exposed": True, "data_lifetime_years": 12, "business_criticality": 5, "blast_radius": 16, "domain": "finance"}] * 100
+        assets = [
+            {
+                "algorithm": "RSA-2048",
+                "internet_exposed": True,
+                "data_lifetime_years": 12,
+                "business_criticality": 5,
+                "blast_radius": 16,
+                "domain": "finance",
+            }
+        ] * 100
     prefs = generate_qtrust_risk_bench(assets, n_pairs=5000, seed=42)
     m = RiskRankingModel(seed=42)
     m.train(prefs[:4000])
     eval_res = m.evaluate(prefs[4000:])
-    print(f"[risk] pairwise_acc={eval_res['pairwise_accuracy']:.3f} τ={eval_res['kendall_tau']:.3f} n={eval_res['n']} (expert labels, not heuristic)")
+    print(
+        f"[risk] pairwise_acc={eval_res['pairwise_accuracy']:.3f} τ={eval_res['kendall_tau']:.3f} n={eval_res['n']} (expert labels, not heuristic)"
+    )
     return eval_res
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Q-Trust ML Factory")
-    ap.add_argument("--phase", choices=["all", "discovery", "risk", "graph"], default="all")
+    ap.add_argument(
+        "--phase", choices=["all", "discovery", "risk", "graph"], default="all"
+    )
     ap.add_argument("--gold", type=str, default="qtrust/data/gold/gold.json")
     args = ap.parse_args()
 

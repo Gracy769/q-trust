@@ -10,7 +10,7 @@ exercise at the end.
 The backend snippet scanner was always a regex engine. The defect was
 not the engine — regex matching is fine for snippet scanning — it was
 **metadata**: responses stamped a Hugging Face model id and another
-model's F1 onto regex output, a test *pinned* the false lineage, and
+model's F1 onto regex output, a test _pinned_ the false lineage, and
 the UI repeated it. Three layers (service, schema, UI) all lied
 consistently, which is why it survived: consistency feels like truth.
 
@@ -23,7 +23,7 @@ presence of the true ones. Absence tests are what stop regressions.
 
 Adversarial testing paid off immediately: probing `code: 42` revealed
 Fastify's default AJV scalar coercion silently scanning mistyped JSON.
-Root cause class: *framework default at a trust boundary*. Fix:
+Root cause class: _framework default at a trust boundary_. Fix:
 `ajv.customOptions.coerceTypes: false` (note: Fastify v5 nesting —
 top-level `ajv.coerceTypes` is silently ignored, a trap worth
 remembering) + full-suite proof nothing depended on coercion.
@@ -42,7 +42,7 @@ the pipeline was reconstructed from code:
   (some with conflicting labels!) — dedup policy changes the number
   (0.9144 raw → 0.9205 keep-longest). We recomputed every P/R/F1 from
   confusion counts: 8/8 match. The math was always fine; the
-  *labeling* was the bug.
+  _labeling_ was the bug.
 - **Gate discipline**: select threshold on the native split, report on
   the pinned split. Selecting on the reported split is the classic
   quiet cheat; the script docstring forbids it explicitly.
@@ -57,7 +57,7 @@ means operationally.
 Fresh-clone test found the chain broken at four points: checkpoint
 gitignored/HF-only, corpora not in repo, ML deps unpinned locally,
 and eval scripts hardcoding `C:\Users\Devesh tiwari\...`. Yet the
-*split* reproduced exactly from the public corpus (2238/1779/459) —
+_split_ reproduced exactly from the public corpus (2238/1779/459) —
 because the split function is pure and the corpus hash verified
 against HF's LFS oid. Lesson: reproducibility lives in **pure
 functions + content-addressed artifacts**, not in directory layouts.
@@ -78,7 +78,7 @@ from status codes... 503 alone would have lied by omission.
 ## 5. Decisions worth reusing
 
 - **Truthful separation over fake upgrade**: making the regex engine
-  *actually* load ONNX in the backend was rejected — unverifiable
+  _actually_ load ONNX in the backend was rejected — unverifiable
   perf/integrity locally, and unnecessary: the browser path already
   runs the real model. Label honestly, keep paths distinct.
 - **Fossil banners for dead reports** instead of deleting history:

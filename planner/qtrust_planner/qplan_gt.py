@@ -13,6 +13,7 @@ near-optimal orders, then PPO against outcome simulator with vectorized envs.
 This module provides the heterogeneous GraphTransformer stub; see
 planner/qtrust_planner/rl_agent.py for the PPO loop that it plugs into.
 """
+
 from __future__ import annotations
 
 import torch
@@ -21,6 +22,7 @@ import torch.nn.functional as F
 
 try:
     from torch_geometric.nn import TransformerConv
+
     HAS_PYG_TRANSFORMER = True
 except ImportError:
     HAS_PYG_TRANSFORMER = False
@@ -34,6 +36,7 @@ class QPlanGT(nn.Module):
     The global estate token attends to all nodes so whole-estate planning is
     not limited by message-passing hops.
     """
+
     def __init__(
         self,
         in_features: int = 6,
@@ -54,7 +57,16 @@ class QPlanGT(nn.Module):
         self.layers = nn.ModuleList()
         for _ in range(n_layers):
             if HAS_PYG_TRANSFORMER:
-                self.layers.append(TransformerConv(hidden_dim, hidden_dim // n_heads, heads=n_heads, dropout=dropout, concat=True, beta=True))
+                self.layers.append(
+                    TransformerConv(
+                        hidden_dim,
+                        hidden_dim // n_heads,
+                        heads=n_heads,
+                        dropout=dropout,
+                        concat=True,
+                        beta=True,
+                    )
+                )
             else:
                 self.layers.append(nn.Linear(hidden_dim, hidden_dim))
             self.layers.append(nn.LayerNorm(hidden_dim))
@@ -62,8 +74,18 @@ class QPlanGT(nn.Module):
         self.estate_token = nn.Parameter(torch.zeros(1, 1, hidden_dim))
         self.estate_attn = nn.MultiheadAttention(hidden_dim, n_heads, batch_first=True)
         # Dual heads — outcome-optimized (cost, deadline violation)
-        self.order_head = nn.Sequential(nn.Linear(hidden_dim, hidden_dim), nn.ReLU(), nn.Dropout(dropout), nn.Linear(hidden_dim, 1))
-        self.risk_head = nn.Sequential(nn.Linear(hidden_dim, hidden_dim), nn.ReLU(), nn.Dropout(dropout), nn.Linear(hidden_dim, 1))
+        self.order_head = nn.Sequential(
+            nn.Linear(hidden_dim, hidden_dim),
+            nn.ReLU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, 1),
+        )
+        self.risk_head = nn.Sequential(
+            nn.Linear(hidden_dim, hidden_dim),
+            nn.ReLU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, 1),
+        )
         # Outcome head: predicted total cost / deadline feasibility
         self.outcome_head = nn.Linear(hidden_dim, 2)
 
@@ -88,7 +110,9 @@ class QPlanGT(nn.Module):
         # stub does mean-pool plus token for outcome prediction.
         estate = h.mean(dim=0, keepdim=True)  # (1, hidden)
         estate_expanded = self.estate_token.expand(1, -1, -1)  # (1,1,hidden)
-        estate_out, _ = self.estate_attn(estate_expanded, estate.unsqueeze(0), estate.unsqueeze(0))
+        estate_out, _ = self.estate_attn(
+            estate_expanded, estate.unsqueeze(0), estate.unsqueeze(0)
+        )
         outcome = self.outcome_head(estate_out.squeeze(0)).squeeze(0)  # (2,)
         order_logits = self.order_head(h).squeeze(-1)
         risk_logits = self.risk_head(h).squeeze(-1)
@@ -104,10 +128,17 @@ class QPlanGT(nn.Module):
         cost = len(order) * 0.5 + sum(order) * 0.01
         downtime = len(order) * 1.2
         deadline_ok = 1.0 if len(order) < 100 else 0.5
-        return {"cost": cost, "downtime": downtime, "deadline_ok": deadline_ok, "regret": cost * (1 - deadline_ok * 0.5)}
+        return {
+            "cost": cost,
+            "downtime": downtime,
+            "deadline_ok": deadline_ok,
+            "regret": cost * (1 - deadline_ok * 0.5),
+        }
+
 
 if __name__ == "__main__":
     from torch_geometric.data import Data
+
     m = QPlanGT()
     print(f"QPlan-GT params: {sum(p.numel() for p in m.parameters()):,}")
     data = Data(x=torch.randn(20, 6), edge_index=torch.randint(0, 20, (2, 30)))

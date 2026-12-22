@@ -20,8 +20,8 @@ Machine-readable twin: `metric-registry.json` (same directory).
    `qtrust_ai/artifacts/crypto_codebert_v4` (gitignored, HF-only).
 3. **Gate selection** — `scripts/analyze_ensemble_threshold.py`: raw
    per-file ML probabilities + static flags recorded once; gate swept
-   without re-inference. Discipline enforced in code: *select on
-   native split, report on pinned*. Legacy 0.85 gate → selected 0.50.
+   without re-inference. Discipline enforced in code: _select on
+   native split, report on pinned_. Legacy 0.85 gate → selected 0.50.
 4. **Leakage audit** — `scripts/audit_eval_leakage.py` →
    `eval_leakage_audit.json`: exact-path overlap of each checkpoint's
    training corpus with the pinned eval: **v1 1559/1779 = 0.8763,

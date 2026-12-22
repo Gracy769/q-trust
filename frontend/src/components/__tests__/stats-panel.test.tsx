@@ -1,7 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 
-import { PublicStatsClient, StatsTicker } from "@/components/stats-panel.client";
+import {
+  PublicStatsClient,
+  StatsTicker,
+} from "@/components/stats-panel.client";
 import { TESTS_AND_AUDITS } from "@/lib/public-stats";
 import { CHAIN } from "@/lib/config";
 
@@ -61,7 +64,9 @@ describe("PublicStatsClient", () => {
     expect(screen.getByText("Network")).toBeInTheDocument();
     // Reduced motion keeps the server-rendered final value.
     expect(screen.getByText(String(TESTS_AND_AUDITS))).toBeInTheDocument();
-    expect(screen.getByText(/Signals that make the protocol inspectable/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Signals that make the protocol inspectable/),
+    ).toBeInTheDocument();
     expect(screen.getByText("Run a scan")).toHaveAttribute("href", "/scanner");
     expect(screen.getByText("Verify an asset")).toHaveAttribute("href", "/v");
   });
@@ -70,7 +75,9 @@ describe("PublicStatsClient", () => {
     fetchMock.mockResolvedValue({ ok: true, json: async () => healthOk });
     render(<PublicStatsClient />);
 
-    await waitFor(() => expect(screen.getByText("API live")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText("API live")).toBeInTheDocument(),
+    );
     expect(
       screen.getByText(new RegExp(`Chain ID ${CHAIN.id} · API live`)),
     ).toBeInTheDocument();
@@ -84,14 +91,18 @@ describe("PublicStatsClient", () => {
     fetchMock.mockResolvedValue({ ok: false });
     render(<PublicStatsClient />);
 
-    await waitFor(() => expect(screen.getByText("API unavailable")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText("API unavailable")).toBeInTheDocument(),
+    );
     expect(screen.getByText(/API offline/)).toBeInTheDocument();
   });
 
   it("caches the health payload per session and skips the refetch", async () => {
     fetchMock.mockResolvedValue({ ok: true, json: async () => healthOk });
     const first = render(<PublicStatsClient />);
-    await waitFor(() => expect(screen.getByText("API live")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText("API live")).toBeInTheDocument(),
+    );
     first.unmount();
 
     render(<PublicStatsClient />);
@@ -112,7 +123,9 @@ describe("StatsTicker", () => {
   it("prints the chain identity and the hash-only promise", () => {
     render(<StatsTicker />);
 
-    const ticker = screen.getByText(/Public verification layer · Hash-only on-chain/);
+    const ticker = screen.getByText(
+      /Public verification layer · Hash-only on-chain/,
+    );
     expect(ticker.textContent).toContain(`${CHAIN.name} · ID ${CHAIN.id}`);
   });
 });

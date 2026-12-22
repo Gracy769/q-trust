@@ -53,7 +53,9 @@ describe("SpotlightCard", () => {
   it("keeps the light layers decorative and out of the a11y tree", () => {
     const { container } = render(<SpotlightCard>x</SpotlightCard>);
 
-    for (const layer of container.querySelectorAll(".spotlight-glow, .spotlight-ring")) {
+    for (const layer of container.querySelectorAll(
+      ".spotlight-glow, .spotlight-ring",
+    )) {
       expect(layer).toHaveAttribute("aria-hidden", "true");
       expect(layer).toHaveClass("pointer-events-none");
     }

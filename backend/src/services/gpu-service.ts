@@ -17,7 +17,8 @@ import {
 
 dotenv.config({ quiet: true });
 
-const GPU_BRIDGE = process.env.QTRUST_GPU_BRIDGE ||
+const GPU_BRIDGE =
+  process.env.QTRUST_GPU_BRIDGE ||
   fileURLToPath(new URL("../../scripts/gpu_bridge.py", import.meta.url));
 
 const STATUS_CACHE_TTL_MS = 60_000;
@@ -53,7 +54,10 @@ function allowedSideChannelCommands(): string[][] {
         Array.isArray(command) &&
         command.length > 0 &&
         command.length <= 8 &&
-        command.every((part) => typeof part === "string" && part.length > 0 && part.length <= 256),
+        command.every(
+          (part) =>
+            typeof part === "string" && part.length > 0 && part.length <= 256,
+        ),
     );
   } catch {
     return [];
@@ -62,7 +66,9 @@ function allowedSideChannelCommands(): string[][] {
 
 function isAllowedSideChannelCommand(command: string[]): boolean {
   return allowedSideChannelCommands().some(
-    (allowed) => allowed.length === command.length && allowed.every((part, i) => part === command[i]),
+    (allowed) =>
+      allowed.length === command.length &&
+      allowed.every((part, i) => part === command[i]),
   );
 }
 
@@ -74,17 +80,25 @@ interface BridgeResult {
 // P2-11: persistent daemon — warm models, single process, multiplexed JSON lines
 // Keeps one python3 gpu_bridge.py daemon alive and pipelines requests over its stdin/stdout
 let daemonProc: ChildProcess | null = null;
-let daemonPending = new Map<string, { resolve: (r: BridgeResult) => void; timer: NodeJS.Timeout }>();
+let daemonPending = new Map<
+  string,
+  { resolve: (r: BridgeResult) => void; timer: NodeJS.Timeout }
+>();
 let daemonNextId = 0;
 let daemonBuf = "";
 
 function ensureDaemon(): ChildProcess | null {
-  if (daemonProc && !daemonProc.killed && daemonProc.exitCode === null) return daemonProc;
+  if (daemonProc && !daemonProc.killed && daemonProc.exitCode === null)
+    return daemonProc;
   // Spawn daemon; if it fails, caller falls back to per-request spawn
   try {
-    daemonProc = spawn(process.env.QTRUST_INSPECTOR_PYTHON || "python3", [GPU_BRIDGE, "daemon"], {
-      stdio: ["pipe", "pipe", "pipe"],
-    });
+    daemonProc = spawn(
+      process.env.QTRUST_INSPECTOR_PYTHON || "python3",
+      [GPU_BRIDGE, "daemon"],
+      {
+        stdio: ["pipe", "pipe", "pipe"],
+      },
+    );
     daemonProc.stdout?.on("data", (d: Buffer) => {
       daemonBuf += d.toString();
       let idx: number;
@@ -93,7 +107,11 @@ function ensureDaemon(): ChildProcess | null {
         daemonBuf = daemonBuf.slice(idx + 1);
         if (!line) continue;
         try {
-          const msg = JSON.parse(line) as { id: string; code: number; result: Record<string, unknown> };
+          const msg = JSON.parse(line) as {
+            id: string;
+            code: number;
+            result: Record<string, unknown>;
+          };
           const pending = daemonPending.get(msg.id);
           if (pending) {
             clearTimeout(pending.timer);
@@ -106,7 +124,8 @@ function ensureDaemon(): ChildProcess | null {
       }
     });
     daemonProc.stderr?.on("data", (d: Buffer) => {
-      if (d.toString().trim()) console.error(`[gpu-daemon] ${d.toString().trim().slice(0, 500)}`);
+      if (d.toString().trim())
+        console.error(`[gpu-daemon] ${d.toString().trim().slice(0, 500)}`);
     });
     daemonProc.on("error", () => {
       daemonProc = null;
@@ -141,7 +160,9 @@ function runBridgeViaDaemon(
     }, timeoutMs);
     daemonPending.set(id, { resolve, timer });
     try {
-      proc.stdin!.write(JSON.stringify({ id, cmd: subcommand, payload }) + "\n");
+      proc.stdin!.write(
+        JSON.stringify({ id, cmd: subcommand, payload }) + "\n",
+      );
     } catch {
       clearTimeout(timer);
       daemonPending.delete(id);
@@ -169,9 +190,13 @@ async function runBridge(
   }
   // Fallback: per-request spawn (original path, used for status or when daemon disabled)
   return new Promise((resolve) => {
-    const child = spawn(process.env.QTRUST_INSPECTOR_PYTHON || "python3", [GPU_BRIDGE, subcommand], {
-      stdio: ["pipe", "pipe", "pipe"],
-    });
+    const child = spawn(
+      process.env.QTRUST_INSPECTOR_PYTHON || "python3",
+      [GPU_BRIDGE, subcommand],
+      {
+        stdio: ["pipe", "pipe", "pipe"],
+      },
+    );
     let stdout = "";
     let stderr = "";
     const timer = setTimeout(() => child.kill("SIGKILL"), timeoutMs);
@@ -180,7 +205,10 @@ async function runBridge(
     child.stderr.on("data", (d: Buffer) => (stderr += d));
     child.on("error", (err) => {
       clearTimeout(timer);
-      resolve({ code: -1, payload: { error: `bridge_spawn_failed: ${err.message}` } });
+      resolve({
+        code: -1,
+        payload: { error: `bridge_spawn_failed: ${err.message}` },
+      });
     });
     child.on("close", (code) => {
       clearTimeout(timer);
@@ -190,7 +218,10 @@ async function runBridge(
       } catch {
         parsed = { error: "bridge_invalid_output" };
       }
-      if (stderr.trim()) console.error(`[gpu-bridge] ${subcommand}: ${stderr.trim().slice(0, 500)}`);
+      if (stderr.trim())
+        console.error(
+          `[gpu-bridge] ${subcommand}: ${stderr.trim().slice(0, 500)}`,
+        );
       resolve({ code: code ?? -1, payload: parsed });
     });
 
@@ -199,11 +230,17 @@ async function runBridge(
   });
 }
 
-function fail(reply: FastifyReply, code: number, body: Record<string, unknown>) {
+function fail(
+  reply: FastifyReply,
+  code: number,
+  body: Record<string, unknown>,
+) {
   return reply.code(code).send(body);
 }
 
-export async function registerGPURoutes(server: FastifyInstance): Promise<void> {
+export async function registerGPURoutes(
+  server: FastifyInstance,
+): Promise<void> {
   // Auth gate for every /v1/gpu/* route (audit B-1: side-channel analyze was an
   // unauthenticated RCE when QTRUST_GPU_ENABLED=true).
   server.addHook("preHandler", requireApiKey);
@@ -212,14 +249,20 @@ export async function registerGPURoutes(server: FastifyInstance): Promise<void> 
     async handler() {
       const now = Date.now();
       if (cachedStatus && now - cachedStatus.at < STATUS_CACHE_TTL_MS) {
-        return { ...cachedStatus.data, gpu_enabled: gpuEnabled(), planner_url: PLANNER_URL };
+        return {
+          ...cachedStatus.data,
+          gpu_enabled: gpuEnabled(),
+          planner_url: PLANNER_URL,
+        };
       }
       const { payload } = await runBridge("status", {}, 10_000);
       const data: GpuStatus = {
         available: payload.available === true,
         device_name: (payload.device_name as string) ?? null,
         memory_total_gb: (payload.memory_total_gb as number) ?? null,
-        models_loaded: Array.isArray(payload.models_loaded) ? (payload.models_loaded as string[]) : [],
+        models_loaded: Array.isArray(payload.models_loaded)
+          ? (payload.models_loaded as string[])
+          : [],
       };
       cachedStatus = { at: now, data };
       return { ...data, gpu_enabled: gpuEnabled(), planner_url: PLANNER_URL };
@@ -233,13 +276,24 @@ export async function registerGPURoutes(server: FastifyInstance): Promise<void> 
       body: SideChannelAnalyzeSchema,
     },
     config: { rateLimit: { max: 15, timeWindow: "1 minute" } },
-    async handler(request: FastifyRequest<{ Body: SideChannelBody }>, reply: FastifyReply) {
-      if (!gpuEnabled()) return fail(reply, 503, { error: "GPU features disabled" });
+    async handler(
+      request: FastifyRequest<{ Body: SideChannelBody }>,
+      reply: FastifyReply,
+    ) {
+      if (!gpuEnabled())
+        return fail(reply, 503, { error: "GPU features disabled" });
       const b = request.body;
-      const payload: Record<string, unknown> = { n_traces: b.n_traces ?? 10_000 };
+      const payload: Record<string, unknown> = {
+        n_traces: b.n_traces ?? 10_000,
+      };
       if (b.simulated === false) {
-        if (!Array.isArray(b.implementation_cmd) || b.implementation_cmd.length === 0) {
-          return fail(reply, 400, { error: "implementation_cmd required when simulated=false" });
+        if (
+          !Array.isArray(b.implementation_cmd) ||
+          b.implementation_cmd.length === 0
+        ) {
+          return fail(reply, 400, {
+            error: "implementation_cmd required when simulated=false",
+          });
         }
         if (!isAllowedSideChannelCommand(b.implementation_cmd)) {
           if (allowedSideChannelCommands().length === 0) {
@@ -263,7 +317,10 @@ export async function registerGPURoutes(server: FastifyInstance): Promise<void> 
         payload,
         b.simulated === false ? 300_000 : 120_000,
       );
-      request.log.info({ op: "side_channel", ms: Date.now() - started }, "gpu analysis done");
+      request.log.info(
+        { op: "side_channel", ms: Date.now() - started },
+        "gpu analysis done",
+      );
       if (code === 3) {
         return fail(reply, 409, {
           error: "side_channel_detector_untrained",
@@ -284,9 +341,17 @@ export async function registerGPURoutes(server: FastifyInstance): Promise<void> 
       body: AnomalyScoreSchema,
     },
     config: { rateLimit: { max: 30, timeWindow: "1 minute" } },
-    async handler(request: FastifyRequest<{ Body: { cbom: Record<string, unknown> } }>, reply: FastifyReply) {
-      if (!gpuEnabled()) return fail(reply, 503, { error: "GPU features disabled" });
-      const { code, payload: result } = await runBridge("anomaly", { cbom: request.body.cbom }, 60_000);
+    async handler(
+      request: FastifyRequest<{ Body: { cbom: Record<string, unknown> } }>,
+      reply: FastifyReply,
+    ) {
+      if (!gpuEnabled())
+        return fail(reply, 503, { error: "GPU features disabled" });
+      const { code, payload: result } = await runBridge(
+        "anomaly",
+        { cbom: request.body.cbom },
+        60_000,
+      );
       if (code === 3) {
         return fail(reply, 409, {
           error: "anomaly_detector_untrained",
@@ -314,12 +379,19 @@ export async function registerGPURoutes(server: FastifyInstance): Promise<void> 
       request: FastifyRequest<{ Params: { bits: string } }>,
       reply: FastifyReply,
     ) {
-      if (!gpuEnabled()) return fail(reply, 503, { error: "GPU features disabled" });
+      if (!gpuEnabled())
+        return fail(reply, 503, { error: "GPU features disabled" });
       const bits = Number.parseInt(request.params.bits, 10);
       if (!Number.isInteger(bits) || bits < 512 || bits > 16384) {
-        return fail(reply, 400, { error: "bits must be an integer between 512 and 16384" });
+        return fail(reply, 400, {
+          error: "bits must be an integer between 512 and 16384",
+        });
       }
-      const { code, payload: result } = await runBridge("quantum-estimate", { bits }, 15_000);
+      const { code, payload: result } = await runBridge(
+        "quantum-estimate",
+        { bits },
+        15_000,
+      );
       if (code !== 0 || result.error) {
         return fail(reply, 502, { error: "quantum_estimation_failed" });
       }
@@ -330,11 +402,15 @@ export async function registerGPURoutes(server: FastifyInstance): Promise<void> 
   server.post("/v1/gpu/rl/plan", {
     schema: {
       tags: ["gpu"],
-      summary: "RL-based migration plan (proxied to planner microservice; not GPU-gated)",
+      summary:
+        "RL-based migration plan (proxied to planner microservice; not GPU-gated)",
       body: RLPlanSchema,
     },
     config: { rateLimit: { max: 30, timeWindow: "1 minute" } },
-    async handler(request: FastifyRequest<{ Body: { cbom: Record<string, unknown> } }>, reply: FastifyReply) {
+    async handler(
+      request: FastifyRequest<{ Body: { cbom: Record<string, unknown> } }>,
+      reply: FastifyReply,
+    ) {
       if (!embeddedPlannerEnabled()) {
         try {
           const resp = await fetch(`${PLANNER_URL}/rl/plan`, {
@@ -348,9 +424,15 @@ export async function registerGPURoutes(server: FastifyInstance): Promise<void> 
             signal: AbortSignal.timeout(30_000),
           });
           if (resp.ok) return (await resp.json()) as Record<string, unknown>;
-          request.log.warn({ status: resp.status }, "Remote RL planner rejected request — trying embedded");
+          request.log.warn(
+            { status: resp.status },
+            "Remote RL planner rejected request — trying embedded",
+          );
         } catch (err) {
-          request.log.warn({ err }, "Remote RL planner unreachable — trying embedded");
+          request.log.warn(
+            { err },
+            "Remote RL planner unreachable — trying embedded",
+          );
         }
       }
       try {

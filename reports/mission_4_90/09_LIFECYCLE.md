@@ -5,7 +5,7 @@
 The `default` certification policy shipped with
 `require_revocation_root: false` and `max_validity_days: 365`. Under the
 default policy the service would happily sign a 1-year bundle whose
-revocation status was merely *asserted* — the caveat text admitted it
+revocation status was merely _asserted_ — the caveat text admitted it
 ("revocation status is asserted, not proven") but the signature still
 issued. A display-only caveat on a signed claim is not a control.
 
@@ -16,7 +16,7 @@ issued. A display-only caveat on a signed claim is not a control.
    - `max_validity_days: 90` (was 365; matches the audit freshness window).
    - Description updated to say what the policy actually demands.
 2. **Issuance refuses on unprovable revocation:** in addition to the
-   missing-root refusal, an *unchecked* revocation read
+   missing-root refusal, an _unchecked_ revocation read
    (`checked: false`) is now a refusal — "revocation status could not be
    checked — refusing to issue without proof". This covers RPC failures
    returning `{checked:false, root:null}` — previously (default policy)
@@ -73,5 +73,5 @@ still carries the old policy block (`require_revocation_root: false`,
 languages, so it is deliberately untouched. Phase 6 governs **newly
 issued** bundles. A verifier receiving that historical bundle gets the
 correct crypto verdicts; the REVOKED_UNCHECKED guard keys off the
-*bundle's own embedded policy*, which for that fixture does not require
+_bundle's own embedded policy_, which for that fixture does not require
 a root (and its snapshot does carry one anyway).

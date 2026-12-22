@@ -7,6 +7,7 @@ qtrust-inspector scanner.
 Usage:
     python scripts/scan_hosts.py --hosts /tmp/hosts.txt -o /tmp/top500_cbom.json
 """
+
 from __future__ import annotations
 
 import argparse
@@ -47,7 +48,9 @@ def scan_one(host: str, ports: list[int]) -> tuple[str, ScanResult | None, str |
 def main() -> None:
     parser = argparse.ArgumentParser(description="Batch TLS scan for real CBOM data")
     parser.add_argument("--hosts", required=True, help="File with one host per line")
-    parser.add_argument("--ports", default="443", help="Comma-separated ports (default 443)")
+    parser.add_argument(
+        "--ports", default="443", help="Comma-separated ports (default 443)"
+    )
     parser.add_argument("--output", "-o", required=True, help="Output JSON path")
     parser.add_argument("--workers", type=int, default=32, help="Concurrent scans")
     args = parser.parse_args()
@@ -57,7 +60,9 @@ def main() -> None:
 
     hosts = load_hosts(Path(args.hosts))
     ports = [int(p.strip()) for p in args.ports.split(",")]
-    print(f"Scanning {len(hosts)} hosts on ports {ports} with {args.workers} workers...")
+    print(
+        f"Scanning {len(hosts)} hosts on ports {ports} with {args.workers} workers..."
+    )
 
     results: list[ScanResult] = []
     failures: dict[str, str] = {}
@@ -72,7 +77,9 @@ def main() -> None:
             elif result is not None:
                 results.append(result)
             if done % 50 == 0 or done == len(hosts):
-                print(f"  [{done}/{len(hosts)}] ok={len(results)} failed={len(failures)}")
+                print(
+                    f"  [{done}/{len(hosts)}] ok={len(results)} failed={len(failures)}"
+                )
 
     merged = ScanResult(target=f"batch:{Path(args.hosts).name}", findings=[])
     for r in sorted(results, key=lambda r: r.target):

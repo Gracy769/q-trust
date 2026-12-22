@@ -2,7 +2,11 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { DEFAULT_ADMIN_ROLE, isAdminRole, useUserRole } from "@/hooks/use-user-role";
+import {
+  DEFAULT_ADMIN_ROLE,
+  isAdminRole,
+  useUserRole,
+} from "@/hooks/use-user-role";
 import { fetchOrgAssets, fetchVendorAttestations } from "@/lib/api";
 
 const ADMIN_ADDRESS = "0x1111111111111111111111111111111111111111" as const;
@@ -64,7 +68,9 @@ describe("useUserRole admin detection", () => {
     mockWallet(ADMIN_ADDRESS);
     readContract.mockResolvedValue(true);
 
-    const { result } = renderHook(() => useUserRole(), { wrapper: createWrapper() });
+    const { result } = renderHook(() => useUserRole(), {
+      wrapper: createWrapper(),
+    });
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -100,7 +106,9 @@ describe("useUserRole admin detection", () => {
       ],
     });
 
-    const { result } = renderHook(() => useUserRole(), { wrapper: createWrapper() });
+    const { result } = renderHook(() => useUserRole(), {
+      wrapper: createWrapper(),
+    });
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -111,11 +119,14 @@ describe("useUserRole admin detection", () => {
 
   it("recognises a registered vendor before their first attestation", async () => {
     mockWallet(VENDOR_ADDRESS);
-    readContract.mockImplementation(({ functionName }: { functionName: string }) =>
-      Promise.resolve(functionName === "isVendorActive"),
+    readContract.mockImplementation(
+      ({ functionName }: { functionName: string }) =>
+        Promise.resolve(functionName === "isVendorActive"),
     );
 
-    const { result } = renderHook(() => useUserRole(), { wrapper: createWrapper() });
+    const { result } = renderHook(() => useUserRole(), {
+      wrapper: createWrapper(),
+    });
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -134,7 +145,9 @@ describe("useUserRole admin detection", () => {
     mockWallet(VENDOR_ADDRESS);
     readContract.mockResolvedValue(false);
 
-    const { result } = renderHook(() => useUserRole(), { wrapper: createWrapper() });
+    const { result } = renderHook(() => useUserRole(), {
+      wrapper: createWrapper(),
+    });
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -146,7 +159,9 @@ describe("useUserRole admin detection", () => {
     mockWallet(ADMIN_ADDRESS);
     readContract.mockRejectedValue(new Error("rpc down"));
 
-    const { result } = renderHook(() => useUserRole(), { wrapper: createWrapper() });
+    const { result } = renderHook(() => useUserRole(), {
+      wrapper: createWrapper(),
+    });
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -157,7 +172,9 @@ describe("useUserRole admin detection", () => {
   it("reports role 'none' while no wallet is connected", async () => {
     mockWallet(undefined);
 
-    const { result } = renderHook(() => useUserRole(), { wrapper: createWrapper() });
+    const { result } = renderHook(() => useUserRole(), {
+      wrapper: createWrapper(),
+    });
 
     expect(result.current.role).toBe("none");
     expect(result.current.isPrivileged).toBe(false);

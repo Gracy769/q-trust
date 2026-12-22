@@ -8,13 +8,13 @@ unless marked otherwise. Full provenance:
 
 ## 1. What exists where
 
-| Artifact | Location | Size | Integrity anchor |
-|---|---|---|---|
-| v4 detector (canonical) | HF `KRISHNAPURI/q-trust-crypto-detector` | safetensors 333,822,200 B; onnx int8 83,848,733 B | LFS oid = SHA-256 (`bfffe1c7…` / `424203ca…`) |
-| Legacy v1 model | HF `KRISHNAPURI/q-trust-codebert` | same safetensors size (different oid) | `f025d70e…`; duplicate copy at `crypto_codebert/` |
-| Corpus v3 (pinned eval source) | HF datasets `q-trust-datasets/code_corpus_v3.json` | 185,153,370 B | LFS oid `a3bb8c57…`; **not** in published SHA256SUMS.txt (stale layout) |
-| Corpus v4 (training) | HF `KRISHNAPURI/q-trust-code-corpus-v4/code_corpus_v4.json` | 197,850,423 B | LFS oid `e1d34191…` |
-| .pt checkpoints (inspector/planner) | this repo | ~3 MB total | `models.sha256` (7/7 verified) |
+| Artifact                            | Location                                                    | Size                                              | Integrity anchor                                                        |
+| ----------------------------------- | ----------------------------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------- |
+| v4 detector (canonical)             | HF `KRISHNAPURI/q-trust-crypto-detector`                    | safetensors 333,822,200 B; onnx int8 83,848,733 B | LFS oid = SHA-256 (`bfffe1c7…` / `424203ca…`)                           |
+| Legacy v1 model                     | HF `KRISHNAPURI/q-trust-codebert`                           | same safetensors size (different oid)             | `f025d70e…`; duplicate copy at `crypto_codebert/`                       |
+| Corpus v3 (pinned eval source)      | HF datasets `q-trust-datasets/code_corpus_v3.json`          | 185,153,370 B                                     | LFS oid `a3bb8c57…`; **not** in published SHA256SUMS.txt (stale layout) |
+| Corpus v4 (training)                | HF `KRISHNAPURI/q-trust-code-corpus-v4/code_corpus_v4.json` | 197,850,423 B                                     | LFS oid `e1d34191…`                                                     |
+| .pt checkpoints (inspector/planner) | this repo                                                   | ~3 MB total                                       | `models.sha256` (7/7 verified)                                          |
 
 A fresh clone contains **neither** the v4 checkpoint **nor** any corpus
 (verified in a clean worktree). JSON eval reports are in
@@ -103,9 +103,9 @@ kernel guarantees recorded); evaluation numbers are the contract.
 
 ## 7. Runtime paths (which engine produced a result?)
 
-| Surface | Engine | Model loaded? |
-|---|---|---|
-| Backend `POST /v1/scan/snippet` | regex pattern engine v1 | **No** (`model: null`) |
-| Backend repo scan | Python worker (AST/rules) + detector map forwarded | worker-dependent |
-| HF Space demo | transformers.js ONNX (v4 int8) in browser | Yes, client-side |
-| Python `CryptoCodeDetector` | ensemble; hash fallback when torch absent | stub/fallback — labeled as such |
+| Surface                         | Engine                                             | Model loaded?                   |
+| ------------------------------- | -------------------------------------------------- | ------------------------------- |
+| Backend `POST /v1/scan/snippet` | regex pattern engine v1                            | **No** (`model: null`)          |
+| Backend repo scan               | Python worker (AST/rules) + detector map forwarded | worker-dependent                |
+| HF Space demo                   | transformers.js ONNX (v4 int8) in browser          | Yes, client-side                |
+| Python `CryptoCodeDetector`     | ensemble; hash fallback when torch absent          | stub/fallback — labeled as such |

@@ -83,7 +83,9 @@ def main() -> None:
     print("UNIT ECONOMICS  (assumptions: COGS 12% + infra 3%, 1 deal/SE-month,")
     print(f"                 marketing $8k/deal, {TENURE_YEARS:.0f}-year tenure)")
     print("=" * 78)
-    print(f"{'tier':26s} {'ACV':>10s} {'GM%':>6s} {'CAC':>10s} {'LTV':>11s} {'LTV/CAC':>8s} {'payback':>9s}")
+    print(
+        f"{'tier':26s} {'ACV':>10s} {'GM%':>6s} {'CAC':>10s} {'LTV':>11s} {'LTV/CAC':>8s} {'payback':>9s}"
+    )
     for name, acv in rows:
         e = economics(acv)
         print(
@@ -98,7 +100,9 @@ def main() -> None:
     print("=" * 78)
     cert_acv = mid(CERTIFICATION)
     blended = cert_acv + mid(VALIDITY_REPORT) * REPORT_TO_CERT_RATE
-    print(f"blended ACV per new logo (cert + {REPORT_TO_CERT_RATE:.0%} report attach): ${blended:,.0f}")
+    print(
+        f"blended ACV per new logo (cert + {REPORT_TO_CERT_RATE:.0%} report attach): ${blended:,.0f}"
+    )
     print()
     print(f"{'ARR target':>12s} {'logos needed':>13s} {'cumulative gross profit':>24s}")
     cumulative = 0.0
@@ -106,7 +110,9 @@ def main() -> None:
     for target in (1_000_000, 5_000_000, 20_000_000):
         logos = target / blended
         # gross profit earned across the ramp, each cohort contributing for TENURE
-        cumulative += (logos - prev) * blended * (1 - COGS_PCT - INFRA_PCT) * TENURE_YEARS
+        cumulative += (
+            (logos - prev) * blended * (1 - COGS_PCT - INFRA_PCT) * TENURE_YEARS
+        )
         prev = logos
         print(f"${target:>11,} {logos:>13.0f} ${cumulative:>23,.0f}")
 
@@ -118,7 +124,9 @@ def main() -> None:
     print("That is the optimistic end for enterprise assurance. Four times worse")
     print("(one deal per four months) degrades the ratios but leaves them healthy:")
     print()
-    print(f"{'deals/SE-month':>15s} {'CAC':>11s} {'payback':>9s} {'LTV/CAC (mid cert)':>20s}")
+    print(
+        f"{'deals/SE-month':>15s} {'CAC':>11s} {'payback':>9s} {'LTV/CAC (mid cert)':>20s}"
+    )
     global DEALS_PER_SE_MONTH
     saved = DEALS_PER_SE_MONTH
     for d in (0.25, 0.5, 1.0, 2.0):

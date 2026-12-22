@@ -30,7 +30,10 @@ vi.mock("@/lib/motion", () => ({
 }));
 
 vi.mock("lenis", () => {
-  const Mock = vi.fn().mockImplementation(function (this: object, options: Record<string, unknown>) {
+  const Mock = vi.fn().mockImplementation(function (
+    this: object,
+    options: Record<string, unknown>,
+  ) {
     lenisInstances.push({
       options,
       on: vi.fn(),
@@ -111,7 +114,9 @@ describe("SmoothScroll", () => {
     const lenis = lenisInstances[0];
     unmount();
     expect(lenis.destroy).toHaveBeenCalledTimes(1);
-    expect(tickerSpies.remove).toHaveBeenCalledWith(tickerSpies.add.mock.calls[0][0]);
+    expect(tickerSpies.remove).toHaveBeenCalledWith(
+      tickerSpies.add.mock.calls[0][0],
+    );
     expect(document.documentElement.classList.contains("lenis-on")).toBe(false);
   });
 

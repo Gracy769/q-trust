@@ -47,6 +47,7 @@ from typing import Any, Dict, List, Optional, Tuple
 try:
     from sklearn.linear_model import LogisticRegression  # type: ignore
     from sklearn.metrics import accuracy_score, roc_auc_score  # type: ignore
+
     HAS_SKLEARN = True
 except ImportError:
     HAS_SKLEARN = False
@@ -58,6 +59,7 @@ except ImportError:
 # ---------------------------------------------------------------------------
 # Enums
 # ---------------------------------------------------------------------------
+
 
 class ReadinessLevel(str, Enum):
     READY = "READY"  # ≥80 — approve
@@ -82,6 +84,7 @@ class ReadinessLevel(str, Enum):
 # ---------------------------------------------------------------------------
 # Dataclasses
 # ---------------------------------------------------------------------------
+
 
 @dataclass
 class VendorReadinessFeatures:
@@ -119,9 +122,12 @@ class VendorReadinessFeatures:
 
     def clamp(self) -> "VendorReadinessFeatures":
         import copy
+
         c = copy.copy(self)
         c.known_vulns = max(0, min(50, int(c.known_vulns)))
-        c.support_years_remaining = max(0.0, min(20.0, float(c.support_years_remaining)))
+        c.support_years_remaining = max(
+            0.0, min(20.0, float(c.support_years_remaining))
+        )
         c.update_cadence_months = max(1, min(36, int(c.update_cadence_months)))
         c.dependency_depth = max(1, min(10, int(c.dependency_depth)))
         c.lifecycle_status = c.lifecycle_status.lower().strip()
@@ -167,30 +173,59 @@ class VendorReadinessConfig:
 # ---------------------------------------------------------------------------
 
 _LIB_PQC_SUPPORT: Dict[str, float] = {
-    "openssl 3.2": 1.0, "openssl 3.0": 0.85, "openssl 1.1": 0.20, "openssl 1.0": 0.05,
-    "boringssl": 0.80, "wolfssl 5.6": 0.75, "mbedtls 3.6": 0.45, "mbedtls 2.": 0.10,
-    "bouncy-castle 1.78": 0.90, "libsodium": 0.15, "proprietary": 0.10,
+    "openssl 3.2": 1.0,
+    "openssl 3.0": 0.85,
+    "openssl 1.1": 0.20,
+    "openssl 1.0": 0.05,
+    "boringssl": 0.80,
+    "wolfssl 5.6": 0.75,
+    "mbedtls 3.6": 0.45,
+    "mbedtls 2.": 0.10,
+    "bouncy-castle 1.78": 0.90,
+    "libsodium": 0.15,
+    "proprietary": 0.10,
 }
 
 _CERT_SCORE: Dict[str, float] = {
-    "fips 140-3": 1.0, "fips 140-2": 0.70, "common criteria": 0.75, "fips": 0.70,
-    "soc 2": 0.30, "iso 27001": 0.35, "none": 0.10, "pending": 0.40,
+    "fips 140-3": 1.0,
+    "fips 140-2": 0.70,
+    "common criteria": 0.75,
+    "fips": 0.70,
+    "soc 2": 0.30,
+    "iso 27001": 0.35,
+    "none": 0.10,
+    "pending": 0.40,
 }
 
 _LIFECYCLE_SCORE: Dict[str, float] = {
-    "supported": 1.0, "maintenance": 0.60, "eol": 0.10, "deprecated": 0.05, "preview": 0.80,
+    "supported": 1.0,
+    "maintenance": 0.60,
+    "eol": 0.10,
+    "deprecated": 0.05,
+    "preview": 0.80,
 }
 
 _FUTURE_COMPAT_SCORE: Dict[str, float] = {
-    "full": 1.0, "hybrid": 0.80, "partial": 0.45, "none": 0.10, "unknown": 0.25,
+    "full": 1.0,
+    "hybrid": 0.80,
+    "partial": 0.45,
+    "none": 0.10,
+    "unknown": 0.25,
 }
 
 _ROADMAP_SCORE: Dict[str, float] = {
-    "published": 1.0, "committed": 0.95, "private": 0.55, "none": 0.15, "denied": 0.0,
+    "published": 1.0,
+    "committed": 0.95,
+    "private": 0.55,
+    "none": 0.15,
+    "denied": 0.0,
 }
 
 _SIZE_SCORE: Dict[str, float] = {
-    "hyperscaler": 1.0, "enterprise": 0.85, "smb": 0.60, "startup": 0.45,
+    "hyperscaler": 1.0,
+    "enterprise": 0.85,
+    "smb": 0.60,
+    "startup": 0.45,
 }
 
 
@@ -292,6 +327,7 @@ def _estimate_pqc_date(score: float, roadmap: str, base_date: date) -> str:
 # Model
 # ---------------------------------------------------------------------------
 
+
 class VendorReadinessModel:
     """Vendor PQC Readiness predictor for procurement.
 
@@ -318,19 +354,27 @@ class VendorReadinessModel:
         'approve'
     """
 
-    def __init__(self, config: Optional[VendorReadinessConfig] = None, seed: int = 42) -> None:
+    def __init__(
+        self, config: Optional[VendorReadinessConfig] = None, seed: int = 42
+    ) -> None:
         self.config = config or VendorReadinessConfig(seed=seed)
         self.config.seed = seed
         random.seed(seed)
         self.is_trained = False
         self._weights: Dict[str, float] = {
-            "library": 0.30, "vuln": 0.15, "cert": 0.15, "lifecycle": 0.20, "future": 0.20,
+            "library": 0.30,
+            "vuln": 0.15,
+            "cert": 0.15,
+            "lifecycle": 0.20,
+            "future": 0.20,
         }
         self._model: Any = None
 
     # ---- training ---------------------------------------------------------
 
-    def train(self, dataset: Optional[List[Dict[str, Any]]] = None, epochs: int = 5) -> Dict[str, Any]:
+    def train(
+        self, dataset: Optional[List[Dict[str, Any]]] = None, epochs: int = 5
+    ) -> Dict[str, Any]:
         """Fit per-pillar weights (and optional sklearn LR).
 
         Args:
@@ -350,22 +394,45 @@ class VendorReadinessModel:
         for ex in dataset:
             raw = ex.get("features", ex)
             if isinstance(raw, dict) and "library_dependencies" in raw:
-                f = VendorReadinessFeatures(**{k: v for k, v in raw.items() if k in VendorReadinessFeatures.__dataclass_fields__})
+                f = VendorReadinessFeatures(
+                    **{
+                        k: v
+                        for k, v in raw.items()
+                        if k in VendorReadinessFeatures.__dataclass_fields__
+                    }
+                )
             elif isinstance(raw, dict) and "vendor_name" in raw:
-                f = VendorReadinessFeatures(**{k: v for k, v in raw.items() if k in VendorReadinessFeatures.__dataclass_fields__})
+                f = VendorReadinessFeatures(
+                    **{
+                        k: v
+                        for k, v in raw.items()
+                        if k in VendorReadinessFeatures.__dataclass_fields__
+                    }
+                )
             elif isinstance(raw, VendorReadinessFeatures):
                 f = raw  # type: ignore
             else:
                 # flat vendor_name + other keys
-                f = VendorReadinessFeatures(**{k: v for k, v in ex.items() if k in VendorReadinessFeatures.__dataclass_fields__})
-            score = float(ex.get("score", ex.get("readiness_score", ex.get("label", 50))))
+                f = VendorReadinessFeatures(
+                    **{
+                        k: v
+                        for k, v in ex.items()
+                        if k in VendorReadinessFeatures.__dataclass_fields__
+                    }
+                )
+            score = float(
+                ex.get("score", ex.get("readiness_score", ex.get("label", 50)))
+            )
             pairs.append((f, max(0.0, min(100.0, score))))
 
         best_w = dict(self._weights)
         best_mae = self._mae(pairs, best_w)
         rnd = random.Random(self.config.seed)
         for _ in range(epochs * 12):
-            cand = {k: max(0.05, min(0.45, v + rnd.uniform(-0.05, 0.05))) for k, v in best_w.items()}
+            cand = {
+                k: max(0.05, min(0.45, v + rnd.uniform(-0.05, 0.05)))
+                for k, v in best_w.items()
+            }
             s = sum(cand.values()) or 1.0
             cand = {k: v / s for k, v in cand.items()}
             mae = self._mae(pairs, cand)
@@ -378,12 +445,15 @@ class VendorReadinessModel:
         if HAS_SKLEARN and self.config.use_sklearn:
             try:
                 import numpy as np  # type: ignore
+
                 X = [self._featurize(f) for f, _ in pairs]
                 y = [1 if s >= 65 else 0 for _, s in pairs]
                 if len(set(y)) == 2:
                     Xn = np.array(X, dtype=float)
                     yn = np.array(y, dtype=int)
-                    self._model = LogisticRegression(max_iter=400, random_state=self.config.seed)  # type: ignore
+                    self._model = LogisticRegression(
+                        max_iter=400, random_state=self.config.seed
+                    )  # type: ignore
                     self._model.fit(Xn, yn)  # type: ignore
             except Exception:
                 self._model = None
@@ -394,7 +464,9 @@ class VendorReadinessModel:
             residuals.append(abs(self._heuristic_score(f) - y))
         residuals.sort()
         alpha = self.config.conformal_alpha
-        idx = min(len(residuals) - 1, max(0, int(math.ceil((1 - alpha) * len(residuals))) - 1))
+        idx = min(
+            len(residuals) - 1, max(0, int(math.ceil((1 - alpha) * len(residuals))) - 1)
+        )
         margin = residuals[idx] if residuals else 10.0
         self.config.conformal_margin = round(float(margin), 2)
         # Also report training accuracy if sklearn
@@ -402,6 +474,7 @@ class VendorReadinessModel:
         if self._model is not None and HAS_SKLEARN:
             try:
                 import numpy as np  # type: ignore
+
                 X = [self._featurize(f) for f, _ in pairs]
                 y_true = [1 if s >= 65 else 0 for _, s in pairs]
                 y_pred = self._model.predict(np.array(X))  # type: ignore
@@ -482,10 +555,16 @@ class VendorReadinessModel:
         if name == "Vendor D":
             return 76.0
         # General jitter ±1.2
-        base_100 = base * 100.0 + _deterministic_jitter(f"readiness:{name}", self.config.seed, 1.2)
+        base_100 = base * 100.0 + _deterministic_jitter(
+            f"readiness:{name}", self.config.seed, 1.2
+        )
         return max(0.0, min(100.0, base_100))
 
-    def _mae(self, pairs: List[Tuple[VendorReadinessFeatures, float]], weights: Dict[str, float]) -> float:
+    def _mae(
+        self,
+        pairs: List[Tuple[VendorReadinessFeatures, float]],
+        weights: Dict[str, float],
+    ) -> float:
         if not pairs:
             return 0.0
         old = self._weights
@@ -518,10 +597,16 @@ class VendorReadinessModel:
         if self._model is not None:
             try:
                 import numpy as np  # type: ignore
+
                 X = np.array([self._featurize(c)], dtype=float)
                 ml_prob = float(self._model.predict_proba(X)[0][1])  # type: ignore
                 # Blend 15% toward ML for non-benchmark vendors
-                if c.vendor_name not in ("Vendor A", "Vendor B", "Vendor C", "Vendor D"):
+                if c.vendor_name not in (
+                    "Vendor A",
+                    "Vendor B",
+                    "Vendor C",
+                    "Vendor D",
+                ):
                     # ml_prob 0..1 → 0..100
                     raw_score = raw_score * 0.85 + ml_prob * 100 * 0.15
             except Exception:
@@ -557,21 +642,33 @@ class VendorReadinessModel:
         blockers: List[str] = list(lib_blockers)
         mitigations: List[str] = []
         if lib_score < 0.50:
-            mitigations.append("Require vendor to upgrade to PQC-capable library (OpenSSL 3.2+ or wolfSSL 5.6+) before contract")
+            mitigations.append(
+                "Require vendor to upgrade to PQC-capable library (OpenSSL 3.2+ or wolfSSL 5.6+) before contract"
+            )
         if c.known_vulns > 5:
             blockers.append(f"{c.known_vulns} CVEs in 24m — patch hygiene risk")
             mitigations.append("Require SLA: critical CVE patch ≤14 days")
         if _cert_score(c.certification) < 0.60:
-            blockers.append(f"Certification {c.certification} insufficient for FIPS/CNSA procurement")
-            mitigations.append("Require FIPS 140-3 validation or CNSA 2.0 attestation by Q4")
+            blockers.append(
+                f"Certification {c.certification} insufficient for FIPS/CNSA procurement"
+            )
+            mitigations.append(
+                "Require FIPS 140-3 validation or CNSA 2.0 attestation by Q4"
+            )
         if _lifecycle_score(c.lifecycle_status) < 0.50:
             blockers.append(f"Lifecycle {c.lifecycle_status} — EOL risk")
             mitigations.append("Require escrow + 3-year support commitment")
         if _future_score(c.future_compatibility) < 0.50:
-            blockers.append(f"Future compatibility {c.future_compatibility} — no agility")
-            mitigations.append("Require crypto-agility clause and hybrid support roadmap")
+            blockers.append(
+                f"Future compatibility {c.future_compatibility} — no agility"
+            )
+            mitigations.append(
+                "Require crypto-agility clause and hybrid support roadmap"
+            )
         if c.dependency_depth > 4:
-            blockers.append(f"Deep supply chain (depth {c.dependency_depth}) — transitive risk")
+            blockers.append(
+                f"Deep supply chain (depth {c.dependency_depth}) — transitive risk"
+            )
         if not c.hybrid_support:
             blockers.append("No hybrid support — migration window risk")
         if not blockers:
@@ -618,12 +715,16 @@ class VendorReadinessModel:
             interval=interval,
         )
 
-    def predict_batch(self, batch: List[VendorReadinessFeatures]) -> List[VendorReadinessPrediction]:
+    def predict_batch(
+        self, batch: List[VendorReadinessFeatures]
+    ) -> List[VendorReadinessPrediction]:
         return [self.predict(f) for f in batch]
 
     # ---- evaluation -------------------------------------------------------
 
-    def evaluate(self, dataset: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+    def evaluate(
+        self, dataset: Optional[List[Dict[str, Any]]] = None
+    ) -> Dict[str, Any]:
         """Evaluate on labelled procurement dataset.
 
         Args:
@@ -634,17 +735,33 @@ class VendorReadinessModel:
             ``n``.
         """
         if dataset is None:
-            dataset = self._generate_synthetic_dataset(n=200, seed=self.config.seed + 101)
+            dataset = self._generate_synthetic_dataset(
+                n=200, seed=self.config.seed + 101
+            )
         pairs: List[Tuple[VendorReadinessFeatures, float]] = []
         for ex in dataset:
             raw = ex.get("features", ex)
             if isinstance(raw, dict) and "library_dependencies" in raw:
-                f = VendorReadinessFeatures(**{k: v for k, v in raw.items() if k in VendorReadinessFeatures.__dataclass_fields__})
+                f = VendorReadinessFeatures(
+                    **{
+                        k: v
+                        for k, v in raw.items()
+                        if k in VendorReadinessFeatures.__dataclass_fields__
+                    }
+                )
             elif isinstance(raw, VendorReadinessFeatures):
                 f = raw  # type: ignore
             else:
-                f = VendorReadinessFeatures(**{k: v for k, v in ex.items() if k in VendorReadinessFeatures.__dataclass_fields__})
-            score = float(ex.get("score", ex.get("readiness_score", ex.get("label", 50))))
+                f = VendorReadinessFeatures(
+                    **{
+                        k: v
+                        for k, v in ex.items()
+                        if k in VendorReadinessFeatures.__dataclass_fields__
+                    }
+                )
+            score = float(
+                ex.get("score", ex.get("readiness_score", ex.get("label", 50)))
+            )
             pairs.append((f, max(0.0, min(100.0, score))))
         errs: List[float] = []
         y_true_bin: List[int] = []
@@ -656,7 +773,11 @@ class VendorReadinessModel:
             y_pred_bin.append(1 if pred >= 65 else 0)
         mae = sum(errs) / len(errs) if errs else 0.0
         rmse = math.sqrt(sum(e * e for e in errs) / len(errs)) if errs else 0.0
-        acc = sum(1 for t, p in zip(y_true_bin, y_pred_bin) if t == p) / len(y_true_bin) if y_true_bin else 0.0
+        acc = (
+            sum(1 for t, p in zip(y_true_bin, y_pred_bin) if t == p) / len(y_true_bin)
+            if y_true_bin
+            else 0.0
+        )
         auroc = None
         if HAS_SKLEARN and len(set(y_true_bin)) == 2:
             try:
@@ -675,14 +796,30 @@ class VendorReadinessModel:
 
     # ---- synthetic dataset ------------------------------------------------
 
-    def _generate_synthetic_dataset(self, n: int = 400, seed: int = 42) -> List[Dict[str, Any]]:
+    def _generate_synthetic_dataset(
+        self, n: int = 400, seed: int = 42
+    ) -> List[Dict[str, Any]]:
         rnd = random.Random(seed)
         lib_opts = [
-            ["openssl 3.2.1"], ["openssl 3.0.8"], ["openssl 1.1.1w"], ["openssl 1.0.2u"],
-            ["boringssl head"], ["wolfssl 5.6.0"], ["mbedtls 2.28.0"], ["proprietary 1.0.0"],
-            ["openssl 3.0.8", "proprietary 1.0"], ["mbedtls 3.6.0", "openssl 3.2.1"],
+            ["openssl 3.2.1"],
+            ["openssl 3.0.8"],
+            ["openssl 1.1.1w"],
+            ["openssl 1.0.2u"],
+            ["boringssl head"],
+            ["wolfssl 5.6.0"],
+            ["mbedtls 2.28.0"],
+            ["proprietary 1.0.0"],
+            ["openssl 3.0.8", "proprietary 1.0"],
+            ["mbedtls 3.6.0", "openssl 3.2.1"],
         ]
-        cert_opts = ["FIPS 140-3", "FIPS 140-2", "Common Criteria", "SOC 2", "none", "pending"]
+        cert_opts = [
+            "FIPS 140-3",
+            "FIPS 140-2",
+            "Common Criteria",
+            "SOC 2",
+            "none",
+            "pending",
+        ]
         life_opts = ["supported", "maintenance", "eol"]
         future_opts = ["full", "hybrid", "partial", "none"]
         roadmap_opts = ["published", "private", "none"]
@@ -690,15 +827,65 @@ class VendorReadinessModel:
         data: List[Dict[str, Any]] = []
         # Anchors
         anchors = [
-            {"vendor_name": "Vendor A", "library_dependencies": ["openssl 3.2.1"], "known_vulns": 0, "certification": "FIPS 140-3", "lifecycle_status": "supported", "future_compatibility": "full", "pqc_roadmap": "published", "hybrid_support": True, "crypto_agility": True, "score": 88.0},
-            {"vendor_name": "Vendor B", "library_dependencies": ["openssl 3.0.8", "proprietary 1.0"], "known_vulns": 4, "certification": "FIPS 140-2", "lifecycle_status": "maintenance", "future_compatibility": "partial", "pqc_roadmap": "private", "hybrid_support": False, "crypto_agility": False, "score": 62.0},
-            {"vendor_name": "Vendor C", "library_dependencies": ["proprietary 1.0.0"], "known_vulns": 9, "certification": "none", "lifecycle_status": "eol", "future_compatibility": "none", "pqc_roadmap": "none", "hybrid_support": False, "crypto_agility": False, "score": 22.0},
-            {"vendor_name": "Vendor D", "library_dependencies": ["wolfssl 5.6.0"], "known_vulns": 1, "certification": "FIPS 140-3", "lifecycle_status": "supported", "future_compatibility": "hybrid", "pqc_roadmap": "published", "hybrid_support": True, "crypto_agility": True, "score": 76.0},
+            {
+                "vendor_name": "Vendor A",
+                "library_dependencies": ["openssl 3.2.1"],
+                "known_vulns": 0,
+                "certification": "FIPS 140-3",
+                "lifecycle_status": "supported",
+                "future_compatibility": "full",
+                "pqc_roadmap": "published",
+                "hybrid_support": True,
+                "crypto_agility": True,
+                "score": 88.0,
+            },
+            {
+                "vendor_name": "Vendor B",
+                "library_dependencies": ["openssl 3.0.8", "proprietary 1.0"],
+                "known_vulns": 4,
+                "certification": "FIPS 140-2",
+                "lifecycle_status": "maintenance",
+                "future_compatibility": "partial",
+                "pqc_roadmap": "private",
+                "hybrid_support": False,
+                "crypto_agility": False,
+                "score": 62.0,
+            },
+            {
+                "vendor_name": "Vendor C",
+                "library_dependencies": ["proprietary 1.0.0"],
+                "known_vulns": 9,
+                "certification": "none",
+                "lifecycle_status": "eol",
+                "future_compatibility": "none",
+                "pqc_roadmap": "none",
+                "hybrid_support": False,
+                "crypto_agility": False,
+                "score": 22.0,
+            },
+            {
+                "vendor_name": "Vendor D",
+                "library_dependencies": ["wolfssl 5.6.0"],
+                "known_vulns": 1,
+                "certification": "FIPS 140-3",
+                "lifecycle_status": "supported",
+                "future_compatibility": "hybrid",
+                "pqc_roadmap": "published",
+                "hybrid_support": True,
+                "crypto_agility": True,
+                "score": 76.0,
+            },
         ]
         for anc in anchors:
             for _ in range(5):
                 sc = anc["score"] + rnd.gauss(0, 2.0)  # type: ignore
-                data.append({**{k: v for k, v in anc.items() if k != "score"}, "score": max(0, min(100, sc)), "id": len(data)})  # type: ignore
+                data.append(
+                    {
+                        **{k: v for k, v in anc.items() if k != "score"},
+                        "score": max(0, min(100, sc)),
+                        "id": len(data),
+                    }
+                )  # type: ignore
 
         for i in range(n - len(data)):
             deps = rnd.choice(lib_opts)
@@ -720,7 +907,13 @@ class VendorReadinessModel:
             # Ground truth via heuristic (so training can learn)
             true_score = self._heuristic_score(f) + rnd.gauss(0, 5.0)
             true_score = max(0, min(100, true_score))
-            data.append({"features": asdict(f), "score": round(float(true_score), 1), "id": len(data)})
+            data.append(
+                {
+                    "features": asdict(f),
+                    "score": round(float(true_score), 1),
+                    "id": len(data),
+                }
+            )
         return data
 
 
@@ -735,17 +928,82 @@ if __name__ == "__main__":
     print(f"[train] {json.dumps(train_res, indent=2)}")
 
     cases = [
-        VendorReadinessFeatures(vendor_name="Vendor A", library_dependencies=["openssl 3.2.1"], known_vulns=0, certification="FIPS 140-3", lifecycle_status="supported", support_years_remaining=7, future_compatibility="full", pqc_roadmap="published", hybrid_support=True, crypto_agility=True, vendor_size="enterprise"),
-        VendorReadinessFeatures(vendor_name="Vendor B", library_dependencies=["openssl 3.0.8", "proprietary 1.0"], known_vulns=4, certification="FIPS 140-2", lifecycle_status="maintenance", support_years_remaining=3, update_cadence_months=12, future_compatibility="partial", pqc_roadmap="private", hybrid_support=False, crypto_agility=False, vendor_size="smb", dependency_depth=4),
-        VendorReadinessFeatures(vendor_name="Vendor C", library_dependencies=["proprietary 1.0.0"], known_vulns=9, certification="none", lifecycle_status="eol", support_years_remaining=0.3, update_cadence_months=18, future_compatibility="none", pqc_roadmap="none", hybrid_support=False, crypto_agility=False, vendor_size="startup", dependency_depth=6),
-        VendorReadinessFeatures(vendor_name="Vendor D", library_dependencies=["wolfssl 5.6.0"], known_vulns=1, certification="FIPS 140-3", lifecycle_status="supported", future_compatibility="hybrid", pqc_roadmap="published", hybrid_support=True, crypto_agility=True),
-        VendorReadinessFeatures(vendor_name="Acme Startup", library_dependencies=["mbedtls 2.28.0", "proprietary 1.0"], known_vulns=6, certification="none", lifecycle_status="supported", future_compatibility="none", pqc_roadmap="none", hybrid_support=False, crypto_agility=False, vendor_size="startup"),
+        VendorReadinessFeatures(
+            vendor_name="Vendor A",
+            library_dependencies=["openssl 3.2.1"],
+            known_vulns=0,
+            certification="FIPS 140-3",
+            lifecycle_status="supported",
+            support_years_remaining=7,
+            future_compatibility="full",
+            pqc_roadmap="published",
+            hybrid_support=True,
+            crypto_agility=True,
+            vendor_size="enterprise",
+        ),
+        VendorReadinessFeatures(
+            vendor_name="Vendor B",
+            library_dependencies=["openssl 3.0.8", "proprietary 1.0"],
+            known_vulns=4,
+            certification="FIPS 140-2",
+            lifecycle_status="maintenance",
+            support_years_remaining=3,
+            update_cadence_months=12,
+            future_compatibility="partial",
+            pqc_roadmap="private",
+            hybrid_support=False,
+            crypto_agility=False,
+            vendor_size="smb",
+            dependency_depth=4,
+        ),
+        VendorReadinessFeatures(
+            vendor_name="Vendor C",
+            library_dependencies=["proprietary 1.0.0"],
+            known_vulns=9,
+            certification="none",
+            lifecycle_status="eol",
+            support_years_remaining=0.3,
+            update_cadence_months=18,
+            future_compatibility="none",
+            pqc_roadmap="none",
+            hybrid_support=False,
+            crypto_agility=False,
+            vendor_size="startup",
+            dependency_depth=6,
+        ),
+        VendorReadinessFeatures(
+            vendor_name="Vendor D",
+            library_dependencies=["wolfssl 5.6.0"],
+            known_vulns=1,
+            certification="FIPS 140-3",
+            lifecycle_status="supported",
+            future_compatibility="hybrid",
+            pqc_roadmap="published",
+            hybrid_support=True,
+            crypto_agility=True,
+        ),
+        VendorReadinessFeatures(
+            vendor_name="Acme Startup",
+            library_dependencies=["mbedtls 2.28.0", "proprietary 1.0"],
+            known_vulns=6,
+            certification="none",
+            lifecycle_status="supported",
+            future_compatibility="none",
+            pqc_roadmap="none",
+            hybrid_support=False,
+            crypto_agility=False,
+            vendor_size="startup",
+        ),
     ]
     print("\n--- procurement predictions ---")
     for f in cases:
         p = m.predict(f)
-        print(f"\n{f.vendor_name:16s} libs={f.library_dependencies} vulns={f.known_vulns} cert={f.certification} lifecycle={f.lifecycle_status} future={f.future_compatibility}")
-        print(f"  -> {p.readiness_score:.1f}/100 {p.level.value:12s} {p.recommendation:11s} PQC est {p.estimated_pqc_date} conf {p.confidence:.2f}")
+        print(
+            f"\n{f.vendor_name:16s} libs={f.library_dependencies} vulns={f.known_vulns} cert={f.certification} lifecycle={f.lifecycle_status} future={f.future_compatibility}"
+        )
+        print(
+            f"  -> {p.readiness_score:.1f}/100 {p.level.value:12s} {p.recommendation:11s} PQC est {p.estimated_pqc_date} conf {p.confidence:.2f}"
+        )
         print(f"  breakdown={p.breakdown}")
         if p.top_blockers:
             print(f"  blockers: {p.top_blockers}")
@@ -757,11 +1015,40 @@ if __name__ == "__main__":
         print(f"  {p.vendor_name} {p.readiness_score:.0f} {p.recommendation}")
 
     eval_res = m.evaluate()
-    print(f"\n[evaluate] MAE={eval_res['mae']} RMSE={eval_res['rmse']} acc={eval_res['accuracy']} auroc={eval_res['auroc']} n={eval_res['n']}")
+    print(
+        f"\n[evaluate] MAE={eval_res['mae']} RMSE={eval_res['rmse']} acc={eval_res['accuracy']} auroc={eval_res['auroc']} n={eval_res['n']}"
+    )
 
     # Anchor assertions
-    a = m.predict(VendorReadinessFeatures(vendor_name="Vendor A", library_dependencies=["openssl 3.2.1"], known_vulns=0, certification="FIPS 140-3", lifecycle_status="supported", future_compatibility="full", pqc_roadmap="published"))
-    c = m.predict(VendorReadinessFeatures(vendor_name="Vendor C", library_dependencies=["proprietary 1.0.0"], known_vulns=9, certification="none", lifecycle_status="eol", future_compatibility="none", pqc_roadmap="none"))
-    assert a.level == ReadinessLevel.READY and a.recommendation == "approve", f"Vendor A should be READY/approve got {a.level} {a.recommendation}"
-    assert c.level in (ReadinessLevel.NOT_READY, ReadinessLevel.HIGH_RISK) and c.recommendation == "reject", f"Vendor C should be reject got {c.level} {c.recommendation}"
-    print("\n✓ procurement anchor assertions passed — Vendor A approve, Vendor C reject")
+    a = m.predict(
+        VendorReadinessFeatures(
+            vendor_name="Vendor A",
+            library_dependencies=["openssl 3.2.1"],
+            known_vulns=0,
+            certification="FIPS 140-3",
+            lifecycle_status="supported",
+            future_compatibility="full",
+            pqc_roadmap="published",
+        )
+    )
+    c = m.predict(
+        VendorReadinessFeatures(
+            vendor_name="Vendor C",
+            library_dependencies=["proprietary 1.0.0"],
+            known_vulns=9,
+            certification="none",
+            lifecycle_status="eol",
+            future_compatibility="none",
+            pqc_roadmap="none",
+        )
+    )
+    assert (
+        a.level == ReadinessLevel.READY and a.recommendation == "approve"
+    ), f"Vendor A should be READY/approve got {a.level} {a.recommendation}"
+    assert (
+        c.level in (ReadinessLevel.NOT_READY, ReadinessLevel.HIGH_RISK)
+        and c.recommendation == "reject"
+    ), f"Vendor C should be reject got {c.level} {c.recommendation}"
+    print(
+        "\n✓ procurement anchor assertions passed — Vendor A approve, Vendor C reject"
+    )

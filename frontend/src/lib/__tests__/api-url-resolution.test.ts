@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { API_BASE_URL, resolveApiRequest } from "@/lib/api";
-import { OPERATOR_KEY_HEADER, OPERATOR_SESSION_HEADER } from "@/lib/api-route-policy";
+import {
+  OPERATOR_KEY_HEADER,
+  OPERATOR_SESSION_HEADER,
+} from "@/lib/api-route-policy";
 
 /**
  * Regression coverage for the bug that took `/v/[id]` down.
@@ -112,7 +115,11 @@ describe("resolveApiRequest", () => {
   });
 
   it("classifies the exchange and revoke endpoints as operator routes", () => {
-    for (const path of ["/v1/auth/session", "/v1/auth/session/revoke", "/v1/auth/session/revoke-all"]) {
+    for (const path of [
+      "/v1/auth/session",
+      "/v1/auth/session/revoke",
+      "/v1/auth/session/revoke-all",
+    ]) {
       const { headers } = resolveApiRequest(path, "browser", {
         backendOrigin: BACKEND,
         operatorSession: SESSION,
@@ -122,8 +129,12 @@ describe("resolveApiRequest", () => {
   });
 
   it("omits auth headers entirely when no credential is configured", () => {
-    const server = resolveApiRequest("/health", "server", { backendOrigin: BACKEND });
-    const browser = resolveApiRequest("/health", "browser", { backendOrigin: BACKEND });
+    const server = resolveApiRequest("/health", "server", {
+      backendOrigin: BACKEND,
+    });
+    const browser = resolveApiRequest("/health", "browser", {
+      backendOrigin: BACKEND,
+    });
     expect(server.headers).toEqual({});
     expect(browser.headers).toEqual({});
   });

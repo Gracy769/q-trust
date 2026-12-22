@@ -14,6 +14,7 @@ Usage:
     python3 train_all_parallel.py            # full training
     python3 train_all_parallel.py --quick    # smoke pass (minutes)
 """
+
 from __future__ import annotations
 
 import argparse
@@ -62,11 +63,13 @@ from qtrust_planner.rl_agent import train_agent
 train_agent(n_episodes={args.rl_episodes}, save_path="planner/rl_agent.pt")
 print("RL agent complete!")
 """
-    processes.append((
-        f"RL agent ({args.rl_episodes:,} episodes)",
-        RL_GPU,
-        _launch(RL_GPU, f"RL agent ({args.rl_episodes:,} episodes)", rl_code),
-    ))
+    processes.append(
+        (
+            f"RL agent ({args.rl_episodes:,} episodes)",
+            RL_GPU,
+            _launch(RL_GPU, f"RL agent ({args.rl_episodes:,} episodes)", rl_code),
+        )
+    )
 
     n_clean = n_leak = 100 if args.quick else 10_000
     sc_epochs = 3 if args.quick else 100
@@ -98,7 +101,9 @@ est.save_report("notebooks/quantum_threat_report.json")
 print("Quantum simulation complete!")
 """
     label = "Inspector suite (side-channel -> anomaly -> quantum)"
-    processes.append((label, INSPECTOR_GPU, _launch(INSPECTOR_GPU, label, inspector_code)))
+    processes.append(
+        (label, INSPECTOR_GPU, _launch(INSPECTOR_GPU, label, inspector_code))
+    )
 
     print(f"\n{'=' * 60}")
     print(f"Launched {len(processes)} parallel jobs (GPUs {RL_GPU}/{INSPECTOR_GPU})")

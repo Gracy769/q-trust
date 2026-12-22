@@ -16,9 +16,8 @@ const TEST_DIR = mkdtempSync(path.join(tmpdir(), "qtrust-evidence-"));
 process.env.QTRUST_EVIDENCE_DB_PATH = path.join(TEST_DIR, "chain.jsonl");
 process.env.QTRUST_API_KEYS = "evidence-test-key";
 
-const { createEvidenceStore, computeIntegrityHash, verifyChain, GENESIS_HASH } = await import(
-  "../src/services/evidence-store.js"
-);
+const { createEvidenceStore, computeIntegrityHash, verifyChain, GENESIS_HASH } =
+  await import("../src/services/evidence-store.js");
 const { registerScannerRoutes } = await import("../src/routes/scanner.js");
 
 const PG_TEST_URL = process.env.QTRUST_TEST_PG_URL ?? "";
@@ -54,7 +53,10 @@ describe("evidence store (JSONL fallback)", () => {
     const tampered = entries.map((entry, i) =>
       i === 1 ? { ...entry, data: { scanTarget: "tampered" } } : entry,
     );
-    expect(verifyChain(tampered)).toMatchObject({ valid: false, reason: "integrity_hash_mismatch" });
+    expect(verifyChain(tampered)).toMatchObject({
+      valid: false,
+      reason: "integrity_hash_mismatch",
+    });
 
     const forked = entries.map((entry, i) =>
       i === 1 ? { ...entry, previousHash: "f".repeat(64) } : entry,
@@ -70,11 +72,18 @@ describe("evidence store (JSONL fallback)", () => {
       chainIndex: 0,
     };
     const hash = computeIntegrityHash(entry);
-    expect(computeIntegrityHash({ ...entry, data: { a: { c: 3, d: 4 }, b: 2 } })).toBe(hash);
+    expect(
+      computeIntegrityHash({ ...entry, data: { a: { c: 3, d: 4 }, b: 2 } }),
+    ).toBe(hash);
 
     // JSONB returns keys in its own order; the stored hash must still verify.
-    const stored = JSON.parse(JSON.stringify({ ...entry, integrityHash: hash }));
-    const reordered = { ...stored, data: { a: stored.data.a, b: stored.data.b } };
+    const stored = JSON.parse(
+      JSON.stringify({ ...entry, integrityHash: hash }),
+    );
+    const reordered = {
+      ...stored,
+      data: { a: stored.data.a, b: stored.data.b },
+    };
     expect(verifyChain([reordered])).toEqual({ valid: true });
   });
 
@@ -117,52 +126,60 @@ describe("evidence store (JSONL fallback)", () => {
       url: "/v1/evidence/verify",
       payload: { ledger: tampered },
     });
-    expect(rejected.json()).toMatchObject({ valid: false, reason: "integrity_hash_mismatch" });
+    expect(rejected.json()).toMatchObject({
+      valid: false,
+      reason: "integrity_hash_mismatch",
+    });
 
     await app.close();
   });
 });
 
-describe.skipIf(!PG_TEST_URL)("evidence store (Postgres, cross-instance)", () => {
-  const table = `evidence_chain_test_${process.pid}`;
+describe.skipIf(!PG_TEST_URL)(
+  "evidence store (Postgres, cross-instance)",
+  () => {
+    const table = `evidence_chain_test_${process.pid}`;
 
-  afterAll(async () => {
-    const pg = await import("pg");
-    const pool = new pg.default.Pool({ connectionString: PG_TEST_URL });
-    await pool.query(`DROP TABLE IF EXISTS ${table}`);
-    await pool.end();
-  });
+    afterAll(async () => {
+      const pg = await import("pg");
+      const pool = new pg.default.Pool({ connectionString: PG_TEST_URL });
+      await pool.query(`DROP TABLE IF EXISTS ${table}`);
+      await pool.end();
+    });
 
-  it("shares one serialized chain across two independent store instances", async () => {
-    const pg = await import("pg");
-    const setup = new pg.default.Pool({ connectionString: PG_TEST_URL });
-    await setup.query(`DROP TABLE IF EXISTS ${table}`);
-    await setup.end();
+    it("shares one serialized chain across two independent store instances", async () => {
+      const pg = await import("pg");
+      const setup = new pg.default.Pool({ connectionString: PG_TEST_URL });
+      await setup.query(`DROP TABLE IF EXISTS ${table}`);
+      await setup.end();
 
-    const a = createEvidenceStore(PG_TEST_URL, table);
-    const b = createEvidenceStore(PG_TEST_URL, table);
-    expect(a.mode).toBe("postgres");
+      const a = createEvidenceStore(PG_TEST_URL, table);
+      const b = createEvidenceStore(PG_TEST_URL, table);
+      expect(a.mode).toBe("postgres");
 
-    const results = await Promise.all([
-      a.append({ scanTarget: "a-1" }),
-      b.append({ scanTarget: "b-1" }),
-      a.append({ scanTarget: "a-2" }),
-      b.append({ scanTarget: "b-2" }),
-    ]);
-    const indices = results.map((r) => r.chainIndex).sort((x, y) => x - y);
-    expect(indices).toEqual([0, 1, 2, 3]);
+      const results = await Promise.all([
+        a.append({ scanTarget: "a-1" }),
+        b.append({ scanTarget: "b-1" }),
+        a.append({ scanTarget: "a-2" }),
+        b.append({ scanTarget: "b-2" }),
+      ]);
+      const indices = results.map((r) => r.chainIndex).sort((x, y) => x - y);
+      expect(indices).toEqual([0, 1, 2, 3]);
 
-    const fromA = await a.list();
-    const fromB = await b.list();
-    expect(fromA.map((e) => e.chainIndex)).toEqual([0, 1, 2, 3]);
-    expect(fromB.map((e) => e.integrityHash)).toEqual(fromA.map((e) => e.integrityHash));
-    expect(verifyChain(fromA)).toEqual({ valid: true });
+      const fromA = await a.list();
+      const fromB = await b.list();
+      expect(fromA.map((e) => e.chainIndex)).toEqual([0, 1, 2, 3]);
+      expect(fromB.map((e) => e.integrityHash)).toEqual(
+        fromA.map((e) => e.integrityHash),
+      );
+      expect(verifyChain(fromA)).toEqual({ valid: true });
 
-    const entryZero = await b.find(0);
-    expect(entryZero).not.toBeNull();
-    expect((await a.find(0))?.integrityHash).toBe(entryZero?.integrityHash);
-  });
-});
+      const entryZero = await b.find(0);
+      expect(entryZero).not.toBeNull();
+      expect((await a.find(0))?.integrityHash).toBe(entryZero?.integrityHash);
+    });
+  },
+);
 
 function createHashLike(seed: string): string {
   let hash = 0;

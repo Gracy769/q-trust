@@ -11,6 +11,7 @@ The "optimal migration order" label is computed by a heuristic that prefers:
 
 We then topologically sort by priority to produce the target order 0..N-1.
 """
+
 from __future__ import annotations
 
 import os
@@ -109,7 +110,9 @@ def _assign_labels(
         else:
             priority -= 1.0  # already PQC — defer
         priority += deadline_pressure * criticality / 5.0  # deadline urgency
-        priority -= in_degree[i] * 0.3  # nodes with many deps are harder to migrate early
+        priority -= (
+            in_degree[i] * 0.3
+        )  # nodes with many deps are harder to migrate early
         priorities[i] = priority
 
     sorted_indices = np.argsort(-priorities)  # descending
@@ -190,20 +193,29 @@ def cbom_to_dependency_graph(cbom: dict, seed: int = 42) -> Data:
             family = algorithm_name.split("-")[0]
             key_size = _DEFAULT_KEY_SIZE.get(family, 2048)
         key_size = int(key_size)
-        criticality_score = CRITICALITY_SCORES.get(str(asset.get("criticality", "medium")).lower(), 2)
-        vendor_pqc_ready = bool(asset.get("pqc_ready", False)) or _is_pqc_algorithm(algorithm_name)
+        criticality_score = CRITICALITY_SCORES.get(
+            str(asset.get("criticality", "medium")).lower(), 2
+        )
+        vendor_pqc_ready = bool(asset.get("pqc_ready", False)) or _is_pqc_algorithm(
+            algorithm_name
+        )
 
         type_code = encode_algorithm_type(algorithm_name)
         required_rate = min(deadline_pressure * criticality_score / 5.0, 1.0)
-        features[i] = torch.tensor([
-            type_code / 14.0,
-            min(key_size / 4096.0, 1.0),
-            1.0 if vendor_pqc_ready else 0.0,
-            criticality_score / 5.0,
-            days_to_deadline / 730.0,
-            required_rate,
-        ], dtype=torch.float32)
-        asset_records.append((algorithm_name, key_size, vendor_pqc_ready, criticality_score))
+        features[i] = torch.tensor(
+            [
+                type_code / 14.0,
+                min(key_size / 4096.0, 1.0),
+                1.0 if vendor_pqc_ready else 0.0,
+                criticality_score / 5.0,
+                days_to_deadline / 730.0,
+                required_rate,
+            ],
+            dtype=torch.float32,
+        )
+        asset_records.append(
+            (algorithm_name, key_size, vendor_pqc_ready, criticality_score)
+        )
 
     edges_src: list[int] = []
     edges_dst: list[int] = []
@@ -218,8 +230,8 @@ def cbom_to_dependency_graph(cbom: dict, seed: int = 42) -> Data:
                 except (TypeError, ValueError):
                     continue
                 if dep_idx != i and 0 <= dep_idx < n_assets:
-                    edges_src.append(dep_idx)   # dependency migrates first...
-                    edges_dst.append(i)         # ...before the dependent
+                    edges_src.append(dep_idx)  # dependency migrates first...
+                    edges_dst.append(i)  # ...before the dependent
         else:
             # Host-affinity fallback: everything on a host hangs off the
             # host's primary (first-discovered) asset.
@@ -229,8 +241,11 @@ def cbom_to_dependency_graph(cbom: dict, seed: int = 42) -> Data:
                 edges_src.append(anchor)
                 edges_dst.append(i)
 
-    edge_index = torch.tensor([edges_src, edges_dst], dtype=torch.long) if edges_src else \
-        torch.zeros((2, 0), dtype=torch.long)
+    edge_index = (
+        torch.tensor([edges_src, edges_dst], dtype=torch.long)
+        if edges_src
+        else torch.zeros((2, 0), dtype=torch.long)
+    )
 
     y_order, y_risk, y_priority = _assign_labels(
         asset_records, edges_src, edges_dst, days_to_deadline
@@ -249,7 +264,9 @@ def cbom_to_dependency_graph(cbom: dict, seed: int = 42) -> Data:
     return data
 
 
-def generate_migration_graph(n_assets: int = 100, seed: int = 42, enterprise_topology: bool | None = None) -> Data:
+def generate_migration_graph(
+    n_assets: int = 100, seed: int = 42, enterprise_topology: bool | None = None
+) -> Data:
     """Generate a single synthetic migration dependency graph.
 
     Args:
@@ -285,14 +302,17 @@ def generate_migration_graph(n_assets: int = 100, seed: int = 42, enterprise_top
 
         type_code = encode_algorithm_type(algorithm_name)
         required_rate = min(deadline_pressure * criticality / 5.0, 1.0)
-        features[i] = torch.tensor([
-            type_code / 14.0,
-            min(key_size / 4096.0, 1.0),
-            1.0 if vendor_pqc_ready else 0.0,
-            criticality / 5.0,
-            days_to_deadline / 730.0,
-            required_rate,
-        ], dtype=torch.float32)
+        features[i] = torch.tensor(
+            [
+                type_code / 14.0,
+                min(key_size / 4096.0, 1.0),
+                1.0 if vendor_pqc_ready else 0.0,
+                criticality / 5.0,
+                days_to_deadline / 730.0,
+                required_rate,
+            ],
+            dtype=torch.float32,
+        )
 
         asset_records.append((algorithm_name, key_size, vendor_pqc_ready, criticality))
 
@@ -306,8 +326,10 @@ def generate_migration_graph(n_assets: int = 100, seed: int = 42, enterprise_top
         n_l0 = max(1, n_assets * 15 // 100)
         n_l1 = max(1, n_assets * 40 // 100)
         # n_l2 = remainder
-        layers = [0]*n_l0 + [1]*n_l1 + [2]*(n_assets - n_l0 - n_l1)
-        rng.shuffle(layers)  # shuffle node-to-layer assignment but keep layered edge constraint
+        layers = [0] * n_l0 + [1] * n_l1 + [2] * (n_assets - n_l0 - n_l1)
+        rng.shuffle(
+            layers
+        )  # shuffle node-to-layer assignment but keep layered edge constraint
         # Assign nodes to layers contiguously for acyclicity: sort nodes by layer
         # Create a permutation that sorts by layer (L0 first)
         order = sorted(range(n_assets), key=lambda i: layers[i])
@@ -338,7 +360,11 @@ def generate_migration_graph(n_assets: int = 100, seed: int = 42, enterprise_top
                 continue
             if not any(d == node for d in edges_dst):
                 # connect to a random L0 or earlier-layer node
-                candidates = [c for c in range(n_assets) if pos[c] < pos[node] and layers[c] < layers[node]]
+                candidates = [
+                    c
+                    for c in range(n_assets)
+                    if pos[c] < pos[node] and layers[c] < layers[node]
+                ]
                 if candidates:
                     src = rng.choice(candidates)
                     edges_src.append(src)
@@ -356,8 +382,11 @@ def generate_migration_graph(n_assets: int = 100, seed: int = 42, enterprise_top
                 edges_src.append(i)
                 edges_dst.append(j)
 
-    edge_index = torch.tensor([edges_src, edges_dst], dtype=torch.long) if edges_src else \
-        torch.zeros((2, 0), dtype=torch.long)
+    edge_index = (
+        torch.tensor([edges_src, edges_dst], dtype=torch.long)
+        if edges_src
+        else torch.zeros((2, 0), dtype=torch.long)
+    )
 
     # Compute target labels via heuristic priority score.
     # Priority = criticality * vendor_pqc_ready * (1 + log(key_size)) - dependency_count
@@ -404,6 +433,10 @@ if __name__ == "__main__":
     # Quick smoke test
     data = generate_migration_graph(n_assets=50, seed=42)
     print(f"Nodes: {data.x.shape[0]}, Edges: {data.edge_index.shape[1]}")
-    print(f"y_order: {data.y_order.shape}, range [{data.y_order.min()}, {data.y_order.max()}]")
-    print(f"y_risk:  {data.y_risk.shape}, range [{data.y_risk.min():.3f}, {data.y_risk.max():.3f}]")
+    print(
+        f"y_order: {data.y_order.shape}, range [{data.y_order.min()}, {data.y_order.max()}]"
+    )
+    print(
+        f"y_risk:  {data.y_risk.shape}, range [{data.y_risk.min():.3f}, {data.y_risk.max():.3f}]"
+    )
     print(f"First 5 node features:\n{data.x[:5]}")

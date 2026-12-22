@@ -7,10 +7,6 @@
   "result": "Passed",
   "assetsReviewed": 3,
   "assetsMigrated": 1,
-  "scope": [
-    "Python inspector CBOM",
-    "Python planner CBOM",
-    "Backend CBOM"
-  ],
+  "scope": ["Python inspector CBOM", "Python planner CBOM", "Backend CBOM"],
   "note": "Public testnet demo record produced by the project's own relayer/auditor identity. It exercises the audit attestation path and is not an independent third-party audit."
 }

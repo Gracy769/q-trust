@@ -31,18 +31,19 @@ Unchanged in shape (the existing architecture is sound): Base L2 contracts (11 U
 
 ## Major Engineering Changes (per PR)
 
-| PR | Changes |
-|---|---|
-| #51 | Planner 500→422 + fallback NameError fix; `QTRUST_PLANNER_MAX_ASSETS` cap; inspector CLI fail-loud; README citation fix (+232/−18) |
-| #52 (earlier hallmark pass) + #53 | README SDK fictional-API fix + docs-contract test; `overflow-x: clip`; measured planner latency recorded in `docs/PERFORMANCE.md` |
-| #54 | Scanner detection gap (`rsa`/`Crypto`) + regex/AST dedupe fix; GPU train smokes; **IPausable invariant**; empirical leakage audit recorded; dotenv log silencing |
-| #55 | Design-craft pass: reduced-motion spinner fix, button press feedback, tx-state bridge, em-dash/version-tell copy hygiene |
-| #56 | Governance artifacts: scorecard, risk/debt/experiment registers, release checklist, final report |
-| #57 | Security pass from curated skill index: repo threat model (`docs/SECURITY_THREAT_MODEL.md`), **IPFS SSRF fix** (strict CID validation, 8 tests), planner docs/OpenAPI disabled in prod (2 tests), constant-time review clean, external-audit dossier (`docs/audit/DOSSIER.md`) |
+| PR                                | Changes                                                                                                                                                                                                                                                                        |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| #51                               | Planner 500→422 + fallback NameError fix; `QTRUST_PLANNER_MAX_ASSETS` cap; inspector CLI fail-loud; README citation fix (+232/−18)                                                                                                                                             |
+| #52 (earlier hallmark pass) + #53 | README SDK fictional-API fix + docs-contract test; `overflow-x: clip`; measured planner latency recorded in `docs/PERFORMANCE.md`                                                                                                                                              |
+| #54                               | Scanner detection gap (`rsa`/`Crypto`) + regex/AST dedupe fix; GPU train smokes; **IPausable invariant**; empirical leakage audit recorded; dotenv log silencing                                                                                                               |
+| #55                               | Design-craft pass: reduced-motion spinner fix, button press feedback, tx-state bridge, em-dash/version-tell copy hygiene                                                                                                                                                       |
+| #56                               | Governance artifacts: scorecard, risk/debt/experiment registers, release checklist, final report                                                                                                                                                                               |
+| #57                               | Security pass from curated skill index: repo threat model (`docs/SECURITY_THREAT_MODEL.md`), **IPFS SSRF fix** (strict CID validation, 8 tests), planner docs/OpenAPI disabled in prod (2 tests), constant-time review clean, external-audit dossier (`docs/audit/DOSSIER.md`) |
 
 ## ML Changes
 
 No model was retrained (see Limitations). What was done:
+
 - **GPU validation:** real GNN training through project code (val τ 0.922→0.927) and full RL train→checkpoint-load→`/rl/plan` inference on CUDA.
 - **Leakage audit (empirical, since corrected):** split reproduction is bit-identical (38 repos → 30/8; 11,558/2,415 files; zero repo overlap); cross-repo exact duplicates 0.4%; full-record train/eval overlap 11 files (0.46% of eval); vendor dataset 0 duplicates. The audit checked repo/full-record overlap, **not path overlap** — a 2026-10-25 re-audit found 87.6 % of v1 eval paths were trained on, so the F1 0.9395 claim is **revoked** (see top addendum; clean v4 is 0.9205/0.9235).
 - **Doc honesty:** TRUTH_AUDIT split/epoch wording corrected to what is verifiable (`--hf-epochs 2` default; epoch count absent from shipped artifact).
@@ -57,16 +58,16 @@ No labels touched. Additions are audit records only (see E-04 in `EXPERIMENTS.md
 
 ## Security Findings (this engagement)
 
-| Finding | Severity | Resolution |
-|---|---|---|
-| Planner 500 on malformed input; no request size bound | Medium (DoS/robustness) | Fixed + live-verified (422, cap, rate limit, auth) |
-| Inspector silent-failure on bad target | High (for a security tool) | Fixed: exit 2 with message |
-| Scanner missed `import rsa`/`Crypto`; double-counted sites | High (false negatives / false positives) | Fixed + 9 regression tests |
-| Server-side SSRF via on-chain `metadata_uri` (TM-FE-01, PR #57) | High (exposed deployments) | Fixed: strict CID validation + `redirect: "error"`, 8 regression tests |
-| Planner `/docs`+`/openapi.json` exposed in production (PR #57) | Medium | Disabled in production, kept in dev, 2 regression tests |
-| Backend dotenv v17 promo banners in prod logs | Low | Fixed (`quiet: true`, 5 sites) |
-| Slither on project sources | — | No critical/high; `missing-inheritance` cleared by IPausable; remaining flags are vendored-OZ or intentional `==0` sentinels |
-| Secrets | — | None found (sweep + CI gitleaks) |
+| Finding                                                         | Severity                                 | Resolution                                                                                                                   |
+| --------------------------------------------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Planner 500 on malformed input; no request size bound           | Medium (DoS/robustness)                  | Fixed + live-verified (422, cap, rate limit, auth)                                                                           |
+| Inspector silent-failure on bad target                          | High (for a security tool)               | Fixed: exit 2 with message                                                                                                   |
+| Scanner missed `import rsa`/`Crypto`; double-counted sites      | High (false negatives / false positives) | Fixed + 9 regression tests                                                                                                   |
+| Server-side SSRF via on-chain `metadata_uri` (TM-FE-01, PR #57) | High (exposed deployments)               | Fixed: strict CID validation + `redirect: "error"`, 8 regression tests                                                       |
+| Planner `/docs`+`/openapi.json` exposed in production (PR #57)  | Medium                                   | Disabled in production, kept in dev, 2 regression tests                                                                      |
+| Backend dotenv v17 promo banners in prod logs                   | Low                                      | Fixed (`quiet: true`, 5 sites)                                                                                               |
+| Slither on project sources                                      | —                                        | No critical/high; `missing-inheritance` cleared by IPausable; remaining flags are vendored-OZ or intentional `==0` sentinels |
+| Secrets                                                         | —                                        | None found (sweep + CI gitleaks)                                                                                             |
 
 ## Testing Results
 

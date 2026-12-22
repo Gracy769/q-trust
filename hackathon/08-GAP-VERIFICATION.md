@@ -11,13 +11,13 @@ Date of verification: 2026-12-10.
 
 ## Claim-by-claim
 
-| # | Claim | Verdict | Evidence |
-|---|---|---|---|
-| 1 | "Base Sepolia deployment + public verification page is pending a funded key" | **Wrong — outdated** | 8 registries have live code on Base Sepolia (84532); each `eth_getCode` returns 163 bytes (uniform UUPS proxies). `AssetRegistry.assetCount()` called via `eth_call` returns **4**. Public verification routes exist at `frontend/src/app/v/page.tsx` and `frontend/src/app/v/[id]/page.tsx`. Reproduce: `python demo/prove_composability.py`. |
-| 2 | "Failing CI & bugs: issue #154, Docker and PyPI badges failing" | **True — current** | `ci.yml` run `48424305189` (2026-12-09) is red: **Frontend Build** fails at `npm audit --omit=dev --audit-level=high`, **Backend Build & Test** fails at `npm audit --audit-level=high`. `publish-docker.yml` and `publish-pypi.yml` last failed 2026-09-20. Issue #154 is open, but the most recent `invariant-fuzz.yml` run (2026-12-09) **succeeded** — the fuzz failure is intermittent, not a permanent break. |
-| 3 | "Auth & relayer: `feat/operator-session-auth` not merged; backend-held relayer key" | **Half outdated, half real** | `backend/src/services/operator-sessions.ts` **is on main** and wired into `backend/src/routes/auth.ts` (`POST /v1/auth/session`, hash-only storage, sliding TTL, per-key revocation). The assessment is out of date. PR #128 is a *different* change — EIP-712 vendor attestation relay without an operator key — and is still open. A backend relayer key does exist to pay gas, but `relay.ts` requires the caller's own EIP-712 signature, checks the on-chain nonce and the caller's on-chain role, so the key **cannot mint arbitrary attestations**. `relayer-guard.ts` adds a balance circuit breaker, daily gas cap and EIP-1559 fee ceiling. Real residual: EIP-712 paths depend on the relay being available. |
-| 4 | CSP uses `'unsafe-inline'`; 81 MB of video in `public/media/` | **True** | `frontend/next.config.mjs` keeps `'unsafe-inline'` in production `script-src` (a documented Next bootstrap limitation, F-09/TD-18). Media is **84.8 MB across 16 files** via the GitHub contents API — worse than stated. Largest: `qtrust-explainer.mp4` 28.8 MB, `joined.mp4` 21.6 MB, `qtrust-demo.mp4` 5.9 MB. |
-| 5 | "34 open Dependabot PRs; storage-layout baseline not seeded; no mutation testing" | **Two true, one wrong** | 34 Dependabot PRs out of 35 open PRs — **true**. `contracts/scripts/check-storage-layout.sh` exists but needs a Foundry host to seed the baseline — **true**. "No mutation testing" is **wrong**: `mutation.yml` exists and backend has `@stryker-mutator/core` + `@stryker-mutator/vitest-runner` in devDependencies. |
+| #   | Claim                                                                               | Verdict                      | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| --- | ----------------------------------------------------------------------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | "Base Sepolia deployment + public verification page is pending a funded key"        | **Wrong — outdated**         | 8 registries have live code on Base Sepolia (84532); each `eth_getCode` returns 163 bytes (uniform UUPS proxies). `AssetRegistry.assetCount()` called via `eth_call` returns **4**. Public verification routes exist at `frontend/src/app/v/page.tsx` and `frontend/src/app/v/[id]/page.tsx`. Reproduce: `python demo/prove_composability.py`.                                                                                                                                                                                                                                                                                                                                                                          |
+| 2   | "Failing CI & bugs: issue #154, Docker and PyPI badges failing"                     | **True — current**           | `ci.yml` run `48424305189` (2026-12-09) is red: **Frontend Build** fails at `npm audit --omit=dev --audit-level=high`, **Backend Build & Test** fails at `npm audit --audit-level=high`. `publish-docker.yml` and `publish-pypi.yml` last failed 2026-09-20. Issue #154 is open, but the most recent `invariant-fuzz.yml` run (2026-12-09) **succeeded** — the fuzz failure is intermittent, not a permanent break.                                                                                                                                                                                                                                                                                                     |
+| 3   | "Auth & relayer: `feat/operator-session-auth` not merged; backend-held relayer key" | **Half outdated, half real** | `backend/src/services/operator-sessions.ts` **is on main** and wired into `backend/src/routes/auth.ts` (`POST /v1/auth/session`, hash-only storage, sliding TTL, per-key revocation). The assessment is out of date. PR #128 is a _different_ change — EIP-712 vendor attestation relay without an operator key — and is still open. A backend relayer key does exist to pay gas, but `relay.ts` requires the caller's own EIP-712 signature, checks the on-chain nonce and the caller's on-chain role, so the key **cannot mint arbitrary attestations**. `relayer-guard.ts` adds a balance circuit breaker, daily gas cap and EIP-1559 fee ceiling. Real residual: EIP-712 paths depend on the relay being available. |
+| 4   | CSP uses `'unsafe-inline'`; 81 MB of video in `public/media/`                       | **True**                     | `frontend/next.config.mjs` keeps `'unsafe-inline'` in production `script-src` (a documented Next bootstrap limitation, F-09/TD-18). Media is **84.8 MB across 16 files** via the GitHub contents API — worse than stated. Largest: `qtrust-explainer.mp4` 28.8 MB, `joined.mp4` 21.6 MB, `qtrust-demo.mp4` 5.9 MB.                                                                                                                                                                                                                                                                                                                                                                                                      |
+| 5   | "34 open Dependabot PRs; storage-layout baseline not seeded; no mutation testing"   | **Two true, one wrong**      | 34 Dependabot PRs out of 35 open PRs — **true**. `contracts/scripts/check-storage-layout.sh` exists but needs a Foundry host to seed the baseline — **true**. "No mutation testing" is **wrong**: `mutation.yml` exists and backend has `@stryker-mutator/core` + `@stryker-mutator/vitest-runner` in devDependencies.                                                                                                                                                                                                                                                                                                                                                                                                  |
 
 ## Deadline correction — the one that matters today
 
@@ -53,8 +53,8 @@ the exact behaviour this project exists to argue against.
 
 The Docker and PyPI badge failures are different: those packages are genuinely
 not published (README already says so and links source installation), so the
-workflow badges are accurately red. They should be labelled *"publication
-pending"*, not presented as a broken build.
+workflow badges are accurately red. They should be labelled _"publication
+pending"_, not presented as a broken build.
 
 ---
 
@@ -86,43 +86,43 @@ Say these only with the evidence attached:
 ## Changed after this audit (2026-12-12)
 
 - **Track frozen to TRK-02** in `01-ROUND1-SUBMISSION.md` and `hackathon/README.md`; the
-two alternative framings are labelled archive and must not be pasted into Unstop.
+  two alternative framings are labelled archive and must not be pasted into Unstop.
 - **Root `DEFY27_SUBMISSION.md` retired** to a stub that points at the canonical pack
-and lists its stale claims (CycloneDX 1.6, unrebuilt routes, open track). It is no
-longer a second, contradicting submission.
+  and lists its stale claims (CycloneDX 1.6, unrebuilt routes, open track). It is no
+  longer a second, contradicting submission.
 - **Showcase roadmap corrected** — `showcase/index.html` listed the Base Sepolia
-deployment as in flight while the README and the chain said it was live. It now
-reads 8 of 11 registries live, 4 assets anchored, matching the verified state.
+  deployment as in flight while the README and the chain said it was live. It now
+  reads 8 of 11 registries live, 4 assets anchored, matching the verified state.
 - **Revocation wording added** to the demo runbook, separating what verifies
-offline (signed revocation status, fails closed) from what needs an on-chain
-transaction (`RevocationAnchor` Merkle root), so the demo cannot overclaim.
+  offline (signed revocation status, fails closed) from what needs an on-chain
+  transaction (`RevocationAnchor` Merkle root), so the demo cannot overclaim.
 - **Model claims reconciled** — `01-ROUND1-SUBMISSION.md` gains a
-"Model of record" table naming the checkpoint the public demo actually loads
-(`KRISHNAPURI/q-trust-crypto-detector`, gate 0.50, 256 tokens), the split, the
-artifacts, and the two values that are not reproduced — 0.9525 and the
-87.6 %-leaked v1 0.9395 — which must not be quoted. `docs-v2/index.md` also claimed "7 frameworks
-scored out of the box"; it now says 13 / 59 rules, matching what the evaluators
-count.
+  "Model of record" table naming the checkpoint the public demo actually loads
+  (`KRISHNAPURI/q-trust-crypto-detector`, gate 0.50, 256 tokens), the split, the
+  artifacts, and the two values that are not reproduced — 0.9525 and the
+  87.6 %-leaked v1 0.9395 — which must not be quoted. `docs-v2/index.md` also claimed "7 frameworks
+  scored out of the box"; it now says 13 / 59 rules, matching what the evaluators
+  count.
 
 - **The demo now reproduces from a clean checkout** (PR #181). `run_pqc.py`
-imported `qtrust_inspector.passport` and `qtrust_inspector.pqc`, and
-`run_demo.py` needed `calculate_migration_priority()`, none of which had ever
-been committed — they existed only in one uncommitted work tree, so the command
-the README gives a judge failed at import everywhere else. The modules, their
-tests and the documented `inspector[pqc]` extra are now on `main`, and a static
-test fails the build if a demo script references a name the package lacks.
-Verified by exporting `main` to an empty directory and running
-`build_estate.py && run_demo.py && run_pqc.py` there: all three exit 0 with the
-same numbers this file quotes (NIST 61.5 %, CNSA 0/60, 5/5 checks, tamper
-rejected).
+  imported `qtrust_inspector.passport` and `qtrust_inspector.pqc`, and
+  `run_demo.py` needed `calculate_migration_priority()`, none of which had ever
+  been committed — they existed only in one uncommitted work tree, so the command
+  the README gives a judge failed at import everywhere else. The modules, their
+  tests and the documented `inspector[pqc]` extra are now on `main`, and a static
+  test fails the build if a demo script references a name the package lacks.
+  Verified by exporting `main` to an empty directory and running
+  `build_estate.py && run_demo.py && run_pqc.py` there: all three exit 0 with the
+  same numbers this file quotes (NIST 61.5 %, CNSA 0/60, 5/5 checks, tamper
+  rejected).
 
 Still user-only, still blocking a live submission:
 
 - **Vercel redeploy from `main`** by the owning team account — until then
-`/passport`, `/pqc-lab` and `/ledger` are 404 and must be described as
-"in the repository".
+  `/passport`, `/pqc-lab` and `/ledger` are 404 and must be described as
+  "in the repository".
 - **Unstop gates** — a team of 4–6 joined, **every member checked in at
   checkin.daocommunity.in** with the Unstop email (three sponsor sign-ups:
   BharatLiquid, Heap Heap Hurray with the confirmation link clicked, Adaption).
 - **Rotate the Hugging Face token** pasted into chat. It was never written to a
-file or a command, but a token in a transcript is a leaked token.
+  file or a command, but a token in a transcript is a leaked token.

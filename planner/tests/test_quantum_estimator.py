@@ -4,6 +4,7 @@ Verifies Shor factoring (quantum when Aer available, classical fallback
 otherwise — both must report honest method labels) and the RSA resource
 estimates.
 """
+
 import pytest
 
 from qtrust_planner.quantum_estimator import QuantumThreatEstimator

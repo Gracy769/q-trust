@@ -16,23 +16,23 @@ describe("BorderBeam", () => {
   it("maps the streak length onto a clamped arc angle", () => {
     const { container } = render(<BorderBeam />);
     expect(
-      (container.querySelector(".border-beam") as HTMLElement).style.getPropertyValue(
-        "--beam-arc",
-      ),
+      (
+        container.querySelector(".border-beam") as HTMLElement
+      ).style.getPropertyValue("--beam-arc"),
     ).toBe("27deg"); // 120px on the 1600px reference perimeter
 
     const clampedDown = render(<BorderBeam size={10} />);
     expect(
-      (clampedDown.container.querySelector(".border-beam") as HTMLElement).style.getPropertyValue(
-        "--beam-arc",
-      ),
+      (
+        clampedDown.container.querySelector(".border-beam") as HTMLElement
+      ).style.getPropertyValue("--beam-arc"),
     ).toBe("10deg");
 
     const clampedUp = render(<BorderBeam size={1000} />);
     expect(
-      (clampedUp.container.querySelector(".border-beam") as HTMLElement).style.getPropertyValue(
-        "--beam-arc",
-      ),
+      (
+        clampedUp.container.querySelector(".border-beam") as HTMLElement
+      ).style.getPropertyValue("--beam-arc"),
     ).toBe("120deg");
   });
 
@@ -50,6 +50,9 @@ describe("BorderBeam", () => {
 
   it("merges an extra className", () => {
     const { container } = render(<BorderBeam className="extra" />);
-    expect(container.querySelector(".border-beam")).toHaveClass("border-beam", "extra");
+    expect(container.querySelector(".border-beam")).toHaveClass(
+      "border-beam",
+      "extra",
+    );
   });
 });

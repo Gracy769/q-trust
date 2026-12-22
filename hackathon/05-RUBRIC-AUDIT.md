@@ -10,23 +10,23 @@ flatters itself is worth nothing, and this project's whole brand is that it
 does not do that.
 
 **Shortlisting rule:** 10 teams per track, 30 total. Round 1 is the written
-submission only. So this document is about *surviving a written screen*, not
+submission only. So this document is about _surviving a written screen_, not
 about winning a demo — the demo matters in January.
 
 ---
 
 ## Score summary
 
-| Criterion | Score | Basis |
-|---|---|---|
-| Innovation and originality | **Strong** | Validity-gated attestation has no commercial equivalent; the refusal-to-sign is the novel mechanic |
-| Technical complexity | **Very strong** | 227 inspector tests + 242 contract test functions, dual-implementation verifier, GNN planner, 13 compliance frameworks |
-| Feasibility | **Strong** | Live on Vercel, 8 registries with real state on Base Sepolia, one-command offline demo |
-| Real-world impact | **Strong** | Fixed regulatory deadlines (NIST IR 8547, CNSA 2.0, OMB M-26-15) create compulsory demand |
-| Scalability and sustainability | **Adequate → Strong** | Unit economics now modelled; the weakness is zero revenue, not margin |
+| Criterion                      | Score                 | Basis                                                                                                                  |
+| ------------------------------ | --------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Innovation and originality     | **Strong**            | Validity-gated attestation has no commercial equivalent; the refusal-to-sign is the novel mechanic                     |
+| Technical complexity           | **Very strong**       | 227 inspector tests + 242 contract test functions, dual-implementation verifier, GNN planner, 13 compliance frameworks |
+| Feasibility                    | **Strong**            | Live on Vercel, 8 registries with real state on Base Sepolia, one-command offline demo                                 |
+| Real-world impact              | **Strong**            | Fixed regulatory deadlines (NIST IR 8547, CNSA 2.0, OMB M-26-15) create compulsory demand                              |
+| Scalability and sustainability | **Adequate → Strong** | Unit economics now modelled; the weakness is zero revenue, not margin                                                  |
 
 **The one that decides the round:** a judge will notice the depth and ask
-*"you didn't build this in 24 hours."* That is true, it is allowed (the rules
+_"you didn't build this in 24 hours."_ That is true, it is allowed (the rules
 only require you to build the submitted idea at the event), and it must be
 answered in one sentence with a specific delta. See `03-JUDGE-QA.md` §1.
 
@@ -53,7 +53,7 @@ insight, not a feature.
 
 **Where it is weak.** "We anchor a Merkle root on Base" is the single most
 common sentence in a Web3 hackathon. If the pitch leads with that, it reads as
-familiar. The lead must be the *refusal* and the *ranking*, with the chain as
+familiar. The lead must be the _refusal_ and the _ranking_, with the chain as
 the thing that makes the refusal verifiable by a third party.
 
 **Action:** lead the 90-second pitch with "this system refuses to certify its
@@ -70,23 +70,23 @@ consumer contract enforces (`hackathon/demo/prove_composability.py`, verified
 
 **Verifiable depth** (all counts from the repo, reproducible):
 
-| Surface | Evidence |
-|---|---|
-| Scanner | 15 languages, 10 modules, CycloneDX 1.7 + SARIF 2.1 |
-| Compliance | 13 frameworks, 59 rules — all 13 evaluate and differentiate |
-| Contracts | 10 UUPS registries + governance, 242 test functions, 7-day timelock, EIP-712 gasless |
-| Crypto | Ed25519 signing, sorted-pair Merkle root, fail-closed verification |
+| Surface             | Evidence                                                                                                   |
+| ------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Scanner             | 15 languages, 10 modules, CycloneDX 1.7 + SARIF 2.1                                                        |
+| Compliance          | 13 frameworks, 59 rules — all 13 evaluate and differentiate                                                |
+| Contracts           | 10 UUPS registries + governance, 242 test functions, 7-day timelock, EIP-712 gasless                       |
+| Crypto              | Ed25519 signing, sorted-pair Merkle root, fail-closed verification                                         |
 | Dual implementation | The same bundle verifies byte-for-byte in Python and TypeScript; CI diffs the fixture so they cannot drift |
-| Planner | PyTorch Geometric GNN + RL sequencing, honest LOO τ-b 0.7263 |
-| Model | CodeBERTa v4, clean F1 0.9205 at 0% train/eval overlap, quantised ONNX |
-| Tests | 227 inspector tests passing, 7 skipped |
+| Planner             | PyTorch Geometric GNN + RL sequencing, honest LOO τ-b 0.7263                                               |
+| Model               | CodeBERTa v4, clean F1 0.9205 at 0% train/eval overlap, quantised ONNX                                     |
+| Tests               | 227 inspector tests passing, 7 skipped                                                                     |
 
 **The strongest single artefact** is the dual-implementation verifier: the
 bundle verifies identically in Python and TypeScript, with a CI check that the
 two cannot diverge. That is the kind of thing that is hard to fake and easy to
 demonstrate.
 
-**Where it is weak.** Complexity can read as *unfocused* — six subsystems looks
+**Where it is weak.** Complexity can read as _unfocused_ — six subsystems looks
 like six projects unless the pitch shows one product. The four-stage spine
 (discover → score → plan → attest) is the answer, and every slide must sit on
 it.
@@ -114,7 +114,7 @@ Feasibility for a 24-hour event means "does it run", and this runs:
 1. **No paying customer.** A published price is a hypothesis until someone pays
    it. Say this before a judge finds it.
 2. **Scope vs. 24 hours.** The repo predates the event. The rules permit this
-   (Round 2 must *build the submitted idea*, not start from zero), but the
+   (Round 2 must _build the submitted idea_, not start from zero), but the
    delta must be named, not dodged.
 
 **Action:** the demo is the feasibility proof. Lead with the tamper test —
@@ -154,19 +154,19 @@ This was the weakest criterion and is now modelled. Full model and output in
 
 **Headline economics** (certification, mid-band ACV $155k):
 
-| Metric | Value |
-|---|---|
-| Gross margin | 85% (COGS = 12% expert labelling + 3% infra) |
-| CAC | ~$20.5k at 1 deal per solutions-engineer month |
-| LTV / CAC | 19.3x · payback 1.9 months |
-| At 4× worse sales productivity | 6.8x · payback 5.3 months — still healthy |
-| $1M ARR | **6 logos** |
-| $5M ARR | 30 logos |
+| Metric                         | Value                                          |
+| ------------------------------ | ---------------------------------------------- |
+| Gross margin                   | 85% (COGS = 12% expert labelling + 3% infra)   |
+| CAC                            | ~$20.5k at 1 deal per solutions-engineer month |
+| LTV / CAC                      | 19.3x · payback 1.9 months                     |
+| At 4× worse sales productivity | 6.8x · payback 5.3 months — still healthy      |
+| $1M ARR                        | **6 logos**                                    |
+| $5M ARR                        | 30 logos                                       |
 
 **Why it scales rather than degrades:** the scanner, planner, CBOM export and
 verification are already written and MIT-licensed, so marginal software cost
 per additional estate is ~zero. The only real variable cost is expert
-labelling, and the tie-aware scheduler is *measured* to cut it 24–42%. Margin
+labelling, and the tie-aware scheduler is _measured_ to cut it 24–42%. Margin
 improves with scale.
 
 **Why it is sustainable:** annual renewal is the model, and the on-chain

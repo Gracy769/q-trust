@@ -7,12 +7,12 @@ Instead: Real asset → Expert pairwise preference → Learning-to-Rank.
 Features (§8): algorithm, key_size, primitive, role, asset_type, internet exposure,
 data sensitivity/lifetime, blast radius, service criticality, HNDL, cert lifetime, etc.
 """
+
 from __future__ import annotations
 
 import random
 from dataclasses import dataclass
 from typing import Any, Dict, List, Tuple
-
 
 
 FEATURES = [
@@ -35,7 +35,14 @@ FEATURES = [
 
 def featurize(asset: Dict[str, Any]) -> List[float]:
     # Simplified featurizer — real would use blast_radius GNN output, etc.
-    vuln_map = {"RSA": 5, "ECDSA": 5, "ECDH": 5, "AES-128": 3, "AES-256": 1, "ML-KEM": 0}
+    vuln_map = {
+        "RSA": 5,
+        "ECDSA": 5,
+        "ECDH": 5,
+        "AES-128": 3,
+        "AES-256": 1,
+        "ML-KEM": 0,
+    }
     algo = (asset.get("algorithm") or "RSA-2048").split("-")[0]
     base = vuln_map.get(algo, 3)
     return [
@@ -73,7 +80,9 @@ DEMO_SYNTHETIC_WARNING = (
 )
 
 
-def expert_preference(asset_a: Dict[str, Any], asset_b: Dict[str, Any], expert_id: str = "expert-0") -> PairwisePreference:
+def expert_preference(
+    asset_a: Dict[str, Any], asset_b: Dict[str, Any], expert_id: str = "expert-0"
+) -> PairwisePreference:
     """DEPRECATED SYNTHETIC — DEMO ONLY (§QTRUST-001).
 
     This generates a *demonstration* preference using:
@@ -103,7 +112,9 @@ def expert_preference(asset_a: Dict[str, Any], asset_b: Dict[str, Any], expert_i
     )
     pref = "a" if score_a > score_b else "b"
     conf = min(0.95, 0.6 + abs(score_a - score_b) * 0.05)
-    return PairwisePreference(asset_a, asset_b, pref, conf, asset_a.get("domain", "finance"), expert_id)
+    return PairwisePreference(
+        asset_a, asset_b, pref, conf, asset_a.get("domain", "finance"), expert_id
+    )
 
 
 def generate_qtrust_risk_bench(
@@ -187,7 +198,11 @@ class QTrustRiskBench:
             agreement = max(vals.count("a"), vals.count("b")) / len(vals)
             agreements.append(agreement)
         kappa = sum(agreements) / len(agreements) if agreements else 0.0
-        return {"pairwise_agreement": round(kappa, 3), "duplicated_pairs": len(agreements), "n": len(prefs)}
+        return {
+            "pairwise_agreement": round(kappa, 3),
+            "duplicated_pairs": len(agreements),
+            "n": len(prefs),
+        }
 
 
 class RiskRankingModel:
@@ -211,7 +226,11 @@ class RiskRankingModel:
             clf = RandomForestClassifier(n_estimators=100, random_state=self.seed)
             clf.fit(X, y)
             self.model = clf
-            return {"model": "RandomForest", "n_pairs": len(prefs), "features": FEATURES}
+            return {
+                "model": "RandomForest",
+                "n_pairs": len(prefs),
+                "features": FEATURES,
+            }
         except Exception:
             self.model = None
             return {"model": "heuristic_diff", "n_pairs": len(prefs)}
@@ -260,4 +279,9 @@ class RiskRankingModel:
                     tau_note = "scipy.stats.kendalltau (tau-b) over pairwise predictions vs expert preferences"
         except Exception:
             pass
-        return {"pairwise_accuracy": acc, "kendall_tau": round(kendall, 3), "kendall_tau_note": tau_note, "n": len(prefs)}
+        return {
+            "pairwise_accuracy": acc,
+            "kendall_tau": round(kendall, 3),
+            "kendall_tau_note": tau_note,
+            "n": len(prefs),
+        }

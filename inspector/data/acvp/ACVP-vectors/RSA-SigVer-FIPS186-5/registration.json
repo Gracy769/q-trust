@@ -55,9 +55,7 @@
       "properties": [
         {
           "modulo": 2048,
-          "maskFunction": [
-            "mgf1"
-          ],
+          "maskFunction": ["mgf1"],
           "hashPair": [
             {
               "hashAlg": "SHAKE-128",
@@ -75,9 +73,7 @@
         },
         {
           "modulo": 3072,
-          "maskFunction": [
-            "shake-128"
-          ],
+          "maskFunction": ["shake-128"],
           "hashPair": [
             {
               "hashAlg": "SHAKE-128",
@@ -95,9 +91,7 @@
         },
         {
           "modulo": 4096,
-          "maskFunction": [
-            "shake-256"
-          ],
+          "maskFunction": ["shake-256"],
           "hashPair": [
             {
               "hashAlg": "SHAKE-128",

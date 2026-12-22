@@ -27,6 +27,7 @@ Usage:
   python scripts/label_review_pilot.py merge --queue review_queue.jsonl \
       --out reviewed_labels.jsonl
 """
+
 from __future__ import annotations
 
 import argparse
@@ -67,7 +68,8 @@ def cmd_sample(args: argparse.Namespace) -> None:
     for e in files:
         by_key[_snippet_key(e["code"])].append(e)
     conflict_idx = [
-        i for i, e in enumerate(files)
+        i
+        for i, e in enumerate(files)
         if len({x["is_crypto"] for x in by_key[_snippet_key(e["code"])]}) > 1
     ]
 
@@ -123,7 +125,8 @@ def cmd_sample(args: argparse.Namespace) -> None:
             "corpus_label": int(bool(e["is_crypto"])),
             "taxonomy_label": e.get("label"),
             "snippet_sha256": _snippet_key(e["code"]),
-            "priority": "label-conflict" if i in set(conflict_idx)
+            "priority": "label-conflict"
+            if i in set(conflict_idx)
             else ("model-boundary" if i in set(boundary_idx) else "stratified"),
             "review_status": "pending",
             "votes": {},
@@ -136,8 +139,7 @@ def cmd_sample(args: argparse.Namespace) -> None:
         for entry in entries:
             fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
     counts = Counter(e["priority"] for e in entries)
-    print(f"queue: {len(entries)} entries -> {out} "
-          f"(priority mix: {dict(counts)})")
+    print(f"queue: {len(entries)} entries -> {out} " f"(priority mix: {dict(counts)})")
 
 
 def cmd_show(args: argparse.Namespace) -> None:
@@ -150,17 +152,21 @@ def cmd_show(args: argparse.Namespace) -> None:
     if not matches:
         raise SystemExit("snippet not found in corpus (queue/corpus mismatch?)")
     m = matches[0]
-    print(f"--- {m['source']} :: {m['path']} [{m['language']}] "
-          f"regex label is_crypto={m['is_crypto']} ---")
+    print(
+        f"--- {m['source']} :: {m['path']} [{m['language']}] "
+        f"regex label is_crypto={m['is_crypto']} ---"
+    )
     print(m["code"][: args.max_chars])
     if len(m["code"]) > args.max_chars:
         print(f"... ({len(m['code']) - args.max_chars} chars truncated)")
 
 
 def _read_queue(path: Path) -> list[dict]:
-    return [json.loads(line)
-            for line in path.read_text(encoding="utf-8").splitlines()
-            if line.strip()]
+    return [
+        json.loads(line)
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
 
 
 def _write_queue(path: Path, entries: list[dict]) -> None:
@@ -189,8 +195,12 @@ def cmd_record(args: argparse.Namespace) -> None:
             continue
         e["votes"][args.reviewer] = 1 if args.label == "crypto" else 0
         e["review_status"] = (
-            "reviewed" if len(set(e["votes"].values())) == 1 and len(e["votes"]) >= 2
-            else "disagreed" if len(e["votes"]) >= 2 else "single-vote")
+            "reviewed"
+            if len(set(e["votes"].values())) == 1 and len(e["votes"]) >= 2
+            else "disagreed"
+            if len(e["votes"]) >= 2
+            else "single-vote"
+        )
         votes += 1
     if not votes:
         raise SystemExit(f"sample_id {args.id} not in queue")
@@ -226,22 +236,29 @@ def cmd_merge(args: argparse.Namespace) -> None:
         if len(labels) >= 2:
             pairs.append((labels[0], labels[1]))
             if len(set(labels)) == 1:
-                reviewed.append({
-                    "version": REVIEWED_LABELS_VERSION,
-                    "sample_id": sid,
-                    "source": e["source"],
-                    "path": e["path"],
-                    "language": e["language"],
-                    "label": labels[0],
-                    "regex_label": e["corpus_label"],
-                    "agree_with_regex": labels[0] == e["corpus_label"],
-                    "reviewers": sorted(e["votes"]),
-                    "priority": e["priority"],
-                })
+                reviewed.append(
+                    {
+                        "version": REVIEWED_LABELS_VERSION,
+                        "sample_id": sid,
+                        "source": e["source"],
+                        "path": e["path"],
+                        "language": e["language"],
+                        "label": labels[0],
+                        "regex_label": e["corpus_label"],
+                        "agree_with_regex": labels[0] == e["corpus_label"],
+                        "reviewers": sorted(e["votes"]),
+                        "priority": e["priority"],
+                    }
+                )
             else:
-                quarantined.append({"sample_id": sid, "source": e["source"],
-                                    "path": e["path"],
-                                    "votes": e["votes"]})
+                quarantined.append(
+                    {
+                        "sample_id": sid,
+                        "source": e["source"],
+                        "path": e["path"],
+                        "votes": e["votes"],
+                    }
+                )
 
     kappa = _kappa(pairs)
     stats = {
@@ -264,8 +281,9 @@ def cmd_merge(args: argparse.Namespace) -> None:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__,
-                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     p = sub.add_parser("sample")
@@ -273,8 +291,10 @@ def main() -> None:
     p.add_argument("--n", type=int, default=500)
     p.add_argument("--out", required=True)
     p.add_argument("--seed", type=int, default=42)
-    p.add_argument("--predictions", help="detector predictions JSONL for "
-                                         "model-boundary prioritization")
+    p.add_argument(
+        "--predictions",
+        help="detector predictions JSONL for " "model-boundary prioritization",
+    )
     p.set_defaults(func=cmd_sample)
 
     p = sub.add_parser("show")

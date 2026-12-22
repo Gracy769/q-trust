@@ -6,21 +6,21 @@ no host tunnel, no laptop state. Production remains the full compose.
 
 ## Clean-checkout proof (this session)
 
-| Check | Command | Result |
-|---|---|---|
-| Zero-env config validation | `env -i PATH=$PATH HOME=$HOME docker compose -f docker-compose.demo.yml config --quiet` | `CONFIG_OK` — no required variables |
-| Cold teardown + re-up | `docker compose -f docker-compose.demo.yml down` then `up -d --no-build` | Both containers healthy within 8 s |
-| Frontend after cold up | `GET http://127.0.0.1:3000/` | HTTP 200, 7.1 ms |
-| API after cold up | `GET http://127.0.0.1:3001/health` | HTTP 200, 1.8 ms, `{"status":"ok","chain_id":84532,"relayer":null}` |
-| Restart recovery | `docker restart qtrust-api qtrust-frontend` | Healthy again ≤ 6 s; FE 200 (8.2 ms), API 200 (2.0 ms) |
-| Route sweep | 15 frontend routes via container | All HTTP 200 (see `03_MISSION_4_1_REVALIDATION.md`) |
+| Check                      | Command                                                                                 | Result                                                              |
+| -------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Zero-env config validation | `env -i PATH=$PATH HOME=$HOME docker compose -f docker-compose.demo.yml config --quiet` | `CONFIG_OK` — no required variables                                 |
+| Cold teardown + re-up      | `docker compose -f docker-compose.demo.yml down` then `up -d --no-build`                | Both containers healthy within 8 s                                  |
+| Frontend after cold up     | `GET http://127.0.0.1:3000/`                                                            | HTTP 200, 7.1 ms                                                    |
+| API after cold up          | `GET http://127.0.0.1:3001/health`                                                      | HTTP 200, 1.8 ms, `{"status":"ok","chain_id":84532,"relayer":null}` |
+| Restart recovery           | `docker restart qtrust-api qtrust-frontend`                                             | Healthy again ≤ 6 s; FE 200 (8.2 ms), API 200 (2.0 ms)              |
+| Route sweep                | 15 frontend routes via container                                                        | All HTTP 200 (see `03_MISSION_4_1_REVALIDATION.md`)                 |
 
 ## Image inventory (measured)
 
-| Image | Size | Built |
-|---|---|---|
-| `qtrust-backend:2.2.0` | 2.72 GB virtual (515 MB content, 4.1) | Mission 4.1 — includes `COPY backend/assets/planner/` fix |
-| `qtrust-frontend:2.2.0` | 4.43 GB | Mission 4.1 — includes native toolchain stages (`python3 make g++`) |
+| Image                   | Size                                  | Built                                                               |
+| ----------------------- | ------------------------------------- | ------------------------------------------------------------------- |
+| `qtrust-backend:2.2.0`  | 2.72 GB virtual (515 MB content, 4.1) | Mission 4.1 — includes `COPY backend/assets/planner/` fix           |
+| `qtrust-frontend:2.2.0` | 4.43 GB                               | Mission 4.1 — includes native toolchain stages (`python3 make g++`) |
 
 No source was edited in 4.2 before this proof except `.gitignore`, README,
 and root agent-instruction files — none of which enter the images. **If any
@@ -44,7 +44,7 @@ commit if audit agents return code findings.
 ## Persistence
 
 Demo volume `qtrust-demo-data` persists across `down`/`up` (state survives
-restart; in-memory *stores* reset on container recreation by design —
+restart; in-memory _stores_ reset on container recreation by design —
 documented demo-only fallback). Production persistence is Postgres/Redis
 via the full compose.
 

@@ -20,6 +20,7 @@ Examples:
         --checkpoint C:\\Users\\Devesh tiwari\\q-trust-projects\\q-trust-codebert \
         --name v1-clean-holdout --corpus-version 4 --no-write-metadata
 """
+
 from __future__ import annotations
 
 import argparse
@@ -55,12 +56,16 @@ def _sweep(probs, labels):
                 fp += 1
         precision = tp / (tp + fp) if tp + fp else 0.0
         recall = tp / (tp + fn) if tp + fn else 0.0
-        f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+        f1 = (
+            2 * precision * recall / (precision + recall) if precision + recall else 0.0
+        )
         if f1 > best["f1"] + 1e-12:
-            best = {"threshold": round(float(threshold), 4),
-                    "f1": round(float(f1), 4),
-                    "precision": round(float(precision), 4),
-                    "recall": round(float(recall), 4)}
+            best = {
+                "threshold": round(float(threshold), 4),
+                "f1": round(float(f1), 4),
+                "precision": round(float(precision), 4),
+                "recall": round(float(recall), 4),
+            }
     return best
 
 
@@ -79,12 +84,20 @@ def _metrics(probs, labels, threshold):
     precision = tp / (tp + fp) if tp + fp else 0.0
     recall = tp / (tp + fn) if tp + fn else 0.0
     f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
-    return {"tp": tp, "fp": fp, "fn": fn, "tn": tn,
-            "precision": round(precision, 4), "recall": round(recall, 4),
-            "f1": round(f1, 4),
-            "accuracy": round((tp + tn) / max(1, tp + tn + fp + fn), 4),
-            "threshold": threshold, "n": len(labels),
-            "positives": sum(labels), "predicted_positives": sum(1 for p in probs if p >= threshold)}
+    return {
+        "tp": tp,
+        "fp": fp,
+        "fn": fn,
+        "tn": tn,
+        "precision": round(precision, 4),
+        "recall": round(recall, 4),
+        "f1": round(f1, 4),
+        "accuracy": round((tp + tn) / max(1, tp + tn + fp + fn), 4),
+        "threshold": threshold,
+        "n": len(labels),
+        "positives": sum(labels),
+        "predicted_positives": sum(1 for p in probs if p >= threshold),
+    }
 
 
 def _per_language(rows, probs, labels, threshold):
@@ -105,9 +118,15 @@ def _per_language(rows, probs, labels, threshold):
         tp, fp, fn, _tn = row["tp"], row["fp"], row["fn"], row["tn"]
         precision = tp / (tp + fp) if tp + fp else 0.0
         recall = tp / (tp + fn) if tp + fn else 0.0
-        f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
-        metrics[key] = {**row, "precision": round(precision, 4),
-                        "recall": round(recall, 4), "f1": round(f1, 4)}
+        f1 = (
+            2 * precision * recall / (precision + recall) if precision + recall else 0.0
+        )
+        metrics[key] = {
+            **row,
+            "precision": round(precision, 4),
+            "recall": round(recall, 4),
+            "f1": round(f1, 4),
+        }
     return dict(metrics)
 
 
@@ -116,7 +135,9 @@ def main() -> None:
     ap.add_argument("--checkpoint", required=True)
     ap.add_argument("--name", required=True)
     ap.add_argument("--corpus-version", type=int, choices=sorted(CORPORA), default=4)
-    ap.add_argument("--eval-corpus-version", type=int, choices=sorted(CORPORA), default=None)
+    ap.add_argument(
+        "--eval-corpus-version", type=int, choices=sorted(CORPORA), default=None
+    )
     ap.add_argument("--max-chunks", type=int, default=4)
     ap.add_argument("--batch-size", type=int, default=16)
     ap.add_argument("--holdout-sources", default=",".join(DEFAULT_HOLDOUT))
@@ -126,7 +147,9 @@ def main() -> None:
     args = ap.parse_args()
 
     from qtrust_ai.discovery.calibration import (
-        TemperatureScaler, brier_score, expected_calibration_error,
+        TemperatureScaler,
+        brier_score,
+        expected_calibration_error,
     )
     from qtrust_ai.discovery.code_detector import CryptoCodeDetector
     from qtrust_ai.discovery.data_split import split_corpus
@@ -135,7 +158,9 @@ def main() -> None:
     corpus = json.loads(corpus_path.read_text(encoding="utf-8"))["corpus"]
     fit, calibration, evaluation = split_corpus(corpus, seed=42)
     if args.eval_corpus_version and args.eval_corpus_version != args.corpus_version:
-        eval_corpus = json.loads(CORPORA[args.eval_corpus_version].read_text(encoding="utf-8"))["corpus"]
+        eval_corpus = json.loads(
+            CORPORA[args.eval_corpus_version].read_text(encoding="utf-8")
+        )["corpus"]
         _f, _c, evaluation = split_corpus(eval_corpus, seed=42)
     if not calibration or not evaluation:
         raise SystemExit("calibration or evaluation split is empty")
@@ -153,20 +178,28 @@ def main() -> None:
     scaler = TemperatureScaler().fit(cal_raw, cal_labels)
     cal_calibrated = [scaler.transform(p) for p in cal_raw]
     calibrated_sweep = _sweep(cal_calibrated, cal_labels)
-    chosen = calibrated_sweep if calibrated_sweep["f1"] >= raw_sweep["f1"] else raw_sweep
+    chosen = (
+        calibrated_sweep if calibrated_sweep["f1"] >= raw_sweep["f1"] else raw_sweep
+    )
     use_calibrated = chosen is calibrated_sweep
     if not args.no_write_metadata:
         scaler.save(ckpt / "calibration.json")
-        (ckpt / "threshold.json").write_text(json.dumps({
-            "threshold": chosen["threshold"],
-            "selected_on": "source-disjoint calibration split, chunked inference",
-            "calibrated_probabilities": use_calibrated,
-            "max_chunks": args.max_chunks,
-            "calibration_f1": chosen["f1"],
-            "calibration_precision": chosen["precision"],
-            "calibration_recall": chosen["recall"],
-            "n_calibration": len(calibration),
-        }, indent=2), encoding="utf-8")
+        (ckpt / "threshold.json").write_text(
+            json.dumps(
+                {
+                    "threshold": chosen["threshold"],
+                    "selected_on": "source-disjoint calibration split, chunked inference",
+                    "calibrated_probabilities": use_calibrated,
+                    "max_chunks": args.max_chunks,
+                    "calibration_f1": chosen["f1"],
+                    "calibration_precision": chosen["precision"],
+                    "calibration_recall": chosen["recall"],
+                    "n_calibration": len(calibration),
+                },
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
         det.set_threshold(chosen["threshold"])
         # Re-load through the public loader so the shipped metadata is exercised.
         det.load_fine_tuned(args.checkpoint)
@@ -201,7 +234,9 @@ def main() -> None:
     eval_block = block(evaluation, "full stable evaluation split")
     holdout_sources = {s.strip() for s in args.holdout_sources.split(",") if s.strip()}
     holdout_rows = [r for r in evaluation if r.get("source") in holdout_sources]
-    holdout_block = block(holdout_rows, "clean new-source holdout") if holdout_rows else None
+    holdout_block = (
+        block(holdout_rows, "clean new-source holdout") if holdout_rows else None
+    )
 
     ensemble = None
     if not args.skip_ensemble:
@@ -216,7 +251,8 @@ def main() -> None:
         "checkpoint": str(ckpt),
         "protocol": {
             "corpus_version": args.corpus_version,
-            "evaluation_corpus_version": args.eval_corpus_version or args.corpus_version,
+            "evaluation_corpus_version": args.eval_corpus_version
+            or args.corpus_version,
             "split": "keyed SHA-256 source buckets; calibration and evaluation disjoint",
             "inference": f"max-pool over up to {args.max_chunks} overlapping windows",
             "max_chunks": args.max_chunks,
@@ -229,32 +265,49 @@ def main() -> None:
             "uses_calibrated": use_calibrated,
             "n_calibration": len(calibration),
             "seconds": round(time.time() - t0, 1),
-            "candidates": dict(Counter(str(r.get("source")) for r in calibration).most_common()),
+            "candidates": dict(
+                Counter(str(r.get("source")) for r in calibration).most_common()
+            ),
         },
         "evaluation": eval_block,
         "clean_holdout": holdout_block,
         "ensemble": ensemble,
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
-    out_path = Path(args.out) if args.out else (
-        REPO_ROOT / "qtrust_ai" / "artifacts" / f"chunked_eval_{args.name}.json"
+    out_path = (
+        Path(args.out)
+        if args.out
+        else (REPO_ROOT / "qtrust_ai" / "artifacts" / f"chunked_eval_{args.name}.json")
     )
     out_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
-    print(json.dumps({
-        "threshold": chosen,
-        "uses_calibrated": use_calibrated,
-        "eval": {k: eval_block["at_tuned_threshold"][k]
-                 for k in ("precision", "recall", "f1", "roc_auc", "n")},
-        "holdout": ({k: holdout_block["at_tuned_threshold"][k]
-                     for k in ("precision", "recall", "f1", "roc_auc", "n")}
-                    if holdout_block else None),
-    }, indent=2))
+    print(
+        json.dumps(
+            {
+                "threshold": chosen,
+                "uses_calibrated": use_calibrated,
+                "eval": {
+                    k: eval_block["at_tuned_threshold"][k]
+                    for k in ("precision", "recall", "f1", "roc_auc", "n")
+                },
+                "holdout": (
+                    {
+                        k: holdout_block["at_tuned_threshold"][k]
+                        for k in ("precision", "recall", "f1", "roc_auc", "n")
+                    }
+                    if holdout_block
+                    else None
+                ),
+            },
+            indent=2,
+        )
+    )
     print(f"wrote {out_path}")
 
 
 def _auc(labels, probs) -> float:
     try:
         from sklearn.metrics import roc_auc_score
+
         return roc_auc_score(labels, probs) if len(set(labels)) > 1 else 0.5
     except Exception:
         return 0.0

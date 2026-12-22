@@ -6,6 +6,7 @@ model, dataset, feature_schema, policy hashes anchored to Merkle root → blockc
 
 Gates: Precision, Recall, Critical Recall ≥97%, ECE ≤0.05, AUPRC ≥ baseline+10%.
 """
+
 from __future__ import annotations
 
 import json

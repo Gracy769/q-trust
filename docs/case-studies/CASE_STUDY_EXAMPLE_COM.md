@@ -1,6 +1,6 @@
 # Case Study: example.com TLS Post-Quantum Assessment (Local E2E Demo)
 
-> **Scope note (honest):** this run was executed against a *local* anvil
+> **Scope note (honest):** this run was executed against a _local_ anvil
 > chain simulating Base Sepolia (chain-id 84532) because no funded public
 > testnet key was available in the build environment. The pipeline — scan →
 > CBOM → on-chain registration → API verification — is identical to a real
@@ -19,9 +19,9 @@
 
 ## Findings
 
-| Type | Algorithm | Key size | Location | Criticality | Quantum-vulnerable? |
-|---|---|---|---|---|---|
-| tls_certificate | ecdsa-with-SHA256 (P-256) | 256 | example.com:443 | medium | Yes — Shor-vulnerable by ~2030–2035 |
+| Type            | Algorithm                 | Key size | Location        | Criticality | Quantum-vulnerable?                 |
+| --------------- | ------------------------- | -------- | --------------- | ----------- | ----------------------------------- |
+| tls_certificate | ecdsa-with-SHA256 (P-256) | 256      | example.com:443 | medium      | Yes — Shor-vulnerable by ~2030–2035 |
 
 Issuer: `CN=Cloudflare TLS Issuing ECC CA 3, O=SSL Corporation, C=US`.
 

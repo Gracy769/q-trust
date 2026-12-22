@@ -12,6 +12,7 @@ host-disjoint:
   and normalizes real cert signature names to the actual key type
   (sha256WithRSAEncryption + ECPublicKey → ECDSA-P256, not RSA).
 """
+
 import json
 from pathlib import Path
 
@@ -36,18 +37,35 @@ def corpus_dir(tmp_path_factory):
     scan = scan_dir / "tls_scan.json"
     # 12 hosts across two industries; one EC-key cert mislabeled with an RSA
     # signature name (the exact real-world case found in the 2026-08 scan).
-    scan.write_text(json.dumps({
-        "scan_timestamp": "2026-08-29T12:00:00Z",
-        "findings": [
-            {"host": f"bank{i}.com", "port": 443, "algorithm": "sha256WithRSAEncryption",
-             "key_type": "RSAPublicKey", "key_size": 2048, "criticality": "medium"}
-            for i in range(6)
-        ] + [
-            {"host": f"uni{i}.edu", "port": 443, "algorithm": "sha256WithRSAEncryption",
-             "key_type": "ECPublicKey", "key_size": 256, "criticality": "medium"}
-            for i in range(6)
-        ],
-    }))
+    scan.write_text(
+        json.dumps(
+            {
+                "scan_timestamp": "2026-08-29T12:00:00Z",
+                "findings": [
+                    {
+                        "host": f"bank{i}.com",
+                        "port": 443,
+                        "algorithm": "sha256WithRSAEncryption",
+                        "key_type": "RSAPublicKey",
+                        "key_size": 2048,
+                        "criticality": "medium",
+                    }
+                    for i in range(6)
+                ]
+                + [
+                    {
+                        "host": f"uni{i}.edu",
+                        "port": 443,
+                        "algorithm": "sha256WithRSAEncryption",
+                        "key_type": "ECPublicKey",
+                        "key_size": 256,
+                        "criticality": "medium",
+                    }
+                    for i in range(6)
+                ],
+            }
+        )
+    )
     cboms = build_cboms(scan, hosts_per_cbom=3, seed=7)
     return cboms, scan.name
 
@@ -65,7 +83,9 @@ def test_corpus_is_host_disjoint(corpus_dir):
 def test_corpus_covers_all_scanned_hosts(corpus_dir):
     cboms, _ = corpus_dir
     hosts = {a["host"] for c in cboms for a in c["assets"]}
-    assert hosts == {f"bank{i}.com" for i in range(6)} | {f"uni{i}.edu" for i in range(6)}
+    assert hosts == {f"bank{i}.com" for i in range(6)} | {
+        f"uni{i}.edu" for i in range(6)
+    }
 
 
 def test_ec_key_with_rsa_signature_is_normalized(corpus_dir):
@@ -77,7 +97,9 @@ def test_ec_key_with_rsa_signature_is_normalized(corpus_dir):
     assert len(ec) == 6
     for a in ec:
         assert a["algorithm"].startswith("ECDSA"), a["algorithm"]
-        assert "_sig_algorithm" in a, "original signature name must be kept as provenance"
+        assert (
+            "_sig_algorithm" in a
+        ), "original signature name must be kept as provenance"
 
 
 def test_builder_is_idempotent(corpus_dir, tmp_path):
@@ -90,18 +112,35 @@ def test_builder_is_idempotent(corpus_dir, tmp_path):
 
     cboms, scan_name = corpus_dir
     scan = tmp_path / scan_name
-    scan.write_text(json.dumps({
-        "scan_timestamp": "2026-08-29T12:00:00Z",
-        "findings": [
-            {"host": f"bank{i}.com", "port": 443, "algorithm": "sha256WithRSAEncryption",
-             "key_type": "RSAPublicKey", "key_size": 2048, "criticality": "medium"}
-            for i in range(6)
-        ] + [
-            {"host": f"uni{i}.edu", "port": 443, "algorithm": "sha256WithRSAEncryption",
-             "key_type": "ECPublicKey", "key_size": 256, "criticality": "medium"}
-            for i in range(6)
-        ],
-    }))
+    scan.write_text(
+        json.dumps(
+            {
+                "scan_timestamp": "2026-08-29T12:00:00Z",
+                "findings": [
+                    {
+                        "host": f"bank{i}.com",
+                        "port": 443,
+                        "algorithm": "sha256WithRSAEncryption",
+                        "key_type": "RSAPublicKey",
+                        "key_size": 2048,
+                        "criticality": "medium",
+                    }
+                    for i in range(6)
+                ]
+                + [
+                    {
+                        "host": f"uni{i}.edu",
+                        "port": 443,
+                        "algorithm": "sha256WithRSAEncryption",
+                        "key_type": "ECPublicKey",
+                        "key_size": 256,
+                        "criticality": "medium",
+                    }
+                    for i in range(6)
+                ],
+            }
+        )
+    )
     again = build_cboms(scan, hosts_per_cbom=3, seed=7)
     assert json.dumps(again, sort_keys=True) == json.dumps(cboms, sort_keys=True)
 

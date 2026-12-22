@@ -4,7 +4,7 @@
 
 `ComplianceAttestation` slots: _roles 0 · _paused 1 · _attestations 2 ·
 _attestationsByOrg 3 · _attestationsByFramework 4 · _domainSeparator 5 ·
-nonces 6 · _cachedChainId 7 · _latestAttestation 8 · **_manifestBindings 9**
+nonces 6 · _cachedChainId 7 · _latestAttestation 8 · **\_manifestBindings 9**
 (appended by Mission 4; Initializable namespaced separately).
 **Verdict: append-only, no collision with pre-existing state — UUPS-safe**
 provided the upgrade adds no new variables before slot 9 (future rule:
@@ -27,11 +27,11 @@ attestAs) are the durable pattern.
 
 ## Gas (forge gas-report, this session)
 
-| Function | Median | Max | Note |
-| --- | ---: | ---: | --- |
-| attestCompliance | 367,717 | 367,717 | pre-existing path, unchanged |
-| bindAssessmentManifest | 151,304 | 185,815 | new; ~2 string writes + mapping slots |
-| getAssessmentStatus | 16,472 | 23,610 | read; supersession scan is O(org attestations) — fine at registry scale |
+| Function               |  Median |     Max | Note                                                                    |
+| ---------------------- | ------: | ------: | ----------------------------------------------------------------------- |
+| attestCompliance       | 367,717 | 367,717 | pre-existing path, unchanged                                            |
+| bindAssessmentManifest | 151,304 | 185,815 | new; ~2 string writes + mapping slots                                   |
+| getAssessmentStatus    |  16,472 |  23,610 | read; supersession scan is O(org attestations) — fine at registry scale |
 
 No packing/assembly optimization introduced: measured costs are modest and
 the readable layout is worth more than ~30k gas at this scale. Trade-off

@@ -63,6 +63,7 @@ q-trust/
 ## Development Workflow
 
 1. Create a feature branch from `main`:
+
    ```bash
    git checkout -b feature/my-feature
    ```
@@ -79,15 +80,15 @@ q-trust/
 
 Each component has its own test suite:
 
-| Component | Command |
-|-----------|---------|
-| Contracts | `cd contracts && forge test` |
-| SDK | `cd sdk && pytest` |
-| Inspector | `cd inspector && pytest` |
-| Planner | `cd planner && pytest` |
-| Backend | `cd backend && npm test` |
-| Frontend | `cd frontend && npm test` |
-| Full stack | `./scripts/verify_all.sh` |
+| Component  | Command                      |
+| ---------- | ---------------------------- |
+| Contracts  | `cd contracts && forge test` |
+| SDK        | `cd sdk && pytest`           |
+| Inspector  | `cd inspector && pytest`     |
+| Planner    | `cd planner && pytest`       |
+| Backend    | `cd backend && npm test`     |
+| Frontend   | `cd frontend && npm test`    |
+| Full stack | `./scripts/verify_all.sh`    |
 
 ## Code Style
 

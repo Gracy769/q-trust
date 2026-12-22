@@ -4,6 +4,7 @@ Uses a mocked CryptoScanner.scan_host so no network access is required.
 Verifies concurrency limits, aggregation statistics, and batch risk scoring
 (heuristic fallback when no GNN model is loaded).
 """
+
 import asyncio
 from typing import Any
 

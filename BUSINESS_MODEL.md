@@ -35,17 +35,17 @@ to convert. Every strategic claim cites a source or a repo artifact.
 
 **Open core → assurance engagements → annual certification → OEM licensing.**
 The deliberate position: discovery is commoditising; the defensible layer is
-*assurance a counterparty can verify without trusting the vendor*.
+_assurance a counterparty can verify without trusting the vendor_.
 
-| Tier (as shipped) | Price | What | Conversion hypothesis |
-|---|---|---|---|
-| **Open** | Free, MIT | Full scanner, CBOM/SARIF, planner, public + offline verification | Adoption + trust surface; permanently complete, not a trial |
-| **Validity Report** | $15k–40k per engagement | Ceiling analysis of the customer's readiness score + expert-labelling plan (the paper's method, productised) | Bought by security leads whose boards demand a defensible number; design-partner discounted |
-| **Certification** (flagship) | $60k–250k / yr by estate | Validity-gated issuance, signed bundles, on-chain anchor, revocation | Annual renewal is the model — the on-chain record is not portable, so switching means abandoning verified history |
-| **OEM licence** | from $250k / yr + royalty | Embed the validity gate + tie-aware labelling scheduler (24–42% fewer expert labels, measured) | For readiness-scanner vendors who need the research layer |
+| Tier (as shipped)            | Price                     | What                                                                                                         | Conversion hypothesis                                                                                             |
+| ---------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| **Open**                     | Free, MIT                 | Full scanner, CBOM/SARIF, planner, public + offline verification                                             | Adoption + trust surface; permanently complete, not a trial                                                       |
+| **Validity Report**          | $15k–40k per engagement   | Ceiling analysis of the customer's readiness score + expert-labelling plan (the paper's method, productised) | Bought by security leads whose boards demand a defensible number; design-partner discounted                       |
+| **Certification** (flagship) | $60k–250k / yr by estate  | Validity-gated issuance, signed bundles, on-chain anchor, revocation                                         | Annual renewal is the model — the on-chain record is not portable, so switching means abandoning verified history |
+| **OEM licence**              | from $250k / yr + royalty | Embed the validity gate + tie-aware labelling scheduler (24–42% fewer expert labels, measured)               | For readiness-scanner vendors who need the research layer                                                         |
 
 **Why this beats the seat-SaaS alternative I initially drafted**: assurance
-is a property of an *estate*, not a login (the page's own FAQ) — per-seat
+is a property of an _estate_, not a login (the page's own FAQ) — per-seat
 pricing would put the price where the value isn't. The engagement + annual
 certification structure prices against the reference loss (a failed audit on
 a $50M award vehicle), not against a dashboard subscription. Cost of goods is
@@ -61,7 +61,7 @@ exactly E-09/E-12's measured capability.
    invoice) → certification (annual) → OEM for ecosystem players.
 3. **Investor narrative**: 46%-CAGR market + regulatory forcing + two
    verified moats + a pricing page that states "no paying customer yet"
-   *because the honesty is the product*. Live demos: Migration Race,
+   _because the honesty is the product_. Live demos: Migration Race,
    `/evidence`, `/pricing`.
 
 ## 4. Validation obligations (the honest to-do list)

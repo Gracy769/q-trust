@@ -16,9 +16,9 @@ query to resolve; random IDs would allow unbounded duplicate spam.
 Core registries derive IDs deterministically via keccak256 over their content
 and actor:
 
-* AssetRegistry: `assetId = keccak256(abi.encode(orgDid, cbomHash))`
-* VendorRegistry: `attestationId = keccak256(vendorDid, productIdHash)`
-* AuditRegistry: `auditId = keccak256(auditorDid, orgDid, reportHash)`
+- AssetRegistry: `assetId = keccak256(abi.encode(orgDid, cbomHash))`
+- VendorRegistry: `attestationId = keccak256(vendorDid, productIdHash)`
+- AuditRegistry: `auditId = keccak256(auditorDid, orgDid, reportHash)`
 
 (MigrationRegistry takes caller-chosen `migrationId` bytes32 because migrations
 are inherently step-oriented and orgs may legitimately record several steps
@@ -37,9 +37,9 @@ fork events.
 
 Consequences:
 
-* Client-side ID computation matches on-chain IDs exactly (SDK relies on
+- Client-side ID computation matches on-chain IDs exactly (SDK relies on
   this); changing the derivation is a breaking change.
-* Re-registration of identical content fails loudly instead of silently
+- Re-registration of identical content fails loudly instead of silently
   duplicating — intentional, surfaced as `DuplicateAudit` etc.
-* No enumeration primitive: IDs cannot be listed on-chain directly; the
+- No enumeration primitive: IDs cannot be listed on-chain directly; the
   Postgres read model (ADR 0004) provides listing.

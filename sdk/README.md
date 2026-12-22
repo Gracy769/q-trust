@@ -48,21 +48,21 @@ cid = ipfs.pin_json('{"cbom": true}', name="qtrust-cbom")
 
 ## Environment variables
 
-| Variable | Purpose |
-|----------|---------|
-| `QTRUST_BASE_SEPOLIA_RPC` | RPC endpoint (default `http://127.0.0.1:8545`) |
-| `QTRUST_CHAIN_ID` | Expected chain ID (default `84532`) |
-| `QTRUST_DEPLOYER_PRIVATE_KEY` | Signer key (omit for read-only mode) |
-| `QTRUST_ASSET_REGISTRY_ADDRESS` | Deployed AssetRegistry |
-| `QTRUST_VENDOR_REGISTRY_ADDRESS` | Deployed VendorRegistry |
-| `QTRUST_MIGRATION_REGISTRY_ADDRESS` | Deployed MigrationRegistry |
-| `QTRUST_AUDIT_REGISTRY_ADDRESS` | Deployed AuditRegistry |
-| `QTRUST_GOVERNANCE_ADDRESS` | Deployed QTrustGovernance |
-| `QTRUST_PINATA_API_KEY` / `QTRUST_PINATA_API_SECRET` | Pinata credentials (provider `pinata`) |
-| `QTRUST_IPFS_PROVIDERS` | Comma-separated provider list; default `pinata`. Order = priority (first is primary). Supported: `pinata`, `kubo`, `web3` |
-| `QTRUST_IPFS_KUBO_API` | Kubo RPC endpoint (default `http://127.0.0.1:5001`) |
-| `QTRUST_IPFS_KUBO_USER` / `QTRUST_IPFS_KUBO_PASS` | Optional basic auth for Kubo |
-| `QTRUST_WEB3_STORAGE_TOKEN` | Bearer token for web3.storage (provider `web3`) |
+| Variable                                             | Purpose                                                                                                                   |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `QTRUST_BASE_SEPOLIA_RPC`                            | RPC endpoint (default `http://127.0.0.1:8545`)                                                                            |
+| `QTRUST_CHAIN_ID`                                    | Expected chain ID (default `84532`)                                                                                       |
+| `QTRUST_DEPLOYER_PRIVATE_KEY`                        | Signer key (omit for read-only mode)                                                                                      |
+| `QTRUST_ASSET_REGISTRY_ADDRESS`                      | Deployed AssetRegistry                                                                                                    |
+| `QTRUST_VENDOR_REGISTRY_ADDRESS`                     | Deployed VendorRegistry                                                                                                   |
+| `QTRUST_MIGRATION_REGISTRY_ADDRESS`                  | Deployed MigrationRegistry                                                                                                |
+| `QTRUST_AUDIT_REGISTRY_ADDRESS`                      | Deployed AuditRegistry                                                                                                    |
+| `QTRUST_GOVERNANCE_ADDRESS`                          | Deployed QTrustGovernance                                                                                                 |
+| `QTRUST_PINATA_API_KEY` / `QTRUST_PINATA_API_SECRET` | Pinata credentials (provider `pinata`)                                                                                    |
+| `QTRUST_IPFS_PROVIDERS`                              | Comma-separated provider list; default `pinata`. Order = priority (first is primary). Supported: `pinata`, `kubo`, `web3` |
+| `QTRUST_IPFS_KUBO_API`                               | Kubo RPC endpoint (default `http://127.0.0.1:5001`)                                                                       |
+| `QTRUST_IPFS_KUBO_USER` / `QTRUST_IPFS_KUBO_PASS`    | Optional basic auth for Kubo                                                                                              |
+| `QTRUST_WEB3_STORAGE_TOKEN`                          | Bearer token for web3.storage (provider `web3`)                                                                           |
 
 ## Relay nonce management
 

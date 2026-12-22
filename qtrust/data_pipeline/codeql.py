@@ -9,6 +9,7 @@ otherwise falls back to heuristic candidate generation for CI without CodeQL CLI
 Usage:
     python -m qtrust.data_pipeline.codeql --repo pyca/cryptography --out qtrust/data/bronze
 """
+
 from __future__ import annotations
 
 import json
@@ -59,7 +60,9 @@ def generate_queries(out_dir: Path) -> List[Path]:
     paths: List[Path] = []
     for q in QUERIES:
         p = out_dir / f"{q.replace('/', '_')}.ql"
-        p.write_text(QUERY_TEMPLATES.get(q, f"// stub for {q}\nimport python\nselect \"{q}\""))
+        p.write_text(
+            QUERY_TEMPLATES.get(q, f'// stub for {q}\nimport python\nselect "{q}"')
+        )
         paths.append(p)
     return paths
 
@@ -69,7 +72,14 @@ def analyze_repo(repo_path: Path, out_path: Path) -> Dict[str, Any]:
     if codeql_available():
         db = repo_path / ".codeql_db"
         subprocess.run(
-            ["codeql", "database", "create", str(db), "--language=python", f"--source-root={repo_path}"],
+            [
+                "codeql",
+                "database",
+                "create",
+                str(db),
+                "--language=python",
+                f"--source-root={repo_path}",
+            ],
             check=False,
         )
         results = {"engine": "codeql", "queries": QUERIES, "repo": str(repo_path)}
@@ -85,7 +95,13 @@ def analyze_repo(repo_path: Path, out_path: Path) -> Dict[str, Any]:
         except Exception:
             continue
         if "RSA" in text or "ECDSA" in text or "AES" in text:
-            candidates.append({"file": str(file), "signal": "lexical", "weak_label": True})
-    out = {"engine": "heuristic_fallback", "candidates": candidates[:100], "note": "install CodeQL CLI for path queries"}
+            candidates.append(
+                {"file": str(file), "signal": "lexical", "weak_label": True}
+            )
+    out = {
+        "engine": "heuristic_fallback",
+        "candidates": candidates[:100],
+        "note": "install CodeQL CLI for path queries",
+    }
     (out_path / "codeql_fallback.json").write_text(json.dumps(out, indent=2))
     return out

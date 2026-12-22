@@ -1,4 +1,12 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+} from "vitest";
 import { registerAuthRoutes } from "../src/routes/auth.js";
 import { requireApiKey } from "../src/middleware/auth.js";
 
@@ -26,12 +34,19 @@ async function app() {
   const server = Fastify({ logger: false });
   // Probe route guarded by the same gate as every write route — used to
   // prove a minted session token authenticates like a static key.
-  server.get("/v1/_operator-probe", { preHandler: requireApiKey }, async () => ({ ok: true }));
+  server.get(
+    "/v1/_operator-probe",
+    { preHandler: requireApiKey },
+    async () => ({ ok: true }),
+  );
   await server.register(registerAuthRoutes);
   return server;
 }
 
-async function mint(server: Awaited<ReturnType<typeof app>>, key: string): Promise<string> {
+async function mint(
+  server: Awaited<ReturnType<typeof app>>,
+  key: string,
+): Promise<string> {
   const res = await server.inject({
     method: "POST",
     url: "/v1/auth/session",
@@ -236,7 +251,10 @@ describe("operator session routes", () => {
     delete process.env.QTRUST_API_KEYS;
     const server = await app();
     try {
-      const res = await server.inject({ method: "POST", url: "/v1/auth/session" });
+      const res = await server.inject({
+        method: "POST",
+        url: "/v1/auth/session",
+      });
       expect(res.statusCode).toBe(200);
       expect(typeof res.json().sessionToken).toBe("string");
     } finally {

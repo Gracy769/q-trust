@@ -6,12 +6,12 @@ by the cleanup audit); Python requirements spot-checked via suite runs.
 
 ## Removed this mission (see §10 for evidence)
 
-| Package | Was | Reason | After |
-|---|---|---|---|
-| `pino-pretty@^13.1.3` (backend) | Direct dep | Zero imports; pino works without it (JSON logs) | 0 lockfile mentions |
+| Package                         | Was        | Reason                                           | After                                       |
+| ------------------------------- | ---------- | ------------------------------------------------ | ------------------------------------------- |
+| `pino-pretty@^13.1.3` (backend) | Direct dep | Zero imports; pino works without it (JSON logs)  | 0 lockfile mentions                         |
 | `@x402/core@^2.28.0` (frontend) | Direct dep | Zero imports; contradicts `wagmi.ts` design note | Remains only as cdp-sdk transitive optional |
-| `@x402/evm@^2.28.0` | Direct dep | Same | Same |
-| `@x402/svm@^2.28.0` | Direct dep | Same | Same |
+| `@x402/evm@^2.28.0`             | Direct dep | Same                                             | Same                                        |
+| `@x402/svm@^2.28.0`             | Direct dep | Same                                             | Same                                        |
 
 Verification: `npm install --package-lock-only` regen (frontend via clean
 resolve); backend 471 tests pass; frontend 339 tests pass; frontend

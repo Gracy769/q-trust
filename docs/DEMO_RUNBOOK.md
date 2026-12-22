@@ -75,13 +75,13 @@ presented as live chain state.
 
 ## 4. Failure behavior (what a judge will actually see)
 
-| Situation | Behavior |
-| --- | --- |
-| No wallet connected | All public flows work; write/attest actions explain they need an operator key |
-| RPC unreachable | Chain reads report unavailable; offline bundle verification still works |
-| Planner down | Planner-backed screens show unavailable (503), never fabricated scores |
-| Revocation root missing (new issuance) | Certification issuance **refused** under every policy (Mission 4 Phase 6) |
-| Expired bundle presented | Verifier reports EXPIRED with the timestamp; UI states it plainly |
+| Situation                              | Behavior                                                                      |
+| -------------------------------------- | ----------------------------------------------------------------------------- |
+| No wallet connected                    | All public flows work; write/attest actions explain they need an operator key |
+| RPC unreachable                        | Chain reads report unavailable; offline bundle verification still works       |
+| Planner down                           | Planner-backed screens show unavailable (503), never fabricated scores        |
+| Revocation root missing (new issuance) | Certification issuance **refused** under every policy (Mission 4 Phase 6)     |
+| Expired bundle presented               | Verifier reports EXPIRED with the timestamp; UI states it plainly             |
 
 ## 5. What is NOT in the demo (owner-gated, documented not faked)
 

@@ -3,6 +3,7 @@
 The qtrust_ai package is not pip-installed (no pyproject); tests import it
 directly from the repo root.
 """
+
 import sys
 from pathlib import Path
 

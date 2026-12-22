@@ -2,18 +2,18 @@
 
 ## Local gates run (Mission 2, after final changes unless noted)
 
-| Gate | Result |
-|---|---|
-| Backend unit (vitest) | **423 passed / 2 skipped** (32 files) |
-| Backend typecheck (`tsc --noEmit`) | clean |
-| Frontend unit (vitest) | **339 passed** (46 files) |
-| Frontend lint (eslint) | clean |
-| Frontend typecheck | clean |
-| Frontend production build | **rc=0** (×3 rebuilds; 21 static pages) |
-| Forge (solidity) | **225 passed / 0 failed** (20 suites) |
-| SDK pytest | **102 passed / 1 skipped** |
-| Inspector | **327 passed / 13 skipped** (local venv; the earlier py3.15 torch_geometric env failure did not block this suite) |
-| ABI regen idempotence | second run: identical diff stat (no-op) |
+| Gate                               | Result                                                                                                            |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Backend unit (vitest)              | **423 passed / 2 skipped** (32 files)                                                                             |
+| Backend typecheck (`tsc --noEmit`) | clean                                                                                                             |
+| Frontend unit (vitest)             | **339 passed** (46 files)                                                                                         |
+| Frontend lint (eslint)             | clean                                                                                                             |
+| Frontend typecheck                 | clean                                                                                                             |
+| Frontend production build          | **rc=0** (×3 rebuilds; 21 static pages)                                                                           |
+| Forge (solidity)                   | **225 passed / 0 failed** (20 suites)                                                                             |
+| SDK pytest                         | **102 passed / 1 skipped**                                                                                        |
+| Inspector                          | **327 passed / 13 skipped** (local venv; the earlier py3.15 torch_geometric env failure did not block this suite) |
+| ABI regen idempotence              | second run: identical diff stat (no-op)                                                                           |
 
 ## Runtime / browser gates (production servers, this machine)
 

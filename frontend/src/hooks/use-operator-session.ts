@@ -9,8 +9,16 @@
  * hold a session token.
  */
 import { useSyncExternalStore } from "react";
-import { getOperatorSession, subscribeOperatorSession, type OperatorSession } from "@/lib/operator-session";
+import {
+  getOperatorSession,
+  subscribeOperatorSession,
+  type OperatorSession,
+} from "@/lib/operator-session";
 
 export function useOperatorSession(): OperatorSession | null {
-  return useSyncExternalStore(subscribeOperatorSession, getOperatorSession, () => null);
+  return useSyncExternalStore(
+    subscribeOperatorSession,
+    getOperatorSession,
+    () => null,
+  );
 }

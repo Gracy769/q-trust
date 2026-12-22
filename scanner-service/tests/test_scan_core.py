@@ -8,6 +8,7 @@ The parity test proves that scanning an uploaded archive produces the same
 findings as the reference CLI (``backend/scripts/run_inspector.py``) scanning
 the same directory, so the hosted path cannot drift from the inspector.
 """
+
 from __future__ import annotations
 
 import base64
@@ -42,11 +43,15 @@ def _zip_of(path: Path) -> bytes:
     with zipfile.ZipFile(buf, mode="w", compression=zipfile.ZIP_DEFLATED) as zf:
         for file in sorted(path.rglob("*")):
             if file.is_file():
-                zf.write(file, arcname=f"{path.name}/{file.relative_to(path).as_posix()}")
+                zf.write(
+                    file, arcname=f"{path.name}/{file.relative_to(path).as_posix()}"
+                )
     return buf.getvalue()
 
 
-def _tar_gz_with(members: list[tuple[str, bytes]], symlinks: list[tuple[str, str]] = ()) -> bytes:
+def _tar_gz_with(
+    members: list[tuple[str, bytes]], symlinks: list[tuple[str, str]] = ()
+) -> bytes:
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w:gz") as tar:
         for name, data in members:
@@ -62,7 +67,10 @@ def _tar_gz_with(members: list[tuple[str, bytes]], symlinks: list[tuple[str, str
 
 
 def _payload(blob: bytes, scan_type: str = "full") -> dict:
-    return {"archive_b64": base64.b64encode(blob).decode("ascii"), "scan_type": scan_type}
+    return {
+        "archive_b64": base64.b64encode(blob).decode("ascii"),
+        "scan_type": scan_type,
+    }
 
 
 def _normalized(findings: list[dict]) -> list[dict]:
@@ -81,7 +89,14 @@ def _normalized(findings: list[dict]) -> list[dict]:
 
 def _local_findings() -> list[dict]:
     proc = subprocess.run(
-        [sys.executable, str(RUN_INSPECTOR), "--scan-type", "full", "--path", str(DEMO_ESTATE)],
+        [
+            sys.executable,
+            str(RUN_INSPECTOR),
+            "--scan-type",
+            "full",
+            "--path",
+            str(DEMO_ESTATE),
+        ],
         capture_output=True,
         text=True,
         timeout=180,
@@ -110,7 +125,9 @@ def test_full_scan_of_demo_estate_matches_local_inspector():
 def test_zip_archive_matches_tar_gz_archive():
     from_tar = scan_core.scan_payload(_payload(_tar_gz_of(DEMO_ESTATE)))
     from_zip = scan_core.scan_payload(_payload(_zip_of(DEMO_ESTATE), "source"))
-    tar_source_only = scan_core.scan_payload(_payload(_tar_gz_of(DEMO_ESTATE), "source"))
+    tar_source_only = scan_core.scan_payload(
+        _payload(_tar_gz_of(DEMO_ESTATE), "source")
+    )
 
     assert _normalized(from_zip["findings"]) == _normalized(tar_source_only["findings"])
     assert from_zip["files_scanned"] == 6
@@ -151,7 +168,9 @@ def test_rejects_missing_or_invalid_archive():
     with pytest.raises(scan_core.ValidationError):
         scan_core.scan_payload({"archive_b64": "not base64!!"})
     with pytest.raises(scan_core.ValidationError):
-        scan_core.scan_payload({"archive_b64": base64.b64encode(b"plain text").decode()})
+        scan_core.scan_payload(
+            {"archive_b64": base64.b64encode(b"plain text").decode()}
+        )
 
 
 def test_rejects_oversize_archive(monkeypatch):

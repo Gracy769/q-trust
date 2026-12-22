@@ -14,7 +14,12 @@
  * collapsed by the global kill-switch. Listeners are React props, so unmount
  * teardown is automatic.
  */
-import type { CSSProperties, HTMLAttributes, PointerEvent, ReactNode } from "react";
+import type {
+  CSSProperties,
+  HTMLAttributes,
+  PointerEvent,
+  ReactNode,
+} from "react";
 import { useRef } from "react";
 
 export interface SpotlightCardProps extends HTMLAttributes<HTMLDivElement> {
@@ -23,7 +28,12 @@ export interface SpotlightCardProps extends HTMLAttributes<HTMLDivElement> {
   radius?: number;
 }
 
-export function SpotlightCard({ children, className = "", radius = 320, ...props }: SpotlightCardProps) {
+export function SpotlightCard({
+  children,
+  className = "",
+  radius = 320,
+  ...props
+}: SpotlightCardProps) {
   const ref = useRef<HTMLDivElement>(null);
 
   const setSpot = (event: PointerEvent<HTMLDivElement>) => {

@@ -91,7 +91,13 @@ function positionBlocks(
   return blocks;
 }
 
-function LaneBlocks({ strategy, assets, width, makespan, day }: LaneBlocksProps) {
+function LaneBlocks({
+  strategy,
+  assets,
+  width,
+  makespan,
+  day,
+}: LaneBlocksProps) {
   const blocks = positionBlocks(strategy, assets, width, makespan, day);
   return (
     <g>
@@ -110,7 +116,11 @@ function LaneBlocks({ strategy, assets, width, makespan, day }: LaneBlocksProps)
             strokeWidth={1.5}
           />
           <text
-            x={b.showNumberInside ? b.x + b.w / 2 : Math.min(b.x + b.w / 2 + 8, width - 8)}
+            x={
+              b.showNumberInside
+                ? b.x + b.w / 2
+                : Math.min(b.x + b.w / 2 + 8, width - 8)
+            }
             y={(LANE_HEIGHT - 18) / 2 + 4}
             textAnchor="middle"
             fontSize={12}
@@ -197,9 +207,12 @@ export function MigrationRace() {
     return () => clearTimeout(id);
   }, [inView, reducedMotion, play, strategies.priorityList.makespanDays]);
 
-  useEffect(() => () => {
-    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    },
+    [],
+  );
 
   const finished = day >= strategies.priorityList.makespanDays - 1e-9;
 
@@ -215,7 +228,8 @@ export function MigrationRace() {
   const width = 1000;
   const plotWidth = width - LANE_LABEL_WIDTH - NUM_WIDTH - 24;
   const svgHeight = AXIS_HEIGHT + LANE_HEIGHT * 2 + LANE_GAP + 8;
-  const playheadX = LANE_LABEL_WIDTH + (day / strategies.priorityList.makespanDays) * plotWidth;
+  const playheadX =
+    LANE_LABEL_WIDTH + (day / strategies.priorityList.makespanDays) * plotWidth;
 
   const summary = `Migration race on real scanned estate ${estate.name} (${estate.nAssets} hosts, gov/edu). Priority-list plan finishes with ${formatQrd(headline.qrdPriorityList)} quantum-risk-days; the outcome-aware plan finishes with ${formatQrd(headline.qrdOutcomeAware)}, avoiding ${formatQrd(headline.exposureSaved)} risk-days (${headline.exposureSavedPct}% less exposure) under simulation qrd-sim/1.0.`;
 
@@ -224,15 +238,24 @@ export function MigrationRace() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-night-ink-soft">
           <span className="inline-flex items-center gap-2">
-            <span aria-hidden="true" className="h-3 w-3 rounded-sm bg-[var(--race-broken)]" />
+            <span
+              aria-hidden="true"
+              className="h-3 w-3 rounded-sm bg-[var(--race-broken)]"
+            />
             Shor-broken (RSA, ECDSA…)
           </span>
           <span className="inline-flex items-center gap-2">
-            <span aria-hidden="true" className="h-3 w-3 rounded-sm bg-[var(--race-weakened)]" />
+            <span
+              aria-hidden="true"
+              className="h-3 w-3 rounded-sm bg-[var(--race-weakened)]"
+            />
             Weakened (unknown)
           </span>
           <span className="inline-flex items-center gap-2">
-            <span aria-hidden="true" className="h-3 w-3 rounded-sm bg-[var(--race-safe)]" />
+            <span
+              aria-hidden="true"
+              className="h-3 w-3 rounded-sm bg-[var(--race-safe)]"
+            />
             Low / no exposure
           </span>
           <span>Filled block = migrated · outlined = waiting</span>
@@ -263,8 +286,22 @@ export function MigrationRace() {
           </defs>
 
           {[
-            { key: "priority", label: "Priority list", sub: "shipped formula", strategy: strategies.priorityList, live: livePriority, y: AXIS_HEIGHT },
-            { key: "outcome", label: "Outcome-aware", sub: "GNN · simulation-optimal", strategy: strategies.outcomeAware, live: liveOutcome, y: AXIS_HEIGHT + LANE_HEIGHT + LANE_GAP },
+            {
+              key: "priority",
+              label: "Priority list",
+              sub: "shipped formula",
+              strategy: strategies.priorityList,
+              live: livePriority,
+              y: AXIS_HEIGHT,
+            },
+            {
+              key: "outcome",
+              label: "Outcome-aware",
+              sub: "GNN · simulation-optimal",
+              strategy: strategies.outcomeAware,
+              live: liveOutcome,
+              y: AXIS_HEIGHT + LANE_HEIGHT + LANE_GAP,
+            },
           ].map((lane) => (
             <g key={lane.key} transform={`translate(0 ${lane.y})`}>
               <text x={0} y={12} fontSize={13} fontWeight={700} fill="#f8fafc">
@@ -294,7 +331,9 @@ export function MigrationRace() {
               >
                 risk-days
               </text>
-              <g transform={`translate(${LANE_LABEL_WIDTH} ${34 - LANE_HEIGHT + 18})`}>
+              <g
+                transform={`translate(${LANE_LABEL_WIDTH} ${34 - LANE_HEIGHT + 18})`}
+              >
                 <LaneBlocks
                   strategy={lane.strategy}
                   assets={assets}
@@ -324,7 +363,9 @@ export function MigrationRace() {
                 y={0}
                 fontSize={10}
                 fill="#64748b"
-                textAnchor={frac === 0 ? "start" : frac === 1 ? "end" : "middle"}
+                textAnchor={
+                  frac === 0 ? "start" : frac === 1 ? "end" : "middle"
+                }
               >
                 day {Math.round(frac * strategies.priorityList.makespanDays)}
               </text>
@@ -339,23 +380,31 @@ export function MigrationRace() {
               {a.idx < estate.assets.length - 1 ? ", " : ". "}
             </span>
           ))}
-          Real estate <code className="text-quantum">{estate.name}</code> from the
-          host-disjoint scan corpus · simulator {estate.simSpecVersion}.
+          Real estate <code className="text-quantum">{estate.name}</code> from
+          the host-disjoint scan corpus · simulator {estate.simSpecVersion}.
         </figcaption>
       </figure>
 
-      <p className="mt-5 text-sm leading-7 text-night-ink-soft" aria-live="polite">
+      <p
+        className="mt-5 text-sm leading-7 text-night-ink-soft"
+        aria-live="polite"
+      >
         {finished ? (
           <>
             The outcome-aware plan finishes the same estate with{" "}
-            <strong className="text-night-ink">{formatQrd(headline.exposureSaved)} fewer quantum-risk-days</strong>{" "}
-            ({headline.exposureSavedPct}% less exposure), because it front-loads the
-            shortest high-exposure migrations instead of deferring them. Across all 42
-            real estates: mean ratio 1.0000 vs 1.0473, Wilcoxon p&nbsp;=&nbsp;1.7×10⁻⁸
-            (experiment E-09).
+            <strong className="text-night-ink">
+              {formatQrd(headline.exposureSaved)} fewer quantum-risk-days
+            </strong>{" "}
+            ({headline.exposureSavedPct}% less exposure), because it front-loads
+            the shortest high-exposure migrations instead of deferring them.
+            Across all 42 real estates: mean ratio 1.0000 vs 1.0473, Wilcoxon
+            p&nbsp;=&nbsp;1.7×10⁻⁸ (experiment E-09).
           </>
         ) : (
-          <>Exposure accrues on every un-migrated asset, every day. Watch the two counters diverge.</>
+          <>
+            Exposure accrues on every un-migrated asset, every day. Watch the
+            two counters diverge.
+          </>
         )}
       </p>
       <p className="sr-only">{summary}</p>

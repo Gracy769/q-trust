@@ -3,17 +3,17 @@ license: mit
 library_name: transformers
 pipeline_tag: text-classification
 datasets:
-- KRISHNAPURI/q-trust-datasets
+  - KRISHNAPURI/q-trust-datasets
 base_model: huggingface/CodeBERTa-small-v1
 tags:
-- code
-- cryptography
-- post-quantum
-- static-analysis
-- legacy
+  - code
+  - cryptography
+  - post-quantum
+  - static-analysis
+  - legacy
 widget:
-- text: "cipher = Cipher.getInstance(\"AES/ECB/PKCS5Padding\"); // usage under review"
-- text: "kem = OQS_KEM_ml_kem_768_new(); OQS_KEM_ml_kem_768_keypair(kem, pk, sk);"
+  - text: 'cipher = Cipher.getInstance("AES/ECB/PKCS5Padding"); // usage under review'
+  - text: "kem = OQS_KEM_ml_kem_768_new(); OQS_KEM_ml_kem_768_keypair(kem, pk, sk);"
 ---
 
 # Q-Trust CodeBERT (v1 — legacy checkpoint)
@@ -34,22 +34,22 @@ the Q-Trust post-quantum migration pipeline (`humoge7502/q-trust` on GitHub).
 
 ## What this checkpoint is
 
-| | |
-|---|---|
-| Base | `huggingface/CodeBERTa-small-v1`, 2-label sequence classification |
-| Training data | 12,462 real files (6,636 crypto-labelled) from 34 repositories |
-| Input | source code, truncated to 256 tokens |
-| Output | `LABEL_1` = crypto usage, `LABEL_0` = no crypto usage |
-| Retained for | v1-vs-v4 head-to-head, GNN ranker and RL experiments that reference these exact weights |
+|               |                                                                                         |
+| ------------- | --------------------------------------------------------------------------------------- |
+| Base          | `huggingface/CodeBERTa-small-v1`, 2-label sequence classification                       |
+| Training data | 12,462 real files (6,636 crypto-labelled) from 34 repositories                          |
+| Input         | source code, truncated to 256 tokens                                                    |
+| Output        | `LABEL_1` = crypto usage, `LABEL_0` = no crypto usage                                   |
+| Retained for  | v1-vs-v4 head-to-head, GNN ranker and RL experiments that reference these exact weights |
 
 ## Corrected evaluation status
 
-| | |
-|---|---|
-| Pre-audit held-out F1 | 0.9395 (leak-inflated: 87.6 % eval-path overlap) |
-| Leakage audit | [`eval_leakage_audit`](https://github.com/humoge7502/q-trust/blob/main/EXPERIMENTS.md) — 2026-10-23 |
-| Clean estimate for this checkpoint | none established — do not cite |
-| Recommended successor | v4 detector, F1 0.9205 de-duplicated / 0.9235 native at gate 0.50, 0 % overlap |
+|                                    |                                                                                                     |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Pre-audit held-out F1              | 0.9395 (leak-inflated: 87.6 % eval-path overlap)                                                    |
+| Leakage audit                      | [`eval_leakage_audit`](https://github.com/humoge7502/q-trust/blob/main/EXPERIMENTS.md) — 2026-10-23 |
+| Clean estimate for this checkpoint | none established — do not cite                                                                      |
+| Recommended successor              | v4 detector, F1 0.9205 de-duplicated / 0.9235 native at gate 0.50, 0 % overlap                      |
 
 The correction is enforced in the GitHub repository by `scripts/verify_metric_consistency.py`, so
 the retired figure cannot drift back into current-facing documentation. This card keeps the

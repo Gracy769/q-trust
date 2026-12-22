@@ -20,10 +20,14 @@ describe("CommandPalette", () => {
 
   it("opens from the trigger button and closes on Escape", async () => {
     render(<CommandPalette />);
-    const trigger = screen.getByRole("button", { name: "Open command palette" });
+    const trigger = screen.getByRole("button", {
+      name: "Open command palette",
+    });
     fireEvent.click(trigger);
     await waitFor(() =>
-      expect(screen.getByRole("dialog", { name: "Command palette" })).toBeInTheDocument(),
+      expect(
+        screen.getByRole("dialog", { name: "Command palette" }),
+      ).toBeInTheDocument(),
     );
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
     await waitFor(() =>
@@ -36,12 +40,16 @@ describe("CommandPalette", () => {
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
     await waitFor(() => expect(screen.getByRole("dialog")).toBeInTheDocument());
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
   });
 
   it("filters results by query and shows a useful empty state", async () => {
     render(<CommandPalette />);
-    fireEvent.click(screen.getByRole("button", { name: "Open command palette" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Open command palette" }),
+    );
     const input = await screen.findByRole("combobox");
     fireEvent.change(input, { target: { value: "verify" } });
     expect(screen.getByText("Verify an asset on-chain")).toBeInTheDocument();
@@ -53,19 +61,21 @@ describe("CommandPalette", () => {
 
   it("navigates with Enter on the active option and clears query", async () => {
     render(<CommandPalette />);
-    fireEvent.click(screen.getByRole("button", { name: "Open command palette" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Open command palette" }),
+    );
     const input = await screen.findByRole("combobox");
     fireEvent.change(input, { target: { value: "pricing" } });
     fireEvent.keyDown(input, { key: "Enter" });
-    await waitFor(() =>
-      expect(push).toHaveBeenCalledWith("/pricing"),
-    );
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/pricing"));
     expect(input).toHaveValue("");
   });
 
   it("supports arrow-key navigation with aria-activedescendant", async () => {
     render(<CommandPalette />);
-    fireEvent.click(screen.getByRole("button", { name: "Open command palette" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Open command palette" }),
+    );
     const input = await screen.findByRole("combobox");
     const listbox = await screen.findByRole("listbox");
     const options = listbox.querySelectorAll('[role="option"]');
@@ -73,7 +83,9 @@ describe("CommandPalette", () => {
 
     fireEvent.keyDown(input, { key: "ArrowDown" });
     await waitFor(() =>
-      expect(input.getAttribute("aria-activedescendant")).toBe("command-option-1"),
+      expect(input.getAttribute("aria-activedescendant")).toBe(
+        "command-option-1",
+      ),
     );
     expect(options[1].getAttribute("aria-selected")).toBe("true");
   });

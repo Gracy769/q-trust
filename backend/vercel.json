@@ -13,7 +13,5 @@
       "destination": "/api/index?__p=:path*"
     }
   ],
-  "regions": [
-    "iad1"
-  ]
+  "regions": ["iad1"]
 }

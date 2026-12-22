@@ -18,9 +18,18 @@ import { GateLoading, WalletGate, useMounted } from "@/components/wallet-gate";
 import { AttestationForm } from "@/components/attestation-form";
 import { OperatorAccessPanel } from "@/components/operator-access";
 import { ShieldCheckIcon, XCircleIcon, ArrowRightIcon } from "@/app/icons";
-import { fetchVendorAttestations, checkProductSupport, type VendorAttestationInfo } from "@/lib/api";
+import {
+  fetchVendorAttestations,
+  checkProductSupport,
+  type VendorAttestationInfo,
+} from "@/lib/api";
 import { sanitizeUri } from "@/lib/sanitize-uri";
-import { Panel, PanelBody, PanelTitle, SectionHeading } from "@/components/ui/panel";
+import {
+  Panel,
+  PanelBody,
+  PanelTitle,
+  SectionHeading,
+} from "@/components/ui/panel";
 import { StatusPill } from "@/components/ui/status-pill";
 import { EmptyState } from "@/components/ui/state";
 
@@ -29,18 +38,26 @@ function AttestationRow({ att }: { att: VendorAttestationInfo }) {
   return (
     <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-4">
       <div className="min-w-0">
-        <div className="truncate font-mono text-micro text-foreground">{att.attestation_id}</div>
+        <div className="truncate font-mono text-micro text-foreground">
+          {att.attestation_id}
+        </div>
         <div className="mt-1 text-micro text-muted-foreground">
           {att.product_id} · v{att.version} · {att.algorithm}
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-3">
         {att.revoked ? (
-          <StatusPill tone="danger" icon={<XCircleIcon className="h-3.5 w-3.5" />}>
+          <StatusPill
+            tone="danger"
+            icon={<XCircleIcon className="h-3.5 w-3.5" />}
+          >
             revoked
           </StatusPill>
         ) : att.supported ? (
-          <StatusPill tone="success" icon={<ShieldCheckIcon className="h-3.5 w-3.5" />}>
+          <StatusPill
+            tone="success"
+            icon={<ShieldCheckIcon className="h-3.5 w-3.5" />}
+          >
             supported
           </StatusPill>
         ) : (
@@ -56,7 +73,10 @@ function AttestationRow({ att }: { att: VendorAttestationInfo }) {
             evidence
           </a>
         ) : (
-          <span className="text-micro text-muted-foreground" title="evidence URI failed scheme validation">
+          <span
+            className="text-micro text-muted-foreground"
+            title="evidence URI failed scheme validation"
+          >
             evidence unavailable
           </span>
         )}
@@ -125,7 +145,8 @@ function VendorsInner() {
           Welcome to Q-Trust Vendor Portal
         </h1>
         <p className="mt-3 text-sm leading-6 text-muted-foreground">
-          Your wallet is connected, but you&rsquo;re not registered as a vendor yet.
+          Your wallet is connected, but you&rsquo;re not registered as a vendor
+          yet.
         </p>
         <div className="mt-6 space-y-3">
           <Link
@@ -147,7 +168,11 @@ function VendorsInner() {
           </p>
         </div>
         <div className="mt-6 flex justify-center">
-          <ConnectButton accountStatus="address" chainStatus="icon" showBalance={false} />
+          <ConnectButton
+            accountStatus="address"
+            chainStatus="icon"
+            showBalance={false}
+          />
         </div>
       </div>
     );
@@ -166,7 +191,11 @@ function VendorsInner() {
         </div>
         {/* Same persistent account control as the org dashboard: vendors need
             to verify which wallet is signing and be able to switch/disconnect. */}
-        <ConnectButton accountStatus="address" chainStatus="icon" showBalance={false} />
+        <ConnectButton
+          accountStatus="address"
+          chainStatus="icon"
+          showBalance={false}
+        />
       </header>
 
       {!loading && !vendor ? (
@@ -197,7 +226,8 @@ function VendorsInner() {
                 title="No attestations issued yet"
                 description={
                   <>
-                    Publish a product attestation with the form below, or from CI with{" "}
+                    Publish a product attestation with the form below, or from
+                    CI with{" "}
                     <code className="rounded bg-neutral-surface px-1 py-0.5 font-mono text-micro">
                       crypto-inspector attest-product
                     </code>
@@ -214,26 +244,50 @@ function VendorsInner() {
 
           <AttestationForm vendor={vendor} />
 
-          <SectionHeading className="mt-12">Product support check</SectionHeading>
+          <SectionHeading className="mt-12">
+            Product support check
+          </SectionHeading>
           <p className="mt-2 text-micro leading-6 text-muted-foreground">
-            Ask whether a specific product version supports a post-quantum algorithm.
+            Ask whether a specific product version supports a post-quantum
+            algorithm.
           </p>
           <Panel className="mt-3">
             <PanelBody>
               <div className="flex flex-wrap items-end gap-4">
-                <QueryField label="Product ID" value={productId} onChange={setProductId} width="w-48" />
-                <QueryField label="Version" value={version} onChange={setVersion} width="w-28" />
-                <QueryField label="Algorithm" value={algorithm} onChange={setAlgorithm} width="w-40" />
+                <QueryField
+                  label="Product ID"
+                  value={productId}
+                  onChange={setProductId}
+                  width="w-48"
+                />
+                <QueryField
+                  label="Version"
+                  value={version}
+                  onChange={setVersion}
+                  width="w-28"
+                />
+                <QueryField
+                  label="Algorithm"
+                  value={algorithm}
+                  onChange={setAlgorithm}
+                  width="w-40"
+                />
 
                 <div className="sm:ml-auto">
                   {support.isLoading ? (
                     <StatusPill tone="neutral">Checking…</StatusPill>
                   ) : support.data?.supported ? (
-                    <StatusPill tone="success" icon={<ShieldCheckIcon className="h-4 w-4" />}>
+                    <StatusPill
+                      tone="success"
+                      icon={<ShieldCheckIcon className="h-4 w-4" />}
+                    >
                       Supported
                     </StatusPill>
                   ) : (
-                    <StatusPill tone="neutral" icon={<XCircleIcon className="h-4 w-4" />}>
+                    <StatusPill
+                      tone="neutral"
+                      icon={<XCircleIcon className="h-4 w-4" />}
+                    >
                       Not supported
                     </StatusPill>
                   )}

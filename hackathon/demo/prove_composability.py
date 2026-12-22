@@ -52,7 +52,9 @@ SELECTORS = {
 
 
 def _rpc(method: str, params: list) -> dict:
-    body = json.dumps({"jsonrpc": "2.0", "method": method, "params": params, "id": 1}).encode()
+    body = json.dumps(
+        {"jsonrpc": "2.0", "method": method, "params": params, "id": 1}
+    ).encode()
     req = urllib.request.Request(
         RPC,
         data=body,
@@ -163,7 +165,9 @@ def main() -> int:
                     f"  {aid[:18]}…  exists={str(exists).lower():5s} "
                     f"active={str(active).lower():5s}  org={org}"
                 )
-        print(f"  {gate_ok}/{len(ids)} anchored assets satisfy the gate (exists && active).")
+        print(
+            f"  {gate_ok}/{len(ids)} anchored assets satisfy the gate (exists && active)."
+        )
         if ids:
             print("  a gating contract sends the same selector + assetId:")
             print(f"    {SELECTORS['verifyAsset(bytes32)']} + assetId")

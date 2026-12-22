@@ -19,7 +19,11 @@ import { SmoothScroll } from "@/components/motion/smooth-scroll.client";
 import { LatticeField } from "@/components/motion/lattice-field.client";
 import { WorkflowStory } from "@/components/motion/workflow-story.client";
 import { CountUp } from "@/components/ui/count-up.client";
-import { REGISTRY_CONTRACTS, SCANNER_COVERAGE, VERIFICATION_MODE } from "@/lib/public-stats";
+import {
+  REGISTRY_CONTRACTS,
+  SCANNER_COVERAGE,
+  VERIFICATION_MODE,
+} from "@/lib/public-stats";
 import { SpotlightCard } from "@/components/ui/spotlight-card";
 import { BentoCard, BentoGrid } from "@/components/ui/bento";
 import { BorderBeam } from "@/components/ui/border-beam";
@@ -58,7 +62,10 @@ function Hero() {
       className="qtrust-hero relative overflow-hidden border-b border-white/10"
       aria-labelledby="hero-heading"
     >
-      <div className="hero-grid pointer-events-none absolute inset-0" aria-hidden="true" />
+      <div
+        className="hero-grid pointer-events-none absolute inset-0"
+        aria-hidden="true"
+      />
       <LatticeField className="pointer-events-none absolute inset-0 h-full w-full" />
       <div className="relative mx-auto max-w-[88rem] px-5 pb-20 pt-16 sm:px-8 sm:pt-24 lg:px-12 lg:pb-28 lg:pt-28">
         <div className="grid js-hero items-end gap-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(25rem,0.75fr)] lg:gap-20">
@@ -71,19 +78,34 @@ function Hero() {
               id="hero-heading"
               className="text-hero mt-8 max-w-5xl font-semibold text-night-ink [overflow-wrap:anywhere]"
             >
-              <span className="hero-line" style={{ "--line-index": 0 } as CSSProperties}>Make trust</span>
-              <span className="hero-line text-quantum-soft" style={{ "--line-index": 1 } as CSSProperties}>verifiable.</span>
+              <span
+                className="hero-line"
+                style={{ "--line-index": 0 } as CSSProperties}
+              >
+                Make trust
+              </span>
+              <span
+                className="hero-line text-quantum-soft"
+                style={{ "--line-index": 1 } as CSSProperties}
+              >
+                verifiable.
+              </span>
             </h1>
             <p className="mt-9 max-w-2xl text-lg leading-7 text-night-ink-soft sm:text-lg sm:leading-8">
-              The cryptographic migration layer for teams that need evidence, not promises. Discover
-              vulnerable algorithms, prioritize the move to PQC, and anchor every milestone on-chain.
+              The cryptographic migration layer for teams that need evidence,
+              not promises. Discover vulnerable algorithms, prioritize the move
+              to PQC, and anchor every milestone on-chain.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-3">
               <Link
                 href="/dashboard"
                 className="group inline-flex items-center gap-3 rounded-full bg-quantum-soft px-6 py-3.5 text-sm font-semibold text-night transition hover:-translate-y-0.5 hover:bg-quantum focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft focus-visible:ring-offset-2 focus-visible:ring-offset-night"
               >
-                Start a migration <ArrowRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                Start a migration{" "}
+                <ArrowRightIcon
+                  className="h-4 w-4 transition-transform group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
               </Link>
               <Link
                 href="#why"
@@ -93,24 +115,53 @@ function Hero() {
               </Link>
             </div>
             <div className="mt-12 flex flex-wrap items-center gap-x-7 gap-y-3 text-xs text-night-ink-soft">
-              <span className="inline-flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-qtrust-400" aria-hidden="true" /> Base L2 ready</span>
-              <span className="inline-flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-quantum-soft" aria-hidden="true" /> Hash-only on-chain</span>
-              <span className="inline-flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-qtrust-300" aria-hidden="true" /> Open verification — no wallet needed to verify</span>
+              <span className="inline-flex items-center gap-2">
+                <span
+                  className="h-1.5 w-1.5 rounded-full bg-qtrust-400"
+                  aria-hidden="true"
+                />{" "}
+                Base L2 ready
+              </span>
+              <span className="inline-flex items-center gap-2">
+                <span
+                  className="h-1.5 w-1.5 rounded-full bg-quantum-soft"
+                  aria-hidden="true"
+                />{" "}
+                Hash-only on-chain
+              </span>
+              <span className="inline-flex items-center gap-2">
+                <span
+                  className="h-1.5 w-1.5 rounded-full bg-qtrust-300"
+                  aria-hidden="true"
+                />{" "}
+                Open verification — no wallet needed to verify
+              </span>
             </div>
           </div>
           <div className="hero-enter hero-enter-delay lg:pb-3">
             <VerifyBox />
             <div className="mt-4 flex items-center justify-between px-1 text-[11px] uppercase tracking-[0.16em] text-night-ink-soft">
               <span>Live verification surface</span>
-              <span>{CHAIN.name} / {CHAIN.id}</span>
+              <span>
+                {CHAIN.name} / {CHAIN.id}
+              </span>
             </div>
             <DemoRecords />
           </div>
         </div>
         <div className="mt-20 grid gap-4 border-t border-white/15 pt-5 text-xs text-night-ink-soft sm:grid-cols-3 lg:mt-24">
-          <div><span className="font-mono text-night-ink-soft">01</span><span className="ml-4">Scan the estate</span></div>
-          <div><span className="font-mono text-night-ink-soft">02</span><span className="ml-4">Score the exposure</span></div>
-          <div><span className="font-mono text-night-ink-soft">03</span><span className="ml-4">Attest the progress</span></div>
+          <div>
+            <span className="font-mono text-night-ink-soft">01</span>
+            <span className="ml-4">Scan the estate</span>
+          </div>
+          <div>
+            <span className="font-mono text-night-ink-soft">02</span>
+            <span className="ml-4">Score the exposure</span>
+          </div>
+          <div>
+            <span className="font-mono text-night-ink-soft">03</span>
+            <span className="ml-4">Attest the progress</span>
+          </div>
         </div>
       </div>
     </section>
@@ -118,11 +169,25 @@ function Hero() {
 }
 
 function SignalStrip() {
-  const signals = ["NIST FIPS 203 / 204 / 205", "CycloneDX CBOM", "EIP-712 gasless", "Base L2", "ML-KEM / ML-DSA / SLH-DSA", "Public verification"];
+  const signals = [
+    "NIST FIPS 203 / 204 / 205",
+    "CycloneDX CBOM",
+    "EIP-712 gasless",
+    "Base L2",
+    "ML-KEM / ML-DSA / SLH-DSA",
+    "Public verification",
+  ];
   const diamond = (
     <span className="text-quantum-soft" aria-hidden="true">
       <svg width="7" height="7" viewBox="0 0 7 7" aria-hidden="true">
-        <rect x="1.1" y="1.1" width="4.8" height="4.8" transform="rotate(45 3.5 3.5)" fill="currentColor" />
+        <rect
+          x="1.1"
+          y="1.1"
+          width="4.8"
+          height="4.8"
+          transform="rotate(45 3.5 3.5)"
+          fill="currentColor"
+        />
       </svg>
     </span>
   );
@@ -134,7 +199,10 @@ function SignalStrip() {
   const row = (keyPrefix: string) => (
     <>
       {signals.map((signal) => (
-        <span key={`${keyPrefix}-${signal}`} className="inline-flex items-center gap-8">
+        <span
+          key={`${keyPrefix}-${signal}`}
+          className="inline-flex items-center gap-8"
+        >
           {diamond}
           {signal}
         </span>
@@ -142,15 +210,24 @@ function SignalStrip() {
     </>
   );
   return (
-    <div className="signal-strip overflow-hidden border-b border-white/10 bg-night-raised py-4" aria-label="Q-Trust capabilities">
+    <div
+      className="signal-strip overflow-hidden border-b border-white/10 bg-night-raised py-4"
+      aria-label="Q-Trust capabilities"
+    >
       <div className="signal-fade">
         <div className="signal-track flex min-w-max items-center gap-8 text-[10px] font-semibold uppercase tracking-[0.24em] text-night-ink-soft">
           {row("live")}
-          <span aria-hidden="true" className="flex min-w-max items-center gap-8">
+          <span
+            aria-hidden="true"
+            className="flex min-w-max items-center gap-8"
+          >
             {row("dup")}
           </span>
         </div>
-        <div aria-hidden="true" className="signal-track-reverse mt-4 flex min-w-max items-center gap-8 text-[10px] font-semibold uppercase tracking-[0.24em] text-night-ink-soft">
+        <div
+          aria-hidden="true"
+          className="signal-track-reverse mt-4 flex min-w-max items-center gap-8 text-[10px] font-semibold uppercase tracking-[0.24em] text-night-ink-soft"
+        >
           {row("echo")}
           {row("echo-dup")}
         </div>
@@ -166,9 +243,27 @@ function WhySection() {
   // cards sit on the night panel system with a pointer-following spotlight;
   // the Reveal stagger comes from `data-reveal-group` on the grid.
   const reasons = [
-    { number: "01", title: "Inventory the invisible", copy: "Find cryptography wherever it hides: source code, packages, binaries, network endpoints, and configuration.", icon: BeakerIcon, span: "" },
-    { number: "02", title: "Make risk actionable", copy: "Move beyond a scary report. Rank assets by algorithm, reachability, sensitivity, and migration impact.", icon: ChartBarIcon, span: "" },
-    { number: "03", title: "Carry proof forward", copy: "Give security, vendors, procurement, and auditors the same record without exposing the underlying evidence.", icon: ShieldCheckIcon, span: "md:col-span-2 lg:col-span-2" },
+    {
+      number: "01",
+      title: "Inventory the invisible",
+      copy: "Find cryptography wherever it hides: source code, packages, binaries, network endpoints, and configuration.",
+      icon: BeakerIcon,
+      span: "",
+    },
+    {
+      number: "02",
+      title: "Make risk actionable",
+      copy: "Move beyond a scary report. Rank assets by algorithm, reachability, sensitivity, and migration impact.",
+      icon: ChartBarIcon,
+      span: "",
+    },
+    {
+      number: "03",
+      title: "Carry proof forward",
+      copy: "Give security, vendors, procurement, and auditors the same record without exposing the underlying evidence.",
+      icon: ShieldCheckIcon,
+      span: "md:col-span-2 lg:col-span-2",
+    },
   ];
   const outcomeFooter = (
     <>
@@ -182,7 +277,11 @@ function WhySection() {
     </>
   );
   return (
-    <section id="why" className="bg-canvas text-foreground" aria-labelledby="why-heading">
+    <section
+      id="why"
+      className="bg-canvas text-foreground"
+      aria-labelledby="why-heading"
+    >
       <div className="mx-auto max-w-[88rem] px-5 py-20 sm:px-8 sm:py-28 lg:px-12 lg:py-36">
         <BentoGrid data-reveal-group>
           <Reveal variant="rise" className="md:col-span-2 lg:col-span-2">
@@ -199,7 +298,8 @@ function WhySection() {
                   href="/scanner"
                   className="inline-flex items-center gap-2 text-sm font-semibold underline decoration-night-edge underline-offset-8 transition hover:decoration-quantum-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft focus-visible:ring-offset-2 focus-visible:ring-offset-night-raised"
                 >
-                  See the scanner <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
+                  See the scanner{" "}
+                  <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </BentoCard>
             </SpotlightCard>
@@ -239,14 +339,21 @@ function ProductSection() {
         <Reveal>
           <div className="mb-10 flex flex-col justify-between gap-5 border-t border-border pt-6 lg:flex-row lg:items-end">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-muted-foreground">Inside the workspace</p>
-              <h2 id="product-heading" className="mt-5 max-w-xl text-4xl font-semibold leading-[0.94] tracking-[-0.06em] sm:max-w-2xl sm:text-5xl lg:max-w-xl lg:text-6xl">
-                One system,<br />the whole migration.
+              <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-muted-foreground">
+                Inside the workspace
+              </p>
+              <h2
+                id="product-heading"
+                className="mt-5 max-w-xl text-4xl font-semibold leading-[0.94] tracking-[-0.06em] sm:max-w-2xl sm:text-5xl lg:max-w-xl lg:text-6xl"
+              >
+                One system,
+                <br />
+                the whole migration.
               </h2>
             </div>
             <p className="max-w-sm text-sm leading-6 text-muted-foreground">
-              Explore the same surface your security team, engineering team, and auditors use to
-              move from discovery to proof.
+              Explore the same surface your security team, engineering team, and
+              auditors use to move from discovery to proof.
             </p>
           </div>
         </Reveal>
@@ -263,28 +370,53 @@ function ProofSection() {
   // band used to re-state with its own literals. This section is the canonical
   // presentation; the band below owns only the live-system signals.
   const stats: Array<{ label: string; value: ReactNode; copy: string }> = [
-    { label: "Registry contracts", value: <CountUp to={REGISTRY_CONTRACTS} />, copy: "Shared state for assets, vendors, migrations, and audits." },
+    {
+      label: "Registry contracts",
+      value: <CountUp to={REGISTRY_CONTRACTS} />,
+      copy: "Shared state for assets, vendors, migrations, and audits.",
+    },
     // The plus is a sibling span so the number counts up while the suffix
     // stays put.
-    { label: "Scanner coverage", value: <span><CountUp to={SCANNER_COVERAGE} />+</span>, copy: "Source languages plus manifests, binaries, network, and config." },
-    { label: "Verification mode", value: VERIFICATION_MODE, copy: "No wallet or platform account needed to inspect a record." },
+    {
+      label: "Scanner coverage",
+      value: (
+        <span>
+          <CountUp to={SCANNER_COVERAGE} />+
+        </span>
+      ),
+      copy: "Source languages plus manifests, binaries, network, and config.",
+    },
+    {
+      label: "Verification mode",
+      value: VERIFICATION_MODE,
+      copy: "No wallet or platform account needed to inspect a record.",
+    },
   ];
   return (
-    <section className="bg-quantum-soft text-night" aria-labelledby="proof-heading">
+    <section
+      className="bg-quantum-soft text-night"
+      aria-labelledby="proof-heading"
+    >
       <div className="mx-auto max-w-[88rem] px-5 py-20 sm:px-8 sm:py-28 lg:px-12 lg:py-36">
         <div className="grid gap-12 lg:grid-cols-[1fr_0.8fr] lg:items-end">
           <Reveal>
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-muted-foreground">Proof, by design</p>
-              <h2 id="proof-heading" className="mt-6 max-w-3xl text-5xl font-semibold leading-[0.88] tracking-[-0.07em] sm:text-7xl">
+              <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-muted-foreground">
+                Proof, by design
+              </p>
+              <h2
+                id="proof-heading"
+                className="mt-6 max-w-3xl text-5xl font-semibold leading-[0.88] tracking-[-0.07em] sm:text-7xl"
+              >
                 A record that can leave the room.
               </h2>
             </div>
           </Reveal>
           <Reveal delay={100}>
             <p className="max-w-md text-sm leading-7 text-foreground">
-              Full evidence stays private or on IPFS. Q-Trust anchors only the minimum required to
-              establish integrity: hashes, timestamps, identities, and references.
+              Full evidence stays private or on IPFS. Q-Trust anchors only the
+              minimum required to establish integrity: hashes, timestamps,
+              identities, and references.
             </p>
           </Reveal>
         </div>
@@ -295,18 +427,33 @@ function ProofSection() {
                 key={item.label}
                 className={`py-8 sm:px-6 lg:py-10 ${index > 0 ? "border-t border-night/20 sm:border-l sm:border-t-0" : ""}`}
               >
-                <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground">{item.label}</div>
-                <div className="mt-5 text-5xl font-semibold tracking-[-0.06em]">{item.value}</div>
-                <p className="mt-4 max-w-xs text-sm leading-6 text-foreground">{item.copy}</p>
+                <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
+                  {item.label}
+                </div>
+                <div className="mt-5 text-5xl font-semibold tracking-[-0.06em]">
+                  {item.value}
+                </div>
+                <p className="mt-4 max-w-xs text-sm leading-6 text-foreground">
+                  {item.copy}
+                </p>
               </div>
             ))}
           </div>
         </Reveal>
         <Reveal delay={200}>
           <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-4 text-xs font-semibold text-foreground">
-            <span className="inline-flex items-center gap-2"><CheckBadgeIcon className="h-4 w-4" aria-hidden="true" /> EIP-712 gasless attestations</span>
-            <span className="inline-flex items-center gap-2"><CheckBadgeIcon className="h-4 w-4" aria-hidden="true" /> UUPS + timelock governance</span>
-            <span className="inline-flex items-center gap-2"><CheckBadgeIcon className="h-4 w-4" aria-hidden="true" /> CycloneDX + SARIF exports</span>
+            <span className="inline-flex items-center gap-2">
+              <CheckBadgeIcon className="h-4 w-4" aria-hidden="true" /> EIP-712
+              gasless attestations
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <CheckBadgeIcon className="h-4 w-4" aria-hidden="true" /> UUPS +
+              timelock governance
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <CheckBadgeIcon className="h-4 w-4" aria-hidden="true" />{" "}
+              CycloneDX + SARIF exports
+            </span>
           </div>
         </Reveal>
       </div>
@@ -320,15 +467,24 @@ function ClosingSection() {
   // copy is unchanged; only the surface and CTA treatments follow the dark
   // tokens (same pattern as the hero).
   return (
-    <section className="relative border-t border-white/10 bg-night text-night-ink" aria-labelledby="closing-heading">
+    <section
+      className="relative border-t border-white/10 bg-night text-night-ink"
+      aria-labelledby="closing-heading"
+    >
       <Aurora />
       <div className="relative z-10 mx-auto max-w-[88rem] px-5 py-24 sm:px-8 sm:py-36 lg:px-12">
         <Reveal>
           <div className="flex flex-col justify-between gap-10 border-t border-white/15 pt-7 lg:flex-row lg:items-end">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-quantum-soft">Ready when you are</p>
-              <h2 id="closing-heading" className="mt-6 max-w-4xl text-5xl font-semibold leading-[0.88] tracking-[-0.07em] sm:text-8xl">
-                Start with what<br />
+              <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-quantum-soft">
+                Ready when you are
+              </p>
+              <h2
+                id="closing-heading"
+                className="mt-6 max-w-4xl text-5xl font-semibold leading-[0.88] tracking-[-0.07em] sm:text-8xl"
+              >
+                Start with what
+                <br />
                 <ShimmerText>you can prove.</ShimmerText>
               </h2>
             </div>
@@ -338,7 +494,11 @@ function ClosingSection() {
                   href="/dashboard"
                   className="group inline-flex items-center gap-3 rounded-full bg-quantum-soft px-6 py-3.5 text-sm font-semibold text-night transition hover:-translate-y-0.5 hover:bg-quantum focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quantum-soft focus-visible:ring-offset-2 focus-visible:ring-offset-night"
                 >
-                  Launch Q-Trust <ArrowRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                  Launch Q-Trust{" "}
+                  <ArrowRightIcon
+                    className="h-4 w-4 transition-transform group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
                 </Link>
               </MagneticButton>
               <Link
@@ -373,7 +533,8 @@ function RaceSection() {
                 id="race-heading"
                 className="mt-6 max-w-2xl text-4xl font-semibold leading-[0.93] tracking-[-0.06em] sm:text-6xl"
               >
-                Same estate. Two plans.<br />
+                Same estate. Two plans.
+                <br />
                 <span className="text-night-ink-soft">Different exposure.</span>
               </h2>
             </div>
